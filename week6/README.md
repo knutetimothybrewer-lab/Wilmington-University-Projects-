@@ -45,6 +45,7 @@ The file also works when opened directly from disk (double-click `index.html`).
 - **Sections:** the menu at the top right jumps to any slide.
 - **Key terms:** a searchable plain-language glossary, available from every slide.
 - **Calm mode:** turns off rain, glow, scanlines, and motion. It turns on automatically when the device asks for reduced motion.
+- **Full screen:** use the Full screen button (top right), the "Present full screen" button on the title slide, or press **F**. Press **Esc** or **F** again to leave. The button only appears in browsers that support full screen. iPhones don't allow it, but iPads, Chromebooks, and desktop browsers do.
 - Every activity has a skip or show-answers option, and every drag-and-drop also works by clicking or with the keyboard.
 
 ## Slide map
