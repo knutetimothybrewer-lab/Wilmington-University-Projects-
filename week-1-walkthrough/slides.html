@@ -1,0 +1,499 @@
+<!-- ================= 1. TITLE ================= -->
+<section class="slide dark" data-title="Welcome aboard" data-section="Start" data-activity>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="slide-inner hero">
+    <p class="kicker">Wilmington University · AI Literacy for Educators · Week 1</p>
+    <h1>From Rules to Language</h1>
+    <p class="lede">An interactive walkthrough of where today's AI came from, what happens inside a large language model, where your prompt actually goes, and how ChatGPT, Claude, and Gemini compare.</p>
+    <div class="track-wrap" aria-hidden="true">
+      <svg viewBox="0 0 1000 120" preserveAspectRatio="xMidYMid meet">
+        <line x1="0" y1="100" x2="1000" y2="100" stroke="#8d8fc9" stroke-width="4"/>
+        <g stroke="#8d8fc9" stroke-width="3"><line x1="20" y1="94" x2="20" y2="106"/><line x1="120" y1="94" x2="120" y2="106"/><line x1="220" y1="94" x2="220" y2="106"/><line x1="320" y1="94" x2="320" y2="106"/><line x1="420" y1="94" x2="420" y2="106"/><line x1="520" y1="94" x2="520" y2="106"/><line x1="620" y1="94" x2="620" y2="106"/><line x1="720" y1="94" x2="720" y2="106"/><line x1="820" y1="94" x2="820" y2="106"/><line x1="920" y1="94" x2="920" y2="106"/></g>
+        <g class="train">
+          <g class="smoke" fill="#cfd0f2"><circle cx="118" cy="30" r="8"/><circle cx="118" cy="30" r="8"/><circle cx="118" cy="30" r="8"/></g>
+          <rect x="0" y="58" width="70" height="30" rx="6" fill="#e9b23a"/><rect x="8" y="64" width="14" height="12" rx="2" fill="#141a3f"/><rect x="30" y="64" width="14" height="12" rx="2" fill="#141a3f"/><rect x="52" y="64" width="12" height="12" rx="2" fill="#141a3f"/>
+          <rect x="78" y="50" width="62" height="38" rx="6" fill="#d94f3d"/><rect x="110" y="36" width="12" height="16" fill="#d94f3d"/><rect x="86" y="56" width="16" height="14" rx="2" fill="#fff6d8"/>
+          <circle cx="16" cy="92" r="7" fill="#fff"/><circle cx="54" cy="92" r="7" fill="#fff"/><circle cx="94" cy="92" r="8" fill="#fff"/><circle cx="126" cy="92" r="8" fill="#fff"/>
+        </g>
+      </svg>
+    </div>
+    <div class="card" style="max-width:640px">
+      <div class="field" style="margin-top:0">
+        <label for="stu-name">Your name (it goes on your completion screen)</label>
+        <input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60">
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="start-btn">Start the walkthrough &rarr;</button>
+        <button class="btn ghost" data-fs style="color:#fff;border-color:#fff">Full screen</button>
+      </div>
+      <p class="small" style="margin-top:10px">About 45 minutes. Your name and progress are saved only in this browser, so you can stop and come back on the same device.</p>
+    </div>
+  </div>
+  <aside class="notes">Students enter their name first; it only lives in their browser. Encourage full screen. The walkthrough has 16 stamps; the completion screen unlocks once all are earned.</aside>
+</section>
+
+<!-- ================= 2. HOW IT WORKS ================= -->
+<section class="slide" data-title="How this walkthrough works" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Your ticket</p>
+    <h2>Earn 16 stamps, then screenshot your completion</h2>
+    <p class="lede">Every stop on this trip has something to click, drag, type, or test. Each finished activity stamps your ticket. When all 16 are stamped, the last slide shows your completion certificate. Take a screenshot of it and submit it in Canvas.</p>
+    <div class="passport" id="passport"></div>
+    <div class="callout warn"><b>Stuck?</b> Use <b>Sections</b> (top left) to jump around, <b>Key terms</b> for plain-language definitions, and the stamps above to jump straight to any activity.</div>
+  </div>
+  <aside class="notes">The stamps double as a menu. Clicking a stamp jumps to its activity.</aside>
+</section>
+
+<!-- ================= 3. TIMELINE ================= -->
+<section class="slide" data-title="The road to LLMs: a timeline" data-section="1 · The road to LLMs" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 1 · 1950 to today</p>
+    <h2>Seventy years of teaching machines to "think"</h2>
+    <p class="lede">Click every stop on the line. Watch how the approach changes: first people wrote the rules, then machines learned patterns from data, then very large neural networks learned language itself.</p>
+    <div class="tl" id="tl">
+      <svg class="tl-loco" id="tl-loco" viewBox="0 0 56 34" aria-hidden="true"><rect x="0" y="10" width="30" height="16" rx="3" fill="#e9b23a"/><rect x="30" y="4" width="24" height="22" rx="3" fill="#d94f3d"/><rect x="42" y="0" width="6" height="8" fill="#d94f3d"/><circle cx="9" cy="28" r="5" fill="#1d2350"/><circle cx="24" cy="28" r="5" fill="#1d2350"/><circle cx="42" cy="28" r="5" fill="#1d2350"/></svg>
+      <div class="tl-line"></div>
+      <div class="tl-stops" id="tl-stops" role="group" aria-label="Timeline milestones"></div>
+    </div>
+    <div class="card tl-card" id="tl-card" aria-live="polite"><p class="small">Click the first stop, 1950, to begin.</p></div>
+    <p class="score" id="tl-score"></p>
+    <p class="done-badge" data-badge="timeline">Stamp earned: Timeline</p>
+  </div>
+  <aside class="notes">Four eras are colour-coded: rule-based (amber), machine learning (teal), deep neural networks (purple), large language models (red). Students must open all 11 stops.</aside>
+</section>
+
+<!-- ================= 4. ERAS SORTER ================= -->
+<section class="slide" data-title="Sort the eras" data-section="1 · The road to LLMs" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 2 · Rules, learning, networks, language</p>
+    <h2>Which approach is it?</h2>
+    <p class="lede">Select a card, then select the box it belongs in. You can also drag. Press <b>Check</b> when every card is placed.</p>
+    <div class="sorter" id="sort-eras" data-explain="Notice the shift: from people writing rules, to machines learning patterns from examples, to huge networks trained on text.">
+      <div class="pool">
+        <button class="chip" data-bin="rule">ELIZA answers by matching keywords to scripted replies</button>
+        <button class="chip" data-bin="ml">A spam filter learns which words predict junk mail from labeled examples</button>
+        <button class="chip" data-bin="nn">A deep network learns to recognize cats in photos, layer by layer</button>
+        <button class="chip" data-bin="llm">A chatbot writes a lesson plan by predicting one token at a time</button>
+        <button class="chip" data-bin="rule">An expert system follows 2,000 IF-THEN rules written by specialists</button>
+        <button class="chip" data-bin="ml">A model predicts house prices from size and location data</button>
+        <button class="chip" data-bin="nn">AlexNet wins an image contest using GPUs</button>
+        <button class="chip" data-bin="llm">A model trained on huge amounts of text summarizes an article it has never seen</button>
+      </div>
+      <div class="bins">
+        <div class="bin" data-bin="rule"><h4><span>Rule-based</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="ml"><h4><span>Machine learning</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="nn"><h4><span>Deep neural networks</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="llm"><h4><span>Large language models</span></h4><div class="chips"></div></div>
+      </div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show answers</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="eras">Stamp earned: Sort the eras</p>
+  </div>
+  <aside class="notes">Stamp is awarded when all eight cards are in the right boxes after Check. Show answers is allowed; students then press Check to earn the stamp.</aside>
+</section>
+
+<!-- ================= 5. CHART ================= -->
+<section class="slide" data-title="How big did models get?" data-section="1 · The road to LLMs" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 3 · Data you can play with</p>
+    <h2>How big did the models get?</h2>
+    <p class="lede">A model's <b>parameters</b> are the adjustable numbers it tunes during training. Switch between the two scales, then click any bar to learn about that model.</p>
+    <div class="btnrow" style="margin:0 0 10px"><div class="seg" role="group" aria-label="Chart scale"><button id="sc-lin" aria-pressed="true">Ordinary scale</button><button id="sc-log" aria-pressed="false">Log scale (×10 steps)</button></div></div>
+    <div class="split" style="align-items:start">
+      <div class="chart"><svg id="chart" viewBox="0 0 640 360" role="img" aria-labelledby="chart-t"><title id="chart-t">Bar chart of published parameter counts, 2012 to 2022</title></svg></div>
+      <div class="card" id="chart-info" aria-live="polite"><p><b>On the ordinary scale</b>, the early models are so small next to GPT-3 and PaLM that their bars almost vanish. That's the point: in eight years, published model sizes grew by roughly ten thousand times.</p><p class="small">Try the log scale, where each grid line is ten times the one below.</p></div>
+    </div>
+    <p class="small">Published figures from each model's paper. Many newer commercial models don't disclose their size, so the chart stops at 2022.</p>
+    <p class="done-badge" data-badge="chart">Stamp earned: Model size chart</p>
+  </div>
+  <aside class="notes">Stamp: switch to log scale at least once and click at least one bar. Teaching point: bigger is not automatically better, and companies no longer publish sizes for most frontier models.</aside>
+</section>
+
+<!-- ================= 6. PAPER ================= -->
+<section class="slide" data-title="Read: Attention Is All You Need" data-section="2 · The 2017 paper" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 4 · Primary source</p>
+    <h2>Read the paper that introduced the Transformer</h2>
+    <div class="split" style="align-items:start">
+      <div>
+        <div class="paper">
+          <h3>Attention Is All You Need</h3>
+          <p class="auth">Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser &amp; Polosukhin · Google researchers · 2017</p>
+          <p><b>Abstract (excerpt).</b> The dominant <button class="hl" data-hl="0">sequence transduction models</button> are based on complex <button class="hl" data-hl="1">recurrent or convolutional neural networks</button> that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an <button class="hl" data-hl="2">attention mechanism</button>. We propose a new simple network architecture, <button class="hl" data-hl="3">the Transformer</button>, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.</p>
+        </div>
+        <p class="small">Click each highlighted phrase for a plain-language translation.</p>
+      </div>
+      <div>
+        <div class="card" id="hl-card" aria-live="polite"><p>Highlighted phrases unlock the question below. Open all four.</p></div>
+        <div class="mcq" id="mcq-paper" data-answer="c" hidden>
+          <p class="q">So what did this paper actually introduce?</p>
+          <div class="opts">
+            <button class="opt" data-k="a" data-fb="AI research goes back to the 1950s, decades before this paper.">Artificial intelligence</button>
+            <button class="opt" data-k="b" data-fb="Language models existed long before 2017. The paper made a new design for them.">Language modeling</button>
+            <button class="opt" data-k="c" data-fb="The Transformer is the architecture, or design, behind many of today's LLMs. The T in GPT stands for Transformer.">The Transformer architecture</button>
+            <button class="opt" data-k="d" data-fb="ChatGPT came out in November 2022, from a different company, OpenAI.">ChatGPT</button>
+          </div>
+          <div class="fb"></div>
+        </div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="paper">Stamp earned: The 2017 paper</p>
+  </div>
+  <aside class="notes">The paper was written for machine translation (English to German and French). Its key move was dropping recurrence and relying on attention, which runs well in parallel on GPUs. Stamp: answer the question correctly.</aside>
+</section>
+
+<!-- ================= 7. TOKENS ================= -->
+<section class="slide" data-title="Inside the model: tokens" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 5 · Inside the model</p>
+    <h2>Tokens: the pieces a model reads</h2>
+    <p class="lede">A model doesn't see words or letters. It sees <b>tokens</b>, which are pieces of text. Common words are often one token; longer or rarer words get split into parts. Each token gets an ID number.</p>
+    <div class="field"><label for="tok-in">Type a sentence from your own teaching, then press Tokenize</label><textarea id="tok-in" rows="2">Students annotated the photosynthesis reading independently.</textarea></div>
+    <div class="btnrow" style="margin-top:0"><button class="btn" id="tok-go">Tokenize</button></div>
+    <div class="tok-row" id="tok-out" aria-live="polite"></div>
+    <div class="statrow"><div class="stat"><b id="tok-w">0</b>words</div><div class="stat"><b id="tok-t">0</b>tokens</div><div class="stat"><b id="tok-r">0</b>tokens per word</div></div>
+    <p class="small">This is a teaching toy that mimics how real tokenizers behave. Real ones, like those used by ChatGPT, Claude, and Gemini, each split text a little differently. A common rule of thumb for English is about 3 tokens for every 4 words.</p>
+    <p class="done-badge" data-badge="tokens">Stamp earned: Tokens</p>
+  </div>
+  <aside class="notes">Stamp: tokenize a sentence that's different from the sample. Why it matters for teachers: usage limits and context windows are counted in tokens, not words or pages.</aside>
+</section>
+
+<!-- ================= 8. VECTORS ================= -->
+<section class="slide" data-title="Inside the model: vectors" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 6 · Inside the model</p>
+    <h2>Vectors: meaning as lists of numbers</h2>
+    <div class="split" style="align-items:start">
+      <div class="vec"><svg id="vec" viewBox="0 0 520 420" role="group" aria-label="Map of words placed by meaning"></svg></div>
+      <div>
+        <p>Each token becomes a <b>vector</b>, a list of numbers. Words used in similar ways end up with similar numbers, so they sit near each other. Real models use hundreds or thousands of numbers per token; this map shows just two so you can see it.</p>
+        <div class="card" id="vec-card" aria-live="polite"><p>Click at least three words. Notice which words are nearest.</p></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="vectors">Stamp earned: Vectors</p>
+  </div>
+  <aside class="notes">Positions are illustrative, not from a real model. Stamp: click three different words.</aside>
+</section>
+
+<!-- ================= 9. ATTENTION ================= -->
+<section class="slide" data-title="Inside the model: attention" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 7 · Inside the model</p>
+    <h2>Attention: which words matter to which?</h2>
+    <p class="lede">What does "it" mean in this sentence? You can tell from one word at the end. <b>Attention</b> lets the model weigh how much every other token matters when it works out each token. Switch the last word and watch the weights move.</p>
+    <div class="btnrow" style="margin:0 0 6px"><div class="seg" role="group" aria-label="Last word"><button id="att-a" aria-pressed="true">…it was heavy.</button><button id="att-b" aria-pressed="false">…it was wobbly.</button></div></div>
+    <div class="att card"><svg id="att" viewBox="0 0 1000 200" role="img" aria-labelledby="att-t"><title id="att-t">Attention arcs from the word it to the other words</title></svg>
+      <div class="wbars" id="att-bars" aria-live="polite"></div>
+    </div>
+    <p class="small">Illustrative weights. Real models run many attention "heads" at once across dozens of layers, each tracking different relationships.</p>
+    <p class="done-badge" data-badge="attention">Stamp earned: Attention</p>
+  </div>
+  <aside class="notes">Heavy points to book; wobbly points to desk. Stamp: try both endings.</aside>
+</section>
+
+<!-- ================= 10. NEXT TOKEN ================= -->
+<section class="slide" data-title="Inside the model: predicting the next token" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 8 · Inside the model</p>
+    <h2>One token at a time</h2>
+    <p class="lede">An LLM writes by predicting a probability for every possible next token, picking one, adding it, and repeating. The <b>temperature</b> setting changes how adventurous the pick is.</p>
+    <div class="nt-prompt" id="nt-prompt" aria-live="polite">After lunch, the students opened their</div>
+    <div class="split" style="align-items:start;margin-top:12px">
+      <div class="chart"><svg id="nt-chart" viewBox="0 0 520 280" role="img" aria-labelledby="nt-t"><title id="nt-t">Probability of each candidate next word</title></svg></div>
+      <div>
+        <div class="range"><label for="temp"><b>Temperature</b></label><input type="range" id="temp" min="0.2" max="2" step="0.1" value="1"><output id="temp-v" for="temp">1.0</output></div>
+        <p class="small">Low: almost always the top choice, so answers are predictable. High: less likely words get picked more often, so answers vary more.</p>
+        <div class="btnrow"><button class="btn" id="nt-gen">Pick the next word</button><button class="btn ghost" id="nt-reset">Reset</button></div>
+        <p class="score" id="nt-score" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="nexttoken">Stamp earned: Next token</p>
+  </div>
+  <aside class="notes">This is why the same prompt can give different answers each time. Stamp: change the temperature and pick a word three times.</aside>
+</section>
+
+<!-- ================= 11. TRAINING VS INFERENCE ================= -->
+<section class="slide" data-title="Training vs. inference" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 9 · Two different moments</p>
+    <h2>Training vs. inference</h2>
+    <div class="ti">
+      <div class="card">
+        <h3>Training: the model learns</h3>
+        <svg viewBox="0 0 300 120" aria-hidden="true"><g fill="#2c6bd6"><rect x="6" y="20" width="40" height="52" rx="4"/><rect x="14" y="28" width="40" height="52" rx="4" opacity=".7"/><rect x="22" y="36" width="40" height="52" rx="4" opacity=".5"/></g><path class="flow" d="M70 62 H130" stroke="#1d2350" stroke-width="4" fill="none"/><g transform="translate(150 30)"><circle class="gear" cx="30" cy="30" r="24" fill="none" stroke="#7b4bb8" stroke-width="10" stroke-dasharray="9 6"/><circle class="gear r" cx="74" cy="52" r="16" fill="none" stroke="#d94f3d" stroke-width="8" stroke-dasharray="7 5"/></g><text x="10" y="112" font-size="13" fill="#1d2350">huge datasets → months of computing</text></svg>
+        <p>Done <b>once, ahead of time</b>, by the company. The model reads enormous amounts of text and adjusts billions of parameters to get better at predicting the next token. It's slow and very expensive.</p>
+      </div>
+      <div class="card">
+        <h3>Inference: the model answers</h3>
+        <svg viewBox="0 0 300 120" aria-hidden="true"><rect x="6" y="38" width="70" height="40" rx="8" fill="#e9b23a"/><text x="16" y="63" font-size="14" fill="#1d2350">prompt</text><path class="flow" d="M80 58 H140" stroke="#1d2350" stroke-width="4" fill="none"/><rect x="146" y="30" width="56" height="56" rx="10" fill="#7b4bb8"/><path class="flow" d="M206 58 H240" stroke="#1d2350" stroke-width="4" fill="none"/><rect x="244" y="38" width="50" height="40" rx="8" fill="#1f8a83"/><text x="10" y="112" font-size="13" fill="#1d2350">your prompt → seconds → a response</text></svg>
+        <p>Happens <b>every time you send a prompt</b>. The finished model's parameters stay fixed while it generates a response, token by token. Your chat doesn't retrain the model on the spot.</p>
+      </div>
+    </div>
+    <div class="sorter" id="sort-ti" style="margin-top:14px">
+      <div class="pool">
+        <button class="chip" data-bin="train">Reading billions of pages of text</button>
+        <button class="chip" data-bin="inf">Drafting a quiz from your prompt</button>
+        <button class="chip" data-bin="train">Adjusting parameters to reduce errors</button>
+        <button class="chip" data-bin="inf">Streaming an answer back in seconds</button>
+        <button class="chip" data-bin="train">Weeks or months on thousands of chips</button>
+        <button class="chip" data-bin="inf">Happens each time a teacher presses Send</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="train"><h4><span>Training</span></h4><div class="chips"></div></div><div class="bin" data-bin="inf"><h4><span>Inference</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show answers</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="traininfer">Stamp earned: Training vs. inference</p>
+  </div>
+  <aside class="notes">Common misconception: "it learns from my chats instantly." Some companies may use chats to train future models (that's a data-controls question for Stop 15), but that's a later training run, not live learning.</aside>
+</section>
+
+<!-- ================= 12. JOURNEY ================= -->
+<section class="slide" data-title="Follow your prompt to the data center" data-section="4 · Behind the screen" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 10 · Behind the screen</p>
+    <h2>Where does your prompt actually go?</h2>
+    <p class="lede">Press <b>Next step</b> to send a prompt from a classroom laptop to a data center and back. Watch the packet travel.</p>
+    <div class="jr card">
+      <svg id="jr" viewBox="0 0 1000 230" role="img" aria-labelledby="jr-t"><title id="jr-t">Diagram of a prompt travelling from a laptop to a data center and back</title>
+        <path class="wire" data-w="1" d="M150 115 H300"/><path class="wire" data-w="2" d="M440 115 H560"/><path class="wire" data-w="3" d="M700 115 H780"/>
+        <g class="node" data-n="0"><rect class="box" x="20" y="70" width="130" height="90" rx="12"/><rect x="45" y="84" width="80" height="48" rx="4" fill="#1d2350"/><text x="85" y="152" text-anchor="middle">Your laptop</text></g>
+        <g class="node" data-n="1"><rect class="box" x="300" y="70" width="140" height="90" rx="45"/><text x="370" y="110" text-anchor="middle">The</text><text x="370" y="130" text-anchor="middle">internet</text></g>
+        <g class="node" data-n="2"><rect class="box" x="560" y="60" width="140" height="110" rx="12"/><text x="630" y="98" text-anchor="middle">Data center</text><text x="630" y="118" text-anchor="middle" font-size="13">front door:</text><text x="630" y="136" text-anchor="middle" font-size="13">load balancer</text></g>
+        <g class="node" data-n="3"><rect class="box" x="780" y="40" width="200" height="150" rx="12"/><g fill="#7b4bb8"><rect x="800" y="60" width="50" height="34" rx="4"/><rect x="860" y="60" width="50" height="34" rx="4"/><rect x="920" y="60" width="44" height="34" rx="4"/><rect x="800" y="104" width="50" height="34" rx="4"/><rect x="860" y="104" width="50" height="34" rx="4"/><rect x="920" y="104" width="44" height="34" rx="4"/></g><text x="880" y="172" text-anchor="middle">GPU servers</text></g>
+        <g class="packet" id="packet"><rect x="70" y="20" width="96" height="30" rx="15" fill="#d94f3d"/><text id="packet-t" x="118" y="40" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">prompt</text></g>
+      </svg>
+      <div class="jr-step" id="jr-step" aria-live="polite"></div>
+      <div class="btnrow"><button class="btn" id="jr-next">Next step</button><button class="btn ghost" id="jr-reset">Restart</button></div>
+    </div>
+    <p class="done-badge" data-badge="journey">Stamp earned: The journey</p>
+  </div>
+  <aside class="notes">Six steps. The round trip for the first words usually takes under a few seconds; most of that time is the GPUs generating tokens. Stamp: reach the final step.</aside>
+</section>
+
+<!-- ================= 13. DATA CENTER ================= -->
+<section class="slide" data-title="Inside a data center" data-section="4 · Behind the screen" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 11 · Behind the screen</p>
+    <h2>Tour the data center</h2>
+    <p class="lede">Click all five glowing hotspots. Then use the slider to see why power and cooling go hand in hand.</p>
+    <div class="split" style="align-items:start">
+      <div class="dc"><svg id="dc" viewBox="0 0 600 380" role="group" aria-label="Illustrated data center with five hotspots">
+        <rect x="0" y="300" width="600" height="80" fill="#10153a"/>
+        <g id="racks"></g>
+        <g transform="translate(470 40)"><rect width="110" height="110" rx="10" fill="#3b4590"/><g class="fan"><circle cx="55" cy="55" r="34" fill="none" stroke="#9fd8ff" stroke-width="4"/><path d="M55 55 L55 25 A30 30 0 0 1 80 42Z M55 55 L81 70 A30 30 0 0 1 52 85Z M55 55 L29 70 A30 30 0 0 1 32 36Z" fill="#9fd8ff"/></g></g>
+        <path d="M0 330 H600" stroke="#4fd8eb" stroke-width="5" stroke-dasharray="14 10" class="flow"/>
+        <path d="M0 350 H600" stroke="#e9b23a" stroke-width="5"/>
+        <g class="hot" data-h="servers" transform="translate(70 70)" tabindex="0" role="button" aria-label="Servers"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="28" y="5" fill="#fff" style="fill:#fff">Servers</text></g>
+        <g class="hot" data-h="gpus" transform="translate(250 160)" tabindex="0" role="button" aria-label="GPUs and accelerators"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="28" y="5" style="fill:#fff">GPUs</text></g>
+        <g class="hot" data-h="network" transform="translate(110 330)" tabindex="0" role="button" aria-label="Networking"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="28" y="-12" style="fill:#fff">Networking</text></g>
+        <g class="hot" data-h="power" transform="translate(380 350)" tabindex="0" role="button" aria-label="Power"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="28" y="-12" style="fill:#fff">Power</text></g>
+        <g class="hot" data-h="cooling" transform="translate(525 175)" tabindex="0" role="button" aria-label="Cooling"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="-40" y="40" style="fill:#fff">Cooling</text></g>
+      </svg></div>
+      <div>
+        <div class="card" id="dc-card" aria-live="polite"><p>Click a hotspot to learn what it does.</p></div>
+        <div class="card" style="margin-top:12px">
+          <div class="range"><label for="load"><b>How busy are the chips?</b></label><input type="range" id="load" min="0" max="100" step="5" value="30"><output id="load-v" for="load">30%</output></div>
+          <div class="meter"><span>Electricity in</span><div class="tr"><i id="m-power" style="background:var(--accent-3)"></i></div><b id="m-power-v"></b></div>
+          <div class="meter"><span>Heat made</span><div class="tr"><i id="m-heat" style="background:var(--accent)"></i></div><b id="m-heat-v"></b></div>
+          <div class="meter"><span>Cooling needed</span><div class="tr"><i id="m-cool" style="background:var(--accent-2)"></i></div><b id="m-cool-v"></b></div>
+          <p class="small" style="margin:4px 0 0">Relative units, not real measurements. Nearly all the electricity a chip uses ends up as heat, so cooling has to grow with the workload.</p>
+        </div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="datacenter">Stamp earned: Data center tour</p>
+  </div>
+  <aside class="notes">Stamp: open all five hotspots. The slider is qualitative on purpose. The IEA estimated data centers used about 1.5% of the world's electricity in 2024.</aside>
+</section>
+
+<!-- ================= 14. ORDER ================= -->
+<section class="slide" data-title="Put the journey in order" data-section="4 · Behind the screen" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 12 · Check yourself</p>
+    <h2>Put the round trip in order</h2>
+    <p class="lede">Use the arrow buttons to move each step, then press <b>Check</b>.</p>
+    <div class="orderer" id="ord-journey" data-explain="That's the whole round trip, and it's the diagram you'll draw for this week's lab.">
+      <ol>
+        <li data-pos="1">A teacher types a prompt and presses Send.</li>
+        <li data-pos="2">The prompt is encrypted and travels across the internet.</li>
+        <li data-pos="3">A load balancer at the data center routes it to an available server.</li>
+        <li data-pos="4">The text is split into tokens.</li>
+        <li data-pos="5">GPUs run the trained model to predict tokens one at a time (inference).</li>
+        <li data-pos="6">Tokens stream back across the network as they're made.</li>
+        <li data-pos="7">The app shows the response word by word.</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button><button class="btn ghost" data-order-show>Show answer</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="order">Stamp earned: Round-trip order</p>
+  </div>
+  <aside class="notes">Stamp: all seven in the right order after Check.</aside>
+</section>
+
+<!-- ================= 15. COMPANY MODEL APP ================= -->
+<section class="slide" data-title="Company, model, app" data-section="5 · Today's landscape" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 13 · Today's landscape</p>
+    <h2>Company, model, app: three different things</h2>
+    <p class="lede">People say "I used AI" for all three. Think of a restaurant: the <b>company</b> owns it, the <b>model</b> is the chef doing the cooking, and the <b>app</b> is the dining room where you order.</p>
+    <div class="layer">
+      <div class="stack"><div class="co">OpenAI</div><div class="mo">GPT models</div><div class="ap">ChatGPT app</div></div>
+      <div class="stack"><div class="co">Anthropic</div><div class="mo">Claude models</div><div class="ap">Claude app</div></div>
+      <div class="stack"><div class="co">Google</div><div class="mo">Gemini models</div><div class="ap">Gemini app</div></div>
+    </div>
+    <p class="small">Watch out: "Claude" and "Gemini" each name both a model family and an app. Model versions change every few months, while the company and app names stay the same.</p>
+    <div class="sorter" id="sort-cma">
+      <div class="pool">
+        <button class="chip" data-bin="co">Anthropic</button>
+        <button class="chip" data-bin="mo">GPT-5</button>
+        <button class="chip" data-bin="ap">The ChatGPT website and phone app</button>
+        <button class="chip" data-bin="co">Google</button>
+        <button class="chip" data-bin="mo">Claude Sonnet</button>
+        <button class="chip" data-bin="ap">The Gemini app inside a school Google account</button>
+        <button class="chip" data-bin="co">OpenAI</button>
+        <button class="chip" data-bin="mo">Gemini Pro</button>
+        <button class="chip" data-bin="ap">The Claude desktop app</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="co"><h4><span>Company</span></h4><div class="chips"></div></div><div class="bin" data-bin="mo"><h4><span>Model</span></h4><div class="chips"></div></div><div class="bin" data-bin="ap"><h4><span>App</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show answers</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="cma">Stamp earned: Company, model, app</p>
+  </div>
+  <aside class="notes">Why it matters: a district can approve an app (with its contract and data terms) without approving every app that uses the same model.</aside>
+</section>
+
+<!-- ================= 16. CAPABILITIES ================= -->
+<section class="slide" data-title="Compare ChatGPT, Claude, and Gemini" data-section="5 · Today's landscape" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 14 · Today's landscape</p>
+    <h2>ChatGPT, Claude, and Gemini side by side</h2>
+    <p class="lede">All three now share the same core features. Click each feature name to see what it is and how a teacher might use it.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th scope="col">Feature</th><th scope="col">ChatGPT (OpenAI)</th><th scope="col">Claude (Anthropic)</th><th scope="col">Gemini (Google)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><button class="capbtn" data-cap="files">File and image input</button></th><td><span class="yes">Yes</span>: PDFs, documents, spreadsheets, photos</td><td><span class="yes">Yes</span>: PDFs, documents, spreadsheets, photos</td><td><span class="yes">Yes</span>: PDFs, documents, photos, plus Google Drive files</td></tr>
+        <tr><th scope="row"><button class="capbtn" data-cap="search">Web search</button></th><td><span class="yes">Yes</span>, with links to sources</td><td><span class="yes">Yes</span>, with links to sources</td><td><span class="yes">Yes</span>, built on Google Search</td></tr>
+        <tr><th scope="row"><button class="capbtn" data-cap="projects">Project workspaces</button></th><td><span class="yes">Projects</span>: chats, files, and instructions in one place</td><td><span class="yes">Projects</span>: a knowledge base of files plus custom instructions</td><td><span class="yes">Gems</span>: saved custom helpers with files, plus Google's notebook tool for your own sources</td></tr>
+        <tr><th scope="row">Best-known extra</th><td>Image generation, custom GPTs</td><td>Long documents, Artifacts (interactive pages and documents)</td><td>Works inside Docs, Gmail, Drive, and Classroom</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card" id="cap-card" style="margin-top:12px" aria-live="polite"><p>Click <b>File and image input</b>, <b>Web search</b>, and <b>Project workspaces</b> to earn this stamp.</p></div>
+    <p class="small">Checked December 2026. Feature names and limits change often, so confirm on each company's site before you teach with them.</p>
+    <p class="done-badge" data-badge="caps">Stamp earned: Feature comparison</p>
+  </div>
+  <aside class="notes">Keep the comparison feature-based, not a ranking. Which tool is "best" depends on what the district has approved and what the task needs.</aside>
+</section>
+
+<!-- ================= 17. ACCESS ================= -->
+<section class="slide" data-title="Free, paid, or school-managed?" data-section="5 · Today's landscape" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 15 · Today's landscape</p>
+    <h2>Free, paid, or school-managed?</h2>
+    <p class="lede">The same app can come three ways. Switch between the three lenses below.</p>
+    <div class="tabs" role="tablist" aria-label="Compare access by">
+      <button role="tab" aria-selected="true" aria-controls="acc-panel" data-lens="tools">Available tools</button>
+      <button role="tab" aria-selected="false" aria-controls="acc-panel" data-lens="limits">Usage limits</button>
+      <button role="tab" aria-selected="false" aria-controls="acc-panel" data-lens="data">Data controls</button>
+    </div>
+    <div class="grid g3" id="acc-panel" role="tabpanel" aria-live="polite"></div>
+    <p class="small">Prices as of December 2026: ChatGPT Plus, Claude Pro, and Google AI Pro are each about $20 a month, with cheaper and pricier tiers around them. School-managed versions include ChatGPT Edu, Claude for Education, and Gemini for Education (included with Google Workspace for Education).</p>
+    <div class="mcq" id="mcq-plan" data-answer="b">
+      <p class="q">Plan for a fictional teacher: Ms. Rivera teaches 8th-grade science. Her district runs Google Workspace for Education with Gemini turned on and approved. She wants AI help turning her own readings into review questions. What should she do?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="A personal paid account gives more features, but it falls under consumer terms, not her district's agreement. Student essays are student records.">Buy a personal $20 plan and upload her students' essays for feedback</button>
+        <button class="opt" data-k="b" data-fb="She uses the tool her district approved, under its education data terms, with her own materials. She still keeps student details out unless district policy allows them.">Sign in to Gemini with her school account, upload her own readings, and keep student information out</button>
+        <button class="opt" data-k="c" data-fb="Free personal accounts have the weakest data protections. Never put IEP or student details into one.">Use a free personal account for everything, including IEP summaries</button>
+        <button class="opt" data-k="d" data-fb="Her district has already approved a tool for this task. Avoiding AI misses a safe, useful option.">Avoid AI completely, since every tool is risky</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="plan">Stamp earned: Plan for a teacher</p>
+  </div>
+  <aside class="notes">This sets up the Week 1 lab, where students write a fuller recommendation for a fictional teacher. Stamp: answer correctly.</aside>
+</section>
+
+<!-- ================= 18. QUIZ ================= -->
+<section class="slide" data-title="Self-check quiz" data-section="6 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 16 · Self-check</p>
+    <h2>Six quick questions</h2>
+    <p class="lede">Get all six right to earn the last stamp. You can retry any question; your first-try score goes on your certificate.</p>
+    <div class="grid g2" id="quiz">
+      <div class="mcq" data-answer="b" data-quiz><p class="q">1. ELIZA (1966) answered people by…</p><div class="opts"><button class="opt" data-k="a" data-fb="ELIZA had no training data in today's sense.">learning from millions of conversations</button><button class="opt" data-k="b" data-fb="It matched keywords to scripts people wrote, a rule-based system.">matching keywords to hand-written rules</button><button class="opt" data-k="c" data-fb="Transformers arrived in 2017.">running a Transformer</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">2. A token is…</p><div class="opts"><button class="opt" data-k="a" data-fb="A whole word, part of a word, or punctuation.">a piece of text the model reads</button><button class="opt" data-k="b" data-fb="That's closer to a parameter.">a number the model adjusts in training</button><button class="opt" data-k="c" data-fb="Tokens aren't payments, though usage limits are often counted in tokens.">a credit you pay for each prompt</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">3. When you press Send and get an answer, the model is doing…</p><div class="opts"><button class="opt" data-k="a" data-fb="Training happens ahead of time.">training</button><button class="opt" data-k="b" data-fb="Nothing is being searched unless web search is turned on, and even then the answer is generated.">a database lookup</button><button class="opt" data-k="c" data-fb="The trained model generates a response.">inference</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">4. "Attention Is All You Need" (2017) introduced…</p><div class="opts"><button class="opt" data-k="a" data-fb="AI dates to the 1950s.">artificial intelligence</button><button class="opt" data-k="b" data-fb="Language models came long before.">language modeling</button><button class="opt" data-k="c" data-fb="The architecture behind many modern LLMs.">the Transformer architecture</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b" data-quiz><p class="q">5. Why does a data center need so much cooling?</p><div class="opts"><button class="opt" data-k="a" data-fb="The heat comes from the chips, not the weather.">Servers are kept in hot climates</button><button class="opt" data-k="b" data-fb="Nearly all the power chips use becomes heat.">Busy chips turn electricity into heat</button><button class="opt" data-k="c" data-fb="Cooling protects the chips; it doesn't speed up the internet.">Cold air makes data travel faster</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">6. Which is the main advantage of a school-managed account?</p><div class="opts"><button class="opt" data-k="a" data-fb="A contract sets data terms and gives the school admin controls.">The school's agreement sets data protections and controls</button><button class="opt" data-k="b" data-fb="It still makes mistakes. Always verify.">The AI can't make mistakes</button><button class="opt" data-k="c" data-fb="Usage limits still apply; the license sets them.">There are never usage limits</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score" id="quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Stamp earned: Self-check</p>
+  </div>
+  <aside class="notes">First-try score is recorded on the certificate so you can see who needed retries.</aside>
+</section>
+
+<!-- ================= 19. COMPLETION ================= -->
+<section class="slide" data-title="Your completion certificate" data-section="6 · Finish">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Almost there</p>
+      <h2>Finish these stamps to unlock your certificate</h2>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="cert" id="cert">
+        <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#00693C"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><text x="50" y="47" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="Arial">WEEK 1</text><text x="50" y="63" text-anchor="middle" fill="#fff" font-size="11" font-family="Arial">COMPLETE</text></svg>
+        <p class="kicker">Wilmington University · AI Literacy for Educators</p>
+        <h2>Week 1 Walkthrough Complete</h2>
+        <p>This certifies that</p>
+        <div class="nm" id="cert-name">Your name</div>
+        <p>completed <b>From Rules to Language</b>: AI history, the Transformer, tokens, vectors, attention, training and inference, data centers, and today's AI platforms.</p>
+        <p><b>All 16 stamps earned</b> · Quiz first-try score: <b id="cert-quiz"></b></p>
+        <p>Completed <b id="cert-date"></b></p>
+        <p>Completion code <span class="code" id="cert-code"></span></p>
+      </div>
+      <div class="callout ok"><b>Now take a screenshot of the certificate above and submit it in Canvas.</b><br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+  <aside class="notes">The completion code is built from the name, date, and quiz score, so a mismatched name or a copied screenshot is easy to spot.</aside>
+</section>
+
+<!-- ================= 20. LAB ================= -->
+<section class="slide" data-title="This week's lab" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: the Week 1 lab</p>
+    <h2>Your lab, in three parts</h2>
+    <div class="grid g3">
+      <div class="card"><h3>1 · Diagram it</h3><p>Diagram what happens when you send a prompt: browser, internet, data center, tokens, GPUs, and back. Use the round trip from Stop 12.</p></div>
+      <div class="card"><h3>2 · Recommend a plan</h3><p>Recommend a platform and type of access for a fictional teacher. Explain your choice with tools, usage limits, and data controls.</p></div>
+      <div class="card"><h3>3 · Choose your lesson</h3><p>Pick an existing lesson you'll carry through all seven weeks. Write what students should be able to do by the end.</p></div>
+    </div>
+    <div class="callout"><b>Why the lesson matters:</b> you'll use it in every weekly lab, and in Week 7 you'll use AI to build a complete classroom-ready version of it.</div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+  <aside class="notes">Full lab directions are on the Canvas page.</aside>
+</section>
+
+<!-- ================= 21. SOURCES ================= -->
+<section class="slide" data-title="Sources and further reading" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean small" style="font-size:1rem">
+      <li>Vaswani, A., et al. (2017). <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>. Advances in Neural Information Processing Systems 30.</li>
+      <li>Turing, A. M. (1950). Computing machinery and intelligence. <i>Mind</i>, 59(236), 433–460.</li>
+      <li>Weizenbaum, J. (1966). ELIZA: A computer program for the study of natural language communication between man and machine. <i>Communications of the ACM</i>, 9(1), 36–45.</li>
+      <li>Krizhevsky, A., Sutskever, I., &amp; Hinton, G. E. (2012). ImageNet classification with deep convolutional neural networks (AlexNet).</li>
+      <li>Parameter counts: Devlin et al. (2018) BERT; Radford et al. (2019) GPT-2; Brown et al. (2020) GPT-3; Chowdhery et al. (2022) PaLM.</li>
+      <li>International Energy Agency (2025). <a href="https://www.iea.org/reports/energy-and-ai" target="_blank" rel="noopener">Energy and AI</a>.</li>
+      <li>Plan and feature pages, checked December 2026: <a href="https://chatgpt.com/pricing" target="_blank" rel="noopener">ChatGPT pricing</a>, <a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude pricing</a>, <a href="https://edu.google.com/intl/ALL_us/ai/gemini-for-education/" target="_blank" rel="noopener">Gemini for Education</a>.</li>
+    </ul>
+    <p class="small">The token, vector, attention, and probability demos use simplified, illustrative numbers, not output from a real model. All teachers and students in scenarios are fictional.</p>
+  </div>
+</section>

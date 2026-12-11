@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  FROM RULES TO LANGUAGE: Week 1 student walkthrough, "AI Literacy for Educators" (Wilmington University)
+  Built from src.html with tools/deck-kit/build.py. Edit src.html, then rebuild index.html.
+  One self-contained file: inline CSS and JS, no build step needed to view, no tracking, no analytics.
+  The only external request is the optional Google Fonts stylesheet (system fonts take over if blocked).
+  Progress and the student's name are saved only in this browser (localStorage) so a refresh doesn't lose work.
+  Deep links: add #s1 ... #s21 to the URL.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From Rules to Language · Week 1 · AI Literacy for Educators</title>
+<meta name="description" content="Week 1 interactive walkthrough: AI history from rule-based systems to large language models, the Attention Is All You Need paper, tokens, vectors, attention, training and inference, data centers, and today's AI platforms.">
+<meta name="theme-color" content="#1d2350">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap">
+<style>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Theme files set the colour and font variables below.
+   ========================================================= */
+:root{
+  --wilmu:#00693C; --wilmu-2:#0B8A52;
+  --bg:#fbf6ec; --bg-2:#f3ead8; --ink:#1f2430; --ink-2:#3d4455; --muted:#5d6475;
+  --panel:#ffffff; --panel-2:#fffaf0; --line:rgba(31,36,48,.18);
+  --accent:#d9572b; --accent-2:#2a6fdb; --accent-3:#e8b931;
+  --ok:#1d7a46; --ok-bg:#e3f4ea; --bad:#a3261c; --bad-bg:#fbe7e4; --warn-bg:#fff3d6;
+  --on-accent:#fff;
+  --font-display:"Fraunces","Georgia","Times New Roman",serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI","Roboto","Helvetica Neue",Arial,system-ui,sans-serif;
+  --r-s:8px; --r-m:14px; --r-l:22px; --r-pill:999px;
+  --shadow:0 10px 30px rgba(31,36,48,.14);
+  --fs-sm:.95rem;
+  --fs-base:clamp(1.02rem,.96rem + .3vw,1.18rem);
+  --fs-md:clamp(1.1rem,1rem + .45vw,1.35rem);
+  --fs-lg:clamp(1.3rem,1.1rem + .9vw,1.8rem);
+  --fs-xl:clamp(1.65rem,1.2rem + 1.9vw,2.7rem);
+  --fs-hero:clamp(2.2rem,1rem + 5.4vw,5rem);
+  --top:58px; --bot:64px;
+  --ease:cubic-bezier(.22,.8,.28,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--fs-base);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2)}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px;border-radius:4px}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--ink);color:#fff;padding:8px 14px;border-radius:var(--r-s)}
+.skip:focus{top:8px}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--top);display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff;background:var(--wilmu);padding:6px 12px;border-radius:var(--r-pill);font-size:.9rem;white-space:nowrap;text-decoration:none}
+.wordmark svg{width:18px;height:18px}
+.deck-title{font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.deck-title small{font-family:var(--font-body);font-weight:400;color:var(--muted);margin-left:6px}
+.tools{display:flex;gap:6px;flex-wrap:nowrap}
+.tbtn{font:inherit;font-size:.88rem;font-weight:700;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:var(--r-pill);padding:6px 12px;cursor:pointer;white-space:nowrap;min-height:38px}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ico-calm{display:none}
+@media (max-width:900px){.tbtn .lbl{display:none}.ico-calm{display:inline}.deck-title small{display:none}}
+@media (max-width:560px){.deck-title{display:none}.wordmark span{display:none}}
+
+/* ---------- stage & slides ---------- */
+.stage{position:fixed;inset:var(--top) 0 var(--bot) 0;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(18px,3.5vw,48px) clamp(16px,5vw,72px) 40px;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .45s var(--ease),transform .45s var(--ease),visibility 0s linear .45s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.slide.prev{transform:translateX(-24px)}
+.slide-inner{max-width:1180px;margin:0 auto}
+.slide aside.notes{display:none}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0 0 .5em;color:var(--ink)}
+h1{font-size:var(--fs-hero)} h2{font-size:var(--fs-xl)} h3{font-size:var(--fs-lg)}
+.kicker{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem;color:var(--accent);margin:0 0 .4em}
+.lede{font-size:var(--fs-md);color:var(--ink-2);max-width:62ch}
+p{max-width:72ch}
+.grid{display:grid;gap:clamp(12px,2vw,22px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(16px,3vw,40px);align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:clamp(14px,2vw,22px);box-shadow:var(--shadow)}
+.card h3{font-size:var(--fs-md);margin-bottom:.35em}
+.card p{margin:.3em 0}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:var(--r-pill);background:var(--bg-2);color:var(--ink-2);margin:0 4px 4px 0}
+.callout{border-left:6px solid var(--accent);background:var(--panel-2);padding:12px 16px;border-radius:0 var(--r-s) var(--r-s) 0;margin:14px 0;max-width:80ch}
+.callout.ok{border-color:var(--ok)} .callout.warn{border-color:var(--accent-3)}
+.btn{font:inherit;font-weight:700;border:0;background:var(--accent);color:var(--on-accent);border-radius:var(--r-pill);padding:10px 20px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+table.tbl{border-collapse:collapse;width:100%;background:var(--panel);border-radius:var(--r-m);overflow:hidden;box-shadow:var(--shadow);font-size:var(--fs-sm)}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--bg-2);font-family:var(--font-display)}
+.tbl-wrap{overflow-x:auto}
+ul.clean{list-style:none;padding:0;margin:0} ul.clean li{margin:.35em 0}
+.illus{width:100%;height:auto;display:block}
+.small{font-size:var(--fs-sm);color:var(--muted)}
+
+/* ---------- bottom bar ---------- */
+.botbar{position:fixed;inset:auto 0 0 0;height:var(--bot);display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--panel);border-top:1px solid var(--line);z-index:20}
+.navbtn{font:inherit;font-weight:700;min-width:96px;min-height:44px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.navbtn.next{background:var(--ink);color:#fff}
+.navbtn:disabled{opacity:.35;cursor:default}
+.progress{flex:1;height:8px;background:var(--bg-2);border-radius:var(--r-pill);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--wilmu),var(--accent));transition:width .4s var(--ease)}
+.counter{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink-2);min-width:64px;text-align:center}
+.autostatus{font-size:.85rem;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){.autostatus{display:none}.navbtn{min-width:72px}}
+
+/* ---------- drawers / dialogs ---------- */
+.drawer{position:fixed;top:var(--top);bottom:var(--bot);width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);z-index:30;display:flex;flex-direction:column;transition:transform .35s var(--ease)}
+.drawer.right{right:0;transform:translateX(105%)} .drawer.left{left:0;transform:translateX(-105%)}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:1.15rem;margin:0}
+.drawer .body{overflow-y:auto;padding:12px 16px;flex:1}
+.xbtn{font:inherit;border:0;background:var(--bg-2);border-radius:var(--r-pill);width:38px;height:38px;cursor:pointer;font-size:1.1rem}
+.toc a{display:flex;gap:10px;padding:8px 10px;border-radius:var(--r-s);color:var(--ink);text-decoration:none}
+.toc a:hover,.toc a[aria-current="true"]{background:var(--bg-2)}
+.toc a b{min-width:2ch;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc .sec{font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.08em;color:var(--accent);margin:12px 10px 4px}
+.gl-search{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);margin-bottom:10px}
+.gl dt{font-weight:700;margin-top:10px} .gl dd{margin:2px 0 0;color:var(--ink-2)}
+.notes-body{font-size:1rem}
+.notes-body .nt{white-space:pre-line}
+.notes-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.notes-next{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:.9rem}
+
+/* ---------- activities ---------- */
+.activity{margin-top:12px}
+.mcq{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:16px;box-shadow:var(--shadow);margin:12px 0}
+.mcq .q{font-weight:700;margin:0 0 10px}
+.mcq .opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;padding:10px 14px;border:2px solid var(--line);background:var(--panel-2);border-radius:var(--r-s);cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--accent-2)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:var(--r-s);display:none}
+.fb.show{display:block} .fb.ok{background:var(--ok-bg)} .fb.no{background:var(--bad-bg)}
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:var(--r-m);min-height:60px;background:var(--panel-2)}
+.chip{font:inherit;font-size:.95rem;padding:8px 12px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:grab;user-select:none}
+.chip[aria-pressed="true"]{background:var(--accent-2);color:#fff;border-color:var(--accent-2)}
+.chip.right{border-color:var(--ok);background:var(--ok-bg)} .chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.bins{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.bin{border:2px solid var(--line);border-radius:var(--r-m);padding:10px;min-height:120px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.bin h4{margin:0 0 6px;font-family:var(--font-display);font-size:1.02rem;display:flex;justify-content:space-between;gap:6px}
+.bin.over{border-color:var(--accent-2);background:var(--panel-2)}
+.bin .binbtn{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-pill);padding:2px 10px;cursor:pointer}
+.bin .chips{display:flex;flex-wrap:wrap;gap:6px}
+.orderer ol{padding:0;margin:0;list-style:none;display:grid;gap:8px;counter-reset:o}
+.orderer li{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r-s);padding:8px 10px;counter-increment:o}
+.orderer li::before{content:counter(o);font-weight:700;width:1.8em;height:1.8em;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;flex:none}
+.orderer li span{flex:1}
+.orderer li.right{border-color:var(--ok);background:var(--ok-bg)} .orderer li.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.mv{font:inherit;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-s);width:36px;height:36px;cursor:pointer}
+.flip{perspective:900px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;min-height:170px;display:block;width:100%}
+.flip .fi{position:relative;display:block;width:100%;height:100%;min-height:170px;transition:transform .6s var(--ease);transform-style:preserve-3d}
+.flip[aria-pressed="true"] .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r-m);padding:16px;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
+.flip .ff{background:var(--panel)} .flip .fbk{background:var(--ink);color:#fff;transform:rotateY(180deg)}
+.flip .ff b{font-family:var(--font-display);font-size:var(--fs-md)}
+.flip .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+.field{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.field label{font-weight:700}
+.field input,.field textarea,.field select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink)}
+.field textarea{min-height:84px;resize:vertical}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:3px;flex:none}
+.out{background:var(--panel);border:2px solid var(--wilmu);border-radius:var(--r-m);padding:16px;white-space:pre-wrap;font-size:.98rem}
+.score{font-weight:700;margin-top:8px}
+
+/* ---------- full screen / calm / print ---------- */
+body.fs{--top:0px}
+body.fs .topbar{transform:translateY(-100%);transition:transform .25s}
+body.fs.peek .topbar{transform:none}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  body{overflow:visible} .topbar,.botbar,.drawer{display:none}
+  .stage{position:static} .slide{position:static;opacity:1;visibility:visible;transform:none;page-break-after:always;overflow:visible}
+}
+</style>
+<style>
+/* =========================================================
+   THEME: "The Night Train" — a journey through the eras of AI
+   ========================================================= */
+:root{
+  --bg:#f7f1e3; --bg-2:#ece2cb; --ink:#1d2350; --ink-2:#363d6b; --muted:#5b6080;
+  --panel:#fffdf7; --panel-2:#fbf5e6; --line:rgba(29,35,80,.18);
+  --accent:#d94f3d; --accent-2:#2c6bd6; --accent-3:#e9b23a; --teal:#1f8a83; --plum:#7b4bb8;
+  --night:#141a3f; --night-2:#232b63;
+}
+body{background:var(--bg) radial-gradient(circle at 12% 8%,rgba(233,178,58,.10),transparent 40%) fixed}
+.slide.dark{background:linear-gradient(180deg,var(--night),var(--night-2));color:#f3f0ff}
+.slide.dark h1,.slide.dark h2,.slide.dark h3{color:#fff}
+.slide.dark .lede,.slide.dark p{color:#dcdaf5}
+.slide.dark .kicker{color:var(--accent-3)}
+.slide.dark .card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#f3f0ff;box-shadow:none}
+.slide.dark .card h3{color:#fff}
+.slide.dark .field input{background:#fff;color:var(--ink)}
+.slide.dark .small{color:#bdbbe0}
+
+/* stars + train (title) */
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.hero{position:relative;z-index:1}
+.hero h1{max-width:16ch;font-size:clamp(2.2rem,1rem + 4.6vw,4.4rem)}
+.track-wrap{position:relative;margin:10px 0 4px;height:90px}
+.track-wrap svg{width:100%;height:100%;overflow:visible}
+.train{animation:ride 14s linear infinite}
+@keyframes ride{from{transform:translateX(-160px)}to{transform:translateX(1200px)}}
+.smoke circle{animation:puff 2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+.smoke circle:nth-child(2){animation-delay:.6s}.smoke circle:nth-child(3){animation-delay:1.2s}
+@keyframes puff{from{opacity:.8;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(-40px,-30px) scale(1.8)}}
+
+/* passport of stamps */
+.passport{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stamp{border:2px dashed var(--line);border-radius:var(--r-m);padding:10px;display:flex;gap:8px;align-items:center;background:var(--panel);font-size:.9rem;text-align:left;font:inherit;font-size:.9rem;color:var(--ink);cursor:pointer}
+.stamp .dot{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.stamp.done{border-style:solid;border-color:var(--teal);background:#e4f4f1}
+.stamp.done .dot{background:var(--teal);border-color:var(--teal);color:#fff;animation:stampin .5s var(--ease)}
+@keyframes stampin{0%{transform:scale(2.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+.slide.dark .stamp{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.3)}
+.slide.dark .stamp.done{background:rgba(31,138,131,.35);border-color:#7fe0d6}
+.pill-progress{display:inline-flex;align-items:center;gap:8px;font-weight:700;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 12px;font-size:.85rem;color:var(--ink)}
+.done-badge{display:none;margin:10px 0 0;padding:8px 14px;border-radius:var(--r-pill);background:#e4f4f1;color:#0f5c56;font-weight:700;width:max-content;max-width:100%;animation:stampin .5s var(--ease)}
+.done-badge.show{display:inline-block}
+.slide.dark .done-badge{background:rgba(127,224,214,.18);color:#bff3ec}
+
+/* timeline */
+.tl{position:relative;margin:18px 0 8px;padding:40px 0 10px}
+.tl-line{position:absolute;left:0;right:0;top:58px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 18px,transparent 18px 26px);opacity:.5}
+.tl-stops{position:relative;display:flex;justify-content:space-between;gap:4px}
+.tl-stop{font:inherit;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);padding:0;flex:1;min-width:0}
+.tl-stop .yr{font-weight:700;font-size:.8rem}
+.tl-stop .pin{width:26px;height:26px;border-radius:50%;border:3px solid var(--ink);background:var(--panel);transition:transform .2s}
+.tl-stop.seen .pin{background:var(--accent-3)}
+.tl-stop[aria-pressed="true"] .pin{background:var(--accent);transform:scale(1.35)}
+.tl-stop .era{width:10px;height:10px;border-radius:50%}
+.tl-loco{position:absolute;top:8px;left:0;width:56px;height:34px;transition:left .8s var(--ease)}
+.tl-card{min-height:190px}
+.tl-card .era-tag{display:inline-block;font-size:.78rem;font-weight:700;color:#fff;border-radius:var(--r-pill);padding:2px 10px;margin-bottom:6px}
+@media (max-width:700px){.tl-stop .yr{font-size:.68rem}.tl-stop .pin{width:20px;height:20px}}
+
+/* chart */
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:16px;box-shadow:var(--shadow)}
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{transition:height .7s var(--ease),y .7s var(--ease);cursor:pointer}
+.chart .bar:hover,.chart .bar.sel{filter:brightness(1.15)}
+.chart text{font-family:var(--font-body);fill:var(--ink)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:var(--r-pill);overflow:hidden}
+.seg button{font:inherit;font-weight:700;border:0;background:var(--panel);color:var(--ink);padding:8px 14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* paper */
+.paper{background:#fff;border:1px solid var(--line);border-radius:4px;padding:clamp(16px,3vw,32px);box-shadow:var(--shadow);font-family:"Times New Roman",Georgia,serif;font-size:clamp(1.05rem,1rem + .3vw,1.25rem);position:relative}
+.paper::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 96%,rgba(29,35,80,.04) 96%) 0 0/100% 1.6em;pointer-events:none}
+.paper h3{font-family:"Times New Roman",Georgia,serif;text-align:center;font-size:1.4rem}
+.paper .auth{text-align:center;font-size:.9rem;color:#555;margin-bottom:12px}
+.hl{font:inherit;background:linear-gradient(transparent 55%,rgba(233,178,58,.55) 55%);border:0;padding:0 2px;cursor:pointer;color:inherit;border-bottom:2px dotted var(--accent)}
+.hl.seen{background:linear-gradient(transparent 55%,rgba(31,138,131,.35) 55%)}
+.hl[aria-pressed="true"]{background:rgba(233,178,58,.6)}
+
+/* tokens */
+.tok-row{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;min-height:48px}
+.tok{display:inline-flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem;animation:pop .35s var(--ease) both;white-space:pre}
+.tok small{font-size:.68rem;opacity:.75}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.8)}to{opacity:1;transform:none}}
+.statrow{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:10px 16px;min-width:120px}
+.stat b{display:block;font-family:var(--font-display);font-size:1.8rem;color:var(--accent)}
+
+/* vectors */
+.vec svg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--shadow);touch-action:manipulation}
+.vec .w{cursor:pointer}
+.vec .w circle{transition:r .2s}
+.vec .w:hover circle,.vec .w.sel circle{r:11}
+.vec .w text{font-size:15px;font-weight:700;fill:var(--ink);font-family:var(--font-body)}
+.vec .link{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 5;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.numlist{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--ink);color:#fff;padding:10px 14px;border-radius:var(--r-s);display:inline-block;margin:6px 0}
+
+/* attention */
+.att svg{width:100%;height:auto;overflow:visible}
+.att .tk{cursor:pointer}
+.att .tk rect{fill:var(--panel);stroke:var(--ink);stroke-width:2;rx:8}
+.att .tk.q rect{fill:var(--accent);stroke:var(--accent)}
+.att .tk.q text{fill:#fff}
+.att .tk text{font-family:var(--font-body);font-size:16px;font-weight:700;fill:var(--ink)}
+.att path.arc{fill:none;stroke:var(--accent-2);stroke-linecap:round;transition:stroke-width .6s var(--ease),opacity .6s}
+.wbars{display:grid;gap:6px;margin-top:10px}
+.wbar{display:grid;grid-template-columns:90px 1fr 48px;gap:8px;align-items:center;font-size:.92rem}
+.wbar .tr{height:14px;background:var(--bg-2);border-radius:7px;overflow:hidden}
+.wbar .tr i{display:block;height:100%;background:var(--accent-2);border-radius:7px;transition:width .7s var(--ease)}
+
+/* next token */
+.nt-prompt{font-size:var(--fs-md);font-family:var(--font-display);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:12px 16px}
+.nt-prompt .gen{color:var(--accent);border-bottom:3px solid var(--accent);animation:pop .35s var(--ease)}
+.range{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.range input{flex:1;min-width:180px;accent-color:var(--accent)}
+
+/* training vs inference */
+.ti{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.ti{grid-template-columns:1fr}}
+.ti .card svg{width:100%;height:auto}
+.gear{transform-origin:center;transform-box:fill-box;animation:spin 6s linear infinite}
+.gear.r{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flow{stroke-dasharray:8 6;animation:dash 1.2s linear infinite}
+
+/* journey */
+.jr svg{width:100%;height:auto;display:block}
+.jr .node rect.box{fill:var(--panel);stroke:var(--ink);stroke-width:2.5}
+.jr .node.on rect.box{fill:#fff3d0;stroke:var(--accent)}
+.jr .node text{font-family:var(--font-body);font-weight:700;font-size:15px;fill:var(--ink)}
+.jr .wire{stroke:var(--ink);stroke-width:3;fill:none;opacity:.35}
+.jr .wire.on{stroke:var(--accent);opacity:1;stroke-dasharray:10 8;animation:dash .8s linear infinite}
+.packet{transition:transform 1s var(--ease)}
+.jr-step{min-height:120px}
+
+/* data center */
+.dc svg{width:100%;height:auto;display:block;border-radius:var(--r-m);background:linear-gradient(#1a2150,#2a3270);box-shadow:var(--shadow)}
+.hot{cursor:pointer}
+.hot circle.ring{fill:var(--accent-3);stroke:#fff;stroke-width:3}
+.hot circle.halo{fill:none;stroke:var(--accent-3);stroke-width:4;pointer-events:none;animation:ping 1.8s ease-out infinite;transform-origin:center;transform-box:fill-box}
+.hot.seen circle.ring{fill:#7fe0d6} .hot.seen circle.halo{display:none}
+.hot:focus-visible circle.ring{stroke:#fff;stroke-width:6}
+.hot text{font-family:var(--font-body);font-weight:700;font-size:15px;fill:var(--night)}
+@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(2);opacity:0}}
+.led{animation:blink 1.2s steps(2) infinite}
+.led:nth-child(3n){animation-delay:.4s}.led:nth-child(4n){animation-delay:.8s}
+@keyframes blink{50%{opacity:.2}}
+.fan{transform-origin:center;transform-box:fill-box;animation:spin 1s linear infinite}
+.meter{display:grid;grid-template-columns:140px 1fr 44px;gap:10px;align-items:center;margin:6px 0}
+.meter .tr{height:18px;background:var(--bg-2);border-radius:9px;overflow:hidden}
+.meter .tr i{display:block;height:100%;border-radius:9px;transition:width .4s var(--ease)}
+
+/* landscape */
+.layer{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.layer{grid-template-columns:1fr}}
+.stack{display:flex;flex-direction:column;gap:8px}
+.stack div{border-radius:var(--r-s);padding:10px 12px;font-weight:700;text-align:center;animation:pop .5s var(--ease) both}
+.stack .co{background:var(--ink);color:#fff}
+.stack .mo{background:var(--plum);color:#fff;animation-delay:.15s}
+.stack .ap{background:var(--accent-3);color:var(--ink);animation-delay:.3s}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{font:inherit;font-weight:700;padding:8px 16px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;min-height:42px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.capbtn{font:inherit;font-weight:700;text-align:left;width:100%;background:none;border:0;padding:0;color:var(--accent-2);cursor:pointer;text-decoration:underline dotted}
+.capbtn.seen::after{content:" \2713";color:var(--teal)}
+.yes{color:var(--ok);font-weight:700}
+
+/* certificate */
+.cert{position:relative;background:#fffdf3;border:6px double var(--wilmu);border-radius:var(--r-m);padding:clamp(18px,3vw,36px);box-shadow:var(--shadow);text-align:center;overflow:hidden}
+.cert h2{color:var(--wilmu)}
+.cert .nm{font-family:var(--font-display);font-size:var(--fs-xl);color:var(--ink);border-bottom:2px solid var(--line);display:inline-block;padding:0 20px 4px;margin:6px 0 10px}
+.cert .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.3rem;font-weight:700;letter-spacing:.08em;background:var(--ink);color:#fff;border-radius:var(--r-s);padding:6px 14px;display:inline-block}
+.cert .seal{position:absolute;right:18px;top:18px;width:90px;height:90px;animation:spin 18s linear infinite}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.missing li{margin:6px 0}
+kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-size:.9em}
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the slide</a>
+<header class="topbar">
+  <span class="wordmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5Zm-6 8.2V15c0 1.9 2.7 3.5 6 3.5s6-1.6 6-3.5v-4.8l-6 3-6-3Z"/></svg><span>Wilmington University</span></span>
+  <div class="deck-title">From Rules to Language<small>Week 1 walkthrough</small></div>
+  <div class="tools">
+    <button class="tbtn" id="b-toc" aria-expanded="false" aria-controls="d-toc" title="Sections (M)">&#9776; <span class="lbl">Sections</span></button>
+    <button class="tbtn" id="b-gloss" aria-expanded="false" aria-controls="d-gloss" title="Key terms (G)">Aa <span class="lbl">Key terms</span></button>
+    <button class="tbtn" id="b-notes" aria-pressed="false" aria-expanded="false" aria-controls="d-notes" title="Presenter notes (P)">&#9998; <span class="lbl">Notes</span></button>
+    <button class="tbtn" id="b-auto" aria-pressed="false" title="Autoplay (A)">&#9654; <span class="lbl">Autoplay</span></button>
+    <button class="tbtn" id="b-calm" aria-pressed="false" title="Calm mode: less motion"><span class="lbl">Calm</span><span aria-hidden="true" class="ico-calm">~</span></button>
+    <button class="tbtn" id="b-fs" aria-pressed="false" title="Full screen (F)">&#x26F6; <span class="lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="stage" id="stage">
+<!-- ================= 1. TITLE ================= -->
+<section class="slide dark" data-title="Welcome aboard" data-section="Start" data-activity>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="slide-inner hero">
+    <p class="kicker">Wilmington University · AI Literacy for Educators · Week 1</p>
+    <h1>From Rules to Language</h1>
+    <p class="lede">An interactive walkthrough of where today's AI came from, what happens inside a large language model, where your prompt actually goes, and how ChatGPT, Claude, and Gemini compare.</p>
+    <div class="track-wrap" aria-hidden="true">
+      <svg viewBox="0 0 1000 120" preserveAspectRatio="xMidYMid meet">
+        <line x1="0" y1="100" x2="1000" y2="100" stroke="#8d8fc9" stroke-width="4"/>
+        <g stroke="#8d8fc9" stroke-width="3"><line x1="20" y1="94" x2="20" y2="106"/><line x1="120" y1="94" x2="120" y2="106"/><line x1="220" y1="94" x2="220" y2="106"/><line x1="320" y1="94" x2="320" y2="106"/><line x1="420" y1="94" x2="420" y2="106"/><line x1="520" y1="94" x2="520" y2="106"/><line x1="620" y1="94" x2="620" y2="106"/><line x1="720" y1="94" x2="720" y2="106"/><line x1="820" y1="94" x2="820" y2="106"/><line x1="920" y1="94" x2="920" y2="106"/></g>
+        <g class="train">
+          <g class="smoke" fill="#cfd0f2"><circle cx="118" cy="30" r="8"/><circle cx="118" cy="30" r="8"/><circle cx="118" cy="30" r="8"/></g>
+          <rect x="0" y="58" width="70" height="30" rx="6" fill="#e9b23a"/><rect x="8" y="64" width="14" height="12" rx="2" fill="#141a3f"/><rect x="30" y="64" width="14" height="12" rx="2" fill="#141a3f"/><rect x="52" y="64" width="12" height="12" rx="2" fill="#141a3f"/>
+          <rect x="78" y="50" width="62" height="38" rx="6" fill="#d94f3d"/><rect x="110" y="36" width="12" height="16" fill="#d94f3d"/><rect x="86" y="56" width="16" height="14" rx="2" fill="#fff6d8"/>
+          <circle cx="16" cy="92" r="7" fill="#fff"/><circle cx="54" cy="92" r="7" fill="#fff"/><circle cx="94" cy="92" r="8" fill="#fff"/><circle cx="126" cy="92" r="8" fill="#fff"/>
+        </g>
+      </svg>
+    </div>
+    <div class="card" style="max-width:640px">
+      <div class="field" style="margin-top:0">
+        <label for="stu-name">Your name (it goes on your completion screen)</label>
+        <input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60">
+      </div>
+      <div class="btnrow">
+        <button class="btn" id="start-btn">Start the walkthrough &rarr;</button>
+        <button class="btn ghost" data-fs style="color:#fff;border-color:#fff">Full screen</button>
+      </div>
+      <p class="small" style="margin-top:10px">About 45 minutes. Your name and progress are saved only in this browser, so you can stop and come back on the same device.</p>
+    </div>
+  </div>
+  <aside class="notes">Students enter their name first; it only lives in their browser. Encourage full screen. The walkthrough has 16 stamps; the completion screen unlocks once all are earned.</aside>
+</section>
+
+<!-- ================= 2. HOW IT WORKS ================= -->
+<section class="slide" data-title="How this walkthrough works" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Your ticket</p>
+    <h2>Earn 16 stamps, then screenshot your completion</h2>
+    <p class="lede">Every stop on this trip has something to click, drag, type, or test. Each finished activity stamps your ticket. When all 16 are stamped, the last slide shows your completion certificate. Take a screenshot of it and submit it in Canvas.</p>
+    <div class="passport" id="passport"></div>
+    <div class="callout warn"><b>Stuck?</b> Use <b>Sections</b> (top left) to jump around, <b>Key terms</b> for plain-language definitions, and the stamps above to jump straight to any activity.</div>
+  </div>
+  <aside class="notes">The stamps double as a menu. Clicking a stamp jumps to its activity.</aside>
+</section>
+
+<!-- ================= 3. TIMELINE ================= -->
+<section class="slide" data-title="The road to LLMs: a timeline" data-section="1 · The road to LLMs" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 1 · 1950 to today</p>
+    <h2>Seventy years of teaching machines to "think"</h2>
+    <p class="lede">Click every stop on the line. Watch how the approach changes: first people wrote the rules, then machines learned patterns from data, then very large neural networks learned language itself.</p>
+    <div class="tl" id="tl">
+      <svg class="tl-loco" id="tl-loco" viewBox="0 0 56 34" aria-hidden="true"><rect x="0" y="10" width="30" height="16" rx="3" fill="#e9b23a"/><rect x="30" y="4" width="24" height="22" rx="3" fill="#d94f3d"/><rect x="42" y="0" width="6" height="8" fill="#d94f3d"/><circle cx="9" cy="28" r="5" fill="#1d2350"/><circle cx="24" cy="28" r="5" fill="#1d2350"/><circle cx="42" cy="28" r="5" fill="#1d2350"/></svg>
+      <div class="tl-line"></div>
+      <div class="tl-stops" id="tl-stops" role="group" aria-label="Timeline milestones"></div>
+    </div>
+    <div class="card tl-card" id="tl-card" aria-live="polite"><p class="small">Click the first stop, 1950, to begin.</p></div>
+    <p class="score" id="tl-score"></p>
+    <p class="done-badge" data-badge="timeline">Stamp earned: Timeline</p>
+  </div>
+  <aside class="notes">Four eras are colour-coded: rule-based (amber), machine learning (teal), deep neural networks (purple), large language models (red). Students must open all 11 stops.</aside>
+</section>
+
+<!-- ================= 4. ERAS SORTER ================= -->
+<section class="slide" data-title="Sort the eras" data-section="1 · The road to LLMs" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 2 · Rules, learning, networks, language</p>
+    <h2>Which approach is it?</h2>
+    <p class="lede">Select a card, then select the box it belongs in. You can also drag. Press <b>Check</b> when every card is placed.</p>
+    <div class="sorter" id="sort-eras" data-explain="Notice the shift: from people writing rules, to machines learning patterns from examples, to huge networks trained on text.">
+      <div class="pool">
+        <button class="chip" data-bin="rule">ELIZA answers by matching keywords to scripted replies</button>
+        <button class="chip" data-bin="ml">A spam filter learns which words predict junk mail from labeled examples</button>
+        <button class="chip" data-bin="nn">A deep network learns to recognize cats in photos, layer by layer</button>
+        <button class="chip" data-bin="llm">A chatbot writes a lesson plan by predicting one token at a time</button>
+        <button class="chip" data-bin="rule">An expert system follows 2,000 IF-THEN rules written by specialists</button>
+        <button class="chip" data-bin="ml">A model predicts house prices from size and location data</button>
+        <button class="chip" data-bin="nn">AlexNet wins an image contest using GPUs</button>
+        <button class="chip" data-bin="llm">A model trained on huge amounts of text summarizes an article it has never seen</button>
+      </div>
+      <div class="bins">
+        <div class="bin" data-bin="rule"><h4><span>Rule-based</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="ml"><h4><span>Machine learning</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="nn"><h4><span>Deep neural networks</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="llm"><h4><span>Large language models</span></h4><div class="chips"></div></div>
+      </div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show answers</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="eras">Stamp earned: Sort the eras</p>
+  </div>
+  <aside class="notes">Stamp is awarded when all eight cards are in the right boxes after Check. Show answers is allowed; students then press Check to earn the stamp.</aside>
+</section>
+
+<!-- ================= 5. CHART ================= -->
+<section class="slide" data-title="How big did models get?" data-section="1 · The road to LLMs" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 3 · Data you can play with</p>
+    <h2>How big did the models get?</h2>
+    <p class="lede">A model's <b>parameters</b> are the adjustable numbers it tunes during training. Switch between the two scales, then click any bar to learn about that model.</p>
+    <div class="btnrow" style="margin:0 0 10px"><div class="seg" role="group" aria-label="Chart scale"><button id="sc-lin" aria-pressed="true">Ordinary scale</button><button id="sc-log" aria-pressed="false">Log scale (×10 steps)</button></div></div>
+    <div class="split" style="align-items:start">
+      <div class="chart"><svg id="chart" viewBox="0 0 640 360" role="img" aria-labelledby="chart-t"><title id="chart-t">Bar chart of published parameter counts, 2012 to 2022</title></svg></div>
+      <div class="card" id="chart-info" aria-live="polite"><p><b>On the ordinary scale</b>, the early models are so small next to GPT-3 and PaLM that their bars almost vanish. That's the point: in eight years, published model sizes grew by roughly ten thousand times.</p><p class="small">Try the log scale, where each grid line is ten times the one below.</p></div>
+    </div>
+    <p class="small">Published figures from each model's paper. Many newer commercial models don't disclose their size, so the chart stops at 2022.</p>
+    <p class="done-badge" data-badge="chart">Stamp earned: Model size chart</p>
+  </div>
+  <aside class="notes">Stamp: switch to log scale at least once and click at least one bar. Teaching point: bigger is not automatically better, and companies no longer publish sizes for most frontier models.</aside>
+</section>
+
+<!-- ================= 6. PAPER ================= -->
+<section class="slide" data-title="Read: Attention Is All You Need" data-section="2 · The 2017 paper" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 4 · Primary source</p>
+    <h2>Read the paper that introduced the Transformer</h2>
+    <div class="split" style="align-items:start">
+      <div>
+        <div class="paper">
+          <h3>Attention Is All You Need</h3>
+          <p class="auth">Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser &amp; Polosukhin · Google researchers · 2017</p>
+          <p><b>Abstract (excerpt).</b> The dominant <button class="hl" data-hl="0">sequence transduction models</button> are based on complex <button class="hl" data-hl="1">recurrent or convolutional neural networks</button> that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an <button class="hl" data-hl="2">attention mechanism</button>. We propose a new simple network architecture, <button class="hl" data-hl="3">the Transformer</button>, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.</p>
+        </div>
+        <p class="small">Click each highlighted phrase for a plain-language translation.</p>
+      </div>
+      <div>
+        <div class="card" id="hl-card" aria-live="polite"><p>Highlighted phrases unlock the question below. Open all four.</p></div>
+        <div class="mcq" id="mcq-paper" data-answer="c" hidden>
+          <p class="q">So what did this paper actually introduce?</p>
+          <div class="opts">
+            <button class="opt" data-k="a" data-fb="AI research goes back to the 1950s, decades before this paper.">Artificial intelligence</button>
+            <button class="opt" data-k="b" data-fb="Language models existed long before 2017. The paper made a new design for them.">Language modeling</button>
+            <button class="opt" data-k="c" data-fb="The Transformer is the architecture, or design, behind many of today's LLMs. The T in GPT stands for Transformer.">The Transformer architecture</button>
+            <button class="opt" data-k="d" data-fb="ChatGPT came out in November 2022, from a different company, OpenAI.">ChatGPT</button>
+          </div>
+          <div class="fb"></div>
+        </div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="paper">Stamp earned: The 2017 paper</p>
+  </div>
+  <aside class="notes">The paper was written for machine translation (English to German and French). Its key move was dropping recurrence and relying on attention, which runs well in parallel on GPUs. Stamp: answer the question correctly.</aside>
+</section>
+
+<!-- ================= 7. TOKENS ================= -->
+<section class="slide" data-title="Inside the model: tokens" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 5 · Inside the model</p>
+    <h2>Tokens: the pieces a model reads</h2>
+    <p class="lede">A model doesn't see words or letters. It sees <b>tokens</b>, which are pieces of text. Common words are often one token; longer or rarer words get split into parts. Each token gets an ID number.</p>
+    <div class="field"><label for="tok-in">Type a sentence from your own teaching, then press Tokenize</label><textarea id="tok-in" rows="2">Students annotated the photosynthesis reading independently.</textarea></div>
+    <div class="btnrow" style="margin-top:0"><button class="btn" id="tok-go">Tokenize</button></div>
+    <div class="tok-row" id="tok-out" aria-live="polite"></div>
+    <div class="statrow"><div class="stat"><b id="tok-w">0</b>words</div><div class="stat"><b id="tok-t">0</b>tokens</div><div class="stat"><b id="tok-r">0</b>tokens per word</div></div>
+    <p class="small">This is a teaching toy that mimics how real tokenizers behave. Real ones, like those used by ChatGPT, Claude, and Gemini, each split text a little differently. A common rule of thumb for English is about 3 tokens for every 4 words.</p>
+    <p class="done-badge" data-badge="tokens">Stamp earned: Tokens</p>
+  </div>
+  <aside class="notes">Stamp: tokenize a sentence that's different from the sample. Why it matters for teachers: usage limits and context windows are counted in tokens, not words or pages.</aside>
+</section>
+
+<!-- ================= 8. VECTORS ================= -->
+<section class="slide" data-title="Inside the model: vectors" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 6 · Inside the model</p>
+    <h2>Vectors: meaning as lists of numbers</h2>
+    <div class="split" style="align-items:start">
+      <div class="vec"><svg id="vec" viewBox="0 0 520 420" role="group" aria-label="Map of words placed by meaning"></svg></div>
+      <div>
+        <p>Each token becomes a <b>vector</b>, a list of numbers. Words used in similar ways end up with similar numbers, so they sit near each other. Real models use hundreds or thousands of numbers per token; this map shows just two so you can see it.</p>
+        <div class="card" id="vec-card" aria-live="polite"><p>Click at least three words. Notice which words are nearest.</p></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="vectors">Stamp earned: Vectors</p>
+  </div>
+  <aside class="notes">Positions are illustrative, not from a real model. Stamp: click three different words.</aside>
+</section>
+
+<!-- ================= 9. ATTENTION ================= -->
+<section class="slide" data-title="Inside the model: attention" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 7 · Inside the model</p>
+    <h2>Attention: which words matter to which?</h2>
+    <p class="lede">What does "it" mean in this sentence? You can tell from one word at the end. <b>Attention</b> lets the model weigh how much every other token matters when it works out each token. Switch the last word and watch the weights move.</p>
+    <div class="btnrow" style="margin:0 0 6px"><div class="seg" role="group" aria-label="Last word"><button id="att-a" aria-pressed="true">…it was heavy.</button><button id="att-b" aria-pressed="false">…it was wobbly.</button></div></div>
+    <div class="att card"><svg id="att" viewBox="0 0 1000 200" role="img" aria-labelledby="att-t"><title id="att-t">Attention arcs from the word it to the other words</title></svg>
+      <div class="wbars" id="att-bars" aria-live="polite"></div>
+    </div>
+    <p class="small">Illustrative weights. Real models run many attention "heads" at once across dozens of layers, each tracking different relationships.</p>
+    <p class="done-badge" data-badge="attention">Stamp earned: Attention</p>
+  </div>
+  <aside class="notes">Heavy points to book; wobbly points to desk. Stamp: try both endings.</aside>
+</section>
+
+<!-- ================= 10. NEXT TOKEN ================= -->
+<section class="slide" data-title="Inside the model: predicting the next token" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 8 · Inside the model</p>
+    <h2>One token at a time</h2>
+    <p class="lede">An LLM writes by predicting a probability for every possible next token, picking one, adding it, and repeating. The <b>temperature</b> setting changes how adventurous the pick is.</p>
+    <div class="nt-prompt" id="nt-prompt" aria-live="polite">After lunch, the students opened their</div>
+    <div class="split" style="align-items:start;margin-top:12px">
+      <div class="chart"><svg id="nt-chart" viewBox="0 0 520 280" role="img" aria-labelledby="nt-t"><title id="nt-t">Probability of each candidate next word</title></svg></div>
+      <div>
+        <div class="range"><label for="temp"><b>Temperature</b></label><input type="range" id="temp" min="0.2" max="2" step="0.1" value="1"><output id="temp-v" for="temp">1.0</output></div>
+        <p class="small">Low: almost always the top choice, so answers are predictable. High: less likely words get picked more often, so answers vary more.</p>
+        <div class="btnrow"><button class="btn" id="nt-gen">Pick the next word</button><button class="btn ghost" id="nt-reset">Reset</button></div>
+        <p class="score" id="nt-score" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="nexttoken">Stamp earned: Next token</p>
+  </div>
+  <aside class="notes">This is why the same prompt can give different answers each time. Stamp: change the temperature and pick a word three times.</aside>
+</section>
+
+<!-- ================= 11. TRAINING VS INFERENCE ================= -->
+<section class="slide" data-title="Training vs. inference" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 9 · Two different moments</p>
+    <h2>Training vs. inference</h2>
+    <div class="ti">
+      <div class="card">
+        <h3>Training: the model learns</h3>
+        <svg viewBox="0 0 300 120" aria-hidden="true"><g fill="#2c6bd6"><rect x="6" y="20" width="40" height="52" rx="4"/><rect x="14" y="28" width="40" height="52" rx="4" opacity=".7"/><rect x="22" y="36" width="40" height="52" rx="4" opacity=".5"/></g><path class="flow" d="M70 62 H130" stroke="#1d2350" stroke-width="4" fill="none"/><g transform="translate(150 30)"><circle class="gear" cx="30" cy="30" r="24" fill="none" stroke="#7b4bb8" stroke-width="10" stroke-dasharray="9 6"/><circle class="gear r" cx="74" cy="52" r="16" fill="none" stroke="#d94f3d" stroke-width="8" stroke-dasharray="7 5"/></g><text x="10" y="112" font-size="13" fill="#1d2350">huge datasets → months of computing</text></svg>
+        <p>Done <b>once, ahead of time</b>, by the company. The model reads enormous amounts of text and adjusts billions of parameters to get better at predicting the next token. It's slow and very expensive.</p>
+      </div>
+      <div class="card">
+        <h3>Inference: the model answers</h3>
+        <svg viewBox="0 0 300 120" aria-hidden="true"><rect x="6" y="38" width="70" height="40" rx="8" fill="#e9b23a"/><text x="16" y="63" font-size="14" fill="#1d2350">prompt</text><path class="flow" d="M80 58 H140" stroke="#1d2350" stroke-width="4" fill="none"/><rect x="146" y="30" width="56" height="56" rx="10" fill="#7b4bb8"/><path class="flow" d="M206 58 H240" stroke="#1d2350" stroke-width="4" fill="none"/><rect x="244" y="38" width="50" height="40" rx="8" fill="#1f8a83"/><text x="10" y="112" font-size="13" fill="#1d2350">your prompt → seconds → a response</text></svg>
+        <p>Happens <b>every time you send a prompt</b>. The finished model's parameters stay fixed while it generates a response, token by token. Your chat doesn't retrain the model on the spot.</p>
+      </div>
+    </div>
+    <div class="sorter" id="sort-ti" style="margin-top:14px">
+      <div class="pool">
+        <button class="chip" data-bin="train">Reading billions of pages of text</button>
+        <button class="chip" data-bin="inf">Drafting a quiz from your prompt</button>
+        <button class="chip" data-bin="train">Adjusting parameters to reduce errors</button>
+        <button class="chip" data-bin="inf">Streaming an answer back in seconds</button>
+        <button class="chip" data-bin="train">Weeks or months on thousands of chips</button>
+        <button class="chip" data-bin="inf">Happens each time a teacher presses Send</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="train"><h4><span>Training</span></h4><div class="chips"></div></div><div class="bin" data-bin="inf"><h4><span>Inference</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show answers</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="traininfer">Stamp earned: Training vs. inference</p>
+  </div>
+  <aside class="notes">Common misconception: "it learns from my chats instantly." Some companies may use chats to train future models (that's a data-controls question for Stop 15), but that's a later training run, not live learning.</aside>
+</section>
+
+<!-- ================= 12. JOURNEY ================= -->
+<section class="slide" data-title="Follow your prompt to the data center" data-section="4 · Behind the screen" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 10 · Behind the screen</p>
+    <h2>Where does your prompt actually go?</h2>
+    <p class="lede">Press <b>Next step</b> to send a prompt from a classroom laptop to a data center and back. Watch the packet travel.</p>
+    <div class="jr card">
+      <svg id="jr" viewBox="0 0 1000 230" role="img" aria-labelledby="jr-t"><title id="jr-t">Diagram of a prompt travelling from a laptop to a data center and back</title>
+        <path class="wire" data-w="1" d="M150 115 H300"/><path class="wire" data-w="2" d="M440 115 H560"/><path class="wire" data-w="3" d="M700 115 H780"/>
+        <g class="node" data-n="0"><rect class="box" x="20" y="70" width="130" height="90" rx="12"/><rect x="45" y="84" width="80" height="48" rx="4" fill="#1d2350"/><text x="85" y="152" text-anchor="middle">Your laptop</text></g>
+        <g class="node" data-n="1"><rect class="box" x="300" y="70" width="140" height="90" rx="45"/><text x="370" y="110" text-anchor="middle">The</text><text x="370" y="130" text-anchor="middle">internet</text></g>
+        <g class="node" data-n="2"><rect class="box" x="560" y="60" width="140" height="110" rx="12"/><text x="630" y="98" text-anchor="middle">Data center</text><text x="630" y="118" text-anchor="middle" font-size="13">front door:</text><text x="630" y="136" text-anchor="middle" font-size="13">load balancer</text></g>
+        <g class="node" data-n="3"><rect class="box" x="780" y="40" width="200" height="150" rx="12"/><g fill="#7b4bb8"><rect x="800" y="60" width="50" height="34" rx="4"/><rect x="860" y="60" width="50" height="34" rx="4"/><rect x="920" y="60" width="44" height="34" rx="4"/><rect x="800" y="104" width="50" height="34" rx="4"/><rect x="860" y="104" width="50" height="34" rx="4"/><rect x="920" y="104" width="44" height="34" rx="4"/></g><text x="880" y="172" text-anchor="middle">GPU servers</text></g>
+        <g class="packet" id="packet"><rect x="70" y="20" width="96" height="30" rx="15" fill="#d94f3d"/><text id="packet-t" x="118" y="40" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">prompt</text></g>
+      </svg>
+      <div class="jr-step" id="jr-step" aria-live="polite"></div>
+      <div class="btnrow"><button class="btn" id="jr-next">Next step</button><button class="btn ghost" id="jr-reset">Restart</button></div>
+    </div>
+    <p class="done-badge" data-badge="journey">Stamp earned: The journey</p>
+  </div>
+  <aside class="notes">Six steps. The round trip for the first words usually takes under a few seconds; most of that time is the GPUs generating tokens. Stamp: reach the final step.</aside>
+</section>
+
+<!-- ================= 13. DATA CENTER ================= -->
+<section class="slide" data-title="Inside a data center" data-section="4 · Behind the screen" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 11 · Behind the screen</p>
+    <h2>Tour the data center</h2>
+    <p class="lede">Click all five glowing hotspots. Then use the slider to see why power and cooling go hand in hand.</p>
+    <div class="split" style="align-items:start">
+      <div class="dc"><svg id="dc" viewBox="0 0 600 380" role="group" aria-label="Illustrated data center with five hotspots">
+        <rect x="0" y="300" width="600" height="80" fill="#10153a"/>
+        <g id="racks"></g>
+        <g transform="translate(470 40)"><rect width="110" height="110" rx="10" fill="#3b4590"/><g class="fan"><circle cx="55" cy="55" r="34" fill="none" stroke="#9fd8ff" stroke-width="4"/><path d="M55 55 L55 25 A30 30 0 0 1 80 42Z M55 55 L81 70 A30 30 0 0 1 52 85Z M55 55 L29 70 A30 30 0 0 1 32 36Z" fill="#9fd8ff"/></g></g>
+        <path d="M0 330 H600" stroke="#4fd8eb" stroke-width="5" stroke-dasharray="14 10" class="flow"/>
+        <path d="M0 350 H600" stroke="#e9b23a" stroke-width="5"/>
+        <g class="hot" data-h="servers" transform="translate(70 70)" tabindex="0" role="button" aria-label="Servers"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="28" y="5" fill="#fff" style="fill:#fff">Servers</text></g>
+        <g class="hot" data-h="gpus" transform="translate(250 160)" tabindex="0" role="button" aria-label="GPUs and accelerators"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="28" y="5" style="fill:#fff">GPUs</text></g>
+        <g class="hot" data-h="network" transform="translate(110 330)" tabindex="0" role="button" aria-label="Networking"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="28" y="-12" style="fill:#fff">Networking</text></g>
+        <g class="hot" data-h="power" transform="translate(380 350)" tabindex="0" role="button" aria-label="Power"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="28" y="-12" style="fill:#fff">Power</text></g>
+        <g class="hot" data-h="cooling" transform="translate(525 175)" tabindex="0" role="button" aria-label="Cooling"><circle class="halo" r="20"/><circle class="ring" r="20"/><text x="-40" y="40" style="fill:#fff">Cooling</text></g>
+      </svg></div>
+      <div>
+        <div class="card" id="dc-card" aria-live="polite"><p>Click a hotspot to learn what it does.</p></div>
+        <div class="card" style="margin-top:12px">
+          <div class="range"><label for="load"><b>How busy are the chips?</b></label><input type="range" id="load" min="0" max="100" step="5" value="30"><output id="load-v" for="load">30%</output></div>
+          <div class="meter"><span>Electricity in</span><div class="tr"><i id="m-power" style="background:var(--accent-3)"></i></div><b id="m-power-v"></b></div>
+          <div class="meter"><span>Heat made</span><div class="tr"><i id="m-heat" style="background:var(--accent)"></i></div><b id="m-heat-v"></b></div>
+          <div class="meter"><span>Cooling needed</span><div class="tr"><i id="m-cool" style="background:var(--accent-2)"></i></div><b id="m-cool-v"></b></div>
+          <p class="small" style="margin:4px 0 0">Relative units, not real measurements. Nearly all the electricity a chip uses ends up as heat, so cooling has to grow with the workload.</p>
+        </div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="datacenter">Stamp earned: Data center tour</p>
+  </div>
+  <aside class="notes">Stamp: open all five hotspots. The slider is qualitative on purpose. The IEA estimated data centers used about 1.5% of the world's electricity in 2024.</aside>
+</section>
+
+<!-- ================= 14. ORDER ================= -->
+<section class="slide" data-title="Put the journey in order" data-section="4 · Behind the screen" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 12 · Check yourself</p>
+    <h2>Put the round trip in order</h2>
+    <p class="lede">Use the arrow buttons to move each step, then press <b>Check</b>.</p>
+    <div class="orderer" id="ord-journey" data-explain="That's the whole round trip, and it's the diagram you'll draw for this week's lab.">
+      <ol>
+        <li data-pos="1">A teacher types a prompt and presses Send.</li>
+        <li data-pos="2">The prompt is encrypted and travels across the internet.</li>
+        <li data-pos="3">A load balancer at the data center routes it to an available server.</li>
+        <li data-pos="4">The text is split into tokens.</li>
+        <li data-pos="5">GPUs run the trained model to predict tokens one at a time (inference).</li>
+        <li data-pos="6">Tokens stream back across the network as they're made.</li>
+        <li data-pos="7">The app shows the response word by word.</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button><button class="btn ghost" data-order-show>Show answer</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="order">Stamp earned: Round-trip order</p>
+  </div>
+  <aside class="notes">Stamp: all seven in the right order after Check.</aside>
+</section>
+
+<!-- ================= 15. COMPANY MODEL APP ================= -->
+<section class="slide" data-title="Company, model, app" data-section="5 · Today's landscape" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 13 · Today's landscape</p>
+    <h2>Company, model, app: three different things</h2>
+    <p class="lede">People say "I used AI" for all three. Think of a restaurant: the <b>company</b> owns it, the <b>model</b> is the chef doing the cooking, and the <b>app</b> is the dining room where you order.</p>
+    <div class="layer">
+      <div class="stack"><div class="co">OpenAI</div><div class="mo">GPT models</div><div class="ap">ChatGPT app</div></div>
+      <div class="stack"><div class="co">Anthropic</div><div class="mo">Claude models</div><div class="ap">Claude app</div></div>
+      <div class="stack"><div class="co">Google</div><div class="mo">Gemini models</div><div class="ap">Gemini app</div></div>
+    </div>
+    <p class="small">Watch out: "Claude" and "Gemini" each name both a model family and an app. Model versions change every few months, while the company and app names stay the same.</p>
+    <div class="sorter" id="sort-cma">
+      <div class="pool">
+        <button class="chip" data-bin="co">Anthropic</button>
+        <button class="chip" data-bin="mo">GPT-5</button>
+        <button class="chip" data-bin="ap">The ChatGPT website and phone app</button>
+        <button class="chip" data-bin="co">Google</button>
+        <button class="chip" data-bin="mo">Claude Sonnet</button>
+        <button class="chip" data-bin="ap">The Gemini app inside a school Google account</button>
+        <button class="chip" data-bin="co">OpenAI</button>
+        <button class="chip" data-bin="mo">Gemini Pro</button>
+        <button class="chip" data-bin="ap">The Claude desktop app</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="co"><h4><span>Company</span></h4><div class="chips"></div></div><div class="bin" data-bin="mo"><h4><span>Model</span></h4><div class="chips"></div></div><div class="bin" data-bin="ap"><h4><span>App</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show answers</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="cma">Stamp earned: Company, model, app</p>
+  </div>
+  <aside class="notes">Why it matters: a district can approve an app (with its contract and data terms) without approving every app that uses the same model.</aside>
+</section>
+
+<!-- ================= 16. CAPABILITIES ================= -->
+<section class="slide" data-title="Compare ChatGPT, Claude, and Gemini" data-section="5 · Today's landscape" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 14 · Today's landscape</p>
+    <h2>ChatGPT, Claude, and Gemini side by side</h2>
+    <p class="lede">All three now share the same core features. Click each feature name to see what it is and how a teacher might use it.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th scope="col">Feature</th><th scope="col">ChatGPT (OpenAI)</th><th scope="col">Claude (Anthropic)</th><th scope="col">Gemini (Google)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><button class="capbtn" data-cap="files">File and image input</button></th><td><span class="yes">Yes</span>: PDFs, documents, spreadsheets, photos</td><td><span class="yes">Yes</span>: PDFs, documents, spreadsheets, photos</td><td><span class="yes">Yes</span>: PDFs, documents, photos, plus Google Drive files</td></tr>
+        <tr><th scope="row"><button class="capbtn" data-cap="search">Web search</button></th><td><span class="yes">Yes</span>, with links to sources</td><td><span class="yes">Yes</span>, with links to sources</td><td><span class="yes">Yes</span>, built on Google Search</td></tr>
+        <tr><th scope="row"><button class="capbtn" data-cap="projects">Project workspaces</button></th><td><span class="yes">Projects</span>: chats, files, and instructions in one place</td><td><span class="yes">Projects</span>: a knowledge base of files plus custom instructions</td><td><span class="yes">Gems</span>: saved custom helpers with files, plus Google's notebook tool for your own sources</td></tr>
+        <tr><th scope="row">Best-known extra</th><td>Image generation, custom GPTs</td><td>Long documents, Artifacts (interactive pages and documents)</td><td>Works inside Docs, Gmail, Drive, and Classroom</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card" id="cap-card" style="margin-top:12px" aria-live="polite"><p>Click <b>File and image input</b>, <b>Web search</b>, and <b>Project workspaces</b> to earn this stamp.</p></div>
+    <p class="small">Checked December 2026. Feature names and limits change often, so confirm on each company's site before you teach with them.</p>
+    <p class="done-badge" data-badge="caps">Stamp earned: Feature comparison</p>
+  </div>
+  <aside class="notes">Keep the comparison feature-based, not a ranking. Which tool is "best" depends on what the district has approved and what the task needs.</aside>
+</section>
+
+<!-- ================= 17. ACCESS ================= -->
+<section class="slide" data-title="Free, paid, or school-managed?" data-section="5 · Today's landscape" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 15 · Today's landscape</p>
+    <h2>Free, paid, or school-managed?</h2>
+    <p class="lede">The same app can come three ways. Switch between the three lenses below.</p>
+    <div class="tabs" role="tablist" aria-label="Compare access by">
+      <button role="tab" aria-selected="true" aria-controls="acc-panel" data-lens="tools">Available tools</button>
+      <button role="tab" aria-selected="false" aria-controls="acc-panel" data-lens="limits">Usage limits</button>
+      <button role="tab" aria-selected="false" aria-controls="acc-panel" data-lens="data">Data controls</button>
+    </div>
+    <div class="grid g3" id="acc-panel" role="tabpanel" aria-live="polite"></div>
+    <p class="small">Prices as of December 2026: ChatGPT Plus, Claude Pro, and Google AI Pro are each about $20 a month, with cheaper and pricier tiers around them. School-managed versions include ChatGPT Edu, Claude for Education, and Gemini for Education (included with Google Workspace for Education).</p>
+    <div class="mcq" id="mcq-plan" data-answer="b">
+      <p class="q">Plan for a fictional teacher: Ms. Rivera teaches 8th-grade science. Her district runs Google Workspace for Education with Gemini turned on and approved. She wants AI help turning her own readings into review questions. What should she do?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="A personal paid account gives more features, but it falls under consumer terms, not her district's agreement. Student essays are student records.">Buy a personal $20 plan and upload her students' essays for feedback</button>
+        <button class="opt" data-k="b" data-fb="She uses the tool her district approved, under its education data terms, with her own materials. She still keeps student details out unless district policy allows them.">Sign in to Gemini with her school account, upload her own readings, and keep student information out</button>
+        <button class="opt" data-k="c" data-fb="Free personal accounts have the weakest data protections. Never put IEP or student details into one.">Use a free personal account for everything, including IEP summaries</button>
+        <button class="opt" data-k="d" data-fb="Her district has already approved a tool for this task. Avoiding AI misses a safe, useful option.">Avoid AI completely, since every tool is risky</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="plan">Stamp earned: Plan for a teacher</p>
+  </div>
+  <aside class="notes">This sets up the Week 1 lab, where students write a fuller recommendation for a fictional teacher. Stamp: answer correctly.</aside>
+</section>
+
+<!-- ================= 18. QUIZ ================= -->
+<section class="slide" data-title="Self-check quiz" data-section="6 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 16 · Self-check</p>
+    <h2>Six quick questions</h2>
+    <p class="lede">Get all six right to earn the last stamp. You can retry any question; your first-try score goes on your certificate.</p>
+    <div class="grid g2" id="quiz">
+      <div class="mcq" data-answer="b" data-quiz><p class="q">1. ELIZA (1966) answered people by…</p><div class="opts"><button class="opt" data-k="a" data-fb="ELIZA had no training data in today's sense.">learning from millions of conversations</button><button class="opt" data-k="b" data-fb="It matched keywords to scripts people wrote, a rule-based system.">matching keywords to hand-written rules</button><button class="opt" data-k="c" data-fb="Transformers arrived in 2017.">running a Transformer</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">2. A token is…</p><div class="opts"><button class="opt" data-k="a" data-fb="A whole word, part of a word, or punctuation.">a piece of text the model reads</button><button class="opt" data-k="b" data-fb="That's closer to a parameter.">a number the model adjusts in training</button><button class="opt" data-k="c" data-fb="Tokens aren't payments, though usage limits are often counted in tokens.">a credit you pay for each prompt</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">3. When you press Send and get an answer, the model is doing…</p><div class="opts"><button class="opt" data-k="a" data-fb="Training happens ahead of time.">training</button><button class="opt" data-k="b" data-fb="Nothing is being searched unless web search is turned on, and even then the answer is generated.">a database lookup</button><button class="opt" data-k="c" data-fb="The trained model generates a response.">inference</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">4. "Attention Is All You Need" (2017) introduced…</p><div class="opts"><button class="opt" data-k="a" data-fb="AI dates to the 1950s.">artificial intelligence</button><button class="opt" data-k="b" data-fb="Language models came long before.">language modeling</button><button class="opt" data-k="c" data-fb="The architecture behind many modern LLMs.">the Transformer architecture</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b" data-quiz><p class="q">5. Why does a data center need so much cooling?</p><div class="opts"><button class="opt" data-k="a" data-fb="The heat comes from the chips, not the weather.">Servers are kept in hot climates</button><button class="opt" data-k="b" data-fb="Nearly all the power chips use becomes heat.">Busy chips turn electricity into heat</button><button class="opt" data-k="c" data-fb="Cooling protects the chips; it doesn't speed up the internet.">Cold air makes data travel faster</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">6. Which is the main advantage of a school-managed account?</p><div class="opts"><button class="opt" data-k="a" data-fb="A contract sets data terms and gives the school admin controls.">The school's agreement sets data protections and controls</button><button class="opt" data-k="b" data-fb="It still makes mistakes. Always verify.">The AI can't make mistakes</button><button class="opt" data-k="c" data-fb="Usage limits still apply; the license sets them.">There are never usage limits</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score" id="quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Stamp earned: Self-check</p>
+  </div>
+  <aside class="notes">First-try score is recorded on the certificate so you can see who needed retries.</aside>
+</section>
+
+<!-- ================= 19. COMPLETION ================= -->
+<section class="slide" data-title="Your completion certificate" data-section="6 · Finish">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Almost there</p>
+      <h2>Finish these stamps to unlock your certificate</h2>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="cert" id="cert">
+        <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#00693C"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><text x="50" y="47" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="Arial">WEEK 1</text><text x="50" y="63" text-anchor="middle" fill="#fff" font-size="11" font-family="Arial">COMPLETE</text></svg>
+        <p class="kicker">Wilmington University · AI Literacy for Educators</p>
+        <h2>Week 1 Walkthrough Complete</h2>
+        <p>This certifies that</p>
+        <div class="nm" id="cert-name">Your name</div>
+        <p>completed <b>From Rules to Language</b>: AI history, the Transformer, tokens, vectors, attention, training and inference, data centers, and today's AI platforms.</p>
+        <p><b>All 16 stamps earned</b> · Quiz first-try score: <b id="cert-quiz"></b></p>
+        <p>Completed <b id="cert-date"></b></p>
+        <p>Completion code <span class="code" id="cert-code"></span></p>
+      </div>
+      <div class="callout ok"><b>Now take a screenshot of the certificate above and submit it in Canvas.</b><br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+  <aside class="notes">The completion code is built from the name, date, and quiz score, so a mismatched name or a copied screenshot is easy to spot.</aside>
+</section>
+
+<!-- ================= 20. LAB ================= -->
+<section class="slide" data-title="This week's lab" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: the Week 1 lab</p>
+    <h2>Your lab, in three parts</h2>
+    <div class="grid g3">
+      <div class="card"><h3>1 · Diagram it</h3><p>Diagram what happens when you send a prompt: browser, internet, data center, tokens, GPUs, and back. Use the round trip from Stop 12.</p></div>
+      <div class="card"><h3>2 · Recommend a plan</h3><p>Recommend a platform and type of access for a fictional teacher. Explain your choice with tools, usage limits, and data controls.</p></div>
+      <div class="card"><h3>3 · Choose your lesson</h3><p>Pick an existing lesson you'll carry through all seven weeks. Write what students should be able to do by the end.</p></div>
+    </div>
+    <div class="callout"><b>Why the lesson matters:</b> you'll use it in every weekly lab, and in Week 7 you'll use AI to build a complete classroom-ready version of it.</div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+  <aside class="notes">Full lab directions are on the Canvas page.</aside>
+</section>
+
+<!-- ================= 21. SOURCES ================= -->
+<section class="slide" data-title="Sources and further reading" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean small" style="font-size:1rem">
+      <li>Vaswani, A., et al. (2017). <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>. Advances in Neural Information Processing Systems 30.</li>
+      <li>Turing, A. M. (1950). Computing machinery and intelligence. <i>Mind</i>, 59(236), 433–460.</li>
+      <li>Weizenbaum, J. (1966). ELIZA: A computer program for the study of natural language communication between man and machine. <i>Communications of the ACM</i>, 9(1), 36–45.</li>
+      <li>Krizhevsky, A., Sutskever, I., &amp; Hinton, G. E. (2012). ImageNet classification with deep convolutional neural networks (AlexNet).</li>
+      <li>Parameter counts: Devlin et al. (2018) BERT; Radford et al. (2019) GPT-2; Brown et al. (2020) GPT-3; Chowdhery et al. (2022) PaLM.</li>
+      <li>International Energy Agency (2025). <a href="https://www.iea.org/reports/energy-and-ai" target="_blank" rel="noopener">Energy and AI</a>.</li>
+      <li>Plan and feature pages, checked December 2026: <a href="https://chatgpt.com/pricing" target="_blank" rel="noopener">ChatGPT pricing</a>, <a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude pricing</a>, <a href="https://edu.google.com/intl/ALL_us/ai/gemini-for-education/" target="_blank" rel="noopener">Gemini for Education</a>.</li>
+    </ul>
+    <p class="small">The token, vector, attention, and probability demos use simplified, illustrative numbers, not output from a real model. All teachers and students in scenarios are fictional.</p>
+  </div>
+</section>
+
+</main>
+<nav class="botbar" aria-label="Slide navigation">
+  <button class="navbtn" id="prev">&larr; Back</button>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  <span class="autostatus" id="autostatus" aria-live="off"></span>
+  <span class="counter" id="count">1 / 1</span>
+  <button class="navbtn next" id="next">Next &rarr;</button>
+</nav>
+<aside class="drawer left" id="d-toc" aria-label="Sections" aria-hidden="true">
+  <header><h2>Sections</h2><button class="xbtn" data-close="toc" aria-label="Close sections">&times;</button></header>
+  <div class="body"><nav class="toc" id="toc"></nav></div>
+</aside>
+<aside class="drawer right" id="d-gloss" aria-label="Key terms" aria-hidden="true">
+  <header><h2>Key terms</h2><button class="xbtn" data-close="gloss" aria-label="Close key terms">&times;</button></header>
+  <div class="body"><label class="sr-only" for="gl-q">Search key terms</label><input class="gl-search" id="gl-q" type="search" placeholder="Search terms"><dl class="gl" id="gl"></dl></div>
+</aside>
+<aside class="drawer right" id="d-notes" aria-label="Presenter notes" aria-hidden="true">
+  <header><h2>Presenter notes</h2><button class="xbtn" data-close="notes" aria-label="Close presenter notes">&times;</button></header>
+  <div class="body notes-body">
+    <div class="notes-meta"><span id="notes-slide"></span><span><span id="notes-timer">Elapsed 0:00</span> <button class="binbtn" id="notes-reset" type="button">Reset</button></span></div>
+    <div class="nt" id="notes-text"></div>
+    <div class="notes-next" id="notes-next"></div>
+  </div>
+</aside>
+<div class="sr-only" id="live" aria-live="polite"></div>
+<script>
+/* ===== Editable content for the Week 1 walkthrough ===== */
+window.DECK = {
+  id: "wu-ai-w1-walkthrough",
+  dwell: 30,
+  glossary: [
+    ["Artificial intelligence (AI)", "Computer systems that do tasks we usually associate with human thinking, such as understanding language or recognizing images."],
+    ["Rule-based system", "A program that follows IF-THEN rules written by people. ELIZA and 1980s expert systems worked this way."],
+    ["Machine learning", "A way of building AI where the computer learns patterns from examples instead of following hand-written rules."],
+    ["Neural network", "A machine-learning model made of layers of simple connected units whose connection strengths (parameters) are tuned during training."],
+    ["Deep learning", "Machine learning with neural networks that have many layers. It took off around 2012 thanks to big datasets and GPUs."],
+    ["Large language model (LLM)", "A very large neural network trained on huge amounts of text to predict the next token. ChatGPT, Claude, and Gemini run on LLMs."],
+    ["Transformer", "The neural-network design introduced in the 2017 paper Attention Is All You Need. It relies on attention and is the basis for many modern LLMs. The T in GPT."],
+    ["Token", "A piece of text, such as a word, part of a word, or a punctuation mark, that a model reads and writes."],
+    ["Vector", "A list of numbers that represents information. Tokens with similar meanings get similar vectors."],
+    ["Attention", "The part of a Transformer that weighs how much each token should influence the others."],
+    ["Parameter", "One of the adjustable numbers inside a model that gets tuned during training. Large models have billions."],
+    ["Training", "When a model learns from data by adjusting its parameters. Done ahead of time; slow and expensive."],
+    ["Inference", "When a trained model generates a response to a prompt. Happens every time you press Send."],
+    ["Temperature", "A setting that controls how predictable or varied a model's word choices are."],
+    ["Prompt", "The instructions, question, or material you give an AI tool."],
+    ["Data center", "A building full of servers, networking equipment, power systems, and cooling where AI models run."],
+    ["Server", "A powerful computer in a data center that handles requests from many users."],
+    ["GPU", "Graphics processing unit. A chip that does many calculations at once, which makes it good at running AI models."],
+    ["Accelerator", "Any chip built to speed up AI math, including GPUs and specialized chips such as Google's TPUs."],
+    ["Load balancer", "The data center's front door. It sends each request to a server with room to handle it."],
+    ["Company, model, app", "The company builds the AI (OpenAI), the model is the AI itself (a GPT model), and the app is what you use it through (ChatGPT)."],
+    ["Project workspace", "A space in an AI app that keeps related chats, files, and instructions together, such as ChatGPT Projects, Claude Projects, or Gemini Gems."],
+    ["School-managed access", "An AI account your school or district provides under an agreement that sets data protections and admin controls."],
+    ["Usage limit", "A cap on how much you can use an AI tool in a period of time. Free plans have the lowest limits."],
+    ["Data controls", "Settings and terms that decide whether your chats are stored, reviewed, or used to train future models."]
+  ]
+};
+
+window.W1 = {
+  stamps: [
+    ["timeline", "Timeline", 3], ["eras", "Sort the eras", 4], ["chart", "Model size chart", 5],
+    ["paper", "The 2017 paper", 6], ["tokens", "Tokens", 7], ["vectors", "Vectors", 8],
+    ["attention", "Attention", 9], ["nexttoken", "Next token", 10], ["traininfer", "Training vs. inference", 11],
+    ["journey", "The journey", 12], ["datacenter", "Data center tour", 13], ["order", "Round-trip order", 14],
+    ["cma", "Company, model, app", 15], ["caps", "Feature comparison", 16], ["plan", "Plan for a teacher", 17],
+    ["quiz", "Self-check", 18]
+  ],
+  eras: { rule:["Rule-based","#c98a12"], ml:["Machine learning","#1f8a83"], nn:["Deep neural networks","#7b4bb8"], llm:["Large language models","#d94f3d"] },
+  timeline: [
+    ["1950", "rule", "Can machines think?", "Alan Turing proposes the \"imitation game\" (now called the Turing test): if you can't tell a machine's typed answers from a person's, should we call it intelligent?"],
+    ["1956", "rule", "AI gets its name", "At a summer workshop at Dartmouth College, researchers adopt the term \"artificial intelligence\" and set out to make machines reason with symbols and rules."],
+    ["1966", "rule", "ELIZA, the first chatbot", "Joseph Weizenbaum's ELIZA imitates a therapist by spotting keywords and filling in scripted replies. It understands nothing, yet many users feel understood."],
+    ["1980s", "rule", "Expert systems", "Companies build systems from thousands of IF-THEN rules written with human experts. They work in narrow areas but are brittle and costly to update."],
+    ["1986", "nn", "Neural networks learn", "Rumelhart, Hinton, and Williams popularize backpropagation, a way to train multi-layer neural networks by nudging their parameters to reduce errors."],
+    ["1997", "ml", "Deep Blue beats Kasparov", "IBM's chess computer defeats the world champion using massive search and a hand-tuned scoring function, plus lots of special hardware."],
+    ["2000s", "ml", "Learning from data", "Spam filters, search ranking, and recommendations learn patterns from huge amounts of examples instead of following hand-written rules."],
+    ["2012", "nn", "Deep learning breakthrough", "AlexNet, a deep neural network trained on GPUs, wins the ImageNet image-recognition contest by a wide margin. Deep learning takes off."],
+    ["2017", "llm", "The Transformer", "Google researchers publish \"Attention Is All You Need,\" introducing the Transformer, a design that uses attention and trains efficiently on GPUs."],
+    ["2018–20", "llm", "Pretrained language models", "BERT, GPT-2, and GPT-3 show that Transformers trained on huge amounts of text can write, summarize, and answer questions."],
+    ["2022 →", "llm", "Chatbots for everyone", "OpenAI releases ChatGPT in November 2022. Anthropic's Claude and Google's Gemini follow, and LLMs now read files, see images, and search the web."]
+  ],
+  models: [
+    ["AlexNet", 2012, 6.0e7, "60 million parameters. An image-recognition network, not a language model, but it proved deep learning on GPUs worked."],
+    ["Transformer", 2017, 6.5e7, "About 65 million parameters for the base version in the 2017 paper. Small, but the design scaled."],
+    ["BERT-Large", 2018, 3.4e8, "340 million parameters. Google's Transformer for understanding text; it improved Google Search."],
+    ["GPT-2", 2019, 1.5e9, "1.5 billion parameters. OpenAI first released it in stages, worried about misuse."],
+    ["GPT-3", 2020, 1.75e11, "175 billion parameters, more than 100 times GPT-2. It could follow instructions written in plain English."],
+    ["PaLM", 2022, 5.4e11, "540 billion parameters. One of Google's large models before Gemini. Since then, most companies no longer publish sizes."]
+  ],
+  highlights: [
+    ["sequence transduction models", "Models that turn one sequence into another, like translating an English sentence into German. The paper was about translation."],
+    ["recurrent or convolutional neural networks", "The older designs. Recurrent networks read text one word at a time, in order, which is slow to train."],
+    ["attention mechanism", "A way to let the model look at all the words at once and weigh which ones matter most to each other."],
+    ["the Transformer", "The new design. It uses only attention, so it can process words in parallel on GPUs. That made today's huge LLMs practical."]
+  ],
+  words: [
+    ["cat",[80,90],[.82,.31]],["kitten",[115,120],[.79,.36]],["dog",[150,80],[.74,.28]],["puppy",[175,115],[.71,.33]],
+    ["teacher",[330,90],[.12,.88]],["student",[380,125],[.18,.84]],["classroom",[420,80],[.22,.91]],["lesson",[350,160],[.15,.79]],
+    ["apple",[110,320],[.85,-.62]],["banana",[165,350],[.80,-.70]],["lunch",[230,300],[.62,-.48]],
+    ["photosynthesis",[400,320],[-.55,-.40]],["plant",[330,350],[-.42,-.52]]
+  ],
+  attention: {
+    tokens: ["The","student","put","the","book","on","the","desk","because","it","was","heavy","."],
+    query: 9,
+    a: { last:"heavy", w:{1:.10,4:.62,7:.14,11:.09,2:.03,8:.02} },
+    b: { last:"wobbly", w:{1:.08,4:.18,7:.58,11:.11,2:.03,8:.02} }
+  },
+  next: { prompt:"After lunch, the students opened their", options:[["books",2.3],["laptops",1.8],["notebooks",1.5],["lunchboxes",.4],["eyes",-.2],["umbrellas",-1.4]] },
+  hotspots: {
+    servers: ["Servers", "Rows of racks hold thousands of powerful computers. A load balancer at the front door sends each prompt to a server that has room. Your prompt shares hardware with prompts from thousands of other people."],
+    gpus: ["GPUs and other accelerators", "GPUs do thousands of multiplications at the same time, which is exactly the math a model needs. Google also uses its own chips called TPUs, and Amazon and others build custom AI chips. A big model is too large for one chip, so it's spread across several working together."],
+    network: ["Networking", "Fiber-optic cables carry your prompt across the internet in fractions of a second. Inside the building, very fast links connect chips and servers so they can share the work of running one model."],
+    power: ["Power", "Every chip, fan, and pump runs on electricity from the grid, often with backup generators and batteries. The International Energy Agency estimates data centers used about 1.5% of the world's electricity in 2024, and AI is a fast-growing share."],
+    cooling: ["Cooling", "Nearly all the electricity chips use turns into heat. Fans, chilled air, and increasingly liquid cooling carry it away. Some cooling systems use large amounts of water, which is why data-center locations are debated in many communities."]
+  },
+  journey: [
+    ["You press Send", "A teacher types \"Make five review questions about photosynthesis\" and presses Send. The app packages the prompt.", 0, "prompt"],
+    ["Across the internet", "The prompt is encrypted and travels as data over Wi-Fi and fiber-optic cables to the company's servers, often hundreds of miles away.", 1, "prompt"],
+    ["The front door", "A load balancer at the data center picks a server with room and sends the prompt there.", 2, "prompt"],
+    ["Into tokens", "The text is split into tokens and turned into vectors, the numbers the model works with.", 3, "tokens"],
+    ["GPUs do inference", "GPUs run the trained model, predicting the response one token at a time. This is the expensive part.", 3, "1. What…"],
+    ["Back to you", "Tokens stream back across the network as they're made, so you see the answer appear word by word.", 0, "response"]
+  ],
+  caps: {
+    files: ["File and image input", "Upload a reading, a worksheet, a spreadsheet, or a photo of the whiteboard and ask about it. Teacher use: \"Write three discussion questions based only on this attached article.\" Only upload materials you're allowed to share, and never student records in a personal account."],
+    search: ["Web search", "The tool looks things up online and shows links to its sources. Teacher use: finding current events for a lesson. Always open the links: a source can be cited and still not say what the AI claims."],
+    projects: ["Project workspaces", "A place that keeps your instructions, files, and chats for one purpose together, so you don't repeat yourself. Teacher use: a project for one unit with the standards, readings, and your style preferences. You'll use one in Week 3."]
+  },
+  access: {
+    tools: [["Free", "Core chat, file and image upload, and web search, but often an older or smaller model and fewer extras. Fine for exploring."],["Paid (personal)", "About $20 a month. Stronger models, more extras such as deep research and bigger file limits. You pay, and it's your personal account."],["School-managed", "Your district's agreement decides which tools are on. May connect to school systems such as Google Drive or Classroom, and admins can turn features on or off."]],
+    limits: [["Free", "The lowest limits. You may hit a cap after a short session and have to wait a few hours or switch to a weaker model."],["Paid (personal)", "Much higher limits, with higher tiers for heavy users. Limits still exist and reset over hours or weeks."],["School-managed", "Set by the school's license. Some plans are generous; some limit premium features to certain staff."]],
+    data: [["Free", "Consumer terms. Chats may be used to improve future models unless you turn that off in settings. Treat it as public: no student information."],["Paid (personal)", "Usually the same consumer terms and settings as free. Paying doesn't make it approved for student data."],["School-managed", "An education agreement. Data is typically not used to train models, admins control retention, and it may be approved for some school data. Still follow district policy."]]
+  }
+};
+
+</script>
+<script>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Needs: window.DECK = { id, glossary:[[term,def],...], dwell:25 }
+   Slides: <section class="slide" data-title="..." data-section="..." data-dwell="30" data-activity>
+           with an optional <aside class="notes">presenter notes</aside>
+   Activities (data driven, keyboard + click + drag):
+     .mcq[data-answer]  > .opts > button.opt[data-k][data-fb]
+     .sorter            > .pool > button.chip[data-bin]   + .bins > .bin[data-bin]
+     .orderer           > ol > li[data-pos]
+     button.flip        > .fi > .ff + .fbk
+   ========================================================= */
+(function(){
+  "use strict";
+  var D = window.DECK || {};
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var store = {
+    get:function(k){ try{ return localStorage.getItem(D.id+":"+k); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem(D.id+":"+k,v); }catch(e){} }
+  };
+  var slides = $$(".slide");
+  var N = slides.length, cur = 0;
+  var live = $("#live");
+  function say(t){ if(live){ live.textContent = ""; setTimeout(function(){ live.textContent = t; }, 30); } }
+
+  /* ---------- navigation ---------- */
+  function go(i, opts){
+    opts = opts || {};
+    i = Math.max(0, Math.min(N-1, i));
+    slides.forEach(function(s, k){
+      s.classList.toggle("active", k===i);
+      s.classList.toggle("prev", k<i);
+      s.setAttribute("aria-hidden", k===i ? "false" : "true");
+      if(k!==i) s.setAttribute("inert",""); else s.removeAttribute("inert");
+    });
+    cur = i;
+    $("#prev").disabled = i===0;
+    $("#next").disabled = i===N-1;
+    $("#count").textContent = (i+1) + " / " + N;
+    $("#bar").style.width = ((i+1)/N*100) + "%";
+    $$("#toc a").forEach(function(a){ a.setAttribute("aria-current", +a.dataset.i===i ? "true" : "false"); });
+    if(!opts.noHash){ try{ history.replaceState(null, "", "#s"+(i+1)); }catch(e){ location.hash = "s"+(i+1); } }
+    var s = slides[i]; s.scrollTop = 0;
+    var h = $("h1,h2", s);
+    if(h && !opts.noFocus){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+    say("Slide " + (i+1) + " of " + N + ": " + (s.dataset.title || ""));
+    renderNotes();
+    autoArm();
+    document.dispatchEvent(new CustomEvent("deck:slide", {detail:{index:i, slide:s}}));
+  }
+  function next(){ if(cur<N-1) go(cur+1); }
+  function prev(){ if(cur>0) go(cur-1); }
+  $("#prev").addEventListener("click", function(){ userAct(); prev(); });
+  $("#next").addEventListener("click", function(){ userAct(); next(); });
+  $$("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ go(+b.dataset.goto-1); }); });
+  $$("[data-next]").forEach(function(b){ b.addEventListener("click", next); });
+
+  document.addEventListener("keydown", function(e){
+    var t = e.target, tag = (t.tagName||"").toLowerCase();
+    var typing = tag==="input" || tag==="textarea" || tag==="select" || t.isContentEditable;
+    if(e.key==="Escape"){ closeDrawers(); return; }
+    if(typing || e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key;
+    if(k==="ArrowRight" || k==="PageDown"){ e.preventDefault(); userAct(); next(); }
+    else if(k==="ArrowLeft" || k==="PageUp"){ e.preventDefault(); userAct(); prev(); }
+    else if(k==="Home"){ e.preventDefault(); go(0); }
+    else if(k==="End"){ e.preventDefault(); go(N-1); }
+    else if(k==="Enter" && /^h[12]$/i.test(tag)){ e.preventDefault(); next(); }
+    else if(k==="f" || k==="F"){ toggleFs(); }
+    else if(k==="p" || k==="P"){ toggleDrawer("notes"); }
+    else if(k==="a" || k==="A"){ toggleAuto(); }
+    else if(k==="g" || k==="G"){ toggleDrawer("gloss"); }
+    else if(k==="m" || k==="M"){ toggleDrawer("toc"); }
+  });
+
+  // swipe
+  var sx = null, sy = null;
+  $("#stage").addEventListener("touchstart", function(e){ var p = e.touches[0]; sx = p.clientX; sy = p.clientY; }, {passive:true});
+  $("#stage").addEventListener("touchend", function(e){
+    if(sx===null) return;
+    var p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*1.6 && !e.target.closest(".sorter,.orderer,input,textarea")){ userAct(); dx<0 ? next() : prev(); }
+    sx = null;
+  }, {passive:true});
+
+  /* ---------- drawers: sections, glossary, presenter notes ---------- */
+  var drawers = { toc:$("#d-toc"), gloss:$("#d-gloss"), notes:$("#d-notes") };
+  var dbtn = { toc:$("#b-toc"), gloss:$("#b-gloss"), notes:$("#b-notes") };
+  function closeDrawers(except){
+    Object.keys(drawers).forEach(function(k){
+      if(k===except) return;
+      drawers[k].classList.remove("open"); dbtn[k].setAttribute("aria-expanded","false");
+      drawers[k].setAttribute("aria-hidden","true");
+    });
+  }
+  function toggleDrawer(k){
+    var open = !drawers[k].classList.contains("open");
+    closeDrawers(k);
+    drawers[k].classList.toggle("open", open);
+    drawers[k].setAttribute("aria-hidden", open ? "false" : "true");
+    dbtn[k].setAttribute("aria-expanded", open ? "true" : "false");
+    if(k==="notes") dbtn.notes.setAttribute("aria-pressed", open ? "true" : "false");
+    if(open){ var f = $("input,a,button.xbtn", drawers[k]); if(f) f.focus(); }
+    else dbtn[k].focus();
+  }
+  Object.keys(dbtn).forEach(function(k){ dbtn[k].addEventListener("click", function(){ toggleDrawer(k); }); });
+  $$(".drawer .xbtn").forEach(function(b){ b.addEventListener("click", function(){ toggleDrawer(b.dataset.close); }); });
+
+  // table of contents
+  var toc = $("#toc"), lastSec = null, html = "";
+  slides.forEach(function(s, i){
+    var sec = s.dataset.section;
+    if(sec && sec!==lastSec){ html += '<div class="sec">'+sec+'</div>'; lastSec = sec; }
+    html += '<a href="#s'+(i+1)+'" data-i="'+i+'"><b>'+(i+1)+'</b><span>'+(s.dataset.title||("Slide "+(i+1)))+'</span></a>';
+  });
+  toc.innerHTML = html;
+  toc.addEventListener("click", function(e){
+    var a = e.target.closest("a"); if(!a) return;
+    e.preventDefault(); go(+a.dataset.i); toggleDrawer("toc");
+  });
+
+  // glossary
+  var gl = (D.glossary||[]).slice().sort(function(a,b){ return a[0].localeCompare(b[0]); });
+  function renderGloss(q){
+    q = (q||"").trim().toLowerCase();
+    var rows = gl.filter(function(g){ return !q || (g[0]+" "+g[1]).toLowerCase().indexOf(q) > -1; });
+    $("#gl").innerHTML = rows.length ? rows.map(function(g){ return "<dt>"+g[0]+"</dt><dd>"+g[1]+"</dd>"; }).join("") : "<dd>No matching terms.</dd>";
+  }
+  renderGloss("");
+  $("#gl-q").addEventListener("input", function(){ renderGloss(this.value); });
+
+  // presenter notes + timer
+  var t0 = Date.now();
+  function fmt(ms){ var s = Math.floor(ms/1000); return Math.floor(s/60) + ":" + ("0"+(s%60)).slice(-2); }
+  function renderNotes(){
+    var s = slides[cur], n = $("aside.notes", s);
+    $("#notes-text").textContent = n ? n.textContent.trim().replace(/[ \t]+/g," ") : "No notes for this slide.";
+    $("#notes-slide").textContent = "Slide " + (cur+1) + " of " + N;
+    var nx = slides[cur+1];
+    $("#notes-next").textContent = nx ? "Next: " + (nx.dataset.title||"") : "Last slide.";
+  }
+  setInterval(function(){ $("#notes-timer").textContent = "Elapsed " + fmt(Date.now()-t0); }, 1000);
+  $("#notes-reset").addEventListener("click", function(){ t0 = Date.now(); });
+
+  /* ---------- autoplay ---------- */
+  var auto = false, autoT = null, autoEnd = 0, tick = null;
+  function autoArm(){
+    clearTimeout(autoT); clearInterval(tick);
+    var st = $("#autostatus");
+    if(!auto){ st.textContent = ""; return; }
+    var s = slides[cur];
+    if(cur===N-1){ st.textContent = "Autoplay finished"; setAuto(false); return; }
+    if(s.hasAttribute("data-activity")){ st.textContent = "Autoplay paused: try the activity, then press Next"; return; }
+    var dwell = (+s.dataset.dwell || D.dwell || 25) * 1000;
+    autoEnd = Date.now() + dwell;
+    tick = setInterval(function(){ st.textContent = "Next slide in " + Math.max(0, Math.ceil((autoEnd-Date.now())/1000)) + "s"; }, 250);
+    autoT = setTimeout(function(){ go(cur+1, {noFocus:true}); }, dwell);
+  }
+  function setAuto(on){
+    auto = on;
+    var b = $("#b-auto"); b.setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", b).textContent = on ? "Autoplay on" : "Autoplay";
+    if(!on){ clearTimeout(autoT); clearInterval(tick); }
+  }
+  function toggleAuto(){ setAuto(!auto); autoArm(); say(auto ? "Autoplay on" : "Autoplay off"); }
+  function userAct(){ /* manual navigation restarts the countdown on the next slide */ }
+  $("#b-auto").addEventListener("click", toggleAuto);
+  $("#stage").addEventListener("pointerdown", function(e){
+    if(auto && e.target.closest("button,input,textarea,select,.chip")){ /* interacting pauses autoplay */ setAuto(false); $("#autostatus").textContent = "Autoplay stopped while you work"; }
+  });
+
+  /* ---------- full screen ---------- */
+  var fsEl = document.documentElement;
+  var canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  function isFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFs(){
+    if(!canFs) return;
+    if(isFs()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else { (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); }
+  }
+  function fsChanged(){
+    var on = isFs();
+    document.body.classList.toggle("fs", on);
+    $("#b-fs").setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", $("#b-fs")).textContent = on ? "Exit full screen" : "Full screen";
+  }
+  if(canFs){
+    $("#b-fs").addEventListener("click", toggleFs);
+    $$("[data-fs]").forEach(function(b){ b.addEventListener("click", toggleFs); });
+    document.addEventListener("fullscreenchange", fsChanged);
+    document.addEventListener("webkitfullscreenchange", fsChanged);
+    document.addEventListener("mousemove", function(e){ document.body.classList.toggle("peek", e.clientY < 50); });
+  } else {
+    $("#b-fs").hidden = true; $$("[data-fs]").forEach(function(b){ b.hidden = true; });
+  }
+
+  /* ---------- calm mode ---------- */
+  function setCalm(on){
+    document.body.classList.toggle("calm", on);
+    $("#b-calm").setAttribute("aria-pressed", on ? "true" : "false");
+    store.set("calm", on ? "1" : "0");
+  }
+  var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setCalm(store.get("calm")==="1" || (store.get("calm")===null && rm));
+  $("#b-calm").addEventListener("click", function(){ setCalm(!document.body.classList.contains("calm")); });
+
+  /* ---------- activities ---------- */
+  // multiple choice
+  $$(".mcq").forEach(function(q){
+    var fb = $(".fb", q);
+    $$(".opt", q).forEach(function(o){
+      o.addEventListener("click", function(){
+        var right = o.dataset.k === q.dataset.answer;
+        $$(".opt", q).forEach(function(x){ x.classList.remove("right","wrong"); x.removeAttribute("aria-describedby"); });
+        o.classList.add(right ? "right" : "wrong");
+        fb.className = "fb show " + (right ? "ok" : "no");
+        fb.innerHTML = (right ? "<b>Yes.</b> " : "<b>Not quite.</b> ") + (o.dataset.fb || "");
+        q.dataset.done = right ? "1" : "0";
+        document.dispatchEvent(new CustomEvent("deck:mcq", {detail:{q:q}}));
+      });
+    });
+  });
+
+  // sorter: pick a chip (click / Enter), then pick a bin; or drag
+  $$(".sorter").forEach(function(S){
+    var pool = $(".pool", S), picked = null;
+    function pick(c){
+      if(picked) picked.setAttribute("aria-pressed","false");
+      picked = (picked===c) ? null : c;
+      if(picked) picked.setAttribute("aria-pressed","true");
+      $(".sorter-status", S).textContent = picked ? "Selected: " + picked.textContent + ". Now choose a box." : "";
+    }
+    function place(c, bin){
+      c.classList.remove("right","wrong");
+      (bin ? $(".chips", bin) : pool).appendChild(c);
+      c.setAttribute("aria-pressed","false"); picked = null;
+      $(".sorter-status", S).textContent = bin ? c.textContent + " placed in " + $("h4 span", bin).textContent + "." : "";
+    }
+    $$(".chip", S).forEach(function(c){
+      c.setAttribute("aria-pressed","false"); c.draggable = true;
+      c.addEventListener("click", function(e){ e.stopPropagation(); pick(c); });
+      c.addEventListener("dragstart", function(e){ picked = c; try{ e.dataTransfer.setData("text/plain","x"); }catch(_){} });
+    });
+    $$(".bin", S).forEach(function(b){
+      var bb = document.createElement("button");
+      bb.className = "binbtn"; bb.type = "button"; bb.textContent = "Place here";
+      bb.setAttribute("aria-label", "Place selected card in " + $("h4 span", b).textContent);
+      $("h4", b).appendChild(bb);
+      bb.addEventListener("click", function(){ if(picked) place(picked, b); });
+      b.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, b); });
+      b.addEventListener("dragover", function(e){ e.preventDefault(); b.classList.add("over"); });
+      b.addEventListener("dragleave", function(){ b.classList.remove("over"); });
+      b.addEventListener("drop", function(e){ e.preventDefault(); b.classList.remove("over"); if(picked) place(picked, b); });
+    });
+    pool.addEventListener("dragover", function(e){ e.preventDefault(); });
+    pool.addEventListener("drop", function(e){ e.preventDefault(); if(picked) place(picked, null); });
+    pool.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, null); });
+    var check = $("[data-sort-check]", S), show = $("[data-sort-show]", S), reset = $("[data-sort-reset]", S), out = $(".score", S);
+    if(check) check.addEventListener("click", function(){
+      var ok = 0, all = $$(".chip", S).length, placed = 0;
+      $$(".bin", S).forEach(function(b){ $$(".chip", b).forEach(function(c){ placed++; var r = c.dataset.bin===b.dataset.bin; c.classList.toggle("right", r); c.classList.toggle("wrong", !r); if(r) ok++; }); });
+      out.textContent = ok + " of " + all + " in the right box" + (placed<all ? " (" + (all-placed) + " still to place)" : "") + ".";
+      if(S.dataset.explain && ok===all) out.textContent += " " + S.dataset.explain;
+      document.dispatchEvent(new CustomEvent("deck:sort", {detail:{el:S, ok:ok, all:all}}));
+    });
+    if(show) show.addEventListener("click", function(){
+      $$(".chip", S).forEach(function(c){ var b = $('.bin[data-bin="'+c.dataset.bin+'"]', S); if(b){ $(".chips", b).appendChild(c); c.classList.add("right"); c.classList.remove("wrong"); } });
+      out.textContent = "Answers shown." + (S.dataset.explain ? " " + S.dataset.explain : "");
+    });
+    if(reset) reset.addEventListener("click", function(){ $$(".chip", S).forEach(function(c){ c.classList.remove("right","wrong"); pool.appendChild(c); }); out.textContent = ""; });
+  });
+
+  // orderer: shuffled list with up/down buttons
+  $$(".orderer").forEach(function(O){
+    var ol = $("ol", O), items = $$("li", ol);
+    items.forEach(function(li){
+      var t = li.innerHTML; li.innerHTML = "<span>"+t+"</span>";
+      var up = document.createElement("button"), dn = document.createElement("button");
+      up.className = dn.className = "mv"; up.type = dn.type = "button";
+      up.textContent = "↑"; dn.textContent = "↓";
+      up.setAttribute("aria-label","Move up: " + li.textContent); dn.setAttribute("aria-label","Move down: " + li.textContent);
+      up.addEventListener("click", function(){ var p = li.previousElementSibling; if(p){ ol.insertBefore(li, p); up.focus(); } });
+      dn.addEventListener("click", function(){ var n = li.nextElementSibling; if(n){ ol.insertBefore(n, li); dn.focus(); } });
+      li.appendChild(up); li.appendChild(dn);
+    });
+    // deterministic shuffle so it never starts solved
+    var arr = items.slice(); arr.push(arr.shift()); arr.reverse(); arr.forEach(function(li){ ol.appendChild(li); });
+    var out = $(".score", O);
+    $("[data-order-check]", O).addEventListener("click", function(){
+      var ok = 0; $$("li", ol).forEach(function(li, i){ var r = +li.dataset.pos===i+1; li.classList.toggle("right", r); li.classList.toggle("wrong", !r); if(r) ok++; });
+      out.textContent = ok + " of " + items.length + " in the right spot." + (ok===items.length && O.dataset.explain ? " " + O.dataset.explain : "");
+      document.dispatchEvent(new CustomEvent("deck:order", {detail:{el:O, ok:ok, all:items.length}}));
+    });
+    $("[data-order-show]", O).addEventListener("click", function(){
+      items.slice().sort(function(a,b){ return a.dataset.pos-b.dataset.pos; }).forEach(function(li){ ol.appendChild(li); li.classList.add("right"); li.classList.remove("wrong"); });
+      out.textContent = "Correct order shown." + (O.dataset.explain ? " " + O.dataset.explain : "");
+    });
+  });
+
+  // flip cards
+  $$("button.flip").forEach(function(f){
+    f.setAttribute("aria-pressed","false");
+    f.addEventListener("click", function(){ f.setAttribute("aria-pressed", f.getAttribute("aria-pressed")==="true" ? "false" : "true"); });
+  });
+
+  // copy & download helpers for generated text
+  window.DeckKit = {
+    go:go, next:next,
+    copy:function(text, btn){
+      function done(){ if(btn){ var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = o; }, 1600); } }
+      if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(done, fallback); } else fallback();
+      function fallback(){ var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){} document.body.removeChild(ta); }
+    },
+    download:function(name, text){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], {type:"text/plain"}));
+      a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    },
+    esc:function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  };
+
+  /* ---------- start ---------- */
+  var m = /^#s(\d+)$/.exec(location.hash);
+  go(m ? (+m[1]-1) : 0, {noFocus:true, noHash:!m});
+  window.addEventListener("hashchange", function(){ var m2 = /^#s(\d+)$/.exec(location.hash); if(m2 && +m2[1]-1!==cur) go(+m2[1]-1); });
+})();
+</script>
+<script>
+/* ===== Week 1 walkthrough: activities, stamps, certificate ===== */
+(function(){
+  "use strict";
+  var W = window.W1, K = window.DeckKit, ID = window.DECK.id;
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var esc = K.esc;
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for(var k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
+  var store = {
+    get:function(k, d){ try{ var v = localStorage.getItem(ID+":"+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+    set:function(k, v){ try{ localStorage.setItem(ID+":"+k, JSON.stringify(v)); }catch(e){} }
+  };
+
+  /* ---------- stamps ---------- */
+  var done = store.get("done", {});
+  function stamp(id){
+    if(done[id]) return;
+    done[id] = Date.now(); store.set("done", done);
+    renderStamps(true);
+  }
+  function renderStamps(fresh){
+    var n = 0;
+    $("#passport").innerHTML = W.stamps.map(function(s, i){
+      var d = !!done[s[0]]; if(d) n++;
+      return '<button class="stamp'+(d?' done':'')+'" data-goto-slide="'+s[2]+'"><span class="dot">'+(d?'✓':(i+1))+'</span><span>'+esc(s[1])+'<span class="sr-only">'+(d?' (done)':' (not done yet)')+'</span></span></button>';
+    }).join("");
+    $$("[data-badge]").forEach(function(b){ b.classList.toggle("show", !!done[b.dataset.badge]); });
+    var t = $(".deck-title small"); if(t) t.textContent = "Week 1 walkthrough · " + n + " of " + W.stamps.length + " stamps";
+    renderCert(fresh);
+  }
+  document.addEventListener("click", function(e){ var b = e.target.closest("[data-goto-slide]"); if(b) K.go(+b.dataset.gotoSlide - 1); });
+
+  /* ---------- name + title slide ---------- */
+  var nameIn = $("#stu-name"), fixIn = $("#cert-fix");
+  nameIn.value = store.get("name", "");
+  function setName(v){ v = v.trim().slice(0,60); store.set("name", v); if(nameIn.value.trim()!==v) nameIn.value = v; if(fixIn.value.trim()!==v) fixIn.value = v; renderCert(); }
+  nameIn.addEventListener("input", function(){ setName(nameIn.value); });
+  fixIn.addEventListener("input", function(){ setName(fixIn.value); });
+  $("#start-btn").addEventListener("click", function(){
+    if(!nameIn.value.trim()){ nameIn.focus(); nameIn.setAttribute("aria-invalid","true"); nameIn.placeholder = "Please type your name first"; return; }
+    nameIn.removeAttribute("aria-invalid"); K.next();
+  });
+  // stars
+  var sky = $("#sky"), sh = "";
+  for(var i=0;i<70;i++){ sh += '<i style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*70)+'%;animation-delay:'+(Math.random()*3)+'s;transform:scale('+(0.5+Math.random())+')"></i>'; }
+  sky.innerHTML = sh;
+
+  /* ---------- 3. timeline ---------- */
+  var tlSeen = store.get("tl", {});
+  var stops = $("#tl-stops");
+  stops.innerHTML = W.timeline.map(function(t, i){
+    var c = W.eras[t[1]][1];
+    return '<button class="tl-stop'+(tlSeen[i]?' seen':'')+'" data-i="'+i+'" aria-pressed="false" aria-label="'+esc(t[0]+": "+t[2])+'"><span class="yr">'+esc(t[0])+'</span><span class="pin"></span><span class="era" style="background:'+c+'"></span></button>';
+  }).join("");
+  function tlShow(i){
+    var t = W.timeline[i], era = W.eras[t[1]];
+    $$(".tl-stop", stops).forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.i===i ? "true" : "false"); });
+    var b = $('.tl-stop[data-i="'+i+'"]', stops); b.classList.add("seen");
+    var tl = $("#tl"), loco = $("#tl-loco");
+    loco.style.left = Math.max(0, b.offsetLeft + b.offsetWidth/2 - 28) + "px";
+    tlSeen[i] = 1; store.set("tl", tlSeen);
+    $("#tl-card").innerHTML = '<span class="era-tag" style="background:'+era[1]+'">'+esc(era[0])+'</span><h3>'+esc(t[0])+' · '+esc(t[2])+'</h3><p>'+esc(t[3])+'</p>' + (i<W.timeline.length-1 ? '<button class="btn ghost" id="tl-next">Next stop &rarr;</button>' : '');
+    var nb = $("#tl-next"); if(nb) nb.addEventListener("click", function(){ tlShow(i+1); $('.tl-stop[data-i="'+(i+1)+'"]', stops).focus(); });
+    var n = Object.keys(tlSeen).length;
+    $("#tl-score").textContent = n + " of " + W.timeline.length + " stops visited.";
+    if(n>=W.timeline.length) stamp("timeline");
+  }
+  stops.addEventListener("click", function(e){ var b = e.target.closest(".tl-stop"); if(b) tlShow(+b.dataset.i); });
+  $("#tl-score").textContent = Object.keys(tlSeen).length + " of " + W.timeline.length + " stops visited.";
+
+  /* ---------- sorters / orderer / mcq stamps ---------- */
+  var sortMap = { "sort-eras":"eras", "sort-ti":"traininfer", "sort-cma":"cma" };
+  document.addEventListener("deck:sort", function(e){ var id = sortMap[e.detail.el.id]; if(id && e.detail.ok===e.detail.all) stamp(id); });
+  document.addEventListener("deck:order", function(e){ if(e.detail.el.id==="ord-journey" && e.detail.ok===e.detail.all) stamp("order"); });
+
+  /* ---------- 5. chart ---------- */
+  var chart = $("#chart"), logMode = false, chartUsed = {log:false, bar:false};
+  var CX = 70, CY = 20, CW = 550, CH = 280;
+  function fmtN(n){ return n>=1e9 ? (n/1e9).toLocaleString()+" billion" : (n/1e6).toLocaleString()+" million"; }
+  function drawChart(){
+    chart.innerHTML = '<title id="chart-t">Bar chart of published parameter counts, 2012 to 2022, '+(logMode?'log':'ordinary')+' scale</title>';
+    var max = 6e11, minL = 7, maxL = 12;
+    var ticks = logMode ? [1e7,1e8,1e9,1e10,1e11,1e12] : [0,1e11,2e11,3e11,4e11,5e11,6e11];
+    function y(v){ if(logMode){ var l = Math.log10(Math.max(v,1e7)); return CY + CH - (l-minL)/(maxL-minL)*CH; } return CY + CH - v/max*CH; }
+    ticks.forEach(function(t){
+      svgEl("line", {x1:CX, x2:CX+CW, y1:y(t), y2:y(t), stroke:"#1d2350", "stroke-opacity":.12}, chart);
+      var tx = svgEl("text", {x:CX-8, y:y(t)+4, "text-anchor":"end", "font-size":12}, chart);
+      tx.textContent = t===0 ? "0" : (t>=1e9 ? (t/1e9)+"B" : (t/1e6)+"M");
+    });
+    var bw = CW / W.models.length;
+    W.models.forEach(function(m, i){
+      var x = CX + i*bw + bw*.15, w = bw*.7, top = y(m[2]), h = Math.max(2, CY+CH-top);
+      var g = svgEl("g", {tabindex:0, role:"button", "aria-label":m[0]+", "+m[1]+": "+fmtN(m[2])+" parameters"}, chart);
+      var r = svgEl("rect", {class:"bar", x:x, y:CY+CH-h, width:w, height:h, rx:5, fill:["#e9b23a","#d94f3d","#2c6bd6","#1f8a83","#7b4bb8","#1d2350"][i]}, g);
+      var lb = svgEl("text", {x:x+w/2, y:CY+CH+16, "text-anchor":"middle", "font-size":12, "font-weight":700}, chart); lb.textContent = m[0];
+      var yr = svgEl("text", {x:x+w/2, y:CY+CH+31, "text-anchor":"middle", "font-size":11}, chart); yr.textContent = m[1];
+      var vt = svgEl("text", {x:x+w/2, y:Math.max(CY+12, CY+CH-h-6), "text-anchor":"middle", "font-size":11}, chart); vt.textContent = m[2]>=1e9 ? (m[2]/1e9)+"B" : (m[2]/1e6)+"M";
+      function pick(){
+        $$(".bar", chart).forEach(function(b){ b.classList.remove("sel"); }); r.classList.add("sel");
+        $("#chart-info").innerHTML = "<h3>"+esc(m[0])+" ("+m[1]+")</h3><p>"+esc(m[3])+"</p>";
+        chartUsed.bar = true; checkChart();
+      }
+      g.addEventListener("click", pick);
+      g.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+    });
+  }
+  function checkChart(){ if(chartUsed.log && chartUsed.bar) stamp("chart"); }
+  $("#sc-lin").addEventListener("click", function(){ logMode = false; this.setAttribute("aria-pressed","true"); $("#sc-log").setAttribute("aria-pressed","false"); drawChart(); });
+  $("#sc-log").addEventListener("click", function(){ logMode = true; this.setAttribute("aria-pressed","true"); $("#sc-lin").setAttribute("aria-pressed","false"); chartUsed.log = true; drawChart(); checkChart();
+    $("#chart-info").innerHTML = "<p><b>On the log scale</b>, each grid line is ten times the one below it, so you can see every model. Small-looking steps are actually huge: GPT-3 is more than 100 times GPT-2.</p><p class='small'>Click a bar to learn about that model.</p>"; });
+  drawChart();
+
+  /* ---------- 6. paper ---------- */
+  var hlSeen = {};
+  $$(".hl").forEach(function(b){
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){
+      var i = +b.dataset.hl, h = W.highlights[i];
+      $$(".hl").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true"); b.classList.add("seen"); hlSeen[i] = 1;
+      var n = Object.keys(hlSeen).length;
+      $("#hl-card").innerHTML = "<h3>“"+esc(h[0])+"”</h3><p>"+esc(h[1])+"</p><p class='small'>"+n+" of 4 phrases opened.</p>";
+      if(n>=4) $("#mcq-paper").hidden = false;
+    });
+  });
+  if(done.paper) $("#mcq-paper").hidden = false;
+  document.addEventListener("deck:mcq", function(e){
+    var q = e.detail.q;
+    if(q.id==="mcq-paper" && q.dataset.done==="1") stamp("paper");
+    if(q.id==="mcq-plan" && q.dataset.done==="1") stamp("plan");
+    if(q.hasAttribute("data-quiz")) quizUpdate(q);
+  });
+
+  /* ---------- 7. tokens ---------- */
+  var SAMPLE = $("#tok-in").value.trim();
+  var SUFFIXES = ["ization","ation","tion","ing","ness","ment","ally","able","ed","ly","er","es","s"];
+  function splitWord(w){
+    if(w.length<=6) return [w];
+    for(var i=0;i<SUFFIXES.length;i++){ var s = SUFFIXES[i]; if(w.length-s.length>=3 && w.toLowerCase().slice(-s.length)===s) return splitWord(w.slice(0,-s.length)).concat([s]); }
+    var out = [], k = 0; while(k<w.length){ out.push(w.slice(k, k+4)); k += 4; } return out;
+  }
+  function tokenize(text){
+    var parts = text.match(/\s*[A-Za-zÀ-ɏ']+|\s*\d{1,3}|\s*[^\sA-Za-z\d]/g) || [], toks = [];
+    parts.forEach(function(p){
+      var lead = /^\s/.test(p) ? " " : "", core = p.trim();
+      if(/^[A-Za-zÀ-ɏ']+$/.test(core)){ splitWord(core).forEach(function(piece, j){ toks.push((j===0?lead:"") + piece); }); }
+      else toks.push(lead + core);
+    });
+    return toks;
+  }
+  function tokId(s){ var h = 2166136261; for(var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h>>>0) % 100000; }
+  var TCOL = ["#fde2b3","#cfe7ff","#d9f2e6","#f6d5f0","#ffd9cf","#e4e0ff"];
+  function runTok(){
+    var text = $("#tok-in").value.slice(0, 400), toks = tokenize(text);
+    var words = (text.match(/[A-Za-zÀ-ɏ'\d]+/g) || []).length;
+    $("#tok-out").innerHTML = toks.map(function(t, i){ return '<span class="tok" style="background:'+TCOL[i%TCOL.length]+';animation-delay:'+(i*40)+'ms">'+esc(t.replace(/ /g,"␣"))+'<small>'+tokId(t)+'</small></span>'; }).join("");
+    $("#tok-w").textContent = words; $("#tok-t").textContent = toks.length;
+    $("#tok-r").textContent = words ? (toks.length/words).toFixed(2) : "0";
+    if(text.trim() && text.trim()!==SAMPLE && words>=3) stamp("tokens");
+  }
+  $("#tok-go").addEventListener("click", function(){ runTok(); if($("#tok-in").value.trim()===SAMPLE) say2("Now try a sentence of your own to earn the stamp."); });
+  function say2(t){ $("#tok-out").insertAdjacentHTML("beforeend", '<p class="small" style="width:100%;margin:4px 0">'+esc(t)+'</p>'); }
+  runTok();
+
+  /* ---------- 8. vectors ---------- */
+  var vec = $("#vec"), vSeen = {};
+  [["animals",60,40],["school",300,40],["food",80,265],["science",320,265]].forEach(function(c){
+    var t = svgEl("text", {x:c[1], y:c[2], "font-size":13, fill:"#5b6080", "font-style":"italic"}, vec); t.textContent = c[0]+" region";
+  });
+  var links = svgEl("g", {}, vec);
+  W.words.forEach(function(w, i){
+    var g = svgEl("g", {class:"w", tabindex:0, role:"button", "aria-label":w[0]}, vec);
+    svgEl("circle", {cx:w[1][0], cy:w[1][1], r:8, fill:["#d94f3d","#2c6bd6","#1f8a83","#7b4bb8"][i<4?0:i<8?1:i<11?2:3]}, g);
+    var t = svgEl("text", {x:w[1][0]+12, y:w[1][1]+5}, g); t.textContent = w[0];
+    function pick(){
+      $$(".w", vec).forEach(function(x){ x.classList.remove("sel"); }); g.classList.add("sel");
+      links.innerHTML = "";
+      var near = W.words.map(function(o, j){ var dx = o[1][0]-w[1][0], dy = o[1][1]-w[1][1]; return [j, Math.sqrt(dx*dx+dy*dy)]; }).filter(function(p){ return p[0]!==i; }).sort(function(a,b){ return a[1]-b[1]; }).slice(0,2);
+      near.forEach(function(p){ var o = W.words[p[0]]; svgEl("line", {class:"link", x1:w[1][0], y1:w[1][1], x2:o[1][0], y2:o[1][1]}, links); });
+      vSeen[w[0]] = 1;
+      var n = Object.keys(vSeen).length;
+      $("#vec-card").innerHTML = "<h3>“"+esc(w[0])+"”</h3><p>Its vector (2 of its numbers):</p><span class='numlist'>["+w[2][0].toFixed(2)+", "+w[2][1].toFixed(2)+", …]</span><p>Nearest neighbours: <b>"+near.map(function(p){ return esc(W.words[p[0]][0]); }).join("</b> and <b>")+"</b>.</p><p class='small'>"+Math.min(n,3)+" of 3 words explored.</p>";
+      if(n>=3) stamp("vectors");
+    }
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+  });
+
+  /* ---------- 9. attention ---------- */
+  var att = $("#att"), A = W.attention, attTried = {};
+  function drawAtt(which){
+    var cfg = A[which], toks = A.tokens.slice(); toks[11] = cfg.last;
+    att.innerHTML = '<title id="att-t">Attention arcs from the word it, ending in '+cfg.last+'</title>';
+    var x = 10, pos = [];
+    var widths = toks.map(function(t){ return Math.max(40, t.length*11+20); });
+    var total = widths.reduce(function(a,b){ return a+b+8; }, 0), scale = Math.min(1, 980/total);
+    var arcs = svgEl("g", {}, att);
+    toks.forEach(function(t, i){
+      var w = widths[i]*scale;
+      var g = svgEl("g", {class:"tk"+(i===A.query?" q":"")}, att);
+      svgEl("rect", {x:x, y:140, width:w, height:40}, g);
+      var tx = svgEl("text", {x:x+w/2, y:166, "text-anchor":"middle"}, g); tx.textContent = t;
+      pos.push(x+w/2); x += w + 8*scale;
+    });
+    var bars = [];
+    Object.keys(cfg.w).forEach(function(k){
+      var j = +k, wgt = cfg.w[k], x1 = pos[A.query], x2 = pos[j], mid = (x1+x2)/2, hgt = 30 + Math.abs(x2-x1)*.28;
+      svgEl("path", {class:"arc", d:"M"+x1+" 138 Q"+mid+" "+(138-hgt*1.6)+" "+x2+" 138", "stroke-width":(2+wgt*22).toFixed(1), opacity:(.25+wgt).toFixed(2)}, arcs);
+      bars.push([toks[j], wgt]);
+    });
+    bars.sort(function(a,b){ return b[1]-a[1]; });
+    $("#att-bars").innerHTML = '<p style="margin:0"><b>How much "it" attends to each word:</b></p>' + bars.map(function(b){ return '<div class="wbar"><span>'+esc(b[0])+'</span><span class="tr"><i style="width:'+(b[1]*100)+'%"></i></span><b>'+Math.round(b[1]*100)+'%</b></div>'; }).join("") +
+      '<p style="margin:6px 0 0">With <b>'+esc(cfg.last)+'</b>, "it" most likely means <b>the '+esc(bars[0][0])+'</b>.</p>';
+    attTried[which] = 1;
+    if(attTried.a && attTried.b) stamp("attention");
+  }
+  $("#att-a").addEventListener("click", function(){ this.setAttribute("aria-pressed","true"); $("#att-b").setAttribute("aria-pressed","false"); drawAtt("a"); });
+  $("#att-b").addEventListener("click", function(){ this.setAttribute("aria-pressed","true"); $("#att-a").setAttribute("aria-pressed","false"); drawAtt("b"); });
+  drawAtt("a"); attTried = {a:1};
+
+  /* ---------- 10. next token ---------- */
+  var ntc = $("#nt-chart"), temp = 1, picks = 0, tempMoved = false;
+  function probs(){ var ex = W.next.options.map(function(o){ return Math.exp(o[1]/temp); }), s = ex.reduce(function(a,b){ return a+b; }, 0); return ex.map(function(e){ return e/s; }); }
+  function drawNt(hi){
+    var p = probs();
+    ntc.innerHTML = '<title id="nt-t">Probability of each candidate next word at temperature '+temp.toFixed(1)+'</title>';
+    W.next.options.forEach(function(o, i){
+      var y = 14 + i*44, w = p[i]*380;
+      var lb = svgEl("text", {x:96, y:y+22, "text-anchor":"end", "font-size":15, "font-weight":700}, ntc); lb.textContent = o[0];
+      svgEl("rect", {x:104, y:y+4, width:380, height:26, rx:6, fill:"#ece2cb"}, ntc);
+      svgEl("rect", {x:104, y:y+4, width:Math.max(2,w), height:26, rx:6, fill: i===hi ? "#d94f3d" : "#2c6bd6", class:"bar"}, ntc);
+      var v = svgEl("text", {x:Math.min(104+w+6, 470), y:y+22, "font-size":13}, ntc); v.textContent = Math.round(p[i]*100)+"%";
+    });
+  }
+  $("#temp").addEventListener("input", function(){ temp = +this.value; $("#temp-v").textContent = temp.toFixed(1); tempMoved = true; drawNt(); checkNt(); });
+  $("#nt-gen").addEventListener("click", function(){
+    var p = probs(), r = Math.random(), acc = 0, k = 0;
+    for(; k<p.length; k++){ acc += p[k]; if(r<=acc) break; }
+    k = Math.min(k, p.length-1);
+    $("#nt-prompt").innerHTML = esc(W.next.prompt) + ' <span class="gen">'+esc(W.next.options[k][0])+'</span>';
+    drawNt(k); picks++;
+    $("#nt-score").textContent = "Picked “"+W.next.options[k][0]+"” ("+Math.round(p[k]*100)+"% chance). Picks so far: "+picks+".";
+    checkNt();
+  });
+  $("#nt-reset").addEventListener("click", function(){ $("#nt-prompt").textContent = W.next.prompt; drawNt(); });
+  function checkNt(){ if(tempMoved && picks>=3) stamp("nexttoken"); }
+  drawNt();
+
+  /* ---------- 12. journey ---------- */
+  var jStep = -1, jr = $("#jr"), NODEX = [85, 370, 630, 880];
+  function jShow(){
+    var s = W.journey[jStep];
+    $$(".node", jr).forEach(function(n){ n.classList.toggle("on", +n.dataset.n===s[2]); });
+    $$(".wire", jr).forEach(function(w){ var k = +w.dataset.w; w.classList.toggle("on", jStep===W.journey.length-1 ? true : k<=s[2]); });
+    $("#packet").setAttribute("transform", "translate("+(NODEX[s[2]]-118)+" 0)");
+    $("#packet-t").textContent = s[3];
+    $("#packet").querySelector("rect").setAttribute("fill", jStep>=4 ? "#1f8a83" : "#d94f3d");
+    $("#jr-step").innerHTML = "<h3>Step "+(jStep+1)+" of "+W.journey.length+": "+esc(s[0])+"</h3><p>"+esc(s[1])+"</p>";
+    $("#jr-next").disabled = jStep===W.journey.length-1;
+    if(jStep===W.journey.length-1) stamp("journey");
+  }
+  $("#jr-next").addEventListener("click", function(){ if(jStep<W.journey.length-1){ jStep++; jShow(); } });
+  $("#jr-reset").addEventListener("click", function(){ jStep = 0; jShow(); });
+  jStep = 0; jShow();
+
+  /* ---------- 13. data center ---------- */
+  var racks = $("#racks"), rh = "";
+  for(var r=0;r<4;r++){
+    var rx = 30 + r*105;
+    rh += '<rect x="'+rx+'" y="110" width="90" height="190" rx="6" fill="#0d1235" stroke="#4b56a8"/>';
+    for(var s=0;s<7;s++){ rh += '<rect x="'+(rx+8)+'" y="'+(120+s*25)+'" width="74" height="18" rx="3" fill="#232b63"/>';
+      for(var l=0;l<3;l++) rh += '<circle class="led" cx="'+(rx+16+l*10)+'" cy="'+(129+s*25)+'" r="2.6" fill="'+(["#2bd98a","#4fd8eb","#e9b23a"][(r+s+l)%3])+'"/>'; }
+  }
+  racks.innerHTML = rh;
+  var dcSeen = {};
+  $$(".hot").forEach(function(h){
+    function open(){
+      var d = W.hotspots[h.dataset.h]; h.classList.add("seen"); dcSeen[h.dataset.h] = 1;
+      var n = Object.keys(dcSeen).length;
+      $("#dc-card").innerHTML = "<h3>"+esc(d[0])+"</h3><p>"+esc(d[1])+"</p><p class='small'>"+n+" of 5 hotspots explored.</p>";
+      if(n>=5) stamp("datacenter");
+    }
+    h.addEventListener("click", open);
+    h.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); } });
+  });
+  function load(){
+    var v = +$("#load").value; $("#load-v").textContent = v + "%";
+    var p = 15 + v*.85, h = p*.97, c = h;
+    $("#m-power").style.width = p + "%"; $("#m-heat").style.width = h + "%"; $("#m-cool").style.width = c + "%";
+    $("#m-power-v").textContent = Math.round(p); $("#m-heat-v").textContent = Math.round(h); $("#m-cool-v").textContent = Math.round(c);
+    $$(".fan").forEach(function(f){ f.style.animationDuration = (2.2 - v/55).toFixed(2) + "s"; });
+  }
+  $("#load").addEventListener("input", load); load();
+
+  /* ---------- 16. capabilities ---------- */
+  var capSeen = {};
+  $$(".capbtn").forEach(function(b){
+    b.addEventListener("click", function(){
+      var c = W.caps[b.dataset.cap]; capSeen[b.dataset.cap] = 1; b.classList.add("seen");
+      $("#cap-card").innerHTML = "<h3>"+esc(c[0])+"</h3><p>"+esc(c[1])+"</p><p class='small'>"+Object.keys(capSeen).length+" of 3 features explored.</p>";
+      if(Object.keys(capSeen).length>=3) stamp("caps");
+    });
+  });
+
+  /* ---------- 17. access lenses ---------- */
+  function lens(k){
+    $$("[data-lens]").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.lens===k ? "true" : "false"); });
+    var cols = ["#7b4bb8","#2c6bd6","#00693C"];
+    $("#acc-panel").innerHTML = W.access[k].map(function(a, i){ return '<div class="card" style="border-top:6px solid '+cols[i]+';animation:pop .4s '+(i*.1)+'s both"><h3>'+esc(a[0])+'</h3><p>'+esc(a[1])+'</p></div>'; }).join("");
+  }
+  $$("[data-lens]").forEach(function(b){
+    b.addEventListener("click", function(){ lens(b.dataset.lens); });
+    b.addEventListener("keydown", function(e){
+      var all = $$("[data-lens]"), i = all.indexOf(b);
+      if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ e.preventDefault(); e.stopPropagation(); var n = all[(i + (e.key==="ArrowRight"?1:all.length-1)) % all.length]; n.focus(); lens(n.dataset.lens); }
+    });
+  });
+  lens("tools");
+
+  /* ---------- 18. quiz ---------- */
+  var quiz = store.get("quiz", {first:{}, right:{}});
+  var qs = $$("#quiz .mcq");
+  function quizUpdate(q){
+    var i = qs.indexOf(q);
+    if(!(i in quiz.first)) quiz.first[i] = q.dataset.done==="1" ? 1 : 0;
+    if(q.dataset.done==="1") quiz.right[i] = 1;
+    store.set("quiz", quiz);
+    var r = Object.keys(quiz.right).length;
+    $("#quiz-score").textContent = r + " of " + qs.length + " answered correctly.";
+    if(r>=qs.length) stamp("quiz");
+  }
+  function firstTry(){ var n = 0; for(var k in quiz.first) n += quiz.first[k]; return n + " / " + qs.length; }
+
+  /* ---------- certificate ---------- */
+  function code(){
+    var s = (store.get("name","")||"").toLowerCase().replace(/\s+/g," ").trim() + "|" + (store.get("finished","")||"") + "|" + firstTry();
+    var h = 5381; for(var i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0;
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
+    return "W1-" + out.slice(0,4) + "-" + out.slice(4);
+  }
+  function renderCert(fresh){
+    var all = W.stamps.every(function(s){ return done[s[0]]; });
+    $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
+    if(!all){
+      $("#missing").innerHTML = W.stamps.filter(function(s){ return !done[s[0]]; }).map(function(s){ return '<li><button class="btn ghost" data-goto-slide="'+s[2]+'">'+esc(s[1])+' &rarr;</button></li>'; }).join("");
+      return;
+    }
+    if(!store.get("finished","")){
+      var d = new Date();
+      store.set("finished", d.toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"}) + " at " + d.toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"}));
+      if(fresh) confetti();
+    }
+    var nm = store.get("name","");
+    $("#cert-name").textContent = nm || "Add your name below";
+    $("#cert-quiz").textContent = firstTry();
+    $("#cert-date").textContent = store.get("finished","");
+    $("#cert-code").textContent = code();
+    if(!fixIn.value) fixIn.value = nm;
+  }
+  function confetti(){
+    if(document.body.classList.contains("calm")) return;
+    var c = document.createElement("div"); c.className = "confetti"; c.setAttribute("aria-hidden","true");
+    var cols = ["#d94f3d","#e9b23a","#2c6bd6","#1f8a83","#7b4bb8","#00693C"], h = "";
+    for(var i=0;i<90;i++) h += '<i style="left:'+(Math.random()*100)+'%;background:'+cols[i%6]+';animation-delay:'+(Math.random()*1.2)+'s;animation-duration:'+(2+Math.random()*1.6)+'s"></i>';
+    c.innerHTML = h; document.body.appendChild(c); setTimeout(function(){ c.remove(); }, 5000);
+  }
+  document.addEventListener("deck:slide", function(e){ if(e.detail.slide.dataset.title==="Your completion certificate") renderCert(false); });
+
+  $("#restart-all").addEventListener("click", function(){
+    // no blocking dialogs: a two-step button instead of confirm()
+    var b = this;
+    if(b.dataset.armed){ ["done","name","tl","quiz","finished"].forEach(function(k){ try{ localStorage.removeItem(ID+":"+k); }catch(e){} }); location.hash = "#s1"; location.reload(); }
+    else { b.dataset.armed = "1"; b.textContent = "Press again to erase your progress and start over"; setTimeout(function(){ delete b.dataset.armed; b.textContent = "Start the walkthrough over (clears this browser's progress)"; }, 5000); }
+  });
+
+  renderStamps(false);
+})();
+
+</script>
+</body>
+</html>
