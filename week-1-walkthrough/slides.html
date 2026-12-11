@@ -67,17 +67,17 @@
   <div class="slide-inner">
     <p class="kicker">Stop 2 · Rules, learning, networks, language</p>
     <h2>Which approach is it?</h2>
-    <p class="lede">Select a card, then select the box it belongs in. You can also drag. Press <b>Check</b> when every card is placed.</p>
+    <p class="lede">Select a card, then select the box it belongs in. You can also drag. Press <b>Check</b> any time: right cards turn green, and any that need to move come back with a hint.</p>
     <div class="sorter" id="sort-eras" data-explain="Notice the shift: from people writing rules, to machines learning patterns from examples, to huge networks trained on text.">
       <div class="pool">
-        <button class="chip" data-bin="rule">ELIZA answers by matching keywords to scripted replies</button>
-        <button class="chip" data-bin="ml">A spam filter learns which words predict junk mail from labeled examples</button>
-        <button class="chip" data-bin="nn">A deep network learns to recognize cats in photos, layer by layer</button>
-        <button class="chip" data-bin="llm">A chatbot writes a lesson plan by predicting one token at a time</button>
-        <button class="chip" data-bin="rule">An expert system follows 2,000 IF-THEN rules written by specialists</button>
-        <button class="chip" data-bin="ml">A model predicts house prices from size and location data</button>
-        <button class="chip" data-bin="nn">AlexNet wins an image contest using GPUs</button>
-        <button class="chip" data-bin="llm">A model trained on huge amounts of text summarizes an article it has never seen</button>
+        <button class="chip" data-bin="rule" data-hint="Scripted replies written by a person mean rule-based.">ELIZA answers by matching keywords to scripted replies</button>
+        <button class="chip" data-bin="ml" data-hint="Learning from labeled examples, with no mention of deep networks, is classic machine learning.">A spam filter learns which words predict junk mail from labeled examples</button>
+        <button class="chip" data-bin="nn" data-hint="Learning layer by layer from images is a deep neural network, not a language model.">A deep network learns to recognize cats in photos, layer by layer</button>
+        <button class="chip" data-bin="llm" data-hint="Predicting one token at a time to write text is what large language models do.">A chatbot writes a lesson plan by predicting one token at a time</button>
+        <button class="chip" data-bin="rule" data-hint="IF-THEN rules written by specialists are the definition of rule-based.">An expert system follows 2,000 IF-THEN rules written by specialists</button>
+        <button class="chip" data-bin="ml" data-hint="Learning a pattern from numbers in past data is machine learning.">A model predicts house prices from size and location data</button>
+        <button class="chip" data-bin="nn" data-hint="AlexNet was the 2012 deep neural network breakthrough for images.">AlexNet wins an image contest using GPUs</button>
+        <button class="chip" data-bin="llm" data-hint="Training on huge amounts of text and generating new text is an LLM.">A model trained on huge amounts of text summarizes an article it has never seen</button>
       </div>
       <div class="bins">
         <div class="bin" data-bin="rule"><h4><span>Rule-based</span></h4><div class="chips"></div></div>
@@ -86,12 +86,12 @@
         <div class="bin" data-bin="llm"><h4><span>Large language models</span></h4><div class="chips"></div></div>
       </div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
-      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show answers</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show me</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="eras">Stamp earned: Sort the eras</p>
   </div>
-  <aside class="notes">Stamp is awarded when all eight cards are in the right boxes after Check. Show answers is allowed; students then press Check to earn the stamp.</aside>
+  <aside class="notes">Stamp is awarded when all eight cards are in the right boxes after Check. Misplaced cards go back to the pile with a hint explaining where they belong; Show me places them for students who are stuck.</aside>
 </section>
 
 <!-- ================= 5. CHART ================= -->
@@ -233,16 +233,16 @@
     </div>
     <div class="sorter" id="sort-ti" style="margin-top:14px">
       <div class="pool">
-        <button class="chip" data-bin="train">Reading billions of pages of text</button>
-        <button class="chip" data-bin="inf">Drafting a quiz from your prompt</button>
-        <button class="chip" data-bin="train">Adjusting parameters to reduce errors</button>
-        <button class="chip" data-bin="inf">Streaming an answer back in seconds</button>
-        <button class="chip" data-bin="train">Weeks or months on thousands of chips</button>
-        <button class="chip" data-bin="inf">Happens each time a teacher presses Send</button>
+        <button class="chip" data-bin="train" data-hint="Learning from massive amounts of text happens during training, before anyone uses the model.">Reading billions of pages of text</button>
+        <button class="chip" data-bin="inf" data-hint="Answering your prompt is the trained model at work: inference.">Drafting a quiz from your prompt</button>
+        <button class="chip" data-bin="train" data-hint="Parameters only change during training. During inference they stay fixed.">Adjusting parameters to reduce errors</button>
+        <button class="chip" data-bin="inf" data-hint="Seconds, not months: generating a response is inference.">Streaming an answer back in seconds</button>
+        <button class="chip" data-bin="train" data-hint="Months of computing on thousands of chips describes training.">Weeks or months on thousands of chips</button>
+        <button class="chip" data-bin="inf" data-hint="Every Send triggers inference; training already happened.">Happens each time a teacher presses Send</button>
       </div>
       <div class="bins"><div class="bin" data-bin="train"><h4><span>Training</span></h4><div class="chips"></div></div><div class="bin" data-bin="inf"><h4><span>Inference</span></h4><div class="chips"></div></div></div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
-      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show answers</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show me</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="traininfer">Stamp earned: Training vs. inference</p>
@@ -324,7 +324,7 @@
         <li data-pos="6">Tokens stream back across the network as they're made.</li>
         <li data-pos="7">The app shows the response word by word.</li>
       </ol>
-      <div class="btnrow"><button class="btn" data-order-check>Check</button><button class="btn ghost" data-order-show>Show answer</button></div>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button><button class="btn ghost" data-order-show>Show me</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="order">Stamp earned: Round-trip order</p>
@@ -346,19 +346,19 @@
     <p class="small">Watch out: "Claude" and "Gemini" each name both a model family and an app. Model versions change every few months, while the company and app names stay the same.</p>
     <div class="sorter" id="sort-cma">
       <div class="pool">
-        <button class="chip" data-bin="co">Anthropic</button>
-        <button class="chip" data-bin="mo">GPT-5</button>
-        <button class="chip" data-bin="ap">The ChatGPT website and phone app</button>
-        <button class="chip" data-bin="co">Google</button>
-        <button class="chip" data-bin="mo">Claude Sonnet</button>
-        <button class="chip" data-bin="ap">The Gemini app inside a school Google account</button>
-        <button class="chip" data-bin="co">OpenAI</button>
-        <button class="chip" data-bin="mo">Gemini Pro</button>
-        <button class="chip" data-bin="ap">The Claude desktop app</button>
+        <button class="chip" data-bin="co" data-hint="Anthropic is the company that makes Claude.">Anthropic</button>
+        <button class="chip" data-bin="mo" data-hint="GPT-5 is a model, the AI itself. The app it runs in is ChatGPT.">GPT-5</button>
+        <button class="chip" data-bin="ap" data-hint="A website or phone app is what you use: that is the app.">The ChatGPT website and phone app</button>
+        <button class="chip" data-bin="co" data-hint="Google is the company behind Gemini.">Google</button>
+        <button class="chip" data-bin="mo" data-hint="Sonnet is one of Anthropic's Claude models, not the app.">Claude Sonnet</button>
+        <button class="chip" data-bin="ap" data-hint="Something you sign in to and use is the app, even inside a school account.">The Gemini app inside a school Google account</button>
+        <button class="chip" data-bin="co" data-hint="OpenAI is the company that makes ChatGPT and the GPT models.">OpenAI</button>
+        <button class="chip" data-bin="mo" data-hint="Gemini Pro is a model. Gemini is also the app name, which is why this is tricky.">Gemini Pro</button>
+        <button class="chip" data-bin="ap" data-hint="A desktop program you open is the app.">The Claude desktop app</button>
       </div>
       <div class="bins"><div class="bin" data-bin="co"><h4><span>Company</span></h4><div class="chips"></div></div><div class="bin" data-bin="mo"><h4><span>Model</span></h4><div class="chips"></div></div><div class="bin" data-bin="ap"><h4><span>App</span></h4><div class="chips"></div></div></div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
-      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show answers</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show me</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="cma">Stamp earned: Company, model, app</p>
@@ -417,11 +417,11 @@
 </section>
 
 <!-- ================= 18. QUIZ ================= -->
-<section class="slide" data-title="Self-check quiz" data-section="6 · Finish" data-activity>
+<section class="slide" data-title="Quick review" data-section="6 · Finish" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 16 · Self-check</p>
-    <h2>Six quick questions</h2>
-    <p class="lede">Get all six right to earn the last stamp. You can retry any question; your first-try score goes on your certificate.</p>
+    <p class="kicker">Stop 16 · Review</p>
+    <h2>Quick review</h2>
+    <p class="lede">A quick review of the big ideas. This isn't graded: if you pick an answer that isn't right, you'll see why and can try again.</p>
     <div class="grid g2" id="quiz">
       <div class="mcq" data-answer="b" data-quiz><p class="q">1. ELIZA (1966) answered people by…</p><div class="opts"><button class="opt" data-k="a" data-fb="ELIZA had no training data in today's sense.">learning from millions of conversations</button><button class="opt" data-k="b" data-fb="It matched keywords to scripts people wrote, a rule-based system.">matching keywords to hand-written rules</button><button class="opt" data-k="c" data-fb="Transformers arrived in 2017.">running a Transformer</button></div><div class="fb"></div></div>
       <div class="mcq" data-answer="a" data-quiz><p class="q">2. A token is…</p><div class="opts"><button class="opt" data-k="a" data-fb="A whole word, part of a word, or punctuation.">a piece of text the model reads</button><button class="opt" data-k="b" data-fb="That's closer to a parameter.">a number the model adjusts in training</button><button class="opt" data-k="c" data-fb="Tokens aren't payments, though usage limits are often counted in tokens.">a credit you pay for each prompt</button></div><div class="fb"></div></div>
@@ -431,9 +431,9 @@
       <div class="mcq" data-answer="a" data-quiz><p class="q">6. Which is the main advantage of a school-managed account?</p><div class="opts"><button class="opt" data-k="a" data-fb="A contract sets data terms and gives the school admin controls.">The school's agreement sets data protections and controls</button><button class="opt" data-k="b" data-fb="It still makes mistakes. Always verify.">The AI can't make mistakes</button><button class="opt" data-k="c" data-fb="Usage limits still apply; the license sets them.">There are never usage limits</button></div><div class="fb"></div></div>
     </div>
     <p class="score" id="quiz-score" aria-live="polite"></p>
-    <p class="done-badge" data-badge="quiz">Stamp earned: Self-check</p>
+    <p class="done-badge" data-badge="quiz">Stamp earned: Quick review</p>
   </div>
-  <aside class="notes">First-try score is recorded on the certificate so you can see who needed retries.</aside>
+  <aside class="notes">Not graded. Wrong answers explain why and invite another try; the stamp comes when all six are worked through.</aside>
 </section>
 
 <!-- ================= 19. COMPLETION ================= -->
@@ -452,23 +452,25 @@
         <p>This certifies that</p>
         <div class="nm" id="cert-name">Your name</div>
         <p>completed <b>From Rules to Language</b>: AI history, the Transformer, tokens, vectors, attention, training and inference, data centers, and today's AI platforms.</p>
-        <p><b>All 16 stamps earned</b> · Quiz first-try score: <b id="cert-quiz"></b></p>
+        <p><b>All 16 stops completed</b></p>
         <p>Completed <b id="cert-date"></b></p>
         <p>Completion code <span class="code" id="cert-code"></span></p>
       </div>
-      <div class="callout ok"><b>Now take a screenshot of the certificate above and submit it in Canvas.</b><br>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">&#11015; Download my certificate (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your certificate in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
         Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
       <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
     </div>
   </div>
-  <aside class="notes">The completion code is built from the name, date, and quiz score, so a mismatched name or a copied screenshot is easy to spot.</aside>
+  <aside class="notes">The completion code is built from the name and finish time, so a mismatched name or a copied screenshot is easy to spot.</aside>
 </section>
 
 <!-- ================= 20. LAB ================= -->
 <section class="slide" data-title="This week's lab" data-section="6 · Finish">
   <div class="slide-inner">
     <p class="kicker">Next: the Week 1 lab</p>
-    <h2>Your lab, in three parts</h2>
+    <h2>This week's lab, in three parts</h2>
     <div class="grid g3">
       <div class="card"><h3>1 · Diagram it</h3><p>Diagram what happens when you send a prompt: browser, internet, data center, tokens, GPUs, and back. Use the round trip from Stop 12.</p></div>
       <div class="card"><h3>2 · Recommend a plan</h3><p>Recommend a platform and type of access for a fictional teacher. Explain your choice with tools, usage limits, and data controls.</p></div>

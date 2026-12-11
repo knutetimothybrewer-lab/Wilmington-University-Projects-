@@ -38,7 +38,7 @@ window.W1 = {
     ["attention", "Attention", 9], ["nexttoken", "Next token", 10], ["traininfer", "Training vs. inference", 11],
     ["journey", "The journey", 12], ["datacenter", "Data center tour", 13], ["order", "Round-trip order", 14],
     ["cma", "Company, model, app", 15], ["caps", "Feature comparison", 16], ["plan", "Plan for a teacher", 17],
-    ["quiz", "Self-check", 18]
+    ["quiz", "Quick review", 18]
   ],
   eras: { rule:["Rule-based","#c98a12"], ml:["Machine learning","#1f8a83"], nn:["Deep neural networks","#7b4bb8"], llm:["Large language models","#d94f3d"] },
   timeline: [
