@@ -1,6 +1,6 @@
 # Week 1 · From Rules to Language
 
-An animated, interactive student walkthrough for **Week 1 of AI Literacy for Educators** (Wilmington University), built from the new master course outline. Students click through 21 slides, earn 16 stamps by completing every activity, and finish with a completion certificate they screenshot and submit in Canvas.
+An animated, interactive student walkthrough for **Week 1 of AI Literacy for Educators** (Wilmington University), built from the new master course outline. Students click through 21 slides, earn 16 stamps by completing every activity (nothing is scored: wrong answers say why and how to fix them), and finish with a completion certificate they screenshot and submit in Canvas.
 
 - **File:** `week-1-walkthrough/index.html`. One self-contained file with inline CSS and JS, no backend, no tracking, no analytics.
 - **External requests:** only the optional Google Fonts stylesheet. If it's blocked, system fonts take over.
@@ -17,7 +17,7 @@ Deep links jump to a slide, for example `…/week-1-walkthrough/#s13` for the da
 
 ## Canvas
 
-`canvas-page.html` has three paste-ready blocks: the Week 1 overview page (with the walkthrough embedded), the completion-screenshot assignment, and the Week 1 lab. In Canvas, open the HTML editor (`</>`) and paste each block.
+`canvas-page.html` has three paste-ready blocks: the Week 1 overview page (with the walkthrough embedded), the certificate assignment (students download the certificate image or screenshot it), and the Week 1 lab. In Canvas, open the HTML editor (`</>`) and paste each block.
 
 ## What's inside
 
@@ -40,12 +40,12 @@ Deep links jump to a slide, for example `…/week-1-walkthrough/#s13` for the da
 | 15 | Company, model, app | All 9 cards correct |
 | 16 | ChatGPT vs. Claude vs. Gemini features | Open 3 features |
 | 17 | Free vs. paid vs. school-managed, plus a fictional teacher | Answer correctly |
-| 18 | Six-question self-check | All six right (first-try score is recorded) |
+| 18 | Quick review (six questions, not graded) | Work through all six |
 | 19 | Completion certificate | Unlocks when all 16 stamps are earned |
 | 20 | This week's lab | |
 | 21 | Sources | |
 
-**Completion code:** built from the student's name, finish time, and first-try quiz score, so two screenshots with different names but the same code stand out.
+**Completion code:** built from the student's name and finish time, so two screenshots with different names but the same code stand out.
 
 ## Using it
 

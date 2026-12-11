@@ -319,22 +319,20 @@
   lens("tools");
 
   /* ---------- 18. quiz ---------- */
-  var quiz = store.get("quiz", {first:{}, right:{}});
+  var quiz = store.get("quiz", {right:{}});
   var qs = $$("#quiz .mcq");
   function quizUpdate(q){
     var i = qs.indexOf(q);
-    if(!(i in quiz.first)) quiz.first[i] = q.dataset.done==="1" ? 1 : 0;
     if(q.dataset.done==="1") quiz.right[i] = 1;
     store.set("quiz", quiz);
     var r = Object.keys(quiz.right).length;
-    $("#quiz-score").textContent = r + " of " + qs.length + " answered correctly.";
+    $("#quiz-score").textContent = r>=qs.length ? "All six reviewed. You're ready for the lab!" : r + " of " + qs.length + " questions finished.";
     if(r>=qs.length) stamp("quiz");
   }
-  function firstTry(){ var n = 0; for(var k in quiz.first) n += quiz.first[k]; return n + " / " + qs.length; }
 
   /* ---------- certificate ---------- */
   function code(){
-    var s = (store.get("name","")||"").toLowerCase().replace(/\s+/g," ").trim() + "|" + (store.get("finished","")||"") + "|" + firstTry();
+    var s = (store.get("name","")||"").toLowerCase().replace(/\s+/g," ").trim() + "|" + (store.get("finished","")||"");
     var h = 5381; for(var i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0;
     var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
     for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
@@ -354,7 +352,6 @@
     }
     var nm = store.get("name","");
     $("#cert-name").textContent = nm || "Add your name below";
-    $("#cert-quiz").textContent = firstTry();
     $("#cert-date").textContent = store.get("finished","");
     $("#cert-code").textContent = code();
     if(!fixIn.value) fixIn.value = nm;
@@ -367,6 +364,58 @@
     c.innerHTML = h; document.body.appendChild(c); setTimeout(function(){ c.remove(); }, 5000);
   }
   document.addEventListener("deck:slide", function(e){ if(e.detail.slide.dataset.title==="Your completion certificate") renderCert(false); });
+  /* ---------- downloadable certificate image (drawn on a canvas, no libraries) ---------- */
+  function drawCertificate(){
+    var W2 = 1600, H2 = 1100, c = document.createElement("canvas"); c.width = W2; c.height = H2;
+    var x = c.getContext("2d"), G = "#00693C", INK = "#1d2350";
+    var serif = '"Fraunces", Georgia, "Times New Roman", serif', sans = '"Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif';
+    x.fillStyle = "#fffdf3"; x.fillRect(0, 0, W2, H2);
+    x.strokeStyle = G; x.lineWidth = 14; x.strokeRect(40, 40, W2-80, H2-80);
+    x.lineWidth = 4; x.strokeRect(70, 70, W2-140, H2-140);
+    // seal
+    x.save(); x.translate(W2-215, H2-215);
+    x.fillStyle = G; x.beginPath(); x.arc(0, 0, 100, 0, Math.PI*2); x.fill();
+    x.strokeStyle = "#fff"; x.lineWidth = 3; x.setLineDash([8, 8]); x.beginPath(); x.arc(0, 0, 82, 0, Math.PI*2); x.stroke(); x.setLineDash([]);
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold 30px " + sans; x.fillText("WEEK 1", 0, -4); x.font = "22px " + sans; x.fillText("COMPLETE", 0, 30);
+    x.restore();
+    function line(t, y, font, color){ x.font = font; x.fillStyle = color || INK; x.textAlign = "center";
+      var words = String(t).split(" "), cur = "", lines = [];
+      words.forEach(function(w){ var test = cur ? cur + " " + w : w; if(x.measureText(test).width > W2-360 && cur){ lines.push(cur); cur = w; } else cur = test; });
+      lines.push(cur); lines.forEach(function(l, i){ x.fillText(l, W2/2, y + i*Math.round(parseInt(font.match(/(\d+)px/)[1], 10)*1.35)); });
+      return lines.length; }
+    line("WILMINGTON UNIVERSITY \u00b7 AI LITERACY FOR EDUCATORS", 190, "bold 28px " + sans, "#d94f3d");
+    line("Week 1 Walkthrough Complete", 275, "800 72px " + serif, G);
+    line("This certifies that", 360, "34px " + sans);
+    var nm = store.get("name", "") || "Name not entered";
+    line(nm, 465, "700 80px " + serif);
+    x.strokeStyle = "rgba(29,35,80,.3)"; x.lineWidth = 3; x.beginPath(); x.moveTo(W2/2-420, 500); x.lineTo(W2/2+420, 500); x.stroke();
+    line("completed From Rules to Language: AI history, the Transformer, tokens, vectors, attention, training and inference, data centers, and today's AI platforms.", 575, "32px " + sans);
+    line("All 16 stops completed", 715, "bold 34px " + sans);
+    line("Completed " + store.get("finished", ""), 780, "34px " + sans);
+    var code2 = code();
+    x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;
+    x.fillStyle = INK; x.fillRect(W2/2 - cw/2, 840, cw, 80);
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(code2, W2/2, 897);
+    line("Completion code", 965, "26px " + sans, "#5b6080");
+    return c;
+  }
+  $("#cert-dl").addEventListener("click", function(){
+    var msg = $("#cert-dl-msg");
+    if(!store.get("name", "")){ msg.textContent = "Add your name in the box below first."; fixIn.focus(); return; }
+    var fname = "Week1-certificate-" + (store.get("name","").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "student") + ".png";
+    var c = drawCertificate();
+    function fallback(){ var w = window.open(); if(w){ w.document.write('<title>Week 1 certificate</title><p style="font-family:sans-serif">Right-click or long-press the image and choose Save image.</p><img style="max-width:100%" src="' + c.toDataURL("image/png") + '">'); msg.textContent = "Opened in a new tab: save the image from there."; } else msg.textContent = "Your browser blocked the download. Take a screenshot instead."; }
+    try{
+      c.toBlob(function(blob){
+        if(!blob){ fallback(); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        msg.textContent = "Saved as " + fname + ". Check your Downloads folder, then upload it in Canvas.";
+      }, "image/png");
+    }catch(e){ fallback(); }
+  });
+
 
   $("#restart-all").addEventListener("click", function(){
     // no blocking dialogs: a two-step button instead of confirm()

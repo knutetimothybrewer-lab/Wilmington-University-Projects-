@@ -214,7 +214,7 @@
         $$(".opt", q).forEach(function(x){ x.classList.remove("right","wrong"); x.removeAttribute("aria-describedby"); });
         o.classList.add(right ? "right" : "wrong");
         fb.className = "fb show " + (right ? "ok" : "no");
-        fb.innerHTML = (right ? "<b>Yes.</b> " : "<b>Not quite.</b> ") + (o.dataset.fb || "");
+        fb.innerHTML = (right ? "<b>Yes!</b> " : "<b>Not quite.</b> ") + (o.dataset.fb || "") + (right ? "" : " <b>Try another answer.</b>");
         q.dataset.done = right ? "1" : "0";
         document.dispatchEvent(new CustomEvent("deck:mcq", {detail:{q:q}}));
       });
@@ -257,10 +257,23 @@
     pool.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, null); });
     var check = $("[data-sort-check]", S), show = $("[data-sort-show]", S), reset = $("[data-sort-reset]", S), out = $(".score", S);
     if(check) check.addEventListener("click", function(){
-      var ok = 0, all = $$(".chip", S).length, placed = 0;
-      $$(".bin", S).forEach(function(b){ $$(".chip", b).forEach(function(c){ placed++; var r = c.dataset.bin===b.dataset.bin; c.classList.toggle("right", r); c.classList.toggle("wrong", !r); if(r) ok++; }); });
-      out.textContent = ok + " of " + all + " in the right box" + (placed<all ? " (" + (all-placed) + " still to place)" : "") + ".";
-      if(S.dataset.explain && ok===all) out.textContent += " " + S.dataset.explain;
+      // coaching, not scoring: correct cards turn green; misplaced cards go back to the pile, outlined in red, with a hint
+      var ok = 0, all = $$(".chip", S).length, wrong = [];
+      $$(".chip", S).forEach(function(c){ c.classList.remove("wrong"); });
+      $$(".bin", S).forEach(function(b){ $$(".chip", b).forEach(function(c){
+        if(c.dataset.bin===b.dataset.bin){ c.classList.add("right"); ok++; }
+        else { c.classList.remove("right"); c.classList.add("wrong"); pool.appendChild(c); wrong.push([c, $("h4 span", b).textContent]); }
+      }); });
+      var left = all - ok, esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); };
+      if(left===0){ out.textContent = "All sorted. Nice work!" + (S.dataset.explain ? " " + S.dataset.explain : ""); }
+      else if(wrong.length){
+        out.innerHTML = "<b>Not quite yet.</b> " + (ok ? ok + " " + (ok===1 ? "card is" : "cards are") + " right (green). " : "") +
+          "These went back to the pile, outlined in red. Here's how to fix " + (wrong.length===1 ? "it" : "them") + ":<ul style=\"margin:6px 0 0;padding-left:20px\">" +
+          wrong.map(function(w){ return "<li><b>" + esc(w[0].textContent) + "</b> isn't <i>" + esc(w[1]) + "</i>. " + esc(w[0].dataset.hint || "Read it again and try a different box.") + "</li>"; }).join("") +
+          "</ul>Move " + (wrong.length===1 ? "it" : "them") + " and press Check again. Still stuck? Press Show me.";
+      }
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+      if(left && !wrong.length) out.textContent = "Everything you've placed so far is right. Place the " + left + " remaining " + (left===1 ? "card" : "cards") + ", then press Check.";
       document.dispatchEvent(new CustomEvent("deck:sort", {detail:{el:S, ok:ok, all:all}}));
     });
     if(show) show.addEventListener("click", function(){
@@ -288,7 +301,8 @@
     var out = $(".score", O);
     $("[data-order-check]", O).addEventListener("click", function(){
       var ok = 0; $$("li", ol).forEach(function(li, i){ var r = +li.dataset.pos===i+1; li.classList.toggle("right", r); li.classList.toggle("wrong", !r); if(r) ok++; });
-      out.textContent = ok + " of " + items.length + " in the right spot." + (ok===items.length && O.dataset.explain ? " " + O.dataset.explain : "");
+      out.textContent = ok===items.length ? "That's the right order. Nice work!" + (O.dataset.explain ? " " + O.dataset.explain : "") : "Not quite yet. The steps outlined in red are in the wrong spot; the green ones are right. Ask yourself what has to happen before each red step, move it with the arrows, and press Check again. Still stuck? Press Show me.";
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
       document.dispatchEvent(new CustomEvent("deck:order", {detail:{el:O, ok:ok, all:items.length}}));
     });
     $("[data-order-show]", O).addEventListener("click", function(){
