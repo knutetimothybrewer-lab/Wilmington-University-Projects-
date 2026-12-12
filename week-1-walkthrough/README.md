@@ -1,6 +1,6 @@
 # Week 1 · From Rules to Language
 
-An animated, interactive student walkthrough for **Week 1 of AI Literacy for Educators** (Wilmington University), built from the new master course outline. Students click through 21 slides, earn 16 stamps by completing every activity (nothing is scored: wrong answers say why and how to fix them), and finish with a completion certificate they screenshot and submit in Canvas.
+An animated, interactive student walkthrough for **Week 1 of AI Literacy for Educators** (Wilmington University), built from the new master course outline. Students click through 21 slides, earn 16 stamps by completing every activity (nothing is scored and there is no answer reveal: a wrong card or step comes back with a clue, then a stronger hint if it is missed again), and finish with a completion certificate they screenshot and submit in Canvas.
 
 - **File:** `week-1-walkthrough/index.html`. One self-contained file with inline CSS and JS, no backend, no tracking, no analytics.
 - **External requests:** only the optional Google Fonts stylesheet. If it's blocked, system fonts take over.

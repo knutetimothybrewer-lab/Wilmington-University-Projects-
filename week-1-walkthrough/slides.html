@@ -67,17 +67,17 @@
   <div class="slide-inner">
     <p class="kicker">Stop 2 · Rules, learning, networks, language</p>
     <h2>Which approach is it?</h2>
-    <p class="lede">Select a card, then select the box it belongs in. You can also drag. Press <b>Check</b> any time: right cards turn green, and any that need to move come back with a hint.</p>
+    <p class="lede">Select a card, then select the box it belongs in. You can also drag. Press <b>Check</b> any time: right cards turn green, and any that need to move come back with a clue. Miss the same card twice and you get a bigger hint.</p>
     <div class="sorter" id="sort-eras" data-explain="Notice the shift: from people writing rules, to machines learning patterns from examples, to huge networks trained on text.">
       <div class="pool">
-        <button class="chip" data-bin="rule" data-hint="Scripted replies written by a person mean rule-based.">ELIZA answers by matching keywords to scripted replies</button>
-        <button class="chip" data-bin="ml" data-hint="Learning from labeled examples, with no mention of deep networks, is classic machine learning.">A spam filter learns which words predict junk mail from labeled examples</button>
-        <button class="chip" data-bin="nn" data-hint="Learning layer by layer from images is a deep neural network, not a language model.">A deep network learns to recognize cats in photos, layer by layer</button>
-        <button class="chip" data-bin="llm" data-hint="Predicting one token at a time to write text is what large language models do.">A chatbot writes a lesson plan by predicting one token at a time</button>
-        <button class="chip" data-bin="rule" data-hint="IF-THEN rules written by specialists are the definition of rule-based.">An expert system follows 2,000 IF-THEN rules written by specialists</button>
-        <button class="chip" data-bin="ml" data-hint="Learning a pattern from numbers in past data is machine learning.">A model predicts house prices from size and location data</button>
-        <button class="chip" data-bin="nn" data-hint="AlexNet was the 2012 deep neural network breakthrough for images.">AlexNet wins an image contest using GPUs</button>
-        <button class="chip" data-bin="llm" data-hint="Training on huge amounts of text and generating new text is an LLM.">A model trained on huge amounts of text summarizes an article it has never seen</button>
+        <button class="chip" data-bin="rule" data-hint="Scripted replies written by a person mean rule-based." data-clue="Who wrote ELIZA's replies: a person, or the computer learning from data?">ELIZA answers by matching keywords to scripted replies</button>
+        <button class="chip" data-bin="ml" data-hint="Learning from labeled examples, with no mention of deep networks, is classic machine learning." data-clue="The key words are labeled examples. Is it following rules or learning a pattern? Does it mention layers or writing text?">A spam filter learns which words predict junk mail from labeled examples</button>
+        <button class="chip" data-bin="nn" data-hint="Learning layer by layer from images is a deep neural network, not a language model." data-clue="Layer by layer is the clue, and it works with photos, not text.">A deep network learns to recognize cats in photos, layer by layer</button>
+        <button class="chip" data-bin="llm" data-hint="Predicting one token at a time to write text is what large language models do." data-clue="Writing text one token at a time: which kind of model does that?">A chatbot writes a lesson plan by predicting one token at a time</button>
+        <button class="chip" data-bin="rule" data-hint="IF-THEN rules written by specialists are the definition of rule-based." data-clue="Who wrote those 2,000 rules: people or the machine?">An expert system follows 2,000 IF-THEN rules written by specialists</button>
+        <button class="chip" data-bin="ml" data-hint="Learning a pattern from numbers in past data is machine learning." data-clue="It learns from numbers in past data. Any layers? Any language?">A model predicts house prices from size and location data</button>
+        <button class="chip" data-bin="nn" data-hint="AlexNet was the 2012 deep neural network breakthrough for images." data-clue="Look back at the 2012 stop on the timeline.">AlexNet wins an image contest using GPUs</button>
+        <button class="chip" data-bin="llm" data-hint="Training on huge amounts of text and generating new text is an LLM." data-clue="It was trained on huge amounts of text and writes new text.">A model trained on huge amounts of text summarizes an article it has never seen</button>
       </div>
       <div class="bins">
         <div class="bin" data-bin="rule"><h4><span>Rule-based</span></h4><div class="chips"></div></div>
@@ -86,12 +86,12 @@
         <div class="bin" data-bin="llm"><h4><span>Large language models</span></h4><div class="chips"></div></div>
       </div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
-      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show me</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="eras">Stamp earned: Sort the eras</p>
   </div>
-  <aside class="notes">Stamp is awarded when all eight cards are in the right boxes after Check. Misplaced cards go back to the pile with a hint explaining where they belong; Show me places them for students who are stuck.</aside>
+  <aside class="notes">Stamp is awarded when all eight cards are in the right boxes after Check. No answer reveal. A misplaced card comes back with a clue question; a second miss on the same card gives a stronger hint.</aside>
 </section>
 
 <!-- ================= 5. CHART ================= -->
@@ -233,16 +233,16 @@
     </div>
     <div class="sorter" id="sort-ti" style="margin-top:14px">
       <div class="pool">
-        <button class="chip" data-bin="train" data-hint="Learning from massive amounts of text happens during training, before anyone uses the model.">Reading billions of pages of text</button>
-        <button class="chip" data-bin="inf" data-hint="Answering your prompt is the trained model at work: inference.">Drafting a quiz from your prompt</button>
-        <button class="chip" data-bin="train" data-hint="Parameters only change during training. During inference they stay fixed.">Adjusting parameters to reduce errors</button>
-        <button class="chip" data-bin="inf" data-hint="Seconds, not months: generating a response is inference.">Streaming an answer back in seconds</button>
-        <button class="chip" data-bin="train" data-hint="Months of computing on thousands of chips describes training.">Weeks or months on thousands of chips</button>
-        <button class="chip" data-bin="inf" data-hint="Every Send triggers inference; training already happened.">Happens each time a teacher presses Send</button>
+        <button class="chip" data-bin="train" data-hint="Learning from massive amounts of text happens during training, before anyone uses the model." data-clue="Does this happen before anyone uses the model, or when someone presses Send?">Reading billions of pages of text</button>
+        <button class="chip" data-bin="inf" data-hint="Answering your prompt is the trained model at work: inference." data-clue="Is the model learning here, or answering someone?">Drafting a quiz from your prompt</button>
+        <button class="chip" data-bin="train" data-hint="Parameters only change during training. During inference they stay fixed." data-clue="When do a model's numbers change: while it learns, or while it answers?">Adjusting parameters to reduce errors</button>
+        <button class="chip" data-bin="inf" data-hint="Seconds, not months: generating a response is inference." data-clue="Does this take seconds or months?">Streaming an answer back in seconds</button>
+        <button class="chip" data-bin="train" data-hint="Months of computing on thousands of chips describes training." data-clue="Does this happen once ahead of time, or every time someone asks?">Weeks or months on thousands of chips</button>
+        <button class="chip" data-bin="inf" data-hint="Every Send triggers inference; training already happened." data-clue="What does the model do the moment you press Send?">Happens each time a teacher presses Send</button>
       </div>
       <div class="bins"><div class="bin" data-bin="train"><h4><span>Training</span></h4><div class="chips"></div></div><div class="bin" data-bin="inf"><h4><span>Inference</span></h4><div class="chips"></div></div></div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
-      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show me</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="traininfer">Stamp earned: Training vs. inference</p>
@@ -313,18 +313,18 @@
   <div class="slide-inner">
     <p class="kicker">Stop 12 · Check yourself</p>
     <h2>Put the round trip in order</h2>
-    <p class="lede">Use the arrow buttons to move each step, then press <b>Check</b>.</p>
+    <p class="lede">Use the arrow buttons to move each step, then press <b>Check</b>. Steps in the right spot turn green, and you get a hint for the first one that needs to move.</p>
     <div class="orderer" id="ord-journey" data-explain="That's the whole round trip, and it's the diagram you'll draw for this week's lab.">
       <ol>
-        <li data-pos="1">A teacher types a prompt and presses Send.</li>
-        <li data-pos="2">The prompt is encrypted and travels across the internet.</li>
-        <li data-pos="3">A load balancer at the data center routes it to an available server.</li>
-        <li data-pos="4">The text is split into tokens.</li>
-        <li data-pos="5">GPUs run the trained model to predict tokens one at a time (inference).</li>
-        <li data-pos="6">Tokens stream back across the network as they're made.</li>
-        <li data-pos="7">The app shows the response word by word.</li>
+        <li data-pos="1" data-hint="Nothing can happen until someone does something on their own device.">A teacher types a prompt and presses Send.</li>
+        <li data-pos="2" data-hint="Before the data center can do anything, the prompt has to get there.">The prompt is encrypted and travels across the internet.</li>
+        <li data-pos="3" data-hint="Once the prompt arrives, something has to decide which server handles it.">A load balancer at the data center routes it to an available server.</li>
+        <li data-pos="4" data-hint="The model can't read raw text. What does the text have to become first?">The text is split into tokens.</li>
+        <li data-pos="5" data-hint="Only after the text is in tokens can the GPUs start predicting.">GPUs run the trained model to predict tokens one at a time (inference).</li>
+        <li data-pos="6" data-hint="The answer has to travel back before you can see it.">Tokens stream back across the network as they're made.</li>
+        <li data-pos="7" data-hint="The very last thing is what you see on your screen.">The app shows the response word by word.</li>
       </ol>
-      <div class="btnrow"><button class="btn" data-order-check>Check</button><button class="btn ghost" data-order-show>Show me</button></div>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="order">Stamp earned: Round-trip order</p>
@@ -346,19 +346,19 @@
     <p class="small">Watch out: "Claude" and "Gemini" each name both a model family and an app. Model versions change every few months, while the company and app names stay the same.</p>
     <div class="sorter" id="sort-cma">
       <div class="pool">
-        <button class="chip" data-bin="co" data-hint="Anthropic is the company that makes Claude.">Anthropic</button>
-        <button class="chip" data-bin="mo" data-hint="GPT-5 is a model, the AI itself. The app it runs in is ChatGPT.">GPT-5</button>
-        <button class="chip" data-bin="ap" data-hint="A website or phone app is what you use: that is the app.">The ChatGPT website and phone app</button>
-        <button class="chip" data-bin="co" data-hint="Google is the company behind Gemini.">Google</button>
-        <button class="chip" data-bin="mo" data-hint="Sonnet is one of Anthropic's Claude models, not the app.">Claude Sonnet</button>
-        <button class="chip" data-bin="ap" data-hint="Something you sign in to and use is the app, even inside a school account.">The Gemini app inside a school Google account</button>
-        <button class="chip" data-bin="co" data-hint="OpenAI is the company that makes ChatGPT and the GPT models.">OpenAI</button>
-        <button class="chip" data-bin="mo" data-hint="Gemini Pro is a model. Gemini is also the app name, which is why this is tricky.">Gemini Pro</button>
-        <button class="chip" data-bin="ap" data-hint="A desktop program you open is the app.">The Claude desktop app</button>
+        <button class="chip" data-bin="co" data-hint="Anthropic is the company that makes Claude." data-clue="Is this who builds the AI, the AI itself, or the thing you open and use?">Anthropic</button>
+        <button class="chip" data-bin="mo" data-hint="GPT-5 is a model, the AI itself. The app it runs in is ChatGPT." data-clue="It has a version number. Do versions belong to the AI itself or to the place you use it?">GPT-5</button>
+        <button class="chip" data-bin="ap" data-hint="A website or phone app is what you use: that is the app." data-clue="Can you open it, tap it, or log in to it?">The ChatGPT website and phone app</button>
+        <button class="chip" data-bin="co" data-hint="Google is the company behind Gemini." data-clue="Is this who builds the AI, the AI itself, or the thing you open and use?">Google</button>
+        <button class="chip" data-bin="mo" data-hint="Sonnet is one of Anthropic's Claude models, not the app." data-clue="Sonnet is a version name. What has versions?">Claude Sonnet</button>
+        <button class="chip" data-bin="ap" data-hint="Something you sign in to and use is the app, even inside a school account." data-clue="Can you sign in to it and use it?">The Gemini app inside a school Google account</button>
+        <button class="chip" data-bin="co" data-hint="OpenAI is the company that makes ChatGPT and the GPT models." data-clue="Is this who builds the AI, the AI itself, or the thing you open and use?">OpenAI</button>
+        <button class="chip" data-bin="mo" data-hint="Gemini Pro is a model. Gemini is also the app name, which is why this is tricky." data-clue="&quot;Pro&quot; marks a version. A version of what?">Gemini Pro</button>
+        <button class="chip" data-bin="ap" data-hint="A desktop program you open is the app." data-clue="Something you install and open on a computer is a…?">The Claude desktop app</button>
       </div>
       <div class="bins"><div class="bin" data-bin="co"><h4><span>Company</span></h4><div class="chips"></div></div><div class="bin" data-bin="mo"><h4><span>Model</span></h4><div class="chips"></div></div><div class="bin" data-bin="ap"><h4><span>App</span></h4><div class="chips"></div></div></div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
-      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show me</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="cma">Stamp earned: Company, model, app</p>

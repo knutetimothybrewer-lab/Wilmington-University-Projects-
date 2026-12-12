@@ -262,15 +262,17 @@
       $$(".chip", S).forEach(function(c){ c.classList.remove("wrong"); });
       $$(".bin", S).forEach(function(b){ $$(".chip", b).forEach(function(c){
         if(c.dataset.bin===b.dataset.bin){ c.classList.add("right"); ok++; }
-        else { c.classList.remove("right"); c.classList.add("wrong"); pool.appendChild(c); wrong.push([c, $("h4 span", b).textContent]); }
+        else { c.classList.remove("right"); c.classList.add("wrong"); pool.appendChild(c); c._miss = (c._miss||0) + 1; wrong.push([c, $("h4 span", b).textContent]); }
       }); });
       var left = all - ok, esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); };
       if(left===0){ out.textContent = "All sorted. Nice work!" + (S.dataset.explain ? " " + S.dataset.explain : ""); }
       else if(wrong.length){
         out.innerHTML = "<b>Not quite yet.</b> " + (ok ? ok + " " + (ok===1 ? "card is" : "cards are") + " right (green). " : "") +
-          "These went back to the pile, outlined in red. Here's how to fix " + (wrong.length===1 ? "it" : "them") + ":<ul style=\"margin:6px 0 0;padding-left:20px\">" +
-          wrong.map(function(w){ return "<li><b>" + esc(w[0].textContent) + "</b> isn't <i>" + esc(w[1]) + "</i>. " + esc(w[0].dataset.hint || "Read it again and try a different box.") + "</li>"; }).join("") +
-          "</ul>Move " + (wrong.length===1 ? "it" : "them") + " and press Check again. Still stuck? Press Show me.";
+          (wrong.length===1 ? "This card went" : "These cards went") + " back to the pile, outlined in red:<ul style=\"margin:6px 0 0;padding-left:20px\">" +
+          wrong.map(function(w){
+            var c = w[0], tip = c._miss>=2 ? "<b>Hint:</b> " + esc(c.dataset.hint || "Reread the card and try a different box.") : "<b>Clue:</b> " + esc(c.dataset.clue || "Reread the card's key words and think about which box fits.");
+            return "<li><b>" + esc(c.textContent) + "</b> doesn't go in <i>" + esc(w[1]) + "</i>. " + tip + "</li>"; }).join("") +
+          "</ul>Think it through, move " + (wrong.length===1 ? "it" : "them") + ", and press Check again.";
       }
       setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
       if(left && !wrong.length) out.textContent = "Everything you've placed so far is right. Place the " + left + " remaining " + (left===1 ? "card" : "cards") + ", then press Check.";
@@ -301,11 +303,20 @@
     var out = $(".score", O);
     $("[data-order-check]", O).addEventListener("click", function(){
       var ok = 0; $$("li", ol).forEach(function(li, i){ var r = +li.dataset.pos===i+1; li.classList.toggle("right", r); li.classList.toggle("wrong", !r); if(r) ok++; });
-      out.textContent = ok===items.length ? "That's the right order. Nice work!" + (O.dataset.explain ? " " + O.dataset.explain : "") : "Not quite yet. The steps outlined in red are in the wrong spot; the green ones are right. Ask yourself what has to happen before each red step, move it with the arrows, and press Check again. Still stuck? Press Show me.";
+      if(ok===items.length) out.textContent = "That's the right order. Nice work!" + (O.dataset.explain ? " " + O.dataset.explain : "");
+      else {
+        // hint for the first step that is out of place: the step that belongs in that spot
+        var lis = $$("li", ol), firstBad = -1;
+        for(var k=0;k<lis.length;k++){ if(+lis[k].dataset.pos!==k+1){ firstBad = k; break; } }
+        var need = items.filter(function(li){ return +li.dataset.pos===firstBad+1; })[0];
+        out.innerHTML = "<b>Not quite yet.</b> Green steps are in the right spot; red ones need to move. Look at spot " + (firstBad+1) + ". <b>Hint:</b> " +
+          (need && need.dataset.hint ? need.dataset.hint.replace(/[&<>]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]; }) : "Ask yourself what has to happen first.") + " Move a step there and press Check again.";
+      }
       setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
       document.dispatchEvent(new CustomEvent("deck:order", {detail:{el:O, ok:ok, all:items.length}}));
     });
-    $("[data-order-show]", O).addEventListener("click", function(){
+    var oshow = $("[data-order-show]", O);
+    if(oshow) oshow.addEventListener("click", function(){
       items.slice().sort(function(a,b){ return a.dataset.pos-b.dataset.pos; }).forEach(function(li){ ol.appendChild(li); li.classList.add("right"); li.classList.remove("wrong"); });
       out.textContent = "Correct order shown." + (O.dataset.explain ? " " + O.dataset.explain : "");
     });
