@@ -1,0 +1,427 @@
+<!-- ================= TITLE ================= -->
+<section class="slide press" data-title="The Daily Prompt" data-section="Start" data-activity>
+  <div class="slide-inner">
+    <div class="paper-spin">
+      <div class="masthead">
+        <div class="mh-top"><span>Wilmington University</span><span>AI Literacy for Educators</span><span>Week 2 Edition</span></div>
+        <h1>The Daily Prompt</h1>
+      </div>
+      <p class="headline">Better Prompts, Checked Answers</p>
+      <div class="cols">
+        <p class="dropcap">This week you join the copy desk. You'll learn the course's prompt formula, CRAFT, see how a few words change what a model writes, find out what happens when you hand a model too much to read, and practice the newsroom's oldest rule: every claim gets checked against the source before it goes to print.</p>
+        <p>Nothing here is graded. When you get something wrong, the editor sends it back with a note so you can fix it. Earn every stamp on your press pass and your name makes the front page.</p>
+      </div>
+      <div class="field" style="margin-top:12px"><label for="stu-name">Reporter's name (it goes on your front page)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Start the shift &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
+    </div>
+    <div class="press-roll" aria-hidden="true" id="press-roll"></div>
+  </div>
+  <aside class="notes">Week 2 opens on a newspaper spinning onto the screen. Students type their name for the front-page certificate.</aside>
+</section>
+
+<!-- ================= PRESS PASS ================= -->
+<section class="slide" data-title="Your press pass" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Your press pass</p>
+    <h2>Earn every stamp, make the front page</h2>
+    <p class="lede">Each stop has something to try. Finish it and your press pass gets stamped. Wrong moves come back with an editor's note, then a bigger hint if you miss again. When every stamp is in, your front page unlocks. Download it and submit it in Canvas.</p>
+    <div class="pass" id="passport"></div>
+  </div>
+</section>
+
+<!-- ================= 1. SAME QUESTION ================= -->
+<section class="slide" data-title="Same topic, different prompts" data-section="1 · Why wording matters" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Why wording matters</p>
+    <h2>Same topic, very different stories</h2>
+    <p class="lede">A model writes what your prompt makes most likely. Press <b>Run both</b> and watch two prompts about the same topic come back.</p>
+    <div class="vs">
+      <div><div class="prompt-slip">Make a quiz about the water cycle.</div><div class="tw" id="tw-a" aria-live="polite"></div></div>
+      <div><div class="prompt-slip">You're a 4th-grade science teacher. Using the attached reading, write a 5-question multiple-choice quiz on the water cycle with an answer key. Use words my students know.</div><div class="tw" id="tw-b" aria-live="polite"></div></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="tw-run">Run both</button></div>
+    <p class="lede" style="margin-top:16px">Now put these prompts in order, from vaguest to clearest.</p>
+    <div class="orderer" id="ord-clarity" data-explain="Each step adds something the model would otherwise have to guess: the topic, the audience and format, then a role, a source, and a check.">
+      <ol>
+        <li data-pos="1" data-hint="Start with the prompt that gives the model the least to go on: not even a topic.">Make a quiz.</li>
+        <li data-pos="2" data-hint="Next comes the prompt that adds only a topic.">Make a quiz about the water cycle.</li>
+        <li data-pos="3" data-hint="This spot is for the prompt that adds a format and a grade level, but no role or source.">Make a 5-question multiple-choice quiz about the water cycle for 4th graders.</li>
+        <li data-pos="4" data-hint="The clearest prompt gives a role, a source, a format, and asks the model to check its work.">You're a 4th-grade science teacher. Using the attached reading, make a 5-question multiple-choice quiz on the water cycle with an answer key, then check every answer against the reading.</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="clarity">Stamped: Vague to clear</p>
+  </div>
+  <aside class="notes">The two outputs are illustrative, written to show typical behavior. Stamp: order the four prompts correctly.</aside>
+</section>
+
+<!-- ================= 2. PROMPT MIXER ================= -->
+<section class="slide" data-title="The prompt mixer" data-section="1 · Why wording matters" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Why wording matters</p>
+    <h2>Examples, constraints, audience</h2>
+    <p class="lede">Three small additions do a lot of the work. Turn each one on and off and watch the draft change. Try all three.</p>
+    <div class="prompt-slip" id="mix-prompt"></div>
+    <div class="toggle" role="group" aria-label="Prompt additions">
+      <button data-mix="ex" aria-pressed="false">+ An example</button>
+      <button data-mix="con" aria-pressed="false">+ Constraints</button>
+      <button data-mix="aud" aria-pressed="false">+ Audience</button>
+    </div>
+    <div class="split" style="align-items:start">
+      <div><p class="tw-label">The model's draft</p><div class="tw" id="mix-out" aria-live="polite"></div></div>
+      <div class="card" id="mix-note" aria-live="polite"><p style="margin:0">Turn on an addition to see what it changes.</p></div>
+    </div>
+    <p class="done-badge" data-badge="mixer">Stamped: Prompt mixer</p>
+  </div>
+  <aside class="notes">Examples show the style you want, constraints set limits (length, count, reading level), and audience changes vocabulary and support. Stamp: turn on all three at least once.</aside>
+</section>
+
+<!-- ================= 3. CRAFT KEYS ================= -->
+<section class="slide" data-title="CRAFT: the five keys" data-section="2 · CRAFT" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · The course formula</p>
+    <h2>CRAFT: five keys to a better prompt</h2>
+    <p class="lede">Press each key on the typewriter.</p>
+    <div class="keys" role="group" aria-label="CRAFT letters">
+      <button class="key" data-k="0" aria-pressed="false" aria-label="C">C</button>
+      <button class="key" data-k="1" aria-pressed="false" aria-label="R">R</button>
+      <button class="key" data-k="2" aria-pressed="false" aria-label="A">A</button>
+      <button class="key" data-k="3" aria-pressed="false" aria-label="F">F</button>
+      <button class="key" data-k="4" aria-pressed="false" aria-label="T">T</button>
+    </div>
+    <div class="card key-card" id="key-card" aria-live="polite"><p style="margin:0">Each letter is one part of a strong prompt.</p></div>
+    <p class="done-badge" data-badge="keys">Stamped: CRAFT keys</p>
+  </div>
+  <aside class="notes">CRAFT is the course mnemonic: Context, Role, Ask, Format, Test. Stamp: press all five keys.</aside>
+</section>
+
+<!-- ================= 4. CRAFT SORT ================= -->
+<section class="slide" data-title="Sort the CRAFT pieces" data-section="2 · CRAFT" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · The course formula</p>
+    <h2>Which part of CRAFT is it?</h2>
+    <p class="lede">These clippings came from strong prompts. File each one under its letter.</p>
+    <div class="sorter" id="sort-craft">
+      <div class="pool">
+        <button class="chip" data-bin="c" data-clue="Is this telling the model about the situation, or asking it to do something?" data-hint="Background about your students and what they've read is Context.">My 8th graders just finished a unit on the Civil War and read chapter 12.</button>
+        <button class="chip" data-bin="r" data-clue="Who is the model being asked to be?" data-hint="Act as… gives the model a Role.">Act as an experienced middle school social studies teacher.</button>
+        <button class="chip" data-bin="a" data-clue="Is this the actual job you want done?" data-hint="Write 6 discussion questions is the task itself: the Ask.">Write 6 discussion questions that compare two viewpoints.</button>
+        <button class="chip" data-bin="f" data-clue="Is this about what to make, or how it should look?" data-hint="A table with set columns describes the shape of the answer: Format.">Return a table with columns for question, skill, and expected answer.</button>
+        <button class="chip" data-bin="t" data-clue="Does this happen after the draft is written?" data-hint="Checking the draft against the chapter is the Test.">Check that every question can be answered from chapter 12 and flag any that can't.</button>
+        <button class="chip" data-bin="c" data-clue="Is this describing your students?" data-hint="Who your students are is Context.">Several students are English learners at an intermediate level.</button>
+        <button class="chip" data-bin="f" data-clue="Is this a limit on the shape or length?" data-hint="A length limit is part of Format.">Keep each question under 20 words.</button>
+        <button class="chip" data-bin="t" data-clue="Is the model being asked to look back at its own work?" data-hint="Asking the model to list what it's unsure about is part of Test.">List anything you're unsure about so I can check it.</button>
+      </div>
+      <div class="bins">
+        <div class="bin" data-bin="c"><h4><span>Context</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="r"><h4><span>Role</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="a"><h4><span>Ask</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="f"><h4><span>Format</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="t"><h4><span>Test</span></h4><div class="chips"></div></div>
+      </div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="craftsort">Stamped: CRAFT sort</p>
+  </div>
+</section>
+
+<!-- ================= 5. COPY DESK ================= -->
+<section class="slide" data-title="The copy desk: build a CRAFT prompt" data-section="2 · CRAFT" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · The copy desk</p>
+    <h2>Build a CRAFT prompt</h2>
+    <p class="lede"><b>Your assignment:</b> a fraction review for 5th graders. For each letter, pick the strongest line. The editor's red pencil strikes weak choices and tells you why.</p>
+    <div class="split" style="align-items:start">
+      <div id="desk"></div>
+      <div>
+        <p class="tw-label">Your prompt so far</p>
+        <div class="assembled" id="desk-out" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="desk">Stamped: Copy desk</p>
+  </div>
+  <aside class="notes">Weak choices are struck through with a reason, so students reason their way to the strong line. Stamp: pick the strong line for all five letters.</aside>
+</section>
+
+<!-- ================= 6. TEST ================= -->
+<section class="slide" data-title="T is for Test: fix the draft" data-section="2 · CRAFT" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · The copy desk</p>
+    <h2>T is for Test: proof the draft</h2>
+    <p class="lede">You ran your prompt. The editor circled three problems in the draft. For each one, choose the follow-up prompt that fixes it.</p>
+    <div class="grid g3">
+      <div class="mcq" data-answer="a" data-test>
+        <p class="q">Problem 4's answer key says 3/8 + 2/8 = 5/16.</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Specific and checkable: it names the problem and the rule, then asks for a corrected key.">"Recheck problem 4: add the numerators, keep the denominator, and fix the answer key."</button>
+          <button class="opt" data-k="b" data-fb="Too vague. The model doesn't know what's wrong, so it may change the wrong thing. Which follow-up points to the exact problem?">"Make it better."</button>
+          <button class="opt" data-k="c" data-fb="A wrong key would teach students the wrong rule. Test means you fix errors before using the draft.">"Looks fine, I'll use it."</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" data-answer="c" data-test>
+        <p class="q">The word problem uses "denominator" and "quotient" four times. It's too hard for students who are still learning.</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Deleting it loses practice students need. Which choice keeps the math but changes the language?">"Delete the word problem."</button>
+          <button class="opt" data-k="b" data-fb="Changing the math changes what you're assessing. The problem is the wording, not the math.">"Make the word problem use easier numbers."</button>
+          <button class="opt" data-k="c" data-fb="It fixes the real problem, the reading level, and protects the math you want to practice.">"Rewrite the word problem at a 4th-grade reading level, keeping the same math."</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" data-answer="b" data-test>
+        <p class="q">You asked for 8 problems. The draft has 12.</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Starting over throws away good work. Which follow-up keeps the best problems?">"Start over from scratch."</button>
+          <button class="opt" data-k="b" data-fb="It restates your constraint and says which problems to keep.">"You made 12. Keep the 8 that move best from easy to hard, and renumber them."</button>
+          <button class="opt" data-k="c" data-fb="More isn't better if it no longer fits your lesson time. Which choice restates your limit?">"Extra problems are fine."</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="test">Stamped: Test and revise</p>
+  </div>
+  <aside class="notes">Test is a loop: run it, check it, revise the prompt, run again. Stamp: fix all three problems.</aside>
+</section>
+
+<!-- ================= 7. LOST IN THE MIDDLE ================= -->
+<section class="slide" data-title="Too much to read: lost in the middle" data-section="3 · Context windows" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Context windows</p>
+    <h2>Big window, buried facts</h2>
+    <p class="lede">Last week you saw that a model can only see what fits in its <b>context window</b>. Today's windows are huge, often 128,000 to over a million tokens. But fitting isn't the same as noticing. Researchers found models use information at the <b>start</b> and <b>end</b> of a long input more reliably than information buried in the <b>middle</b>.</p>
+    <div class="split" style="align-items:start">
+      <div class="card">
+        <p style="margin:0"><b>Where is the key fact in a stack of 20 documents?</b></p>
+        <div class="stack" id="stack" aria-hidden="true"></div>
+        <div class="range"><label for="mid-pos"><b>Position</b></label><input type="range" id="mid-pos" min="1" max="20" step="1" value="1"><output id="mid-pos-v" for="mid-pos">1st of 20</output></div>
+      </div>
+      <div>
+        <div class="chart"><svg id="mid-chart" viewBox="0 0 460 250" role="img" aria-labelledby="mid-t"><title id="mid-t">Chance the model uses the key fact, by its position</title></svg></div>
+        <p class="small" id="mid-msg" aria-live="polite">Move the key fact to at least three different spots.</p>
+      </div>
+    </div>
+    <div class="mcq" id="mcq-mid" data-answer="b" hidden>
+      <p class="q">You paste a 90-page curriculum guide and ask about one standard on page 47. What's the best move?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="It probably fits, but page 47 is buried in the middle, right where details get missed. What would put it where the model attends best?">Paste all 90 pages; the window is big enough</button>
+        <button class="opt" data-k="b" data-fb="Less to read and the key part up front: the model has much less chance of missing it.">Paste just the section with that standard, and put your question first</button>
+        <button class="opt" data-k="c" data-fb="Large windows are useful. The fix is to give the model the right material, not to avoid AI.">Give up: AI can't handle long documents</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="middle">Stamped: Lost in the middle</p>
+  </div>
+  <aside class="notes">Curve is illustrative, based on the U-shaped pattern in Liu et al. (2024), Lost in the Middle. Newer models do better, but the advice still holds. Stamp: try three positions and answer the question.</aside>
+</section>
+
+<!-- ================= 8. HABITS ================= -->
+<section class="slide" data-title="Long material: habits that help" data-section="3 · Context windows" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Context windows</p>
+    <h2>Working with long material</h2>
+    <p class="lede">Sort these newsroom habits: do they help the model use what you give it, or hurt?</p>
+    <div class="sorter" id="sort-habits">
+      <div class="pool">
+        <button class="chip" data-bin="help" data-clue="Does this give the model less to dig through?" data-hint="Only the chapter you need means less to search and less to miss.">Paste only the chapter you need</button>
+        <button class="chip" data-bin="hurt" data-clue="Where would the important parts end up in 400 pages?" data-hint="A huge paste buries key details in the middle, where they're most likely missed.">Paste the whole 400-page textbook and ask for "everything important"</button>
+        <button class="chip" data-bin="help" data-clue="Think about where models pay the most attention." data-hint="The start and end get the most attention, so instructions there are less likely to be missed.">Put key instructions first, and repeat the most important one at the end</button>
+        <button class="chip" data-bin="hurt" data-clue="What happens to old material in a very long chat?" data-hint="A months-long chat fills the window; early material gets pushed out or summarized.">Keep one giant chat going all year</button>
+        <button class="chip" data-bin="help" data-clue="Is one huge request easier to check than several small ones?" data-hint="Smaller requests are easier for the model to do well, and easier for you to check.">Break a big job into smaller requests</button>
+        <button class="chip" data-bin="hurt" data-clue="Where is the request in this case?" data-hint="A request buried in the middle of a long paste is the hardest place for it to be noticed.">Bury your main request in the middle of a long paste</button>
+        <button class="chip" data-bin="help" data-clue="Does an unrelated old topic help with the new one?" data-hint="A fresh chat keeps old, unrelated material out of the window.">Start a new chat when you switch topics</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="help"><h4><span>Helps</span></h4><div class="chips"></div></div><div class="bin" data-bin="hurt"><h4><span>Hurts</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="habits">Stamped: Long-material habits</p>
+  </div>
+</section>
+
+<!-- ================= 9. GUARDRAILS ================= -->
+<section class="slide" data-title="Grounding: three guardrails" data-section="4 · Grounding" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Grounding</p>
+    <h2>Ground it in the source</h2>
+    <p class="lede"><b>Grounding</b> means telling the model to answer from material you supply, not from whatever it learned in training. You attach a reading about monarch butterflies and ask: <i>"How far do monarchs travel, and why did their numbers drop in 2023?"</i> The reading answers the first part, but not the second. Switch the guardrails on and off.</p>
+    <div class="split" style="align-items:start">
+      <div class="rails" role="group" aria-label="Guardrails">
+        <button class="rail" data-g="0" aria-pressed="false"><span class="sw"></span><span>"Use only the attached reading."</span></button>
+        <button class="rail" data-g="1" aria-pressed="false"><span class="sw"></span><span>"Point to the passage that supports each claim."</span></button>
+        <button class="rail" data-g="2" aria-pressed="false"><span class="sw"></span><span>"If the reading doesn't answer the question, say so."</span></button>
+      </div>
+      <div><p class="tw-label">The model's answer</p><div class="tw" id="rail-out" aria-live="polite"></div><p class="small" id="rail-note" aria-live="polite"></p></div>
+    </div>
+    <p class="done-badge" data-badge="rails">Stamped: Guardrails</p>
+  </div>
+  <aside class="notes">The three guardrails come from the course outline. Notice the in-between states: with only "use the reading," the model may still guess; with citations but no permission to say "it doesn't say," it may cite a paragraph that doesn't support the claim. Stamp: try each guardrail, and all three together.</aside>
+</section>
+
+<!-- ================= 10. FACT-CHECK DESK ================= -->
+<section class="slide" data-title="The fact-check desk" data-section="4 · Grounding" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Grounding</p>
+    <h2>The fact-check desk</h2>
+    <p class="lede">The AI wrote five claims and cited a paragraph for each. Even grounded answers need checking. Read the cited paragraph, then stamp each claim.</p>
+    <div class="split" style="align-items:start">
+      <div class="reading" id="reading" aria-label="Source reading">
+        <p style="font-family:var(--type);margin-bottom:8px"><b>Source: "The Monarch's Long Journey"</b></p>
+        <p data-p="1"><span class="pn">¶1</span>Each fall, eastern monarch butterflies travel as far as 3,000 miles from the United States and Canada to forests in the mountains of central Mexico.</p>
+        <p data-p="2"><span class="pn">¶2</span>Most monarchs live only two to six weeks as adults. The generation that migrates in the fall is different: these butterflies can live up to eight or nine months.</p>
+        <p data-p="3"><span class="pn">¶3</span>Monarch caterpillars eat only milkweed. Milkweed contains toxins that make monarchs taste bad to many predators.</p>
+        <p data-p="4"><span class="pn">¶4</span>Scientists are still studying how monarchs find their way. Research suggests they use the position of the sun, along with an internal clock, to stay on course.</p>
+      </div>
+      <div class="claims" id="claims"></div>
+    </div>
+    <p class="done-badge" data-badge="factcheck">Stamped: Fact-check desk</p>
+  </div>
+  <aside class="notes">Three stamps: VERIFIED (the cited paragraph says it), CORRECTION (the paragraph says something different), NOT IN SOURCE (the paragraph doesn't address it at all). Stamp: stamp all five claims correctly.</aside>
+</section>
+
+<!-- ================= 11. CONFABULATIONS ================= -->
+<section class="slide" data-title="Confabulations: five kinds" data-section="5 · Confident errors" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Confident errors</p>
+    <h2>Confabulations: confidently wrong</h2>
+    <p class="lede">NIST, the U.S. National Institute of Standards and Technology, uses the word <b>confabulation</b> for false content an AI states with confidence. Most people call it a <b>hallucination</b>. It happens because the model predicts likely text; it isn't looking facts up. Flip each card to see one kind.</p>
+    <div class="grid g3" id="confab-cards">
+      <button class="flip" data-c="0"><span class="fi"><span class="ff"><b>The phantom citation</b><span class="hint">Flip</span></span><span class="fbk">A real-looking reference to an article, book, or court case that doesn't exist. Check: search for it, and open it.</span></span></button>
+      <button class="flip" data-c="1"><span class="fi"><span class="ff"><b>The slipped number</b><span class="hint">Flip</span></span><span class="fbk">A date, statistic, or measurement that's close but wrong: 1789 for 1787, 30% for 13%. Check every number against the source.</span></span></button>
+      <button class="flip" data-c="2"><span class="fi"><span class="ff"><b>The invented quote</b><span class="hint">Flip</span></span><span class="fbk">Words put in a real person's mouth that they never said. Check: find the quote in the original speech or text.</span></span></button>
+      <button class="flip" data-c="3"><span class="fi"><span class="ff"><b>The mash-up</b><span class="hint">Flip</span></span><span class="fbk">Two true facts blended into one false one, like one scientist's discovery credited to another. Check names against events.</span></span></button>
+      <button class="flip" data-c="4"><span class="fi"><span class="ff"><b>The confident guess</b><span class="hint">Flip</span></span><span class="fbk">An answer to a question the source can't answer, given with no hint of doubt. Fix: tell the model to say so when it doesn't know.</span></span></button>
+    </div>
+    <p class="score" id="confab-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="confab">Stamped: Five kinds</p>
+  </div>
+  <aside class="notes">NIST AI 600-1 (2024) lists confabulation as a generative AI risk. Stamp: flip all five cards.</aside>
+</section>
+
+<!-- ================= 12. REDUCE, NOT REPLACE ================= -->
+<section class="slide" data-title="Guardrails reduce, checking still required" data-section="5 · Confident errors" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Confident errors</p>
+    <h2>Guardrails reduce errors. They don't remove them.</h2>
+    <p class="lede">Add guardrails one at a time and watch the share of unsupported claims shrink. Watch whether it ever reaches zero.</p>
+    <div class="split" style="align-items:start">
+      <div class="card">
+        <div class="range"><label for="g-n"><b>Guardrails in the prompt</b></label><input type="range" id="g-n" min="0" max="3" step="1" value="0"><output id="g-n-v" for="g-n">0</output></div>
+        <div id="g-bars" style="margin-top:10px"></div>
+        <p class="small" style="margin:6px 0 0">Illustrative numbers that show the pattern, not measurements of a specific model.</p>
+      </div>
+      <div class="mcq" id="mcq-reduce" data-answer="c">
+        <p class="q">You used all three guardrails. What's your next step before handing the answer to students?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Look at the bars: with every guardrail on, some unsupported claims remain. What step catches those?">Nothing. With all three guardrails, it's safe</button>
+          <button class="opt" data-k="b" data-fb="Running it again gives a different draft, not a checked one. What actually confirms each claim?">Run the same prompt again and use the second answer</button>
+          <button class="opt" data-k="c" data-fb="Guardrails lower the risk; checking claims against the source is what makes it safe to use.">Check each claim against the source, especially names, numbers, and quotes</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="reduce">Stamped: Reduce, not replace</p>
+  </div>
+  <aside class="notes">Key line from the outline: guardrails can reduce unsupported claims, but they don't replace verification. Stamp: try the slider at 3 and answer the question.</aside>
+</section>
+
+<!-- ================= 13. VERIFY ROUTINE ================= -->
+<section class="slide" data-title="Your verification routine" data-section="5 · Confident errors" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Confident errors</p>
+    <h2>The editor's routine</h2>
+    <p class="lede">Put the verification routine in order, using the arrow buttons. You'll use it in this week's lab.</p>
+    <div class="orderer" id="ord-verify" data-explain="Read, mark, match, scrutinize, fix, and re-run: that's how every AI draft gets to print.">
+      <ol>
+        <li data-pos="1" data-hint="Before anything else, you have to know what the answer says.">Read the whole AI answer once.</li>
+        <li data-pos="2" data-hint="Before you can check claims, you need to find them.">Highlight each factual claim.</li>
+        <li data-pos="3" data-hint="With claims marked, go find where the source says each one.">Find the passage in the source that supports each claim.</li>
+        <li data-pos="4" data-hint="After matching passages, take a closer look at the riskiest details.">Double-check every name, number, date, and quote.</li>
+        <li data-pos="5" data-hint="Once you know what's wrong, mark it.">Mark corrections, and anything the source doesn't say.</li>
+        <li data-pos="6" data-hint="The last step improves the prompt for next time.">Revise your prompt and run it again.</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="routine">Stamped: Verification routine</p>
+  </div>
+</section>
+
+<!-- ================= 14. REVIEW ================= -->
+<section class="slide" data-title="Quick review" data-section="6 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Review</p>
+    <h2>Quick review</h2>
+    <p class="lede">Not graded. If an answer isn't right, the editor tells you why and you try again.</p>
+    <div class="grid g2" id="quiz">
+      <div class="mcq" data-answer="b" data-quiz><p class="q">1. In CRAFT, the T stands for…</p><div class="opts"><button class="opt" data-k="a" data-fb="Tone can matter, but in CRAFT the last step happens after the draft comes back.">Tone</button><button class="opt" data-k="b" data-fb="Run it, check it, revise.">Test</button><button class="opt" data-k="c" data-fb="Topic belongs in the Ask. T is about what you do with the draft.">Topic</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">2. "Act as a reading specialist" is which part of CRAFT?</p><div class="opts"><button class="opt" data-k="a" data-fb="Context is background about your situation. Who is the model being asked to be?">Context</button><button class="opt" data-k="b" data-fb="Format is the shape of the answer. Who is the model being asked to be?">Format</button><button class="opt" data-k="c" data-fb="It tells the model whose expertise to use.">Role</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">3. Your key fact is on page 47 of a 90-page paste. The biggest risk is…</p><div class="opts"><button class="opt" data-k="a" data-fb="Details in the middle of long inputs are the easiest to miss.">the model overlooks it in the middle</button><button class="opt" data-k="b" data-fb="It likely fits. Fitting isn't the problem; noticing is.">it definitely won't fit in the window</button><button class="opt" data-k="c" data-fb="Long inputs don't change a model's training. Think about attention to the middle.">the model will learn it permanently</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b" data-quiz><p class="q">4. "If the reading doesn't answer the question, say so" mainly prevents…</p><div class="opts"><button class="opt" data-k="a" data-fb="Length is a Format issue. What does the model do when it doesn't know?">answers that are too long</button><button class="opt" data-k="b" data-fb="It gives the model permission to say the source doesn't cover it.">confident guesses about things the source doesn't cover</button><button class="opt" data-k="c" data-fb="Citations come from a different guardrail.">missing citations</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">5. NIST's term for confidently stated false content is…</p><div class="opts"><button class="opt" data-k="a" data-fb="Close, but NIST uses a different word. Think back to the five kinds stop.">fabrication only</button><button class="opt" data-k="b" data-fb="Bias is a different risk: a tilt from training data.">bias</button><button class="opt" data-k="c" data-fb="Also called a hallucination.">confabulation</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">6. The AI cites ¶2 for a claim, but ¶2 doesn't mention it. You stamp it…</p><div class="opts"><button class="opt" data-k="a" data-fb="The citation points somewhere that doesn't support the claim.">NOT IN SOURCE</button><button class="opt" data-k="b" data-fb="Verified means the cited passage says it. Does it?">VERIFIED</button><button class="opt" data-k="c" data-fb="A correction is when the passage says something different. Here it says nothing about it.">CORRECTION</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score" id="quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Stamped: Quick review</p>
+  </div>
+</section>
+
+<!-- ================= FRONT PAGE ================= -->
+<section class="slide" data-title="Your front page" data-section="6 · Finish">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Hold the presses</p>
+      <h2>A few stamps to go</h2>
+      <p>Finish these to put your name on the front page:</p>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="front" id="cert">
+        <div class="masthead">
+          <div class="mh-top"><span>Wilmington University</span><span>AI Literacy for Educators</span><span id="cert-date"></span></div>
+          <h1 style="font-size:clamp(2rem,1rem + 4vw,4rem)">The Daily Prompt</h1>
+        </div>
+        <p class="headline" style="font-size:clamp(1.2rem,1rem + 1.4vw,2rem)">Extra! Reporter Completes Week 2</p>
+        <div class="nm" id="cert-name">Your name</div>
+        <div class="cols" style="margin-top:10px">
+          <p class="dropcap">The copy desk confirmed today that this reporter completed every stop of the Week 2 walkthrough: writing CRAFT prompts, shaping answers with examples and constraints, working within context windows, grounding answers in sources, and catching confabulations before they reached print.</p>
+          <p><b>All <span id="cert-count"></span> stamps earned.</b> Completion code: <span class="code" id="cert-code"></span></p>
+        </div>
+      </div>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my front page (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your front page in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="slide" data-title="This week's lab" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: the Week 2 lab</p>
+    <h2>Three prompts, one check</h2>
+    <div class="grid g3">
+      <div class="card"><h3>1 · Vague</h3><p>Choose a real teaching task you need to do, such as a quiz, a rubric, or discussion questions. Run a quick, vague prompt for it.</p></div>
+      <div class="card"><h3>2 · CRAFT</h3><p>Rewrite it with Context, Role, Ask, Format, and Test, and run it.</p></div>
+      <div class="card"><h3>3 · Grounded</h3><p>Attach a source and add the three guardrails. Run it.</p></div>
+    </div>
+    <div class="callout"><b>Then check it:</b> use the editor's routine to check the claims and citations against the original source. Explain what improved and what still needed correcting.</div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="slide" data-title="Sources" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean" style="font-size:1rem">
+      <li>Stanford Graduate School of Education. <a href="https://acceleratelearning.stanford.edu/resource/craft-ai-literacy-resources/" target="_blank" rel="noopener">CRAFT: AI literacy resources</a> (the course's CRAFT design reference).</li>
+      <li>National Institute of Standards and Technology (2024). <a href="https://doi.org/10.6028/NIST.AI.600-1" target="_blank" rel="noopener">Artificial Intelligence Risk Management Framework: Generative AI Profile (NIST AI 600-1)</a> (confabulation).</li>
+      <li>Liu, N. F., et al. (2024). <a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener">Lost in the Middle: How Language Models Use Long Contexts</a>. <i>Transactions of the Association for Computational Linguistics</i>, 12.</li>
+      <li>Monarch facts in the practice reading: U.S. Forest Service and U.S. Fish and Wildlife Service monarch butterfly pages.</li>
+    </ul>
+    <p class="small">AI outputs on these slides are written for teaching and show typical behavior; they are not captured from a specific model. All teachers and students are fictional.</p>
+  </div>
+</section>

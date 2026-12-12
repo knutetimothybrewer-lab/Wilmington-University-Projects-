@@ -1,0 +1,1682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  THE DAILY PROMPT: Week 2 student walkthrough, "AI Literacy for Educators" (Wilmington University)
+  Theme: a 1950s fact-check newsroom.
+  Built from src.html with tools/deck-kit/build.py. Edit the sources, then rebuild index.html.
+  One self-contained file: inline CSS and JS, no tracking, no analytics.
+  The only external request is the optional Google Fonts stylesheet (system fonts take over if blocked).
+  Progress and the student's name are saved only in this browser (localStorage).
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Daily Prompt · Week 2 · AI Literacy for Educators</title>
+<meta name="description" content="Week 2 interactive walkthrough: CRAFT prompts, how phrasing, examples and constraints shape answers, context windows, grounding in sources, and catching confabulations.">
+<meta name="theme-color" content="#161412">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&family=Special+Elite&display=swap">
+<style>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Theme files set the colour and font variables below.
+   ========================================================= */
+:root{
+  --wilmu:#00693C; --wilmu-2:#0B8A52;
+  --bg:#fbf6ec; --bg-2:#f3ead8; --ink:#1f2430; --ink-2:#3d4455; --muted:#5d6475;
+  --panel:#ffffff; --panel-2:#fffaf0; --line:rgba(31,36,48,.18);
+  --accent:#d9572b; --accent-2:#2a6fdb; --accent-3:#e8b931;
+  --ok:#1d7a46; --ok-bg:#e3f4ea; --bad:#a3261c; --bad-bg:#fbe7e4; --warn-bg:#fff3d6;
+  --on-accent:#fff;
+  --font-display:"Fraunces","Georgia","Times New Roman",serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI","Roboto","Helvetica Neue",Arial,system-ui,sans-serif;
+  --r-s:8px; --r-m:14px; --r-l:22px; --r-pill:999px;
+  --shadow:0 10px 30px rgba(31,36,48,.14);
+  --fs-sm:.95rem;
+  --fs-base:clamp(1.02rem,.96rem + .3vw,1.18rem);
+  --fs-md:clamp(1.1rem,1rem + .45vw,1.35rem);
+  --fs-lg:clamp(1.3rem,1.1rem + .9vw,1.8rem);
+  --fs-xl:clamp(1.65rem,1.2rem + 1.9vw,2.7rem);
+  --fs-hero:clamp(2.2rem,1rem + 5.4vw,5rem);
+  --top:58px; --bot:64px;
+  --ease:cubic-bezier(.22,.8,.28,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--fs-base);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2)}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px;border-radius:4px}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--ink);color:#fff;padding:8px 14px;border-radius:var(--r-s)}
+.skip:focus{top:8px}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--top);display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff;background:var(--wilmu);padding:6px 12px;border-radius:var(--r-pill);font-size:.9rem;white-space:nowrap;text-decoration:none}
+.wordmark svg{width:18px;height:18px}
+.deck-title{font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.deck-title small{font-family:var(--font-body);font-weight:400;color:var(--muted);margin-left:6px}
+.tools{display:flex;gap:6px;flex-wrap:nowrap}
+.tbtn{font:inherit;font-size:.88rem;font-weight:700;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:var(--r-pill);padding:6px 12px;cursor:pointer;white-space:nowrap;min-height:38px}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ico-calm{display:none}
+@media (max-width:900px){.tbtn .lbl{display:none}.ico-calm{display:inline}.deck-title small{display:none}}
+@media (max-width:560px){.deck-title{display:none}.wordmark span{display:none}}
+
+/* ---------- stage & slides ---------- */
+.stage{position:fixed;inset:var(--top) 0 var(--bot) 0;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(18px,3.5vw,48px) clamp(16px,5vw,72px) 40px;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .45s var(--ease),transform .45s var(--ease),visibility 0s linear .45s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.slide.prev{transform:translateX(-24px)}
+.slide-inner{max-width:1180px;margin:0 auto}
+.slide aside.notes{display:none}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0 0 .5em;color:var(--ink)}
+h1{font-size:var(--fs-hero)} h2{font-size:var(--fs-xl)} h3{font-size:var(--fs-lg)}
+.kicker{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem;color:var(--accent);margin:0 0 .4em}
+.lede{font-size:var(--fs-md);color:var(--ink-2);max-width:62ch}
+p{max-width:72ch}
+.grid{display:grid;gap:clamp(12px,2vw,22px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(16px,3vw,40px);align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:clamp(14px,2vw,22px);box-shadow:var(--shadow)}
+.card h3{font-size:var(--fs-md);margin-bottom:.35em}
+.card p{margin:.3em 0}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:var(--r-pill);background:var(--bg-2);color:var(--ink-2);margin:0 4px 4px 0}
+.callout{border-left:6px solid var(--accent);background:var(--panel-2);padding:12px 16px;border-radius:0 var(--r-s) var(--r-s) 0;margin:14px 0;max-width:80ch}
+.callout.ok{border-color:var(--ok)} .callout.warn{border-color:var(--accent-3)}
+.btn{font:inherit;font-weight:700;border:0;background:var(--accent);color:var(--on-accent);border-radius:var(--r-pill);padding:10px 20px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+table.tbl{border-collapse:collapse;width:100%;background:var(--panel);border-radius:var(--r-m);overflow:hidden;box-shadow:var(--shadow);font-size:var(--fs-sm)}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--bg-2);font-family:var(--font-display)}
+.tbl-wrap{overflow-x:auto}
+ul.clean{list-style:none;padding:0;margin:0} ul.clean li{margin:.35em 0}
+.illus{width:100%;height:auto;display:block}
+.small{font-size:var(--fs-sm);color:var(--muted)}
+
+/* ---------- bottom bar ---------- */
+.botbar{position:fixed;inset:auto 0 0 0;height:var(--bot);display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--panel);border-top:1px solid var(--line);z-index:20}
+.navbtn{font:inherit;font-weight:700;min-width:96px;min-height:44px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.navbtn.next{background:var(--ink);color:#fff}
+.navbtn:disabled{opacity:.35;cursor:default}
+.progress{flex:1;height:8px;background:var(--bg-2);border-radius:var(--r-pill);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--wilmu),var(--accent));transition:width .4s var(--ease)}
+.counter{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink-2);min-width:64px;text-align:center}
+.autostatus{font-size:.85rem;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){.autostatus{display:none}.navbtn{min-width:72px}}
+
+/* ---------- drawers / dialogs ---------- */
+.drawer{position:fixed;top:var(--top);bottom:var(--bot);width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);z-index:30;display:flex;flex-direction:column;transition:transform .35s var(--ease)}
+.drawer.right{right:0;transform:translateX(105%)} .drawer.left{left:0;transform:translateX(-105%)}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:1.15rem;margin:0}
+.drawer .body{overflow-y:auto;padding:12px 16px;flex:1}
+.xbtn{font:inherit;border:0;background:var(--bg-2);border-radius:var(--r-pill);width:38px;height:38px;cursor:pointer;font-size:1.1rem}
+.toc a{display:flex;gap:10px;padding:8px 10px;border-radius:var(--r-s);color:var(--ink);text-decoration:none}
+.toc a:hover,.toc a[aria-current="true"]{background:var(--bg-2)}
+.toc a b{min-width:2ch;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc .sec{font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.08em;color:var(--accent);margin:12px 10px 4px}
+.gl-search{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);margin-bottom:10px}
+.gl dt{font-weight:700;margin-top:10px} .gl dd{margin:2px 0 0;color:var(--ink-2)}
+.notes-body{font-size:1rem}
+.notes-body .nt{white-space:pre-line}
+.notes-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.notes-next{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:.9rem}
+
+/* ---------- activities ---------- */
+.activity{margin-top:12px}
+.mcq{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:16px;box-shadow:var(--shadow);margin:12px 0}
+.mcq .q{font-weight:700;margin:0 0 10px}
+.mcq .opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;padding:10px 14px;border:2px solid var(--line);background:var(--panel-2);border-radius:var(--r-s);cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--accent-2)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:var(--r-s);display:none}
+.fb.show{display:block} .fb.ok{background:var(--ok-bg)} .fb.no{background:var(--bad-bg)}
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:var(--r-m);min-height:60px;background:var(--panel-2)}
+.chip{font:inherit;font-size:.95rem;padding:8px 12px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:grab;user-select:none}
+.chip[aria-pressed="true"]{background:var(--accent-2);color:#fff;border-color:var(--accent-2)}
+.chip.right{border-color:var(--ok);background:var(--ok-bg)} .chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.bins{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.bin{border:2px solid var(--line);border-radius:var(--r-m);padding:10px;min-height:120px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.bin h4{margin:0 0 6px;font-family:var(--font-display);font-size:1.02rem;display:flex;justify-content:space-between;gap:6px}
+.bin.over{border-color:var(--accent-2);background:var(--panel-2)}
+.bin .binbtn{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-pill);padding:2px 10px;cursor:pointer}
+.bin .chips{display:flex;flex-wrap:wrap;gap:6px}
+.orderer ol{padding:0;margin:0;list-style:none;display:grid;gap:8px;counter-reset:o}
+.orderer li{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r-s);padding:8px 10px;counter-increment:o}
+.orderer li::before{content:counter(o);font-weight:700;width:1.8em;height:1.8em;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;flex:none}
+.orderer li span{flex:1}
+.orderer li.right{border-color:var(--ok);background:var(--ok-bg)} .orderer li.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.mv{font:inherit;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-s);width:36px;height:36px;cursor:pointer}
+.flip{perspective:900px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;min-height:170px;display:block;width:100%}
+.flip .fi{position:relative;display:block;width:100%;height:100%;min-height:170px;transition:transform .6s var(--ease);transform-style:preserve-3d}
+.flip[aria-pressed="true"] .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r-m);padding:16px;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
+.flip .ff{background:var(--panel)} .flip .fbk{background:var(--ink);color:#fff;transform:rotateY(180deg)}
+.flip .ff b{font-family:var(--font-display);font-size:var(--fs-md)}
+.flip .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+.field{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.field label{font-weight:700}
+.field input,.field textarea,.field select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink)}
+.field textarea{min-height:84px;resize:vertical}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:3px;flex:none}
+.out{background:var(--panel);border:2px solid var(--wilmu);border-radius:var(--r-m);padding:16px;white-space:pre-wrap;font-size:.98rem}
+.score{font-weight:700;margin-top:8px}
+
+/* ---------- full screen / calm / print ---------- */
+body.fs{--top:0px}
+body.fs .topbar{transform:translateY(-100%);transition:transform .25s}
+body.fs.peek .topbar{transform:none}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  body{overflow:visible} .topbar,.botbar,.drawer{display:none}
+  .stage{position:static} .slide{position:static;opacity:1;visibility:visible;transform:none;page-break-after:always;overflow:visible}
+}
+</style>
+<style>
+/* =========================================================
+   THEME: "The Daily Prompt", a 1950s fact-check newsroom
+   ink black, newsprint cream, editor's red pencil
+   ========================================================= */
+:root{
+  --bg:#f3ecdc; --bg-2:#e6dcc5; --ink:#161412; --ink-2:#34302b; --muted:#5f574c;
+  --panel:#fbf7ec; --panel-2:#f6efdd; --line:rgba(22,20,18,.22);
+  --accent:#c0281f; --accent-2:#1f4e79; --accent-3:#c9962b; --teal:#2e6b4f;
+  --ok:#2e6b4f; --ok-bg:#e1efe4; --bad:#c0281f; --bad-bg:#f8e1dc;
+  --font-display:"Playfair Display","Georgia","Times New Roman",serif;
+  --type:"Special Elite","Courier New",Courier,monospace;
+  --shadow:0 8px 22px rgba(22,20,18,.16);
+}
+body{background:var(--bg);background-image:radial-gradient(rgba(22,20,18,.05) 1px,transparent 1px);background-size:4px 4px}
+.topbar,.botbar{background:#fbf7ec}
+.slide-inner{max-width:1200px}
+h1,h2{letter-spacing:-.01em}
+h2{border-bottom:3px double var(--ink);padding-bottom:.18em;display:inline-block}
+.kicker{font-family:var(--type);letter-spacing:.06em;color:var(--accent)}
+.card{border-radius:4px;box-shadow:3px 3px 0 var(--ink);border:1.5px solid var(--ink)}
+.btn{border-radius:4px;background:var(--ink);color:#fff;font-family:var(--type);letter-spacing:.03em;box-shadow:3px 3px 0 var(--accent)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--accent)}
+.btn.ghost{background:var(--panel);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.chip{border-radius:2px;font-family:var(--type);font-size:.92rem;background:#fffdf5;box-shadow:2px 2px 0 rgba(22,20,18,.35)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.bin{border-radius:4px;border:2px dashed var(--ink);background:#fffdf5}
+.bin h4{font-family:var(--font-display)}
+.opt{border-radius:3px;font-family:var(--font-body)}
+.mcq{border-radius:4px;border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.callout{border-left-color:var(--accent);background:#fffdf5}
+.seg{border-radius:4px} .seg button{font-family:var(--type)}
+.done-badge{background:none;border:3px solid var(--teal);color:var(--teal);font-family:var(--type);text-transform:uppercase;letter-spacing:.08em;transform:rotate(-2deg);border-radius:4px}
+.typed{font-family:var(--type)}
+
+/* masthead title */
+.slide.press{background:var(--ink);color:#f3ecdc}
+.slide.press .slide-inner{position:relative;z-index:1}
+.paper-spin{background:#f6efdd;color:var(--ink);max-width:880px;margin:10px auto 0;padding:clamp(16px,3vw,32px);box-shadow:0 30px 60px rgba(0,0,0,.6);animation:spinin 1.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes spinin{0%{transform:scale(.05) rotate(-720deg);opacity:0}70%{opacity:1}100%{transform:none}}
+.masthead{text-align:center;border-bottom:4px double var(--ink);padding-bottom:6px;margin-bottom:10px}
+.masthead .mh-top{display:flex;justify-content:space-between;font-family:var(--type);font-size:.8rem;border-bottom:1px solid var(--ink);padding-bottom:4px;margin-bottom:4px;gap:8px;flex-wrap:wrap}
+.masthead h1{font-size:clamp(2.4rem,1rem + 6vw,5.4rem);font-weight:900;margin:0;line-height:1;letter-spacing:-.02em}
+.headline{font-family:var(--font-display);font-weight:900;font-size:clamp(1.4rem,1rem + 1.8vw,2.4rem);text-align:center;margin:8px 0 4px;text-transform:uppercase}
+.cols{columns:2 260px;column-gap:24px;column-rule:1px solid var(--line);text-align:left;hyphens:auto;font-size:.98rem}
+.cols p{margin:0 0 .6em}
+.dropcap::first-letter{float:left;font-family:var(--font-display);font-size:3.2em;line-height:.85;padding:4px 6px 0 0;font-weight:900}
+.press-roll{height:46px;margin:16px auto 0;max-width:880px;position:relative;overflow:hidden}
+.press-roll i{position:absolute;top:8px;width:30px;height:30px;border-radius:50%;border:5px solid #8a8173;border-top-color:transparent;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* press pass */
+.pass{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.stamp{font:inherit;font-size:.9rem;display:flex;gap:8px;align-items:center;text-align:left;cursor:pointer;background:#fffdf5;border:1.5px dashed var(--ink);border-radius:3px;padding:10px;color:var(--ink)}
+.stamp .dot{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--type);font-size:.85rem}
+.stamp.done{border-style:solid;border-color:var(--teal);background:var(--ok-bg)}
+.stamp.done .dot{background:var(--teal);color:#fff;border-color:var(--teal);animation:thump .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thump{0%{transform:scale(2.6) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
+.done-badge.show{animation:thump .45s cubic-bezier(.3,1.6,.5,1)}
+
+/* typewriter output */
+.tw{font-family:var(--type);background:#fffdf5;border:1.5px solid var(--ink);padding:14px;min-height:150px;white-space:pre-wrap;line-height:1.55;position:relative;font-size:.95rem}
+.tw .cur{display:inline-block;width:9px;height:1.1em;background:var(--ink);vertical-align:text-bottom;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.tw-label{font-family:var(--type);font-size:.85rem;margin:0 0 4px;color:var(--muted)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.vs{grid-template-columns:1fr}}
+.prompt-slip{font-family:var(--type);background:#fff;border:1.5px solid var(--ink);padding:8px 12px;margin-bottom:8px;box-shadow:2px 2px 0 var(--ink);transform:rotate(-.6deg)}
+.toggle{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.toggle button{font:inherit;font-family:var(--type);border:2px solid var(--ink);background:#fffdf5;color:var(--ink);padding:8px 12px;border-radius:3px;cursor:pointer;min-height:42px}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--accent)}
+
+/* CRAFT keys */
+.keys{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.key{font:inherit;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a4540,#161412 70%);color:#f3ecdc;border:5px solid #8a8173;box-shadow:0 7px 0 #5a534a,0 9px 14px rgba(0,0,0,.4);font-family:var(--font-display);font-size:2.4rem;font-weight:900;cursor:pointer;transition:transform .1s,box-shadow .1s}
+.key:active,.key[aria-pressed="true"]{transform:translateY(5px);box-shadow:0 2px 0 #5a534a,0 3px 6px rgba(0,0,0,.4)}
+.key.seen{border-color:var(--accent)}
+@media (max-width:560px){.key{width:60px;height:60px;font-size:1.6rem}}
+.key-card{min-height:150px}
+.key-card h3 span{color:var(--accent)}
+
+/* copy desk builder */
+.desk-row{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:start;margin:8px 0}
+.desk-row .let{font-family:var(--font-display);font-weight:900;font-size:1.8rem;line-height:1;text-align:center;color:var(--accent)}
+.desk-opts{display:flex;flex-wrap:wrap;gap:6px}
+.desk-opts button{font:inherit;font-size:.92rem;text-align:left;border:1.5px solid var(--ink);background:#fffdf5;color:var(--ink);padding:6px 10px;border-radius:3px;cursor:pointer;position:relative}
+.desk-opts button.picked{background:var(--ok-bg);border-color:var(--ok);box-shadow:2px 2px 0 var(--ok)}
+.desk-opts button.struck{color:var(--muted);background:#fffdf5}
+.desk-opts button.struck::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:3px;background:var(--accent);transform:rotate(-2deg);animation:strike .4s ease-out both;border-radius:2px}
+@keyframes strike{from{right:100%}}
+.editor-note{font-family:var(--type);color:var(--accent);font-size:.92rem;margin:4px 0 0;transform:rotate(-.5deg)}
+.assembled{font-family:var(--type);background:#fff;border:1.5px solid var(--ink);padding:12px;white-space:pre-wrap;min-height:60px}
+
+/* lost in the middle */
+.stack{position:relative;height:190px;margin:8px 0}
+.stack .pg{position:absolute;width:120px;height:150px;background:#fffdf5;border:1px solid var(--ink);box-shadow:1px 1px 0 rgba(0,0,0,.25);transition:left .4s var(--ease),top .4s var(--ease)}
+.stack .pg::before{content:"";position:absolute;left:10px;right:10px;top:14px;height:70%;background:repeating-linear-gradient(#bfb5a3 0 2px,transparent 2px 9px)}
+.stack .pg.key-pg{background:#ffe9a6;border:2px solid var(--accent);z-index:50}
+.stack .pg.key-pg::after{content:"KEY FACT";position:absolute;bottom:8px;left:0;right:0;text-align:center;font-family:var(--type);font-size:.75rem;color:var(--accent)}
+
+/* guardrails */
+.rails{display:grid;gap:8px}
+.rail{font:inherit;text-align:left;display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--ink);background:#fffdf5;border-radius:3px;cursor:pointer;color:var(--ink)}
+.rail .sw{flex:none;width:44px;height:24px;border-radius:12px;background:#c9c0ae;position:relative;transition:background .2s}
+.rail .sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.rail[aria-pressed="true"] .sw{background:var(--teal)} .rail[aria-pressed="true"] .sw::after{left:23px}
+.flag{display:inline-block;font-family:var(--type);font-size:.78rem;padding:1px 6px;border:1.5px solid currentColor;margin-left:4px;transform:rotate(-2deg)}
+.flag.bad{color:var(--accent)} .flag.good{color:var(--teal)}
+.cite{font-family:var(--type);font-size:.8rem;background:var(--ink);color:#fff;padding:0 5px;border-radius:2px}
+
+/* fact-check desk */
+.reading{background:#fffdf5;border:1.5px solid var(--ink);padding:14px 16px;font-family:Georgia,"Times New Roman",serif;font-size:1rem}
+.reading p{margin:0 0 .6em}
+.reading .pn{font-family:var(--type);font-size:.8rem;color:var(--accent);margin-right:4px}
+.reading p.lit{background:#fff3c4;transition:background .3s}
+.claims{display:grid;gap:10px}
+.claimrow{background:#fffdf5;border:1.5px solid var(--ink);padding:10px 12px;position:relative}
+.claimrow .ctext{margin:0 0 8px}
+.claimrow .cbtns{display:flex;flex-wrap:wrap;gap:6px}
+.claimrow .cbtns button{font:inherit;font-family:var(--type);font-size:.82rem;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:4px 8px;border-radius:2px;cursor:pointer}
+.claimrow .cfb{font-size:.92rem;margin:6px 0 0}
+.rubber{position:absolute;right:10px;top:8px;font-family:var(--type);font-weight:700;font-size:1.05rem;letter-spacing:.08em;padding:2px 8px;border:3px solid currentColor;border-radius:4px;transform:rotate(-8deg);animation:thump .45s cubic-bezier(.3,1.6,.5,1);background:rgba(255,253,245,.85)}
+.rubber.v{color:var(--teal)} .rubber.c{color:var(--accent)} .rubber.n{color:var(--accent-2)}
+.claimrow.solved .cbtns{display:none}
+
+/* flip cards, newsroom style */
+.flip .ff{background:#fffdf5;border:1.5px solid var(--ink);border-radius:3px;box-shadow:3px 3px 0 var(--ink)}
+.flip .fbk{background:var(--ink);border-radius:3px}
+.flip .ff b{font-family:var(--font-display)}
+
+/* bars */
+.hbar{display:grid;grid-template-columns:150px 1fr 48px;gap:8px;align-items:center;margin:6px 0;font-size:.92rem}
+.hbar .tr{height:20px;background:var(--bg-2);border:1px solid var(--ink)}
+.hbar .tr i{display:block;height:100%;background:var(--accent);transition:width .6s var(--ease)}
+
+/* certificate front page */
+.front{background:#f6efdd;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:clamp(14px,3vw,30px);max-width:900px;margin:0 auto;animation:spinin 1.3s cubic-bezier(.2,.7,.2,1) both}
+.front .nm{font-family:var(--font-display);font-weight:900;font-size:clamp(1.8rem,1rem + 3vw,3.2rem);text-align:center;margin:4px 0;line-height:1.05}
+.front .code{font-family:var(--type);font-size:1.2rem;background:var(--ink);color:#fff;padding:4px 12px;display:inline-block}
+.missing li{margin:6px 0}
+kbd{font-family:var(--type);background:#fffdf5;border:1px solid var(--ink);border-bottom-width:3px;border-radius:3px;padding:1px 6px;font-size:.9em}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:12px;height:16px;background:#fffdf5;border:1px solid var(--ink);animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.claimrow.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.chart svg{width:100%;height:auto;display:block}
+body.calm .claimrow.shake{animation:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the slide</a>
+<header class="topbar">
+  <span class="wordmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5Zm-6 8.2V15c0 1.9 2.7 3.5 6 3.5s6-1.6 6-3.5v-4.8l-6 3-6-3Z"/></svg><span>Wilmington University</span></span>
+  <div class="deck-title">The Daily Prompt<small>Week 2 walkthrough</small></div>
+  <div class="tools">
+    <button class="tbtn" id="b-toc" aria-expanded="false" aria-controls="d-toc" title="Sections (M)">&#9776; <span class="lbl">Sections</span></button>
+    <button class="tbtn" id="b-gloss" aria-expanded="false" aria-controls="d-gloss" title="Key terms (G)">Aa <span class="lbl">Key terms</span></button>
+    <button class="tbtn" id="b-notes" aria-pressed="false" aria-expanded="false" aria-controls="d-notes" title="Presenter notes (P)">&#9998; <span class="lbl">Notes</span></button>
+    <button class="tbtn" id="b-auto" aria-pressed="false" title="Autoplay (A)">&#9654; <span class="lbl">Autoplay</span></button>
+    <button class="tbtn" id="b-calm" aria-pressed="false" title="Calm mode: less motion"><span class="lbl">Calm</span><span aria-hidden="true" class="ico-calm">~</span></button>
+    <button class="tbtn" id="b-fs" aria-pressed="false" title="Full screen (F)">&#x26F6; <span class="lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="stage" id="stage">
+<!-- ================= TITLE ================= -->
+<section class="slide press" data-title="The Daily Prompt" data-section="Start" data-activity>
+  <div class="slide-inner">
+    <div class="paper-spin">
+      <div class="masthead">
+        <div class="mh-top"><span>Wilmington University</span><span>AI Literacy for Educators</span><span>Week 2 Edition</span></div>
+        <h1>The Daily Prompt</h1>
+      </div>
+      <p class="headline">Better Prompts, Checked Answers</p>
+      <div class="cols">
+        <p class="dropcap">This week you join the copy desk. You'll learn the course's prompt formula, CRAFT, see how a few words change what a model writes, find out what happens when you hand a model too much to read, and practice the newsroom's oldest rule: every claim gets checked against the source before it goes to print.</p>
+        <p>Nothing here is graded. When you get something wrong, the editor sends it back with a note so you can fix it. Earn every stamp on your press pass and your name makes the front page.</p>
+      </div>
+      <div class="field" style="margin-top:12px"><label for="stu-name">Reporter's name (it goes on your front page)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Start the shift &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
+    </div>
+    <div class="press-roll" aria-hidden="true" id="press-roll"></div>
+  </div>
+  <aside class="notes">Week 2 opens on a newspaper spinning onto the screen. Students type their name for the front-page certificate.</aside>
+</section>
+
+<!-- ================= PRESS PASS ================= -->
+<section class="slide" data-title="Your press pass" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Your press pass</p>
+    <h2>Earn every stamp, make the front page</h2>
+    <p class="lede">Each stop has something to try. Finish it and your press pass gets stamped. Wrong moves come back with an editor's note, then a bigger hint if you miss again. When every stamp is in, your front page unlocks. Download it and submit it in Canvas.</p>
+    <div class="pass" id="passport"></div>
+  </div>
+</section>
+
+<!-- ================= 1. SAME QUESTION ================= -->
+<section class="slide" data-title="Same topic, different prompts" data-section="1 · Why wording matters" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Why wording matters</p>
+    <h2>Same topic, very different stories</h2>
+    <p class="lede">A model writes what your prompt makes most likely. Press <b>Run both</b> and watch two prompts about the same topic come back.</p>
+    <div class="vs">
+      <div><div class="prompt-slip">Make a quiz about the water cycle.</div><div class="tw" id="tw-a" aria-live="polite"></div></div>
+      <div><div class="prompt-slip">You're a 4th-grade science teacher. Using the attached reading, write a 5-question multiple-choice quiz on the water cycle with an answer key. Use words my students know.</div><div class="tw" id="tw-b" aria-live="polite"></div></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="tw-run">Run both</button></div>
+    <p class="lede" style="margin-top:16px">Now put these prompts in order, from vaguest to clearest.</p>
+    <div class="orderer" id="ord-clarity" data-explain="Each step adds something the model would otherwise have to guess: the topic, the audience and format, then a role, a source, and a check.">
+      <ol>
+        <li data-pos="1" data-hint="Start with the prompt that gives the model the least to go on: not even a topic.">Make a quiz.</li>
+        <li data-pos="2" data-hint="Next comes the prompt that adds only a topic.">Make a quiz about the water cycle.</li>
+        <li data-pos="3" data-hint="This spot is for the prompt that adds a format and a grade level, but no role or source.">Make a 5-question multiple-choice quiz about the water cycle for 4th graders.</li>
+        <li data-pos="4" data-hint="The clearest prompt gives a role, a source, a format, and asks the model to check its work.">You're a 4th-grade science teacher. Using the attached reading, make a 5-question multiple-choice quiz on the water cycle with an answer key, then check every answer against the reading.</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="clarity">Stamped: Vague to clear</p>
+  </div>
+  <aside class="notes">The two outputs are illustrative, written to show typical behavior. Stamp: order the four prompts correctly.</aside>
+</section>
+
+<!-- ================= 2. PROMPT MIXER ================= -->
+<section class="slide" data-title="The prompt mixer" data-section="1 · Why wording matters" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Why wording matters</p>
+    <h2>Examples, constraints, audience</h2>
+    <p class="lede">Three small additions do a lot of the work. Turn each one on and off and watch the draft change. Try all three.</p>
+    <div class="prompt-slip" id="mix-prompt"></div>
+    <div class="toggle" role="group" aria-label="Prompt additions">
+      <button data-mix="ex" aria-pressed="false">+ An example</button>
+      <button data-mix="con" aria-pressed="false">+ Constraints</button>
+      <button data-mix="aud" aria-pressed="false">+ Audience</button>
+    </div>
+    <div class="split" style="align-items:start">
+      <div><p class="tw-label">The model's draft</p><div class="tw" id="mix-out" aria-live="polite"></div></div>
+      <div class="card" id="mix-note" aria-live="polite"><p style="margin:0">Turn on an addition to see what it changes.</p></div>
+    </div>
+    <p class="done-badge" data-badge="mixer">Stamped: Prompt mixer</p>
+  </div>
+  <aside class="notes">Examples show the style you want, constraints set limits (length, count, reading level), and audience changes vocabulary and support. Stamp: turn on all three at least once.</aside>
+</section>
+
+<!-- ================= 3. CRAFT KEYS ================= -->
+<section class="slide" data-title="CRAFT: the five keys" data-section="2 · CRAFT" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · The course formula</p>
+    <h2>CRAFT: five keys to a better prompt</h2>
+    <p class="lede">Press each key on the typewriter.</p>
+    <div class="keys" role="group" aria-label="CRAFT letters">
+      <button class="key" data-k="0" aria-pressed="false" aria-label="C">C</button>
+      <button class="key" data-k="1" aria-pressed="false" aria-label="R">R</button>
+      <button class="key" data-k="2" aria-pressed="false" aria-label="A">A</button>
+      <button class="key" data-k="3" aria-pressed="false" aria-label="F">F</button>
+      <button class="key" data-k="4" aria-pressed="false" aria-label="T">T</button>
+    </div>
+    <div class="card key-card" id="key-card" aria-live="polite"><p style="margin:0">Each letter is one part of a strong prompt.</p></div>
+    <p class="done-badge" data-badge="keys">Stamped: CRAFT keys</p>
+  </div>
+  <aside class="notes">CRAFT is the course mnemonic: Context, Role, Ask, Format, Test. Stamp: press all five keys.</aside>
+</section>
+
+<!-- ================= 4. CRAFT SORT ================= -->
+<section class="slide" data-title="Sort the CRAFT pieces" data-section="2 · CRAFT" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · The course formula</p>
+    <h2>Which part of CRAFT is it?</h2>
+    <p class="lede">These clippings came from strong prompts. File each one under its letter.</p>
+    <div class="sorter" id="sort-craft">
+      <div class="pool">
+        <button class="chip" data-bin="c" data-clue="Is this telling the model about the situation, or asking it to do something?" data-hint="Background about your students and what they've read is Context.">My 8th graders just finished a unit on the Civil War and read chapter 12.</button>
+        <button class="chip" data-bin="r" data-clue="Who is the model being asked to be?" data-hint="Act as… gives the model a Role.">Act as an experienced middle school social studies teacher.</button>
+        <button class="chip" data-bin="a" data-clue="Is this the actual job you want done?" data-hint="Write 6 discussion questions is the task itself: the Ask.">Write 6 discussion questions that compare two viewpoints.</button>
+        <button class="chip" data-bin="f" data-clue="Is this about what to make, or how it should look?" data-hint="A table with set columns describes the shape of the answer: Format.">Return a table with columns for question, skill, and expected answer.</button>
+        <button class="chip" data-bin="t" data-clue="Does this happen after the draft is written?" data-hint="Checking the draft against the chapter is the Test.">Check that every question can be answered from chapter 12 and flag any that can't.</button>
+        <button class="chip" data-bin="c" data-clue="Is this describing your students?" data-hint="Who your students are is Context.">Several students are English learners at an intermediate level.</button>
+        <button class="chip" data-bin="f" data-clue="Is this a limit on the shape or length?" data-hint="A length limit is part of Format.">Keep each question under 20 words.</button>
+        <button class="chip" data-bin="t" data-clue="Is the model being asked to look back at its own work?" data-hint="Asking the model to list what it's unsure about is part of Test.">List anything you're unsure about so I can check it.</button>
+      </div>
+      <div class="bins">
+        <div class="bin" data-bin="c"><h4><span>Context</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="r"><h4><span>Role</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="a"><h4><span>Ask</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="f"><h4><span>Format</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="t"><h4><span>Test</span></h4><div class="chips"></div></div>
+      </div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="craftsort">Stamped: CRAFT sort</p>
+  </div>
+</section>
+
+<!-- ================= 5. COPY DESK ================= -->
+<section class="slide" data-title="The copy desk: build a CRAFT prompt" data-section="2 · CRAFT" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · The copy desk</p>
+    <h2>Build a CRAFT prompt</h2>
+    <p class="lede"><b>Your assignment:</b> a fraction review for 5th graders. For each letter, pick the strongest line. The editor's red pencil strikes weak choices and tells you why.</p>
+    <div class="split" style="align-items:start">
+      <div id="desk"></div>
+      <div>
+        <p class="tw-label">Your prompt so far</p>
+        <div class="assembled" id="desk-out" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="desk">Stamped: Copy desk</p>
+  </div>
+  <aside class="notes">Weak choices are struck through with a reason, so students reason their way to the strong line. Stamp: pick the strong line for all five letters.</aside>
+</section>
+
+<!-- ================= 6. TEST ================= -->
+<section class="slide" data-title="T is for Test: fix the draft" data-section="2 · CRAFT" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · The copy desk</p>
+    <h2>T is for Test: proof the draft</h2>
+    <p class="lede">You ran your prompt. The editor circled three problems in the draft. For each one, choose the follow-up prompt that fixes it.</p>
+    <div class="grid g3">
+      <div class="mcq" data-answer="a" data-test>
+        <p class="q">Problem 4's answer key says 3/8 + 2/8 = 5/16.</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Specific and checkable: it names the problem and the rule, then asks for a corrected key.">"Recheck problem 4: add the numerators, keep the denominator, and fix the answer key."</button>
+          <button class="opt" data-k="b" data-fb="Too vague. The model doesn't know what's wrong, so it may change the wrong thing. Which follow-up points to the exact problem?">"Make it better."</button>
+          <button class="opt" data-k="c" data-fb="A wrong key would teach students the wrong rule. Test means you fix errors before using the draft.">"Looks fine, I'll use it."</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" data-answer="c" data-test>
+        <p class="q">The word problem uses "denominator" and "quotient" four times. It's too hard for students who are still learning.</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Deleting it loses practice students need. Which choice keeps the math but changes the language?">"Delete the word problem."</button>
+          <button class="opt" data-k="b" data-fb="Changing the math changes what you're assessing. The problem is the wording, not the math.">"Make the word problem use easier numbers."</button>
+          <button class="opt" data-k="c" data-fb="It fixes the real problem, the reading level, and protects the math you want to practice.">"Rewrite the word problem at a 4th-grade reading level, keeping the same math."</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" data-answer="b" data-test>
+        <p class="q">You asked for 8 problems. The draft has 12.</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Starting over throws away good work. Which follow-up keeps the best problems?">"Start over from scratch."</button>
+          <button class="opt" data-k="b" data-fb="It restates your constraint and says which problems to keep.">"You made 12. Keep the 8 that move best from easy to hard, and renumber them."</button>
+          <button class="opt" data-k="c" data-fb="More isn't better if it no longer fits your lesson time. Which choice restates your limit?">"Extra problems are fine."</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="test">Stamped: Test and revise</p>
+  </div>
+  <aside class="notes">Test is a loop: run it, check it, revise the prompt, run again. Stamp: fix all three problems.</aside>
+</section>
+
+<!-- ================= 7. LOST IN THE MIDDLE ================= -->
+<section class="slide" data-title="Too much to read: lost in the middle" data-section="3 · Context windows" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Context windows</p>
+    <h2>Big window, buried facts</h2>
+    <p class="lede">Last week you saw that a model can only see what fits in its <b>context window</b>. Today's windows are huge, often 128,000 to over a million tokens. But fitting isn't the same as noticing. Researchers found models use information at the <b>start</b> and <b>end</b> of a long input more reliably than information buried in the <b>middle</b>.</p>
+    <div class="split" style="align-items:start">
+      <div class="card">
+        <p style="margin:0"><b>Where is the key fact in a stack of 20 documents?</b></p>
+        <div class="stack" id="stack" aria-hidden="true"></div>
+        <div class="range"><label for="mid-pos"><b>Position</b></label><input type="range" id="mid-pos" min="1" max="20" step="1" value="1"><output id="mid-pos-v" for="mid-pos">1st of 20</output></div>
+      </div>
+      <div>
+        <div class="chart"><svg id="mid-chart" viewBox="0 0 460 250" role="img" aria-labelledby="mid-t"><title id="mid-t">Chance the model uses the key fact, by its position</title></svg></div>
+        <p class="small" id="mid-msg" aria-live="polite">Move the key fact to at least three different spots.</p>
+      </div>
+    </div>
+    <div class="mcq" id="mcq-mid" data-answer="b" hidden>
+      <p class="q">You paste a 90-page curriculum guide and ask about one standard on page 47. What's the best move?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="It probably fits, but page 47 is buried in the middle, right where details get missed. What would put it where the model attends best?">Paste all 90 pages; the window is big enough</button>
+        <button class="opt" data-k="b" data-fb="Less to read and the key part up front: the model has much less chance of missing it.">Paste just the section with that standard, and put your question first</button>
+        <button class="opt" data-k="c" data-fb="Large windows are useful. The fix is to give the model the right material, not to avoid AI.">Give up: AI can't handle long documents</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="middle">Stamped: Lost in the middle</p>
+  </div>
+  <aside class="notes">Curve is illustrative, based on the U-shaped pattern in Liu et al. (2024), Lost in the Middle. Newer models do better, but the advice still holds. Stamp: try three positions and answer the question.</aside>
+</section>
+
+<!-- ================= 8. HABITS ================= -->
+<section class="slide" data-title="Long material: habits that help" data-section="3 · Context windows" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Context windows</p>
+    <h2>Working with long material</h2>
+    <p class="lede">Sort these newsroom habits: do they help the model use what you give it, or hurt?</p>
+    <div class="sorter" id="sort-habits">
+      <div class="pool">
+        <button class="chip" data-bin="help" data-clue="Does this give the model less to dig through?" data-hint="Only the chapter you need means less to search and less to miss.">Paste only the chapter you need</button>
+        <button class="chip" data-bin="hurt" data-clue="Where would the important parts end up in 400 pages?" data-hint="A huge paste buries key details in the middle, where they're most likely missed.">Paste the whole 400-page textbook and ask for "everything important"</button>
+        <button class="chip" data-bin="help" data-clue="Think about where models pay the most attention." data-hint="The start and end get the most attention, so instructions there are less likely to be missed.">Put key instructions first, and repeat the most important one at the end</button>
+        <button class="chip" data-bin="hurt" data-clue="What happens to old material in a very long chat?" data-hint="A months-long chat fills the window; early material gets pushed out or summarized.">Keep one giant chat going all year</button>
+        <button class="chip" data-bin="help" data-clue="Is one huge request easier to check than several small ones?" data-hint="Smaller requests are easier for the model to do well, and easier for you to check.">Break a big job into smaller requests</button>
+        <button class="chip" data-bin="hurt" data-clue="Where is the request in this case?" data-hint="A request buried in the middle of a long paste is the hardest place for it to be noticed.">Bury your main request in the middle of a long paste</button>
+        <button class="chip" data-bin="help" data-clue="Does an unrelated old topic help with the new one?" data-hint="A fresh chat keeps old, unrelated material out of the window.">Start a new chat when you switch topics</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="help"><h4><span>Helps</span></h4><div class="chips"></div></div><div class="bin" data-bin="hurt"><h4><span>Hurts</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="habits">Stamped: Long-material habits</p>
+  </div>
+</section>
+
+<!-- ================= 9. GUARDRAILS ================= -->
+<section class="slide" data-title="Grounding: three guardrails" data-section="4 · Grounding" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Grounding</p>
+    <h2>Ground it in the source</h2>
+    <p class="lede"><b>Grounding</b> means telling the model to answer from material you supply, not from whatever it learned in training. You attach a reading about monarch butterflies and ask: <i>"How far do monarchs travel, and why did their numbers drop in 2023?"</i> The reading answers the first part, but not the second. Switch the guardrails on and off.</p>
+    <div class="split" style="align-items:start">
+      <div class="rails" role="group" aria-label="Guardrails">
+        <button class="rail" data-g="0" aria-pressed="false"><span class="sw"></span><span>"Use only the attached reading."</span></button>
+        <button class="rail" data-g="1" aria-pressed="false"><span class="sw"></span><span>"Point to the passage that supports each claim."</span></button>
+        <button class="rail" data-g="2" aria-pressed="false"><span class="sw"></span><span>"If the reading doesn't answer the question, say so."</span></button>
+      </div>
+      <div><p class="tw-label">The model's answer</p><div class="tw" id="rail-out" aria-live="polite"></div><p class="small" id="rail-note" aria-live="polite"></p></div>
+    </div>
+    <p class="done-badge" data-badge="rails">Stamped: Guardrails</p>
+  </div>
+  <aside class="notes">The three guardrails come from the course outline. Notice the in-between states: with only "use the reading," the model may still guess; with citations but no permission to say "it doesn't say," it may cite a paragraph that doesn't support the claim. Stamp: try each guardrail, and all three together.</aside>
+</section>
+
+<!-- ================= 10. FACT-CHECK DESK ================= -->
+<section class="slide" data-title="The fact-check desk" data-section="4 · Grounding" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Grounding</p>
+    <h2>The fact-check desk</h2>
+    <p class="lede">The AI wrote five claims and cited a paragraph for each. Even grounded answers need checking. Read the cited paragraph, then stamp each claim.</p>
+    <div class="split" style="align-items:start">
+      <div class="reading" id="reading" aria-label="Source reading">
+        <p style="font-family:var(--type);margin-bottom:8px"><b>Source: "The Monarch's Long Journey"</b></p>
+        <p data-p="1"><span class="pn">¶1</span>Each fall, eastern monarch butterflies travel as far as 3,000 miles from the United States and Canada to forests in the mountains of central Mexico.</p>
+        <p data-p="2"><span class="pn">¶2</span>Most monarchs live only two to six weeks as adults. The generation that migrates in the fall is different: these butterflies can live up to eight or nine months.</p>
+        <p data-p="3"><span class="pn">¶3</span>Monarch caterpillars eat only milkweed. Milkweed contains toxins that make monarchs taste bad to many predators.</p>
+        <p data-p="4"><span class="pn">¶4</span>Scientists are still studying how monarchs find their way. Research suggests they use the position of the sun, along with an internal clock, to stay on course.</p>
+      </div>
+      <div class="claims" id="claims"></div>
+    </div>
+    <p class="done-badge" data-badge="factcheck">Stamped: Fact-check desk</p>
+  </div>
+  <aside class="notes">Three stamps: VERIFIED (the cited paragraph says it), CORRECTION (the paragraph says something different), NOT IN SOURCE (the paragraph doesn't address it at all). Stamp: stamp all five claims correctly.</aside>
+</section>
+
+<!-- ================= 11. CONFABULATIONS ================= -->
+<section class="slide" data-title="Confabulations: five kinds" data-section="5 · Confident errors" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Confident errors</p>
+    <h2>Confabulations: confidently wrong</h2>
+    <p class="lede">NIST, the U.S. National Institute of Standards and Technology, uses the word <b>confabulation</b> for false content an AI states with confidence. Most people call it a <b>hallucination</b>. It happens because the model predicts likely text; it isn't looking facts up. Flip each card to see one kind.</p>
+    <div class="grid g3" id="confab-cards">
+      <button class="flip" data-c="0"><span class="fi"><span class="ff"><b>The phantom citation</b><span class="hint">Flip</span></span><span class="fbk">A real-looking reference to an article, book, or court case that doesn't exist. Check: search for it, and open it.</span></span></button>
+      <button class="flip" data-c="1"><span class="fi"><span class="ff"><b>The slipped number</b><span class="hint">Flip</span></span><span class="fbk">A date, statistic, or measurement that's close but wrong: 1789 for 1787, 30% for 13%. Check every number against the source.</span></span></button>
+      <button class="flip" data-c="2"><span class="fi"><span class="ff"><b>The invented quote</b><span class="hint">Flip</span></span><span class="fbk">Words put in a real person's mouth that they never said. Check: find the quote in the original speech or text.</span></span></button>
+      <button class="flip" data-c="3"><span class="fi"><span class="ff"><b>The mash-up</b><span class="hint">Flip</span></span><span class="fbk">Two true facts blended into one false one, like one scientist's discovery credited to another. Check names against events.</span></span></button>
+      <button class="flip" data-c="4"><span class="fi"><span class="ff"><b>The confident guess</b><span class="hint">Flip</span></span><span class="fbk">An answer to a question the source can't answer, given with no hint of doubt. Fix: tell the model to say so when it doesn't know.</span></span></button>
+    </div>
+    <p class="score" id="confab-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="confab">Stamped: Five kinds</p>
+  </div>
+  <aside class="notes">NIST AI 600-1 (2024) lists confabulation as a generative AI risk. Stamp: flip all five cards.</aside>
+</section>
+
+<!-- ================= 12. REDUCE, NOT REPLACE ================= -->
+<section class="slide" data-title="Guardrails reduce, checking still required" data-section="5 · Confident errors" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Confident errors</p>
+    <h2>Guardrails reduce errors. They don't remove them.</h2>
+    <p class="lede">Add guardrails one at a time and watch the share of unsupported claims shrink. Watch whether it ever reaches zero.</p>
+    <div class="split" style="align-items:start">
+      <div class="card">
+        <div class="range"><label for="g-n"><b>Guardrails in the prompt</b></label><input type="range" id="g-n" min="0" max="3" step="1" value="0"><output id="g-n-v" for="g-n">0</output></div>
+        <div id="g-bars" style="margin-top:10px"></div>
+        <p class="small" style="margin:6px 0 0">Illustrative numbers that show the pattern, not measurements of a specific model.</p>
+      </div>
+      <div class="mcq" id="mcq-reduce" data-answer="c">
+        <p class="q">You used all three guardrails. What's your next step before handing the answer to students?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Look at the bars: with every guardrail on, some unsupported claims remain. What step catches those?">Nothing. With all three guardrails, it's safe</button>
+          <button class="opt" data-k="b" data-fb="Running it again gives a different draft, not a checked one. What actually confirms each claim?">Run the same prompt again and use the second answer</button>
+          <button class="opt" data-k="c" data-fb="Guardrails lower the risk; checking claims against the source is what makes it safe to use.">Check each claim against the source, especially names, numbers, and quotes</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="reduce">Stamped: Reduce, not replace</p>
+  </div>
+  <aside class="notes">Key line from the outline: guardrails can reduce unsupported claims, but they don't replace verification. Stamp: try the slider at 3 and answer the question.</aside>
+</section>
+
+<!-- ================= 13. VERIFY ROUTINE ================= -->
+<section class="slide" data-title="Your verification routine" data-section="5 · Confident errors" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Confident errors</p>
+    <h2>The editor's routine</h2>
+    <p class="lede">Put the verification routine in order, using the arrow buttons. You'll use it in this week's lab.</p>
+    <div class="orderer" id="ord-verify" data-explain="Read, mark, match, scrutinize, fix, and re-run: that's how every AI draft gets to print.">
+      <ol>
+        <li data-pos="1" data-hint="Before anything else, you have to know what the answer says.">Read the whole AI answer once.</li>
+        <li data-pos="2" data-hint="Before you can check claims, you need to find them.">Highlight each factual claim.</li>
+        <li data-pos="3" data-hint="With claims marked, go find where the source says each one.">Find the passage in the source that supports each claim.</li>
+        <li data-pos="4" data-hint="After matching passages, take a closer look at the riskiest details.">Double-check every name, number, date, and quote.</li>
+        <li data-pos="5" data-hint="Once you know what's wrong, mark it.">Mark corrections, and anything the source doesn't say.</li>
+        <li data-pos="6" data-hint="The last step improves the prompt for next time.">Revise your prompt and run it again.</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="routine">Stamped: Verification routine</p>
+  </div>
+</section>
+
+<!-- ================= 14. REVIEW ================= -->
+<section class="slide" data-title="Quick review" data-section="6 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Review</p>
+    <h2>Quick review</h2>
+    <p class="lede">Not graded. If an answer isn't right, the editor tells you why and you try again.</p>
+    <div class="grid g2" id="quiz">
+      <div class="mcq" data-answer="b" data-quiz><p class="q">1. In CRAFT, the T stands for…</p><div class="opts"><button class="opt" data-k="a" data-fb="Tone can matter, but in CRAFT the last step happens after the draft comes back.">Tone</button><button class="opt" data-k="b" data-fb="Run it, check it, revise.">Test</button><button class="opt" data-k="c" data-fb="Topic belongs in the Ask. T is about what you do with the draft.">Topic</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">2. "Act as a reading specialist" is which part of CRAFT?</p><div class="opts"><button class="opt" data-k="a" data-fb="Context is background about your situation. Who is the model being asked to be?">Context</button><button class="opt" data-k="b" data-fb="Format is the shape of the answer. Who is the model being asked to be?">Format</button><button class="opt" data-k="c" data-fb="It tells the model whose expertise to use.">Role</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">3. Your key fact is on page 47 of a 90-page paste. The biggest risk is…</p><div class="opts"><button class="opt" data-k="a" data-fb="Details in the middle of long inputs are the easiest to miss.">the model overlooks it in the middle</button><button class="opt" data-k="b" data-fb="It likely fits. Fitting isn't the problem; noticing is.">it definitely won't fit in the window</button><button class="opt" data-k="c" data-fb="Long inputs don't change a model's training. Think about attention to the middle.">the model will learn it permanently</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b" data-quiz><p class="q">4. "If the reading doesn't answer the question, say so" mainly prevents…</p><div class="opts"><button class="opt" data-k="a" data-fb="Length is a Format issue. What does the model do when it doesn't know?">answers that are too long</button><button class="opt" data-k="b" data-fb="It gives the model permission to say the source doesn't cover it.">confident guesses about things the source doesn't cover</button><button class="opt" data-k="c" data-fb="Citations come from a different guardrail.">missing citations</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">5. NIST's term for confidently stated false content is…</p><div class="opts"><button class="opt" data-k="a" data-fb="Close, but NIST uses a different word. Think back to the five kinds stop.">fabrication only</button><button class="opt" data-k="b" data-fb="Bias is a different risk: a tilt from training data.">bias</button><button class="opt" data-k="c" data-fb="Also called a hallucination.">confabulation</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">6. The AI cites ¶2 for a claim, but ¶2 doesn't mention it. You stamp it…</p><div class="opts"><button class="opt" data-k="a" data-fb="The citation points somewhere that doesn't support the claim.">NOT IN SOURCE</button><button class="opt" data-k="b" data-fb="Verified means the cited passage says it. Does it?">VERIFIED</button><button class="opt" data-k="c" data-fb="A correction is when the passage says something different. Here it says nothing about it.">CORRECTION</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score" id="quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Stamped: Quick review</p>
+  </div>
+</section>
+
+<!-- ================= FRONT PAGE ================= -->
+<section class="slide" data-title="Your front page" data-section="6 · Finish">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Hold the presses</p>
+      <h2>A few stamps to go</h2>
+      <p>Finish these to put your name on the front page:</p>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="front" id="cert">
+        <div class="masthead">
+          <div class="mh-top"><span>Wilmington University</span><span>AI Literacy for Educators</span><span id="cert-date"></span></div>
+          <h1 style="font-size:clamp(2rem,1rem + 4vw,4rem)">The Daily Prompt</h1>
+        </div>
+        <p class="headline" style="font-size:clamp(1.2rem,1rem + 1.4vw,2rem)">Extra! Reporter Completes Week 2</p>
+        <div class="nm" id="cert-name">Your name</div>
+        <div class="cols" style="margin-top:10px">
+          <p class="dropcap">The copy desk confirmed today that this reporter completed every stop of the Week 2 walkthrough: writing CRAFT prompts, shaping answers with examples and constraints, working within context windows, grounding answers in sources, and catching confabulations before they reached print.</p>
+          <p><b>All <span id="cert-count"></span> stamps earned.</b> Completion code: <span class="code" id="cert-code"></span></p>
+        </div>
+      </div>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my front page (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your front page in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="slide" data-title="This week's lab" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: the Week 2 lab</p>
+    <h2>Three prompts, one check</h2>
+    <div class="grid g3">
+      <div class="card"><h3>1 · Vague</h3><p>Choose a real teaching task you need to do, such as a quiz, a rubric, or discussion questions. Run a quick, vague prompt for it.</p></div>
+      <div class="card"><h3>2 · CRAFT</h3><p>Rewrite it with Context, Role, Ask, Format, and Test, and run it.</p></div>
+      <div class="card"><h3>3 · Grounded</h3><p>Attach a source and add the three guardrails. Run it.</p></div>
+    </div>
+    <div class="callout"><b>Then check it:</b> use the editor's routine to check the claims and citations against the original source. Explain what improved and what still needed correcting.</div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="slide" data-title="Sources" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean" style="font-size:1rem">
+      <li>Stanford Graduate School of Education. <a href="https://acceleratelearning.stanford.edu/resource/craft-ai-literacy-resources/" target="_blank" rel="noopener">CRAFT: AI literacy resources</a> (the course's CRAFT design reference).</li>
+      <li>National Institute of Standards and Technology (2024). <a href="https://doi.org/10.6028/NIST.AI.600-1" target="_blank" rel="noopener">Artificial Intelligence Risk Management Framework: Generative AI Profile (NIST AI 600-1)</a> (confabulation).</li>
+      <li>Liu, N. F., et al. (2024). <a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener">Lost in the Middle: How Language Models Use Long Contexts</a>. <i>Transactions of the Association for Computational Linguistics</i>, 12.</li>
+      <li>Monarch facts in the practice reading: U.S. Forest Service and U.S. Fish and Wildlife Service monarch butterfly pages.</li>
+    </ul>
+    <p class="small">AI outputs on these slides are written for teaching and show typical behavior; they are not captured from a specific model. All teachers and students are fictional.</p>
+  </div>
+</section>
+
+</main>
+<nav class="botbar" aria-label="Slide navigation">
+  <button class="navbtn" id="prev">&larr; Back</button>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  <span class="autostatus" id="autostatus" aria-live="off"></span>
+  <span class="counter" id="count">1 / 1</span>
+  <button class="navbtn next" id="next">Next &rarr;</button>
+</nav>
+<aside class="drawer left" id="d-toc" aria-label="Sections" aria-hidden="true">
+  <header><h2>Sections</h2><button class="xbtn" data-close="toc" aria-label="Close sections">&times;</button></header>
+  <div class="body"><nav class="toc" id="toc"></nav></div>
+</aside>
+<aside class="drawer right" id="d-gloss" aria-label="Key terms" aria-hidden="true">
+  <header><h2>Key terms</h2><button class="xbtn" data-close="gloss" aria-label="Close key terms">&times;</button></header>
+  <div class="body"><label class="sr-only" for="gl-q">Search key terms</label><input class="gl-search" id="gl-q" type="search" placeholder="Search terms"><dl class="gl" id="gl"></dl></div>
+</aside>
+<aside class="drawer right" id="d-notes" aria-label="Presenter notes" aria-hidden="true">
+  <header><h2>Presenter notes</h2><button class="xbtn" data-close="notes" aria-label="Close presenter notes">&times;</button></header>
+  <div class="body notes-body">
+    <div class="notes-meta"><span id="notes-slide"></span><span><span id="notes-timer">Elapsed 0:00</span> <button class="binbtn" id="notes-reset" type="button">Reset</button></span></div>
+    <div class="nt" id="notes-text"></div>
+    <div class="notes-next" id="notes-next"></div>
+  </div>
+</aside>
+<div class="sr-only" id="live" aria-live="polite"></div>
+<script>
+/* ===== Editable content for the Week 2 walkthrough ===== */
+window.DECK = {
+  id: "wu-ai-w2-walkthrough",
+  dwell: 30,
+  glossary: [
+    ["Prompt", "The instructions, question, or material you give an AI tool."],
+    ["CRAFT", "The course's prompt formula: Context, Role, Ask, Format, Test."],
+    ["Context", "Background the model needs: who your students are, what they've learned, what you're working from."],
+    ["Role", "The expertise you ask the model to use, such as \"Act as a 5th-grade math teacher.\""],
+    ["Ask", "The specific task you want done."],
+    ["Format", "The shape of the answer: a table, a list, a length limit, a reading level."],
+    ["Test", "Checking the draft, then revising the prompt and running it again."],
+    ["Example (few-shot)", "A sample you include in the prompt to show the style or level you want."],
+    ["Constraint", "A limit in the prompt, such as a number of items, a word count, or a reading level."],
+    ["Token", "A piece of text, such as a word or part of a word, that a model reads and writes."],
+    ["Context window", "The most tokens a model can see at once: the chat so far, any files, and your new message."],
+    ["Lost in the middle", "A pattern researchers found: models use information at the start and end of a long input more reliably than information in the middle."],
+    ["Grounding", "Telling a model to answer from material you supply, rather than from what it learned in training."],
+    ["Guardrail", "An instruction in the prompt that limits what the model may do, such as \"Use only the attached reading.\""],
+    ["Citation", "A pointer to the place in a source that supports a claim."],
+    ["Verification", "Checking each claim in an AI answer against a reliable source before you use it."],
+    ["Confabulation (hallucination)", "False or made-up content an AI states with confidence. NIST uses the term confabulation."],
+    ["NIST", "The U.S. National Institute of Standards and Technology. Its Generative AI Profile (NIST AI 600-1) lists confabulation as a risk."]
+  ]
+};
+
+window.W2 = {
+  stamps: [
+    ["clarity", "Vague to clear"], ["mixer", "Prompt mixer"], ["keys", "CRAFT keys"], ["craftsort", "CRAFT sort"],
+    ["desk", "Copy desk"], ["test", "Test and revise"], ["middle", "Lost in the middle"], ["habits", "Long-material habits"],
+    ["rails", "Guardrails"], ["factcheck", "Fact-check desk"], ["confab", "Five kinds"], ["reduce", "Reduce, not replace"],
+    ["routine", "Verification routine"], ["quiz", "Quick review"]
+  ],
+
+  /* same-topic demo (illustrative outputs) */
+  twA: "Water Cycle Quiz\n1. What is the water cycle?\n2. Name the stages.\n3. Why is it important?\n4. Explain condensation.\n5. Describe how the water cycle affects weather and climate around the world.\n\n(No answer key. Unclear grade level.)",
+  twB: "Water Cycle Quiz (Grade 4)\n1. When the sun heats water and it rises as vapor, this is called...\n   a) evaporation  b) condensation  c) runoff\n2. Clouds form when water vapor cools. This is...\n   a) precipitation  b) condensation  c) collection\n...\nAnswer key: 1-a, 2-b, 3-c, 4-a, 5-b\n(Each answer matches the reading.)",
+
+  /* prompt mixer */
+  mix: {
+    base: "Write questions about photosynthesis.",
+    add: {
+      ex: " Here's an example of the style I want: \"What do plants take in through their leaves?\"",
+      con: " Write exactly 5 questions, each under 15 words, with no yes/no questions.",
+      aud: " They're for 3rd graders who just planted bean seeds."
+    },
+    note: {
+      ex: "<b>Example:</b> the questions now copy the short, concrete style you showed.",
+      con: "<b>Constraints:</b> exactly 5, short, and no yes/no questions. Easy to check.",
+      aud: "<b>Audience:</b> simpler words, and it connects to the bean seeds your class planted."
+    },
+    // outputs keyed by which additions are on, in the order ex, con, aud
+    out: {
+      "000": "1. Explain the light-dependent reactions of photosynthesis.\n2. What is the role of chlorophyll in the thylakoid membrane?\n3. Is photosynthesis important?\n4. Compare photosynthesis and cellular respiration.\n5. What is the Calvin cycle?\n6. Do all plants photosynthesize?\n7. ...",
+      "100": "1. What do plants take in through their roots?\n2. What gas do leaves give off?\n3. What do plants need from the sun?\n4. Where does a plant make its food?\n5. What gas do plants take in from the air?\n6. ...",
+      "010": "1. What does chlorophyll absorb during photosynthesis?\n2. Which gas enters a leaf through its stomata?\n3. What sugar does photosynthesis produce?\n4. Where in the cell does photosynthesis happen?\n5. What gas is released as a by-product?",
+      "001": "1. Why do our bean plants need sunlight?\n2. Do you think a bean plant could grow in a dark closet? Why or why not?\n3. What do you think the leaves are doing all day?\n4. Where do you think the plant gets its food?\n5. What would happen if we forgot to water our beans?\n6. ...",
+      "110": "1. What do leaves take in from the air?\n2. What do roots take in from the soil?\n3. What does a plant use sunlight for?\n4. What gas do leaves give off?\n5. Where does a plant make its food?",
+      "101": "1. What do our bean plants need from the sun?\n2. What do bean roots drink from the soil?\n3. What do bean leaves take in from the air?\n4. Where does our bean plant make its food?\n5. What would happen to a bean plant in the dark?\n6. ...",
+      "011": "1. Why do our bean plants need sunlight?\n2. What do bean roots take from the soil?\n3. What gas do bean leaves take in?\n4. What do plants make from sunlight?\n5. Where in the plant is food made?",
+      "111": "1. What do our bean leaves take in from the air?\n2. What do bean roots drink from the soil?\n3. What does our bean plant use sunlight for?\n4. What gas do bean leaves give off?\n5. Where does our bean plant make its food?"
+    }
+  },
+
+  /* CRAFT keys */
+  keys: [
+    ["C", "Context", "Tell the model about your situation: grade, subject, what students already know, what material you're using.", "My 5th graders have learned to add fractions with like denominators."],
+    ["R", "Role", "Say whose expertise to use. A role changes the vocabulary, priorities, and level of the answer.", "Act as an experienced elementary math teacher."],
+    ["A", "Ask", "State the actual task, with a clear verb and a clear product.", "Write a 10-minute review activity on adding fractions."],
+    ["F", "Format", "Describe the shape: list, table, length, number of items, reading level, answer key.", "Give 8 problems from easy to hard, with an answer key."],
+    ["T", "Test", "Check the draft and revise. You can also ask the model to check itself, but you still check it.", "Check each answer and tell me anything you're unsure of."]
+  ],
+
+  /* copy desk: [letter, [[text, strong?, editor note], ...]] */
+  desk: [
+    ["C", [
+      ["My students are learning fractions.", false, "Which students? What have they learned so far? Be specific."],
+      ["My 5th graders can add fractions with like denominators but mix up unlike ones.", true, ""],
+      ["Fractions are hard.", false, "This is an opinion, not background the model can use."]
+    ]],
+    ["R", [
+      ["Act as an experienced 5th-grade math teacher.", true, ""],
+      ["Act as a mathematician.", false, "A mathematician writes for adults. Who knows how 10-year-olds learn?"],
+      ["Be helpful.", false, "Every model already tries to be helpful. Give it expertise to use."]
+    ]],
+    ["A", [
+      ["Help with fractions.", false, "Help how? Name the product you want."],
+      ["Teach fractions.", false, "Too big. What's the specific job for this lesson?"],
+      ["Write a 10-minute warm-up review on adding fractions with unlike denominators.", true, ""]
+    ]],
+    ["F", [
+      ["Make it nice.", false, "\"Nice\" can't be checked. Give a count, an order, or a structure."],
+      ["8 problems, easy to hard, with an answer key, at a 4th-grade reading level.", true, ""],
+      ["As long as you want.", false, "No limit means a long draft you have to cut. Set one."]
+    ]],
+    ["T", [
+      ["Check each answer and list any problem you're unsure of.", true, ""],
+      ["Make sure it's perfect.", false, "The model can't promise that. Ask for a specific check you can confirm."],
+      ["(Skip the test.)", false, "Without a test, errors go straight to students."]
+    ]]
+  ],
+
+  /* lost in the middle: illustrative U-curve, positions 1..20 */
+  mid: function(p){ var x = (p-1)/19; return Math.round(52 + 40*Math.pow(2*x-1, 2)); },
+
+  /* guardrails outputs: key = which of the 3 guardrails are on */
+  rails: {
+    "000": ["Monarchs travel up to 3,000 miles to Mexico. Their numbers dropped in 2023 mainly because of a cold snap that killed millions of butterflies in their winter forests.", "bad", "Part 2 isn't in your reading. The model filled the gap from memory and stated it as fact. That's a possible confabulation."],
+    "100": ["Monarchs travel up to 3,000 miles to central Mexico. Their numbers likely dropped in 2023 because of habitat loss.", "bad", "\"Use only the reading\" helped, but the model still guessed at part 2. It needs permission to say the reading doesn't answer it."],
+    "010": ["Monarchs travel up to 3,000 miles to central Mexico [¶1]. Their numbers dropped in 2023 because milkweed was scarce [¶3].", "bad", "It added citations, but ¶3 doesn't mention 2023 at all. A citation that doesn't support the claim is still a confabulation."],
+    "001": ["Monarchs travel up to 3,000 miles. The reading doesn't explain why numbers dropped in 2023.", "good", "Better: it admits what's missing. But without the other guardrails it might still mix in outside facts, and you can't see where claims come from."],
+    "110": ["Monarchs travel up to 3,000 miles to central Mexico [¶1]. Numbers dropped in 2023 as their habitat shrank [¶3].", "bad", "Grounded and cited, but it still guessed at part 2 and pinned the guess on ¶3. Turn on the third guardrail."],
+    "101": ["Monarchs travel up to 3,000 miles to central Mexico. The reading doesn't say why their numbers dropped in 2023.", "good", "Good, but no citations, so you'd have to hunt for each claim yourself. Add the passage pointer."],
+    "011": ["Monarchs travel up to 3,000 miles to central Mexico [¶1]. The reading doesn't address 2023 numbers; you may need another source.", "good", "Close. Without \"use only the reading,\" it may still add outside facts in longer answers."],
+    "111": ["Monarchs travel as far as 3,000 miles to the mountains of central Mexico [¶1]. The reading doesn't say why their numbers dropped in 2023, so I can't answer that part from this source.", "good", "All three guardrails: grounded, cited, and honest about the gap. Now you check each citation, which is the next stop."]
+  },
+
+  /* fact-check desk claims: [text, cited paragraph, right stamp v|c|n, explanation, clue, hint] */
+  claims: [
+    ["Eastern monarchs travel as far as 3,000 miles to central Mexico.", 1, "v", "¶1 says exactly this.", "Read ¶1 word for word. Does it match?", "Distance and destination both match ¶1."],
+    ["Monarch butterflies live for about two years.", 2, "c", "¶2 says two to six weeks for most adults, and up to eight or nine months for the migrating generation. Never two years.", "¶2 does talk about lifespan. Does the number match?", "The paragraph covers it but gives a different number, so it needs a correction."],
+    ["Monarch caterpillars eat milkweed and several other plants.", 3, "c", "¶3 says caterpillars eat only milkweed. \"Several other plants\" contradicts it.", "Look closely at one word in ¶3.", "¶3 says \"only\" milkweed, so the claim conflicts with the source."],
+    ["Monarchs use the sun's position and an internal clock to navigate.", 4, "v", "¶4 says research suggests exactly this.", "Does ¶4 mention the sun and a clock?", "¶4 supports both parts of the claim."],
+    ["About 200 million monarchs reach Mexico each winter.", 1, "n", "¶1 gives a distance and a destination but no population number. The source doesn't say this.", "Search ¶1 for any number of butterflies.", "When the source is silent, it's not a correction. It's not in the source."]
+  ],
+  stampNames: { v: "VERIFIED", c: "CORRECTION", n: "NOT IN SOURCE" },
+
+  /* guardrails reduce errors: illustrative % of unsupported claims */
+  reduce: [30, 15, 8, 4]
+};
+
+</script>
+<script>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Needs: window.DECK = { id, glossary:[[term,def],...], dwell:25 }
+   Slides: <section class="slide" data-title="..." data-section="..." data-dwell="30" data-activity>
+           with an optional <aside class="notes">presenter notes</aside>
+   Activities (data driven, keyboard + click + drag):
+     .mcq[data-answer]  > .opts > button.opt[data-k][data-fb]
+     .sorter            > .pool > button.chip[data-bin]   + .bins > .bin[data-bin]
+     .orderer           > ol > li[data-pos]
+     button.flip        > .fi > .ff + .fbk
+   ========================================================= */
+(function(){
+  "use strict";
+  var D = window.DECK || {};
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var store = {
+    get:function(k){ try{ return localStorage.getItem(D.id+":"+k); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem(D.id+":"+k,v); }catch(e){} }
+  };
+  var slides = $$(".slide");
+  var N = slides.length, cur = 0;
+  var live = $("#live");
+  function say(t){ if(live){ live.textContent = ""; setTimeout(function(){ live.textContent = t; }, 30); } }
+
+  /* ---------- navigation ---------- */
+  function go(i, opts){
+    opts = opts || {};
+    i = Math.max(0, Math.min(N-1, i));
+    slides.forEach(function(s, k){
+      s.classList.toggle("active", k===i);
+      s.classList.toggle("prev", k<i);
+      s.setAttribute("aria-hidden", k===i ? "false" : "true");
+      if(k!==i) s.setAttribute("inert",""); else s.removeAttribute("inert");
+    });
+    cur = i;
+    $("#prev").disabled = i===0;
+    $("#next").disabled = i===N-1;
+    $("#count").textContent = (i+1) + " / " + N;
+    $("#bar").style.width = ((i+1)/N*100) + "%";
+    $$("#toc a").forEach(function(a){ a.setAttribute("aria-current", +a.dataset.i===i ? "true" : "false"); });
+    if(!opts.noHash){ try{ history.replaceState(null, "", "#s"+(i+1)); }catch(e){ location.hash = "s"+(i+1); } }
+    var s = slides[i]; s.scrollTop = 0;
+    var h = $("h1,h2", s);
+    if(h && !opts.noFocus){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+    say("Slide " + (i+1) + " of " + N + ": " + (s.dataset.title || ""));
+    renderNotes();
+    autoArm();
+    document.dispatchEvent(new CustomEvent("deck:slide", {detail:{index:i, slide:s}}));
+  }
+  function next(){ if(cur<N-1) go(cur+1); }
+  function prev(){ if(cur>0) go(cur-1); }
+  $("#prev").addEventListener("click", function(){ userAct(); prev(); });
+  $("#next").addEventListener("click", function(){ userAct(); next(); });
+  $$("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ go(+b.dataset.goto-1); }); });
+  $$("[data-next]").forEach(function(b){ b.addEventListener("click", next); });
+
+  document.addEventListener("keydown", function(e){
+    var t = e.target, tag = (t.tagName||"").toLowerCase();
+    var typing = tag==="input" || tag==="textarea" || tag==="select" || t.isContentEditable;
+    if(e.key==="Escape"){ closeDrawers(); return; }
+    if(typing || e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key;
+    if(k==="ArrowRight" || k==="PageDown"){ e.preventDefault(); userAct(); next(); }
+    else if(k==="ArrowLeft" || k==="PageUp"){ e.preventDefault(); userAct(); prev(); }
+    else if(k==="Home"){ e.preventDefault(); go(0); }
+    else if(k==="End"){ e.preventDefault(); go(N-1); }
+    else if(k==="Enter" && /^h[12]$/i.test(tag)){ e.preventDefault(); next(); }
+    else if(k==="f" || k==="F"){ toggleFs(); }
+    else if(k==="p" || k==="P"){ toggleDrawer("notes"); }
+    else if(k==="a" || k==="A"){ toggleAuto(); }
+    else if(k==="g" || k==="G"){ toggleDrawer("gloss"); }
+    else if(k==="m" || k==="M"){ toggleDrawer("toc"); }
+  });
+
+  // swipe
+  var sx = null, sy = null;
+  $("#stage").addEventListener("touchstart", function(e){ var p = e.touches[0]; sx = p.clientX; sy = p.clientY; }, {passive:true});
+  $("#stage").addEventListener("touchend", function(e){
+    if(sx===null) return;
+    var p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*1.6 && !e.target.closest(".sorter,.orderer,input,textarea")){ userAct(); dx<0 ? next() : prev(); }
+    sx = null;
+  }, {passive:true});
+
+  /* ---------- drawers: sections, glossary, presenter notes ---------- */
+  var drawers = { toc:$("#d-toc"), gloss:$("#d-gloss"), notes:$("#d-notes") };
+  var dbtn = { toc:$("#b-toc"), gloss:$("#b-gloss"), notes:$("#b-notes") };
+  function closeDrawers(except){
+    Object.keys(drawers).forEach(function(k){
+      if(k===except) return;
+      drawers[k].classList.remove("open"); dbtn[k].setAttribute("aria-expanded","false");
+      drawers[k].setAttribute("aria-hidden","true");
+    });
+  }
+  function toggleDrawer(k){
+    var open = !drawers[k].classList.contains("open");
+    closeDrawers(k);
+    drawers[k].classList.toggle("open", open);
+    drawers[k].setAttribute("aria-hidden", open ? "false" : "true");
+    dbtn[k].setAttribute("aria-expanded", open ? "true" : "false");
+    if(k==="notes") dbtn.notes.setAttribute("aria-pressed", open ? "true" : "false");
+    if(open){ var f = $("input,a,button.xbtn", drawers[k]); if(f) f.focus(); }
+    else dbtn[k].focus();
+  }
+  Object.keys(dbtn).forEach(function(k){ dbtn[k].addEventListener("click", function(){ toggleDrawer(k); }); });
+  $$(".drawer .xbtn").forEach(function(b){ b.addEventListener("click", function(){ toggleDrawer(b.dataset.close); }); });
+
+  // table of contents
+  var toc = $("#toc"), lastSec = null, html = "";
+  slides.forEach(function(s, i){
+    var sec = s.dataset.section;
+    if(sec && sec!==lastSec){ html += '<div class="sec">'+sec+'</div>'; lastSec = sec; }
+    html += '<a href="#s'+(i+1)+'" data-i="'+i+'"><b>'+(i+1)+'</b><span>'+(s.dataset.title||("Slide "+(i+1)))+'</span></a>';
+  });
+  toc.innerHTML = html;
+  toc.addEventListener("click", function(e){
+    var a = e.target.closest("a"); if(!a) return;
+    e.preventDefault(); go(+a.dataset.i); toggleDrawer("toc");
+  });
+
+  // glossary
+  var gl = (D.glossary||[]).slice().sort(function(a,b){ return a[0].localeCompare(b[0]); });
+  function renderGloss(q){
+    q = (q||"").trim().toLowerCase();
+    var rows = gl.filter(function(g){ return !q || (g[0]+" "+g[1]).toLowerCase().indexOf(q) > -1; });
+    $("#gl").innerHTML = rows.length ? rows.map(function(g){ return "<dt>"+g[0]+"</dt><dd>"+g[1]+"</dd>"; }).join("") : "<dd>No matching terms.</dd>";
+  }
+  renderGloss("");
+  $("#gl-q").addEventListener("input", function(){ renderGloss(this.value); });
+
+  // presenter notes + timer
+  var t0 = Date.now();
+  function fmt(ms){ var s = Math.floor(ms/1000); return Math.floor(s/60) + ":" + ("0"+(s%60)).slice(-2); }
+  function renderNotes(){
+    var s = slides[cur], n = $("aside.notes", s);
+    $("#notes-text").textContent = n ? n.textContent.trim().replace(/[ \t]+/g," ") : "No notes for this slide.";
+    $("#notes-slide").textContent = "Slide " + (cur+1) + " of " + N;
+    var nx = slides[cur+1];
+    $("#notes-next").textContent = nx ? "Next: " + (nx.dataset.title||"") : "Last slide.";
+  }
+  setInterval(function(){ $("#notes-timer").textContent = "Elapsed " + fmt(Date.now()-t0); }, 1000);
+  $("#notes-reset").addEventListener("click", function(){ t0 = Date.now(); });
+
+  /* ---------- autoplay ---------- */
+  var auto = false, autoT = null, autoEnd = 0, tick = null;
+  function autoArm(){
+    clearTimeout(autoT); clearInterval(tick);
+    var st = $("#autostatus");
+    if(!auto){ st.textContent = ""; return; }
+    var s = slides[cur];
+    if(cur===N-1){ st.textContent = "Autoplay finished"; setAuto(false); return; }
+    if(s.hasAttribute("data-activity")){ st.textContent = "Autoplay paused: try the activity, then press Next"; return; }
+    var dwell = (+s.dataset.dwell || D.dwell || 25) * 1000;
+    autoEnd = Date.now() + dwell;
+    tick = setInterval(function(){ st.textContent = "Next slide in " + Math.max(0, Math.ceil((autoEnd-Date.now())/1000)) + "s"; }, 250);
+    autoT = setTimeout(function(){ go(cur+1, {noFocus:true}); }, dwell);
+  }
+  function setAuto(on){
+    auto = on;
+    var b = $("#b-auto"); b.setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", b).textContent = on ? "Autoplay on" : "Autoplay";
+    if(!on){ clearTimeout(autoT); clearInterval(tick); }
+  }
+  function toggleAuto(){ setAuto(!auto); autoArm(); say(auto ? "Autoplay on" : "Autoplay off"); }
+  function userAct(){ /* manual navigation restarts the countdown on the next slide */ }
+  $("#b-auto").addEventListener("click", toggleAuto);
+  $("#stage").addEventListener("pointerdown", function(e){
+    if(auto && e.target.closest("button,input,textarea,select,.chip")){ /* interacting pauses autoplay */ setAuto(false); $("#autostatus").textContent = "Autoplay stopped while you work"; }
+  });
+
+  /* ---------- full screen ---------- */
+  var fsEl = document.documentElement;
+  var canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  function isFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFs(){
+    if(!canFs) return;
+    if(isFs()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else { (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); }
+  }
+  function fsChanged(){
+    var on = isFs();
+    document.body.classList.toggle("fs", on);
+    $("#b-fs").setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", $("#b-fs")).textContent = on ? "Exit full screen" : "Full screen";
+  }
+  if(canFs){
+    $("#b-fs").addEventListener("click", toggleFs);
+    $$("[data-fs]").forEach(function(b){ b.addEventListener("click", toggleFs); });
+    document.addEventListener("fullscreenchange", fsChanged);
+    document.addEventListener("webkitfullscreenchange", fsChanged);
+    document.addEventListener("mousemove", function(e){ document.body.classList.toggle("peek", e.clientY < 50); });
+  } else {
+    $("#b-fs").hidden = true; $$("[data-fs]").forEach(function(b){ b.hidden = true; });
+  }
+
+  /* ---------- calm mode ---------- */
+  function setCalm(on){
+    document.body.classList.toggle("calm", on);
+    $("#b-calm").setAttribute("aria-pressed", on ? "true" : "false");
+    store.set("calm", on ? "1" : "0");
+  }
+  var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setCalm(store.get("calm")==="1" || (store.get("calm")===null && rm));
+  $("#b-calm").addEventListener("click", function(){ setCalm(!document.body.classList.contains("calm")); });
+
+  /* ---------- activities ---------- */
+  // multiple choice
+  $$(".mcq").forEach(function(q){
+    var fb = $(".fb", q);
+    $$(".opt", q).forEach(function(o){
+      o.addEventListener("click", function(){
+        var right = o.dataset.k === q.dataset.answer;
+        $$(".opt", q).forEach(function(x){ x.classList.remove("right","wrong"); x.removeAttribute("aria-describedby"); });
+        o.classList.add(right ? "right" : "wrong");
+        fb.className = "fb show " + (right ? "ok" : "no");
+        fb.innerHTML = (right ? "<b>Yes!</b> " : "<b>Not quite.</b> ") + (o.dataset.fb || "") + (right ? "" : " <b>Try another answer.</b>");
+        q.dataset.done = right ? "1" : "0";
+        document.dispatchEvent(new CustomEvent("deck:mcq", {detail:{q:q}}));
+      });
+    });
+  });
+
+  // sorter: pick a chip (click / Enter), then pick a bin; or drag
+  $$(".sorter").forEach(function(S){
+    var pool = $(".pool", S), picked = null;
+    function pick(c){
+      if(picked) picked.setAttribute("aria-pressed","false");
+      picked = (picked===c) ? null : c;
+      if(picked) picked.setAttribute("aria-pressed","true");
+      $(".sorter-status", S).textContent = picked ? "Selected: " + picked.textContent + ". Now choose a box." : "";
+    }
+    function place(c, bin){
+      c.classList.remove("right","wrong");
+      (bin ? $(".chips", bin) : pool).appendChild(c);
+      c.setAttribute("aria-pressed","false"); picked = null;
+      $(".sorter-status", S).textContent = bin ? c.textContent + " placed in " + $("h4 span", bin).textContent + "." : "";
+    }
+    $$(".chip", S).forEach(function(c){
+      c.setAttribute("aria-pressed","false"); c.draggable = true;
+      c.addEventListener("click", function(e){ e.stopPropagation(); pick(c); });
+      c.addEventListener("dragstart", function(e){ picked = c; try{ e.dataTransfer.setData("text/plain","x"); }catch(_){} });
+    });
+    $$(".bin", S).forEach(function(b){
+      var bb = document.createElement("button");
+      bb.className = "binbtn"; bb.type = "button"; bb.textContent = "Place here";
+      bb.setAttribute("aria-label", "Place selected card in " + $("h4 span", b).textContent);
+      $("h4", b).appendChild(bb);
+      bb.addEventListener("click", function(){ if(picked) place(picked, b); });
+      b.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, b); });
+      b.addEventListener("dragover", function(e){ e.preventDefault(); b.classList.add("over"); });
+      b.addEventListener("dragleave", function(){ b.classList.remove("over"); });
+      b.addEventListener("drop", function(e){ e.preventDefault(); b.classList.remove("over"); if(picked) place(picked, b); });
+    });
+    pool.addEventListener("dragover", function(e){ e.preventDefault(); });
+    pool.addEventListener("drop", function(e){ e.preventDefault(); if(picked) place(picked, null); });
+    pool.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, null); });
+    var check = $("[data-sort-check]", S), show = $("[data-sort-show]", S), reset = $("[data-sort-reset]", S), out = $(".score", S);
+    if(check) check.addEventListener("click", function(){
+      // coaching, not scoring: correct cards turn green; misplaced cards go back to the pile, outlined in red, with a hint
+      var ok = 0, all = $$(".chip", S).length, wrong = [];
+      $$(".chip", S).forEach(function(c){ c.classList.remove("wrong"); });
+      $$(".bin", S).forEach(function(b){ $$(".chip", b).forEach(function(c){
+        if(c.dataset.bin===b.dataset.bin){ c.classList.add("right"); ok++; }
+        else { c.classList.remove("right"); c.classList.add("wrong"); pool.appendChild(c); c._miss = (c._miss||0) + 1; wrong.push([c, $("h4 span", b).textContent]); }
+      }); });
+      var left = all - ok, esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); };
+      if(left===0){ out.textContent = "All sorted. Nice work!" + (S.dataset.explain ? " " + S.dataset.explain : ""); }
+      else if(wrong.length){
+        out.innerHTML = "<b>Not quite yet.</b> " + (ok ? ok + " " + (ok===1 ? "card is" : "cards are") + " right (green). " : "") +
+          (wrong.length===1 ? "This card went" : "These cards went") + " back to the pile, outlined in red:<ul style=\"margin:6px 0 0;padding-left:20px\">" +
+          wrong.map(function(w){
+            var c = w[0], tip = c._miss>=2 ? "<b>Hint:</b> " + esc(c.dataset.hint || "Reread the card and try a different box.") : "<b>Clue:</b> " + esc(c.dataset.clue || "Reread the card's key words and think about which box fits.");
+            return "<li><b>" + esc(c.textContent) + "</b> doesn't go in <i>" + esc(w[1]) + "</i>. " + tip + "</li>"; }).join("") +
+          "</ul>Think it through, move " + (wrong.length===1 ? "it" : "them") + ", and press Check again.";
+      }
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+      if(left && !wrong.length) out.textContent = "Everything you've placed so far is right. Place the " + left + " remaining " + (left===1 ? "card" : "cards") + ", then press Check.";
+      document.dispatchEvent(new CustomEvent("deck:sort", {detail:{el:S, ok:ok, all:all}}));
+    });
+    if(show) show.addEventListener("click", function(){
+      $$(".chip", S).forEach(function(c){ var b = $('.bin[data-bin="'+c.dataset.bin+'"]', S); if(b){ $(".chips", b).appendChild(c); c.classList.add("right"); c.classList.remove("wrong"); } });
+      out.textContent = "Answers shown." + (S.dataset.explain ? " " + S.dataset.explain : "");
+    });
+    if(reset) reset.addEventListener("click", function(){ $$(".chip", S).forEach(function(c){ c.classList.remove("right","wrong"); pool.appendChild(c); }); out.textContent = ""; });
+  });
+
+  // orderer: shuffled list with up/down buttons
+  $$(".orderer").forEach(function(O){
+    var ol = $("ol", O), items = $$("li", ol);
+    items.forEach(function(li){
+      var t = li.innerHTML; li.innerHTML = "<span>"+t+"</span>";
+      var up = document.createElement("button"), dn = document.createElement("button");
+      up.className = dn.className = "mv"; up.type = dn.type = "button";
+      up.textContent = "↑"; dn.textContent = "↓";
+      up.setAttribute("aria-label","Move up: " + li.textContent); dn.setAttribute("aria-label","Move down: " + li.textContent);
+      up.addEventListener("click", function(){ var p = li.previousElementSibling; if(p){ ol.insertBefore(li, p); up.focus(); } });
+      dn.addEventListener("click", function(){ var n = li.nextElementSibling; if(n){ ol.insertBefore(n, li); dn.focus(); } });
+      li.appendChild(up); li.appendChild(dn);
+    });
+    // deterministic shuffle so it never starts solved
+    var arr = items.slice(); arr.push(arr.shift()); arr.reverse(); arr.forEach(function(li){ ol.appendChild(li); });
+    var out = $(".score", O);
+    $("[data-order-check]", O).addEventListener("click", function(){
+      var ok = 0; $$("li", ol).forEach(function(li, i){ var r = +li.dataset.pos===i+1; li.classList.toggle("right", r); li.classList.toggle("wrong", !r); if(r) ok++; });
+      if(ok===items.length) out.textContent = "That's the right order. Nice work!" + (O.dataset.explain ? " " + O.dataset.explain : "");
+      else {
+        // hint for the first step that is out of place: the step that belongs in that spot
+        var lis = $$("li", ol), firstBad = -1;
+        for(var k=0;k<lis.length;k++){ if(+lis[k].dataset.pos!==k+1){ firstBad = k; break; } }
+        var need = items.filter(function(li){ return +li.dataset.pos===firstBad+1; })[0];
+        out.innerHTML = "<b>Not quite yet.</b> Green steps are in the right spot; red ones need to move. Look at spot " + (firstBad+1) + ". <b>Hint:</b> " +
+          (need && need.dataset.hint ? need.dataset.hint.replace(/[&<>]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]; }) : "Ask yourself what has to happen first.") + " Move a step there and press Check again.";
+      }
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+      document.dispatchEvent(new CustomEvent("deck:order", {detail:{el:O, ok:ok, all:items.length}}));
+    });
+    var oshow = $("[data-order-show]", O);
+    if(oshow) oshow.addEventListener("click", function(){
+      items.slice().sort(function(a,b){ return a.dataset.pos-b.dataset.pos; }).forEach(function(li){ ol.appendChild(li); li.classList.add("right"); li.classList.remove("wrong"); });
+      out.textContent = "Correct order shown." + (O.dataset.explain ? " " + O.dataset.explain : "");
+    });
+  });
+
+  // flip cards
+  $$("button.flip").forEach(function(f){
+    f.setAttribute("aria-pressed","false");
+    f.addEventListener("click", function(){ f.setAttribute("aria-pressed", f.getAttribute("aria-pressed")==="true" ? "false" : "true"); });
+  });
+
+  // copy & download helpers for generated text
+  window.DeckKit = {
+    go:go, next:next,
+    copy:function(text, btn){
+      function done(){ if(btn){ var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = o; }, 1600); } }
+      if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(done, fallback); } else fallback();
+      function fallback(){ var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){} document.body.removeChild(ta); }
+    },
+    download:function(name, text){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], {type:"text/plain"}));
+      a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    },
+    esc:function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  };
+
+  /* ---------- start ---------- */
+  var m = /^#s(\d+)$/.exec(location.hash);
+  go(m ? (+m[1]-1) : 0, {noFocus:true, noHash:!m});
+  window.addEventListener("hashchange", function(){ var m2 = /^#s(\d+)$/.exec(location.hash); if(m2 && +m2[1]-1!==cur) go(+m2[1]-1); });
+})();
+</script>
+<script>
+/* ===== Week 2 walkthrough: activities, stamps, front-page certificate ===== */
+(function(){
+  "use strict";
+  var W = window.W2, K = window.DeckKit, ID = window.DECK.id;
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var esc = K.esc;
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for(var k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
+  var store = {
+    get:function(k, d){ try{ var v = localStorage.getItem(ID+":"+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+    set:function(k, v){ try{ localStorage.setItem(ID+":"+k, JSON.stringify(v)); }catch(e){} }
+  };
+  var calm = function(){ return document.body.classList.contains("calm"); };
+
+  /* number the stops in order */
+  var stopN = 0;
+  $$(".kicker").forEach(function(k){ if(/^Stop X/.test(k.textContent)){ stopN++; k.textContent = k.textContent.replace("Stop X", "Stop " + stopN); } });
+
+  /* ---------- stamps ---------- */
+  var done = store.get("done", {});
+  function stamp(id){
+    if(done[id]) return;
+    done[id] = Date.now(); store.set("done", done);
+    renderStamps(true);
+  }
+  function renderStamps(fresh){
+    var n = 0;
+    $("#passport").innerHTML = W.stamps.map(function(s, i){
+      if(!s[2]){ var bd = document.querySelector('[data-badge="'+s[0]+'"]'); s[2] = bd ? $$(".slide").indexOf(bd.closest(".slide")) + 1 : 1; }
+      var d = !!done[s[0]]; if(d) n++;
+      return '<button class="stamp'+(d?' done':'')+'" data-goto-slide="'+s[2]+'"><span class="dot">'+(d?'✓':(i+1))+'</span><span>'+esc(s[1])+'<span class="sr-only">'+(d?' (done)':' (not done yet)')+'</span></span></button>';
+    }).join("");
+    $$("[data-badge]").forEach(function(b){ b.classList.toggle("show", !!done[b.dataset.badge]); });
+    var t = $(".deck-title small"); if(t) t.textContent = "Week 2 walkthrough · " + n + " of " + W.stamps.length + " stamps";
+    renderCert(fresh);
+  }
+  document.addEventListener("click", function(e){ var b = e.target.closest("[data-goto-slide]"); if(b) K.go(+b.dataset.gotoSlide - 1); });
+
+  /* ---------- name + title ---------- */
+  var nameIn = $("#stu-name"), fixIn = $("#cert-fix");
+  nameIn.value = store.get("name", "");
+  function setName(v){ v = v.trim().slice(0,60); store.set("name", v); if(nameIn.value.trim()!==v) nameIn.value = v; if(fixIn.value.trim()!==v) fixIn.value = v; renderCert(); }
+  nameIn.addEventListener("input", function(){ setName(nameIn.value); });
+  fixIn.addEventListener("input", function(){ setName(fixIn.value); });
+  $("#start-btn").addEventListener("click", function(){
+    if(!nameIn.value.trim()){ nameIn.focus(); nameIn.setAttribute("aria-invalid","true"); nameIn.placeholder = "Please type your name first"; return; }
+    nameIn.removeAttribute("aria-invalid"); K.next();
+  });
+  (function(){ var r = $("#press-roll"), h = ""; for(var i=0;i<12;i++) h += '<i style="left:'+(i*8.6)+'%;animation-duration:'+(0.8+(i%3)*0.2)+'s"></i>'; r.innerHTML = h; })();
+
+  /* ---------- typewriter helper ---------- */
+  function typeInto(el, text, speed, cb){
+    if(el._tw) clearTimeout(el._tw);
+    if(calm()){ el.textContent = text; if(cb) cb(); return; }
+    var i = 0; speed = speed || 12;
+    (function step(){
+      i = Math.min(text.length, i + 3);
+      el.innerHTML = esc(text.slice(0, i)) + '<span class="cur"></span>';
+      if(i < text.length) el._tw = setTimeout(step, speed);
+      else { el.innerHTML = esc(text); if(cb) cb(); }
+    })();
+  }
+
+  /* ---------- generic activity -> stamp wiring ---------- */
+  var sortMap = { "sort-craft":"craftsort", "sort-habits":"habits" };
+  document.addEventListener("deck:sort", function(e){ var id = sortMap[e.detail.el.id]; if(id && e.detail.ok===e.detail.all) stamp(id); });
+  var ordMap = { "ord-clarity":"clarity", "ord-verify":"routine" };
+  document.addEventListener("deck:order", function(e){ var id = ordMap[e.detail.el.id]; if(id && e.detail.ok===e.detail.all) stamp(id); });
+
+  /* ---------- 1. same topic ---------- */
+  $("#tw-run").addEventListener("click", function(){ typeInto($("#tw-a"), W.twA, 14); typeInto($("#tw-b"), W.twB, 14); });
+
+  /* ---------- 2. prompt mixer ---------- */
+  var mixOn = {ex:0, con:0, aud:0}, mixTried = store.get("mixTried", {});
+  function mixRender(last){
+    var p = W.mix.base, keyS = "";
+    ["ex","con","aud"].forEach(function(k){ if(mixOn[k]) p += W.mix.add[k]; keyS += mixOn[k] ? "1" : "0"; });
+    $("#mix-prompt").textContent = p;
+    typeInto($("#mix-out"), W.mix.out[keyS], 8);
+    var notes = ["ex","con","aud"].filter(function(k){ return mixOn[k]; }).map(function(k){ return "<p style='margin:0 0 6px'>" + W.mix.note[k] + "</p>"; });
+    var n = Object.keys(mixTried).length;
+    $("#mix-note").innerHTML = (notes.length ? notes.join("") : "<p style='margin:0 0 6px'>With no additions, the model guesses at level, length, and style. Here it wrote for high school biology.</p>") +
+      "<p class='small' style='margin:0'>" + (n>=3 ? "You've tried all three." : n + " of 3 additions tried.") + "</p>";
+  }
+  $$("[data-mix]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = b.dataset.mix; mixOn[k] = mixOn[k] ? 0 : 1; b.setAttribute("aria-pressed", mixOn[k] ? "true" : "false");
+      if(mixOn[k]){ mixTried[k] = 1; store.set("mixTried", mixTried); }
+      mixRender(k);
+      if(Object.keys(mixTried).length>=3) stamp("mixer");
+    });
+  });
+  mixRender();
+
+  /* ---------- 3. CRAFT keys ---------- */
+  var keySeen = {};
+  $$(".key").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = W.keys[+b.dataset.k]; keySeen[b.dataset.k] = 1;
+      $$(".key").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+      b.classList.add("seen");
+      var c = $("#key-card");
+      c.innerHTML = "<h3><span>" + esc(k[0]) + "</span> is for " + esc(k[1]) + "</h3><p>" + esc(k[2]) + "</p><p class='tw-label'>Example</p><div class='tw' style='min-height:0'></div><p class='small' style='margin:8px 0 0'>" + Object.keys(keySeen).length + " of 5 keys pressed.</p>";
+      typeInto($(".tw", c), k[3], 18);
+      if(Object.keys(keySeen).length>=5) stamp("keys");
+    });
+  });
+
+  /* ---------- 5. copy desk ---------- */
+  var deskPick = {};
+  $("#desk").innerHTML = W.desk.map(function(row, r){
+    return '<div class="desk-row"><div class="let" aria-hidden="true">'+row[0]+'</div><div><div class="desk-opts" role="group" aria-label="'+esc(W.keys[r][1])+' choices">' +
+      row[1].map(function(o, i){ return '<button data-r="'+r+'" data-i="'+i+'">'+esc(o[0])+'</button>'; }).join("") +
+      '</div><p class="editor-note" aria-live="polite"></p></div></div>';
+  }).join("");
+  function deskOut(){
+    var t = W.desk.map(function(row, r){ return deskPick[r]!==undefined ? row[1][deskPick[r]][0] : "[" + W.keys[r][1] + "]"; }).join(" ");
+    $("#desk-out").textContent = t;
+  }
+  $$("#desk button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var r = +b.dataset.r, i = +b.dataset.i, o = W.desk[r][1][i], note = b.closest(".desk-row").querySelector(".editor-note");
+      if(o[1]){
+        $$("button", b.parentNode).forEach(function(x){ x.classList.remove("picked"); });
+        b.classList.add("picked"); b.classList.remove("struck"); deskPick[r] = i;
+        note.style.color = "var(--ok)"; note.textContent = "Editor: Strong. Keep it.";
+      } else {
+        b.classList.add("struck"); b.classList.remove("picked");
+        if(deskPick[r]===i) delete deskPick[r];
+        note.style.color = ""; note.textContent = "Editor: " + o[2] + " Try another line.";
+      }
+      deskOut();
+      if(Object.keys(deskPick).length===W.desk.length) stamp("desk");
+    });
+  });
+  deskOut();
+
+  /* ---------- MCQ-driven stamps ---------- */
+  var quiz = store.get("quiz", {right:{}}), qs = $$("#quiz .mcq"), tests = $$("[data-test]");
+  document.addEventListener("deck:mcq", function(e){
+    var q = e.detail.q;
+    if(q.hasAttribute("data-test")){ if(tests.every(function(t){ return t.dataset.done==="1"; })) stamp("test"); }
+    if(q.id==="mcq-mid" && q.dataset.done==="1") stamp("middle");
+    if(q.id==="mcq-reduce") checkReduce();
+    if(q.hasAttribute("data-quiz")) quizUpdate(q);
+  });
+
+  /* ---------- 7. lost in the middle ---------- */
+  var stack = $("#stack"), midTried = {};
+  (function(){ var h = ""; for(var i=0;i<20;i++) h += '<div class="pg"></div>'; stack.innerHTML = h; })();
+  var CX = 50, CY = 20, CWm = 390, CHm = 180;
+  var chart = $("#mid-chart");
+  (function(){
+    svgEl("line", {x1:CX, y1:CY+CHm, x2:CX+CWm, y2:CY+CHm, stroke:"#161412", "stroke-width":1.5}, chart);
+    svgEl("line", {x1:CX, y1:CY, x2:CX, y2:CY+CHm, stroke:"#161412", "stroke-width":1.5}, chart);
+    [0,50,100].forEach(function(v){ var y = CY + CHm - v/100*CHm; svgEl("text", {x:CX-8, y:y+4, "text-anchor":"end", "font-size":12, fill:"#161412"}, chart).textContent = v + "%"; });
+    var pts = []; for(var p=1;p<=20;p++) pts.push((CX + (p-1)/19*CWm) + "," + (CY + CHm - W.mid(p)/100*CHm));
+    var path = svgEl("polyline", {points:pts.join(" "), fill:"none", stroke:"#1f4e79", "stroke-width":3, "stroke-linejoin":"round"}, chart);
+    path.style.strokeDasharray = 1000; path.style.strokeDashoffset = 1000; path.style.transition = "stroke-dashoffset 1.6s ease";
+    chart._path = path;
+    svgEl("text", {x:CX, y:CY+CHm+20, "font-size":12, fill:"#161412"}, chart).textContent = "Start";
+    svgEl("text", {x:CX+CWm/2, y:CY+CHm+20, "font-size":12, fill:"#161412", "text-anchor":"middle"}, chart).textContent = "Middle";
+    svgEl("text", {x:CX+CWm, y:CY+CHm+20, "font-size":12, fill:"#161412", "text-anchor":"end"}, chart).textContent = "End";
+    svgEl("text", {x:CX+CWm/2, y:CY+CHm+40, "font-size":12, fill:"#5b544a", "text-anchor":"middle"}, chart).textContent = "Where the key fact sits in the input (illustrative)";
+    chart._dot = svgEl("circle", {r:9, fill:"#c0281f", stroke:"#fff", "stroke-width":2}, chart);
+    chart._lab = svgEl("text", {"font-size":13, "font-weight":700, fill:"#c0281f", "text-anchor":"middle"}, chart);
+  })();
+  function midDraw(){
+    var p = +$("#mid-pos").value, v = W.mid(p);
+    $("#mid-pos-v").textContent = p + (p===1?"st":p===2?"nd":p===3?"rd":"th") + " of 20";
+    $$(".pg", stack).forEach(function(g, i){
+      var w = stack.clientWidth || 400, step = (w - 130) / 19;
+      g.style.left = (i*step) + "px"; g.style.top = (i%2 ? 14 : 4) + "px";
+      g.classList.toggle("key-pg", i===p-1);
+    });
+    var x = CX + (p-1)/19*CWm, y = CY + CHm - v/100*CHm;
+    chart._dot.setAttribute("cx", x); chart._dot.setAttribute("cy", y);
+    chart._lab.setAttribute("x", Math.min(Math.max(x, CX+30), CX+CWm-30)); chart._lab.setAttribute("y", y-16); chart._lab.textContent = v + "% used";
+    midTried[p<=4 ? "start" : p>=17 ? "end" : "mid"] = 1;
+    var n = Object.keys(midTried).length;
+    $("#mid-msg").innerHTML = (p>=7 && p<=14 ? "<b>Buried in the middle:</b> the model is most likely to miss it here. " : p<=4 ? "<b>At the start:</b> the model is likely to use it. " : p>=17 ? "<b>At the end:</b> also well remembered. " : "") +
+      (n>=3 ? "You've tried the start, middle, and end. Answer the question below." : "Try the start, the middle, and the end (" + n + " of 3).");
+    if(n>=3) $("#mcq-mid").hidden = false;
+  }
+  $("#mid-pos").addEventListener("input", midDraw);
+  document.addEventListener("deck:slide", function(e){
+    if(e.detail.slide.dataset.title==="Too much to read: lost in the middle"){ midDraw(); setTimeout(function(){ chart._path.style.strokeDashoffset = 0; }, 60); }
+  });
+  window.addEventListener("resize", function(){ midDraw(); });
+  midTried = {}; // first draw shouldn't count until the student moves it
+  // (midDraw on slide entry records "start"; that's fine, it's where it starts)
+
+  /* ---------- 9. guardrails ---------- */
+  var railOn = [0,0,0], railTried = {};
+  function railRender(){
+    var key = railOn.join(""), r = W.rails[key];
+    var out = $("#rail-out");
+    typeInto(out, r[0], 10, function(){
+      out.insertAdjacentHTML("beforeend", '<span class="flag ' + r[1] + '">' + (r[1]==="good" ? "Better" : "Problem") + '</span>');
+    });
+    $("#rail-note").textContent = r[2];
+    railTried[key] = 1;
+    var each = railTried["100"] || railTried["110"] || railTried["101"] || railTried["111"];
+    each = [0,1,2].every(function(g){ return Object.keys(railTried).some(function(k){ return k[g]==="1"; }); });
+    if(each && railTried["111"]) stamp("rails");
+  }
+  $$(".rail").forEach(function(b){
+    b.addEventListener("click", function(){
+      var g = +b.dataset.g; railOn[g] = railOn[g] ? 0 : 1; b.setAttribute("aria-pressed", railOn[g] ? "true" : "false");
+      railRender();
+    });
+  });
+  $("#rail-out").textContent = W.rails["000"][0];
+  $("#rail-note").textContent = "No guardrails yet. " + W.rails["000"][2];
+
+  /* ---------- 10. fact-check desk ---------- */
+  var claimOk = store.get("claims", {});
+  $("#claims").innerHTML = W.claims.map(function(c, i){
+    return '<div class="claimrow" data-c="'+i+'"><p class="ctext"><b>Claim '+(i+1)+':</b> '+esc(c[0])+' <span class="cite">[¶'+c[1]+']</span></p>' +
+      '<div class="cbtns" role="group" aria-label="Stamp claim '+(i+1)+'"><button data-s="v">VERIFIED</button><button data-s="c">CORRECTION</button><button data-s="n">NOT IN SOURCE</button></div><p class="cfb" aria-live="polite"></p></div>';
+  }).join("");
+  function solveClaim(row, i, anim){
+    var c = W.claims[i];
+    row.classList.add("solved");
+    row.querySelector(".cfb").innerHTML = "<b>Right.</b> " + esc(c[3]);
+    var s = document.createElement("span"); s.className = "rubber " + c[2]; s.textContent = W.stampNames[c[2]];
+    if(!anim) s.style.animation = "none";
+    row.appendChild(s);
+  }
+  $$("#claims .claimrow").forEach(function(row){
+    var i = +row.dataset.c, c = W.claims[i], miss = 0;
+    if(claimOk[i]) solveClaim(row, i, false);
+    row.addEventListener("mouseenter", function(){ lit(c[1]); });
+    row.addEventListener("focusin", function(){ lit(c[1]); });
+    $$("button", row).forEach(function(b){
+      b.addEventListener("click", function(){
+        lit(c[1]);
+        if(b.dataset.s===c[2]){
+          claimOk[i] = 1; store.set("claims", claimOk); solveClaim(row, i, true);
+          if(Object.keys(claimOk).length===W.claims.length) stamp("factcheck");
+        } else {
+          miss++;
+          row.querySelector(".cfb").innerHTML = "<b>Not quite.</b> " + (miss>=2 ? "<b>Hint:</b> " + esc(c[5]) : "<b>Clue:</b> " + esc(c[4])) + " Try a different stamp.";
+          row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
+        }
+      });
+    });
+  });
+  function lit(p){ $$("#reading p[data-p]").forEach(function(x){ x.classList.toggle("lit", +x.dataset.p===p); }); }
+
+  /* ---------- 11. confab cards ---------- */
+  var cfSeen = {};
+  $$("#confab-cards .flip").forEach(function(f){
+    f.addEventListener("click", function(){
+      cfSeen[f.dataset.c] = 1; var n = Object.keys(cfSeen).length;
+      $("#confab-score").textContent = n>=5 ? "All five flipped. Watch for each kind when you check AI answers." : n + " of 5 cards flipped.";
+      if(n>=5) stamp("confab");
+    });
+  });
+
+  /* ---------- 12. reduce, not replace ---------- */
+  var gMax = false;
+  function gDraw(){
+    var n = +$("#g-n").value; $("#g-n-v").textContent = n;
+    if(n===3) gMax = true;
+    var labels = ["No guardrails", "1 guardrail", "2 guardrails", "3 guardrails"];
+    $("#g-bars").innerHTML = W.reduce.map(function(v, i){
+      return '<div class="hbar"' + (i===n ? ' style="font-weight:700"' : ' style="opacity:' + (i<=n ? .55 : .25) + '"') + '><span>' + labels[i] + '</span><span class="tr"><i style="width:' + (i<=n ? v*3 : 0) + '%"></i></span><span>' + (i<=n ? v + "%" : "") + '</span></div>';
+    }).join("") + '<p class="small" style="margin:6px 0 0">' + (n===3 ? "<b>Still not zero.</b> About 1 in 25 claims remains unsupported. Checking catches those." : "Unsupported claims in the answer (illustrative).") + "</p>";
+    checkReduce();
+  }
+  function checkReduce(){ if(gMax && $("#mcq-reduce").dataset.done==="1") stamp("reduce"); }
+  $("#g-n").addEventListener("input", gDraw);
+  gDraw();
+
+  /* ---------- 14. quiz ---------- */
+  function quizUpdate(q){
+    var i = qs.indexOf(q);
+    if(q.dataset.done==="1") quiz.right[i] = 1;
+    store.set("quiz", quiz);
+    var r = Object.keys(quiz.right).length;
+    $("#quiz-score").textContent = r>=qs.length ? "All six reviewed. You're ready for the lab!" : r + " of " + qs.length + " questions finished.";
+    if(r>=qs.length) stamp("quiz");
+  }
+
+  /* ---------- certificate (front page) ---------- */
+  function code(){
+    var s = (store.get("name","")||"").toLowerCase().replace(/\s+/g," ").trim() + "|" + (store.get("finished","")||"");
+    var h = 5381; for(var i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0;
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
+    return "W2-" + out.slice(0,4) + "-" + out.slice(4);
+  }
+  function renderCert(fresh){
+    var all = W.stamps.every(function(s){ return done[s[0]]; });
+    $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
+    if(!all){
+      $("#missing").innerHTML = W.stamps.filter(function(s){ return !done[s[0]]; }).map(function(s){ return '<li><button class="btn ghost" data-goto-slide="'+s[2]+'">'+esc(s[1])+' &rarr;</button></li>'; }).join("");
+      return;
+    }
+    if(!store.get("finished","")){
+      var d = new Date();
+      store.set("finished", d.toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"}) + " at " + d.toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"}));
+      if(fresh) confetti();
+    }
+    var nm = store.get("name","");
+    $("#cert-name").textContent = nm || "Add your name below";
+    $("#cert-date").textContent = store.get("finished","");
+    $("#cert-code").textContent = code();
+    $("#cert-count").textContent = W.stamps.length;
+    if(!fixIn.value) fixIn.value = nm;
+  }
+  function confetti(){
+    if(calm()) return;
+    var c = document.createElement("div"); c.className = "confetti"; c.setAttribute("aria-hidden","true");
+    var h = "";
+    for(var i=0;i<70;i++) h += '<i style="left:'+(Math.random()*100)+'%;transform:rotate('+(Math.random()*90-45)+'deg);animation-delay:'+(Math.random()*1.2)+'s;animation-duration:'+(2+Math.random()*1.6)+'s"></i>';
+    c.innerHTML = h; document.body.appendChild(c); setTimeout(function(){ c.remove(); }, 5000);
+  }
+  document.addEventListener("deck:slide", function(e){ if(e.detail.slide.dataset.title==="Your front page") renderCert(false); });
+
+  function drawCertificate(){
+    var W2 = 1600, H2 = 1100, c = document.createElement("canvas"); c.width = W2; c.height = H2;
+    var x = c.getContext("2d"), INK = "#161412", RED = "#c0281f";
+    var serif = '"Playfair Display", Georgia, "Times New Roman", serif', type = '"Special Elite", "Courier New", monospace', sans = '"Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif';
+    x.fillStyle = "#f3ecdc"; x.fillRect(0, 0, W2, H2);
+    x.strokeStyle = INK; x.lineWidth = 4; x.strokeRect(50, 50, W2-100, H2-100);
+    function rule(y, w){ x.fillStyle = INK; x.fillRect(90, y, W2-180, w); }
+    function line(t, y, font, color, maxW){ x.font = font; x.fillStyle = color || INK; x.textAlign = "center";
+      var words = String(t).split(" "), cur = "", lines = [];
+      words.forEach(function(w){ var test = cur ? cur + " " + w : w; if(x.measureText(test).width > (maxW || W2-260) && cur){ lines.push(cur); cur = w; } else cur = test; });
+      lines.push(cur); lines.forEach(function(l, i){ x.fillText(l, W2/2, y + i*Math.round(parseInt(font.match(/(\d+)px/)[1], 10)*1.3)); });
+      return lines.length; }
+    // masthead
+    x.font = "24px " + type; x.fillStyle = INK; x.textAlign = "left"; x.fillText("WILMINGTON UNIVERSITY", 100, 115);
+    x.textAlign = "right"; x.fillText("AI LITERACY FOR EDUCATORS", W2-100, 115);
+    rule(130, 3);
+    line("The Daily Prompt", 250, "900 120px " + serif);
+    rule(280, 8); rule(294, 2);
+    x.font = "24px " + type; x.textAlign = "center"; x.fillStyle = INK; x.fillText("WEEK 2 EDITION  ·  " + (store.get("finished","") || "").toUpperCase(), W2/2, 330);
+    rule(345, 2);
+    line("EXTRA! REPORTER COMPLETES WEEK 2", 425, "900 62px " + serif, RED);
+    var nm = store.get("name", "") || "Name not entered";
+    line(nm, 535, "900 86px " + serif);
+    line("The copy desk confirmed that this reporter finished every stop of the Week 2 walkthrough: CRAFT prompts, examples and constraints, context windows, grounding with guardrails, and catching confabulations before they reached print.", 625, "32px " + sans, INK, W2-360);
+    line("All " + W.stamps.length + " stamps earned", 820, "bold 34px " + sans);
+    // stamp
+    x.save(); x.translate(W2-260, H2-200); x.rotate(-0.15);
+    x.strokeStyle = RED; x.lineWidth = 6; x.strokeRect(-150, -50, 300, 100);
+    x.fillStyle = RED; x.font = "bold 44px " + type; x.textAlign = "center"; x.fillText("VERIFIED", 0, 15);
+    x.restore();
+    var code2 = code();
+    x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;
+    x.fillStyle = INK; x.fillRect(W2/2 - cw/2, 870, cw, 80);
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(code2, W2/2, 927);
+    line("Completion code", 990, "26px " + sans, "#5b544a");
+    return c;
+  }
+  $("#cert-dl").addEventListener("click", function(){
+    var msg = $("#cert-dl-msg");
+    if(!store.get("name", "")){ msg.textContent = "Add your name in the box below first."; fixIn.focus(); return; }
+    var fname = "Week2-front-page-" + (store.get("name","").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "student") + ".png";
+    var c = drawCertificate();
+    function fallback(){ var w = window.open(); if(w){ w.document.write('<title>Week 2 front page</title><p style="font-family:sans-serif">Right-click or long-press the image and choose Save image.</p><img style="max-width:100%" src="' + c.toDataURL("image/png") + '">'); msg.textContent = "Opened in a new tab: save the image from there."; } else msg.textContent = "Your browser blocked the download. Take a screenshot instead."; }
+    try{
+      c.toBlob(function(blob){
+        if(!blob){ fallback(); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        msg.textContent = "Saved as " + fname + ". Check your Downloads folder, then upload it in Canvas.";
+      }, "image/png");
+    }catch(e){ fallback(); }
+  });
+
+  $("#restart-all").addEventListener("click", function(){
+    var b = this;
+    if(b.dataset.armed){ ["done","name","quiz","finished","claims","mixTried"].forEach(function(k){ try{ localStorage.removeItem(ID+":"+k); }catch(e){} }); location.hash = "#s1"; location.reload(); }
+    else { b.dataset.armed = "1"; b.textContent = "Press again to erase your progress and start over"; setTimeout(function(){ delete b.dataset.armed; b.textContent = "Start the walkthrough over (clears this browser's progress)"; }, 5000); }
+  });
+
+  renderStamps(false);
+})();
+
+</script>
+</body>
+</html>
