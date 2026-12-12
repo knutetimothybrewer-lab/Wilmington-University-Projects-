@@ -22,6 +22,7 @@
     if(done[id]) return;
     done[id] = Date.now(); store.set("done", done);
     renderStamps(true);
+    if(window.Brickies){ var left = W.stamps.filter(function(s){ return !done[s[0]]; }).length; window.Brickies.cheer(left ? "Brick added!" : "Plate complete!"); }
   }
   function renderStamps(fresh){
     var n = 0;
@@ -49,14 +50,14 @@
   // brick wall on the title slide: 4 rows, offset like real brickwork
   (function(){
     var wall = $("#yard-wall"), h = "", d = 0;
-    for(var r=0;r<4;r++){
+    for(var r=0;r<3;r++){
       var off = r%2 ? -6 : 0;
       for(var c=0;c<9;c++){
         var left = off + c*12.5; if(left < -2 || left > 96) continue;
         h += '<span class="brick '+COLORS[(r*3+c)%5]+'" style="left:'+left+'%;width:11.8%;bottom:calc(var(--rh) * '+r+');animation-delay:'+(d*0.04).toFixed(2)+'s"></span>'; d++;
       }
     }
-    wall.innerHTML = h;
+    wall.insertAdjacentHTML("afterbegin", h);
   })();
 
   /* ---------- brick rain helper ---------- */
@@ -94,13 +95,15 @@
   function checkBrief(){ if(ordOk.brief && $("#mcq-rubric").dataset.done==="1") stamp("brief"); }
 
   /* ---------- 1. kits ---------- */
-  var kitSeen = {};
+  var kitSeen = {}, kitFig = window.Brickies ? window.Brickies.make({look:3, parent:$("#kit-zone"), pose:"wave", flip:true}) : null;
+  if(kitFig){ kitFig.style.left = "auto"; kitFig.style.right = "12px"; kitFig.style.bottom = "6px"; }
   $$(".kit").forEach(function(b){
     b.addEventListener("click", function(){
       var k = W.kits[b.dataset.kit]; kitSeen[b.dataset.kit] = 1;
       $$(".kit").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
       b.classList.add("seen");
       var anim = rain($("#kit-zone"), 18);
+      if(kitFig){ window.Brickies.pose(kitFig, "hammer", true); clearTimeout(kitFig._t); kitFig._t = setTimeout(function(){ window.Brickies.pose(kitFig, "cheer", true); }, 700); }
       var n = Object.keys(kitSeen).length;
       $("#kit-out").innerHTML = '<div class="'+(anim?'reveal':'')+'"><h3 style="margin:0 0 8px">'+esc(k[0])+'</h3><div class="grid g2" style="align-items:start">'+k[1]+
         '<div><p style="margin:0 0 6px"><b>AI is good at:</b> '+esc(k[2])+'</p><p style="margin:0 0 6px"><b>You must check:</b> '+esc(k[3])+'</p><p class="small" style="margin:0">'+(n>=4 ? "All four kits opened." : n + " of 4 kits opened.")+'</p></div></div></div>';
@@ -112,18 +115,21 @@
   function hat(col){ return '<svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M3 22 Q3 6 17 5 Q31 6 31 22 Z" fill="'+col+'"/><rect x="0" y="21" width="34" height="5" rx="2" fill="'+col+'"/><rect x="15" y="3" width="4" height="12" rx="2" fill="rgba(255,255,255,.5)"/></svg>'; }
   function layout(kind){
     var out = [];
-    if(kind==="tower") for(var i=0;i<6;i++) out.push([36, 26, i]);
-    if(kind==="wall") for(var j=0;j<6;j++) out.push([6 + (j%3)*30, 28, Math.floor(j/3)]);
-    if(kind==="stairs"){ var s = [[6,0],[34,0],[62,0],[34,1],[62,1],[62,2]]; s.forEach(function(p){ out.push([p[0], 26, p[1]]); }); }
+    if(kind==="tower") for(var i=0;i<6;i++) out.push([48, 28, i]);
+    if(kind==="wall") for(var j=0;j<6;j++) out.push([28 + (j%3)*24, 22, Math.floor(j/3)]);
+    if(kind==="stairs"){ var s = [[28,0],[52,0],[76,0],[52,1],[76,1],[76,2]]; s.forEach(function(p){ out.push([p[0], 22, p[1]]); }); }
     return out;
   }
   $("#crews").innerHTML = W.crews.map(function(c, i){
     return '<div class="crew"><div class="hat">'+hat(c[2])+'<span>'+esc(c[0])+'</span></div><div class="site" data-i="'+i+'"></div><div class="cout" aria-live="polite"><span class="small">Waiting for the brief…</span></div></div>';
   }).join("");
+  $$("#crews .crew .site").forEach(function(site, i){ if(window.Brickies) window.Brickies.make({look:i, parent:site, pose:"wave"}); });
   $("#crew-go").addEventListener("click", function(){
     $$("#crews .crew").forEach(function(el, i){
       var c = W.crews[i], site = $(".site", el), d = 0;
-      site.innerHTML = layout(c[3]).map(function(p){ return '<span class="brick '+c[1]+'" style="left:'+p[0]+'%;width:'+p[1]+'%;bottom:'+(p[2]*19)+'px;animation-delay:'+((d++)*0.12 + i*0.15).toFixed(2)+'s"></span>'; }).join("");
+      $$(".brick", site).forEach(function(b){ site.removeChild(b); });
+      var fig = $(".bk", site); if(fig && window.Brickies){ window.Brickies.pose(fig, "hammer"); setTimeout(function(){ window.Brickies.pose(fig, "cheer"); }, calm() ? 0 : 1100 + i*150); }
+      site.insertAdjacentHTML("beforeend", layout(c[3]).map(function(p){ return '<span class="brick '+c[1]+'" style="left:'+p[0]+'%;width:'+p[1]+'%;bottom:'+(p[2]*19)+'px;animation-delay:'+((d++)*0.12 + i*0.15).toFixed(2)+'s"></span>'; }).join(""));
       var o = $(".cout", el); o.innerHTML = '<span class="small">Building…</span>';
       setTimeout(function(){ o.innerHTML = c[4]; }, calm() ? 0 : 900 + i*150);
     });
@@ -242,6 +248,10 @@
       var d = new Date();
       store.set("finished", d.toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"}) + " at " + d.toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"}));
       if(fresh) confetti();
+    }
+    if(window.Brickies && !$(".cert-crew")){
+      var cc = document.createElement("div"); cc.className = "cert-crew"; cc.setAttribute("aria-hidden","true"); $("#cert").parentNode.insertBefore(cc, $("#cert"));
+      [["12%",0,"cheer"],["40%",2,"cheer carry"],["70%",4,"cheer"]].forEach(function(f){ window.Brickies.make({look:f[1], parent:cc, pose:f[2], left:f[0]}); });
     }
     var nm = store.get("name","");
     $("#cert-name").textContent = nm || "Add your name below";

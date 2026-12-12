@@ -232,7 +232,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px
 
 /* ---------- title ---------- */
 .slide.yard{background:linear-gradient(#9fd3ff,#dff1ff 62%,#3c9a4a 62%,#2e8b3e)}
-.yard-wall{--rh:36px;position:relative;height:150px;max-width:900px;margin:0 auto}
+.yard-wall{--rh:36px;position:relative;height:178px;max-width:900px;margin:0 auto}
 .split>div{min-width:0}
 .yard-wall .brick{position:absolute;height:30px;animation:drop .7s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes drop{0%{transform:translateY(-420px);opacity:0}70%{opacity:1}100%{transform:none}}
@@ -350,7 +350,74 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 body.calm .yard-wall .brick,body.calm .title-card,body.calm .rain .brick,body.calm .crew .site .brick,body.calm .stamp.done,body.calm .shake,body.calm h2::after{animation:none}
-@media (max-width:600px){.yard-wall{height:100px;--rh:24px}.yard-wall .brick{height:20px}.crew .site{height:90px}}
+@media (max-width:600px){.yard-wall{height:130px;--rh:24px}.yard-wall .brick{height:20px}.crew .site{height:90px}}
+
+/* ---------- builder characters ("Brickies": an original design) ---------- */
+.bk{position:absolute;bottom:0;width:72px;height:106px;pointer-events:none;z-index:3}
+.bk svg{width:100%;height:100%;overflow:visible;display:block}
+.bk.fx svg{transform:scaleX(-1)}
+.bk .leg,.bk .arm,.bk .head,.bk .bkb{transform-box:fill-box}
+.bk .leg{transform-origin:50% 0}
+.bk .arm{transform-origin:50% 6%}
+.bk .head{transform-origin:50% 100%}
+.bk .bkb{transform-origin:50% 100%;animation:bob 2.4s ease-in-out infinite}
+.bk .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4s infinite}
+.bk .carry,.bk .tool{display:none}
+.bk.carry .carry{display:inline}
+.bk.hammer .tool{display:inline}
+.bk.walk .legL{animation:stepA .5s ease-in-out infinite alternate}
+.bk.walk .legR{animation:stepB .5s ease-in-out infinite alternate}
+.bk.walk .armL{animation:stepB .5s ease-in-out infinite alternate}
+.bk.walk .armR{animation:stepA .5s ease-in-out infinite alternate}
+.bk.walk .bkb{animation:walkbob .25s ease-in-out infinite alternate}
+.bk.carry .armL{animation:none;transform:rotate(160deg)}
+.bk.carry .armR{animation:none;transform:rotate(-160deg)}
+.bk.hammer .armR{animation:hammer .45s cubic-bezier(.5,0,.6,1) infinite alternate}
+.bk.hammer .head{animation:nod .45s ease-in-out infinite alternate}
+.bk.cheer .armL{animation:cheerL .35s ease-in-out infinite alternate}
+.bk.cheer .armR{animation:cheerR .35s ease-in-out infinite alternate}
+.bk.cheer .bkb{animation:jump .5s cubic-bezier(.3,0,.5,1) infinite alternate}
+.bk.wave .armR{animation:wave .4s ease-in-out infinite alternate}
+.bk.point .armR{transform:rotate(-95deg)}
+@keyframes stepA{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes stepB{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+@keyframes walkbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes hammer{from{transform:rotate(-165deg)}to{transform:rotate(-40deg)}}
+@keyframes nod{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes cheerL{from{transform:rotate(130deg)}to{transform:rotate(170deg)}}
+@keyframes cheerR{from{transform:rotate(-130deg)}to{transform:rotate(-170deg)}}
+@keyframes jump{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes wave{from{transform:rotate(-150deg)}to{transform:rotate(-115deg)}}
+.say{position:absolute;bottom:112px;transform:translateX(-30%);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:4px 10px;font-family:var(--font-display);font-weight:600;font-size:.9rem;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);animation:pop .35s cubic-bezier(.3,1.6,.5,1) both;z-index:4}
+.say::after{content:"";position:absolute;left:24px;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+@keyframes pop{from{transform:translateX(-30%) scale(.3);opacity:0}}
+/* the job site at the bottom of each slide */
+.site-lane{position:relative;height:175px;margin:26px 0 0;border-bottom:10px solid var(--green);border-radius:0 0 6px 6px;overflow:visible}
+.site-lane::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle,rgba(255,255,255,.22) 3px,transparent 3.5px) 0 0/16px 10px}
+.site-lane .stack{position:absolute;bottom:0;width:84px}
+.site-lane .stack .brick{position:absolute;left:0;width:84px;height:22px}
+.site-lane .flyer{position:absolute;width:70px;height:20px;z-index:5}
+.site-lane .crane{position:absolute;bottom:0;width:120px;height:148px;pointer-events:none}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--yellow);animation:spark .5s ease-out forwards;z-index:6}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.bk-cheer{position:fixed;right:18px;bottom:calc(var(--bot) + 6px);width:120px;height:120px;z-index:30;pointer-events:none}
+.bk-cheer .bk{left:30px;width:66px;height:96px;animation:popup 2.8s cubic-bezier(.3,1.4,.5,1) both}
+.bk-cheer .say{bottom:104px;left:0}
+@keyframes popup{0%{transform:translateY(140px)}15%,80%{transform:none}100%{transform:translateY(160px)}}
+.title-crew{position:absolute;left:0;right:0;height:90px;pointer-events:none;z-index:2}
+.title-crew .bk{width:52px;height:76px}
+.title-crew .say{bottom:80px}
+.yard-side{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;z-index:0}
+.slide.yard .slide-inner{position:relative;z-index:1}
+.slide.yard{overflow-x:hidden}
+.cert-crew{position:relative;height:96px;max-width:860px;margin:0 auto -6px}
+.crew .site .bk{left:0}
+body.calm .bk *,body.calm .bk-cheer .bk,body.calm .say{animation:none!important}
+@media (max-width:600px){.site-lane{height:130px}.bk{width:54px;height:80px}.say{font-size:.8rem;bottom:84px}}
+.crew{overflow:hidden}
+.crew .site .bk{width:60px;height:88px}
 </style>
 </head>
 <body>
@@ -1227,6 +1294,184 @@ window.W3 = {
 })();
 </script>
 <script>
+/* ===== Week 3: the builder crew ("Brickies", an original character design) ===== */
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var calm = function(){ return document.body.classList.contains("calm"); };
+  var SKIN = ["#f6d2ae","#e0a477","#c98b5e","#8d5a3b","#f2c49b","#6b4428"];
+  var LOOKS = [ // shirt, pants, hat, brick
+    ["#d7261e","#1565c0","#f5c000","#2e8b3e"], ["#1565c0","#3b3f46","#d7261e","#f5c000"], ["#f5c000","#1565c0","#f07d16","#d7261e"],
+    ["#2e8b3e","#5a3d2b","#f5c000","#1565c0"], ["#f07d16","#1d3b70","#fbfbf8","#2e8b3e"], ["#7b4bb8","#3b3f46","#f5c000","#f07d16"]
+  ];
+  var n = 0;
+
+  function svg(look, skin){
+    var sh = look[0], pa = look[1], ha = look[2], br = look[3];
+    return '<svg viewBox="-12 -20 84 124" aria-hidden="true"><g class="bkb">' +
+      '<g class="leg legL"><rect x="19" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="15" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
+      '<g class="leg legR"><rect x="31" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="30" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
+      '<g class="arm armL"><rect x="7" y="42" width="9" height="23" rx="4.5" fill="'+sh+'"/><circle cx="11.5" cy="66" r="5" fill="'+skin+'"/></g>' +
+      '<rect x="15" y="40" width="30" height="30" rx="8" fill="'+sh+'"/>' +
+      '<rect x="18" y="51" width="24" height="18" rx="4" fill="'+pa+'"/><rect x="20" y="44" width="3" height="9" fill="'+pa+'"/><rect x="37" y="44" width="3" height="9" fill="'+pa+'"/>' +
+      '<circle cx="21.5" cy="54" r="1.7" fill="#ffd54a"/><circle cx="38.5" cy="54" r="1.7" fill="#ffd54a"/><rect x="26" y="57" width="8" height="6" rx="1.5" fill="rgba(255,255,255,.25)"/>' +
+      '<g class="arm armR"><g class="tool"><rect x="47" y="60" width="3.2" height="17" rx="1.2" fill="#8a5a2b"/><rect x="42" y="74" width="13" height="7" rx="2" fill="#9aa3ad"/></g><rect x="44" y="42" width="9" height="23" rx="4.5" fill="'+sh+'"/><circle cx="48.5" cy="66" r="5" fill="'+skin+'"/></g>' +
+      '<g class="head"><rect x="14" y="11" width="32" height="30" rx="11" fill="'+skin+'"/>' +
+        '<g class="eyes"><ellipse cx="24" cy="25" rx="2.6" ry="3.4" fill="#1d1f24"/><ellipse cx="36" cy="25" rx="2.6" ry="3.4" fill="#1d1f24"/><circle cx="25" cy="23.6" r=".9" fill="#fff"/><circle cx="37" cy="23.6" r=".9" fill="#fff"/></g>' +
+        '<path d="M23.5 31.5 Q30 37.5 36.5 31.5" stroke="#1d1f24" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="19" cy="31" rx="3" ry="2" fill="rgba(230,90,90,.3)"/><ellipse cx="41" cy="31" rx="3" ry="2" fill="rgba(230,90,90,.3)"/></g>' +
+      '<g class="hat"><path d="M12 15 Q12 0 30 0 Q48 0 48 15 Z" fill="'+ha+'"/><rect x="8" y="13" width="44" height="5" rx="2.5" fill="'+ha+'"/><rect x="28" y="1" width="4" height="12" rx="2" fill="rgba(255,255,255,.45)"/></g>' +
+      '<g class="carry"><rect x="8" y="-17" width="44" height="14" rx="3" fill="'+br+'"/><rect x="8" y="-7" width="44" height="4" rx="2" fill="rgba(0,0,0,.2)"/>' +
+        '<ellipse cx="17" cy="-17" rx="5" ry="2.6" fill="'+br+'"/><ellipse cx="30" cy="-17" rx="5" ry="2.6" fill="'+br+'"/><ellipse cx="43" cy="-17" rx="5" ry="2.6" fill="'+br+'"/></g>' +
+      '</g></svg>';
+  }
+  function make(opts){
+    opts = opts || {};
+    var i = opts.look!=null ? opts.look : n, look = LOOKS[i % LOOKS.length], skin = SKIN[(opts.skin!=null ? opts.skin : n*2+1) % SKIN.length]; n++;
+    var el = document.createElement("div");
+    el.className = "bk " + (opts.pose || "idle") + (opts.flip ? " fx" : "");
+    el.innerHTML = svg(look, skin);
+    el._brick = look[3];
+    if(opts.left!=null) el.style.left = opts.left;
+    if(opts.bottom!=null) el.style.bottom = opts.bottom;
+    if(opts.parent) opts.parent.appendChild(el);
+    return el;
+  }
+  function pose(el, p, flip){ el.className = "bk " + p + (flip ? " fx" : ""); }
+  function say(parent, el, text, ms){
+    $$(".say", parent).forEach(function(s){ s.remove(); });
+    var b = document.createElement("div"); b.className = "say"; b.textContent = text;
+    b.style.left = (el.offsetLeft + 10) + "px";
+    if(el.style.bottom) b.style.bottom = "calc(" + el.style.bottom + " + 112px)";
+    parent.appendChild(b);
+    setTimeout(function(){ b.remove(); }, ms || 2600);
+  }
+  function sparks(parent, x, y){
+    if(calm()) return;
+    for(var i=0;i<6;i++){ var s = document.createElement("i"); s.className = "spark"; s.style.left = x + "px"; s.style.bottom = y + "px";
+      s.style.setProperty("--dx", (Math.random()*40-20) + "px"); s.style.setProperty("--dy", (-Math.random()*30-6) + "px");
+      parent.appendChild(s); setTimeout(function(s){ return function(){ s.remove(); }; }(s), 600); }
+  }
+
+  /* ---------- the job site at the bottom of each content slide ---------- */
+  var LINES = {
+    "Your build plate": ["Every brick counts!", "Fill that plate!"],
+    "What AI can build for your class": ["Four kits, one yard!", "What should we build?"],
+    "Same brief, different crews": ["Same booklet, new build!", "Our crew builds it taller!"],
+    "Change the blueprint": ["New blueprint coming up!", "Change one line, watch!"],
+    "Compare two builds": ["Inspect before you pick!", "Strengths AND gaps!"],
+    "Check the answer key": ["Measure twice!", "Check every answer!"],
+    "Slide text or a real PowerPoint?": ["Text or a real file?", "Look for .pptx!"],
+    "Open the exported file": ["Open it up!", "Did it export right?"],
+    "Test the HTML activity on student devices": ["Try it on a tablet!", "Tap, don't just drag!"],
+    "Build a project brief": ["Milestones first!", "Can you score that row?"],
+    "Organize a project workspace": ["Keep the site tidy!", "Files go on the shelf!"],
+    "The polish routine": ["Polish time!", "Almost classroom-ready!"],
+    "Quick review": ["You've got this!", "Last inspection!"],
+    "This week's lab": ["Your turn to build!", "Two crews, one brief!"]
+  };
+  var sites = [];
+  $$(".slide").forEach(function(sl, idx){
+    var t = sl.dataset.title; if(!LINES[t]) return;
+    var lane = document.createElement("div"); lane.className = "site-lane"; lane.setAttribute("aria-hidden", "true");
+    $(".slide-inner", sl).appendChild(lane);
+    var mirror = idx % 2 === 1;
+    sites.push({slide:sl, lane:lane, lines:LINES[t], mirror:mirror, look:idx});
+  });
+  function buildSite(s){
+    var L = s.lane; L.innerHTML = "";
+    var W = L.clientWidth || 800;
+    var stackX = s.mirror ? Math.round(W*0.18) : Math.round(W*0.72);
+    var stack = document.createElement("div"); stack.className = "stack"; stack.style.left = stackX + "px"; L.appendChild(stack);
+    s.stack = stack; s.count = 0;
+    for(var i=0;i<2;i++) addBrick(s, ["#d7261e","#1565c0","#f5c000","#2e8b3e","#f07d16"][(s.look+i)%5], true);
+    s.walker = make({look:s.look, parent:L, pose:"idle"});
+    s.hammerer = make({look:s.look+3, parent:L, pose:"hammer", flip:s.mirror});
+    s.hammerer.style.left = (s.mirror ? stackX + 92 : stackX - 74) + "px";
+    s.home = s.mirror ? W - 80 : 10;
+    s.drop = s.mirror ? stackX + 150 : stackX - 140;
+    s.walker.style.left = s.home + "px";
+    s.watcher = make({look:s.look+1, parent:L, pose:"wave", flip:s.mirror});
+    s.watcher.style.left = (s.mirror ? Math.round(W*0.55) : Math.round(W*0.4)) + "px";
+  }
+  function addBrick(s, col, instant){
+    if(s.count >= 5){ // clear the stack: tumble and restart
+      $$(".brick", s.stack).forEach(function(b, i){ if(!calm() && b.animate) b.animate([{transform:"none", opacity:1}, {transform:"translate("+((i%2?1:-1)*60)+"px,40px) rotate("+((i%2?1:-1)*80)+"deg)", opacity:0}], {duration:600, delay:i*40, fill:"forwards"}); });
+      setTimeout(function(){ s.stack.innerHTML = ""; }, 900); s.count = 0;
+      return;
+    }
+    var b = document.createElement("span"); b.className = "brick"; b.style.setProperty("--c", col); b.style.bottom = (s.count*22) + "px";
+    s.stack.appendChild(b); s.count++;
+    if(!instant && !calm() && b.animate) b.animate([{transform:"translateY(-60px)", opacity:0}, {transform:"translateY(4px)", opacity:1, offset:.7}, {transform:"none", opacity:1}], {duration:450, easing:"ease-out"});
+  }
+  var running = null, timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function stopSite(){ timers.forEach(clearTimeout); timers = []; if(running && running.walker && running.walker.getAnimations) running.walker.getAnimations().forEach(function(a){ a.cancel(); }); running = null; }
+  function cycle(s){
+    if(running !== s) return;
+    var w = s.walker, from = s.home, to = s.drop, dur = Math.max(1600, Math.abs(to-from)*5);
+    pose(w, "walk carry", s.mirror);
+    var a = w.animate([{left:from+"px"}, {left:to+"px"}], {duration:dur, easing:"linear", fill:"forwards"});
+    a.onfinish = function(){
+      if(running !== s) return;
+      pose(w, "idle", s.mirror);
+      addBrick(s, w._brick);
+      sparks(s.lane, s.stack.offsetLeft + 40, s.count*22);
+      if(Math.random() < .55) say(s.lane, Math.random() < .5 ? w : s.watcher, s.lines[Math.floor(Math.random()*s.lines.length)]);
+      pose(s.watcher, "cheer", s.mirror); later(function(){ pose(s.watcher, "wave", s.mirror); }, 1400);
+      later(function(){
+        if(running !== s) return;
+        pose(w, "walk", !s.mirror);
+        var b2 = w.animate([{left:to+"px"}, {left:from+"px"}], {duration:dur*0.8, easing:"linear", fill:"forwards"});
+        b2.onfinish = function(){ later(function(){ cycle(s); }, 500); };
+      }, 700);
+    };
+  }
+  function startFor(slide){
+    stopSite();
+    var s = sites.filter(function(x){ return x.slide===slide; })[0]; if(!s) return;
+    buildSite(s);
+    if(calm() || !s.walker.animate){ pose(s.walker, "carry", s.mirror); return; }
+    running = s;
+    later(function(){ say(s.lane, s.watcher, s.lines[0]); }, 600);
+    later(function(){ cycle(s); }, 900);
+  }
+  document.addEventListener("deck:slide", function(e){ startFor(e.detail.slide); });
+  var act = $(".slide.active"); if(act) setTimeout(function(){ startFor(act); }, 100);
+  window.addEventListener("resize", function(){ var a = $(".slide.active"); if(a) startFor(a); });
+
+  /* ---------- title slide crew ---------- */
+  (function(){
+    var wall = $("#yard-wall"); if(!wall) return;
+    var top = document.createElement("div"); top.className = "title-crew"; top.style.bottom = "calc(var(--rh) * 2 + 26px)"; wall.appendChild(top);
+    var a = make({look:0, parent:top, pose:"hammer", left:"18%"}), b = make({look:2, parent:top, pose:"wave", left:"46%", flip:true}), c = make({look:4, parent:top, pose:"walk carry", left:"70%"});
+    [a,b,c].forEach(function(f, i){ f.style.opacity = 0; setTimeout(function(){ f.style.transition = "opacity .4s"; f.style.opacity = 1; if(!calm() && f.animate) f.animate([{transform:"translateY(-120px)"}, {transform:"none"}], {duration:600, easing:"cubic-bezier(.3,1.4,.5,1)"}); }, 1500 + i*250); });
+    if(c.animate && !calm()) c.animate([{left:"70%"}, {left:"88%"}, {left:"70%"}], {duration:6000, iterations:Infinity, delay:2400});
+    setTimeout(function(){ say(top, b, "Welcome to the yard!", 3200); }, 2300);
+    // ground crews on both sides of the title card
+    var slide = wall.closest(".slide"), side = document.createElement("div"); side.className = "yard-side"; side.setAttribute("aria-hidden","true"); slide.appendChild(side);
+    var w1 = make({look:1, parent:side, pose:"walk carry", left:"2%"}), w2 = make({look:5, parent:side, pose:"hammer", left:"88%", flip:true}), w3 = make({look:3, parent:side, pose:"cheer", left:"94%"});
+    if(w1.animate && !calm()) w1.animate([{left:"1%"}, {left:"14%"}, {left:"1%"}], {duration:5000, iterations:Infinity});
+    var st = document.createElement("div"); st.className = "stack"; st.style.cssText = "position:absolute;bottom:0;left:15%;width:70px"; side.appendChild(st);
+    ["#f5c000","#d7261e"].forEach(function(c, i){ var b = document.createElement("span"); b.className = "brick"; b.style.cssText = "position:absolute;left:0;width:70px;height:20px;bottom:" + (i*20) + "px;--c:" + c; st.appendChild(b); });
+  })();
+
+  /* ---------- helpers other code can call ---------- */
+  window.Brickies = {
+    make: make, pose: pose, say: say, sparks: sparks,
+    cheer: function(text){
+      if(calm()) return;
+      var old = $(".bk-cheer"); if(old) old.remove();
+      var box = document.createElement("div"); box.className = "bk-cheer"; box.setAttribute("aria-hidden", "true");
+      document.body.appendChild(box);
+      var f = make({parent:box, pose:"cheer carry"});
+      var b = document.createElement("div"); b.className = "say"; b.textContent = text; box.appendChild(b);
+      setTimeout(function(){ box.remove(); }, 2900);
+    }
+  };
+})();
+
 /* ===== Week 3 walkthrough: activities, bricks, certificate ===== */
 (function(){
   "use strict";
@@ -1251,6 +1496,7 @@ window.W3 = {
     if(done[id]) return;
     done[id] = Date.now(); store.set("done", done);
     renderStamps(true);
+    if(window.Brickies){ var left = W.stamps.filter(function(s){ return !done[s[0]]; }).length; window.Brickies.cheer(left ? "Brick added!" : "Plate complete!"); }
   }
   function renderStamps(fresh){
     var n = 0;
@@ -1278,14 +1524,14 @@ window.W3 = {
   // brick wall on the title slide: 4 rows, offset like real brickwork
   (function(){
     var wall = $("#yard-wall"), h = "", d = 0;
-    for(var r=0;r<4;r++){
+    for(var r=0;r<3;r++){
       var off = r%2 ? -6 : 0;
       for(var c=0;c<9;c++){
         var left = off + c*12.5; if(left < -2 || left > 96) continue;
         h += '<span class="brick '+COLORS[(r*3+c)%5]+'" style="left:'+left+'%;width:11.8%;bottom:calc(var(--rh) * '+r+');animation-delay:'+(d*0.04).toFixed(2)+'s"></span>'; d++;
       }
     }
-    wall.innerHTML = h;
+    wall.insertAdjacentHTML("afterbegin", h);
   })();
 
   /* ---------- brick rain helper ---------- */
@@ -1323,13 +1569,15 @@ window.W3 = {
   function checkBrief(){ if(ordOk.brief && $("#mcq-rubric").dataset.done==="1") stamp("brief"); }
 
   /* ---------- 1. kits ---------- */
-  var kitSeen = {};
+  var kitSeen = {}, kitFig = window.Brickies ? window.Brickies.make({look:3, parent:$("#kit-zone"), pose:"wave", flip:true}) : null;
+  if(kitFig){ kitFig.style.left = "auto"; kitFig.style.right = "12px"; kitFig.style.bottom = "6px"; }
   $$(".kit").forEach(function(b){
     b.addEventListener("click", function(){
       var k = W.kits[b.dataset.kit]; kitSeen[b.dataset.kit] = 1;
       $$(".kit").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
       b.classList.add("seen");
       var anim = rain($("#kit-zone"), 18);
+      if(kitFig){ window.Brickies.pose(kitFig, "hammer", true); clearTimeout(kitFig._t); kitFig._t = setTimeout(function(){ window.Brickies.pose(kitFig, "cheer", true); }, 700); }
       var n = Object.keys(kitSeen).length;
       $("#kit-out").innerHTML = '<div class="'+(anim?'reveal':'')+'"><h3 style="margin:0 0 8px">'+esc(k[0])+'</h3><div class="grid g2" style="align-items:start">'+k[1]+
         '<div><p style="margin:0 0 6px"><b>AI is good at:</b> '+esc(k[2])+'</p><p style="margin:0 0 6px"><b>You must check:</b> '+esc(k[3])+'</p><p class="small" style="margin:0">'+(n>=4 ? "All four kits opened." : n + " of 4 kits opened.")+'</p></div></div></div>';
@@ -1341,18 +1589,21 @@ window.W3 = {
   function hat(col){ return '<svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M3 22 Q3 6 17 5 Q31 6 31 22 Z" fill="'+col+'"/><rect x="0" y="21" width="34" height="5" rx="2" fill="'+col+'"/><rect x="15" y="3" width="4" height="12" rx="2" fill="rgba(255,255,255,.5)"/></svg>'; }
   function layout(kind){
     var out = [];
-    if(kind==="tower") for(var i=0;i<6;i++) out.push([36, 26, i]);
-    if(kind==="wall") for(var j=0;j<6;j++) out.push([6 + (j%3)*30, 28, Math.floor(j/3)]);
-    if(kind==="stairs"){ var s = [[6,0],[34,0],[62,0],[34,1],[62,1],[62,2]]; s.forEach(function(p){ out.push([p[0], 26, p[1]]); }); }
+    if(kind==="tower") for(var i=0;i<6;i++) out.push([48, 28, i]);
+    if(kind==="wall") for(var j=0;j<6;j++) out.push([28 + (j%3)*24, 22, Math.floor(j/3)]);
+    if(kind==="stairs"){ var s = [[28,0],[52,0],[76,0],[52,1],[76,1],[76,2]]; s.forEach(function(p){ out.push([p[0], 22, p[1]]); }); }
     return out;
   }
   $("#crews").innerHTML = W.crews.map(function(c, i){
     return '<div class="crew"><div class="hat">'+hat(c[2])+'<span>'+esc(c[0])+'</span></div><div class="site" data-i="'+i+'"></div><div class="cout" aria-live="polite"><span class="small">Waiting for the brief…</span></div></div>';
   }).join("");
+  $$("#crews .crew .site").forEach(function(site, i){ if(window.Brickies) window.Brickies.make({look:i, parent:site, pose:"wave"}); });
   $("#crew-go").addEventListener("click", function(){
     $$("#crews .crew").forEach(function(el, i){
       var c = W.crews[i], site = $(".site", el), d = 0;
-      site.innerHTML = layout(c[3]).map(function(p){ return '<span class="brick '+c[1]+'" style="left:'+p[0]+'%;width:'+p[1]+'%;bottom:'+(p[2]*19)+'px;animation-delay:'+((d++)*0.12 + i*0.15).toFixed(2)+'s"></span>'; }).join("");
+      $$(".brick", site).forEach(function(b){ site.removeChild(b); });
+      var fig = $(".bk", site); if(fig && window.Brickies){ window.Brickies.pose(fig, "hammer"); setTimeout(function(){ window.Brickies.pose(fig, "cheer"); }, calm() ? 0 : 1100 + i*150); }
+      site.insertAdjacentHTML("beforeend", layout(c[3]).map(function(p){ return '<span class="brick '+c[1]+'" style="left:'+p[0]+'%;width:'+p[1]+'%;bottom:'+(p[2]*19)+'px;animation-delay:'+((d++)*0.12 + i*0.15).toFixed(2)+'s"></span>'; }).join(""));
       var o = $(".cout", el); o.innerHTML = '<span class="small">Building…</span>';
       setTimeout(function(){ o.innerHTML = c[4]; }, calm() ? 0 : 900 + i*150);
     });
@@ -1471,6 +1722,10 @@ window.W3 = {
       var d = new Date();
       store.set("finished", d.toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"}) + " at " + d.toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"}));
       if(fresh) confetti();
+    }
+    if(window.Brickies && !$(".cert-crew")){
+      var cc = document.createElement("div"); cc.className = "cert-crew"; cc.setAttribute("aria-hidden","true"); $("#cert").parentNode.insertBefore(cc, $("#cert"));
+      [["12%",0,"cheer"],["40%",2,"cheer carry"],["70%",4,"cheer"]].forEach(function(f){ window.Brickies.make({look:f[1], parent:cc, pose:f[2], left:f[0]}); });
     }
     var nm = store.get("name","");
     $("#cert-name").textContent = nm || "Add your name below";

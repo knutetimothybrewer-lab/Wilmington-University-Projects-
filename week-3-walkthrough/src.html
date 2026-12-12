@@ -67,7 +67,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px
 
 /* ---------- title ---------- */
 .slide.yard{background:linear-gradient(#9fd3ff,#dff1ff 62%,#3c9a4a 62%,#2e8b3e)}
-.yard-wall{--rh:36px;position:relative;height:150px;max-width:900px;margin:0 auto}
+.yard-wall{--rh:36px;position:relative;height:178px;max-width:900px;margin:0 auto}
 .split>div{min-width:0}
 .yard-wall .brick{position:absolute;height:30px;animation:drop .7s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes drop{0%{transform:translateY(-420px);opacity:0}70%{opacity:1}100%{transform:none}}
@@ -185,7 +185,74 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 body.calm .yard-wall .brick,body.calm .title-card,body.calm .rain .brick,body.calm .crew .site .brick,body.calm .stamp.done,body.calm .shake,body.calm h2::after{animation:none}
-@media (max-width:600px){.yard-wall{height:100px;--rh:24px}.yard-wall .brick{height:20px}.crew .site{height:90px}}
+@media (max-width:600px){.yard-wall{height:130px;--rh:24px}.yard-wall .brick{height:20px}.crew .site{height:90px}}
+
+/* ---------- builder characters ("Brickies": an original design) ---------- */
+.bk{position:absolute;bottom:0;width:72px;height:106px;pointer-events:none;z-index:3}
+.bk svg{width:100%;height:100%;overflow:visible;display:block}
+.bk.fx svg{transform:scaleX(-1)}
+.bk .leg,.bk .arm,.bk .head,.bk .bkb{transform-box:fill-box}
+.bk .leg{transform-origin:50% 0}
+.bk .arm{transform-origin:50% 6%}
+.bk .head{transform-origin:50% 100%}
+.bk .bkb{transform-origin:50% 100%;animation:bob 2.4s ease-in-out infinite}
+.bk .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4s infinite}
+.bk .carry,.bk .tool{display:none}
+.bk.carry .carry{display:inline}
+.bk.hammer .tool{display:inline}
+.bk.walk .legL{animation:stepA .5s ease-in-out infinite alternate}
+.bk.walk .legR{animation:stepB .5s ease-in-out infinite alternate}
+.bk.walk .armL{animation:stepB .5s ease-in-out infinite alternate}
+.bk.walk .armR{animation:stepA .5s ease-in-out infinite alternate}
+.bk.walk .bkb{animation:walkbob .25s ease-in-out infinite alternate}
+.bk.carry .armL{animation:none;transform:rotate(160deg)}
+.bk.carry .armR{animation:none;transform:rotate(-160deg)}
+.bk.hammer .armR{animation:hammer .45s cubic-bezier(.5,0,.6,1) infinite alternate}
+.bk.hammer .head{animation:nod .45s ease-in-out infinite alternate}
+.bk.cheer .armL{animation:cheerL .35s ease-in-out infinite alternate}
+.bk.cheer .armR{animation:cheerR .35s ease-in-out infinite alternate}
+.bk.cheer .bkb{animation:jump .5s cubic-bezier(.3,0,.5,1) infinite alternate}
+.bk.wave .armR{animation:wave .4s ease-in-out infinite alternate}
+.bk.point .armR{transform:rotate(-95deg)}
+@keyframes stepA{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes stepB{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+@keyframes walkbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes hammer{from{transform:rotate(-165deg)}to{transform:rotate(-40deg)}}
+@keyframes nod{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes cheerL{from{transform:rotate(130deg)}to{transform:rotate(170deg)}}
+@keyframes cheerR{from{transform:rotate(-130deg)}to{transform:rotate(-170deg)}}
+@keyframes jump{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes wave{from{transform:rotate(-150deg)}to{transform:rotate(-115deg)}}
+.say{position:absolute;bottom:112px;transform:translateX(-30%);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:4px 10px;font-family:var(--font-display);font-weight:600;font-size:.9rem;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);animation:pop .35s cubic-bezier(.3,1.6,.5,1) both;z-index:4}
+.say::after{content:"";position:absolute;left:24px;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+@keyframes pop{from{transform:translateX(-30%) scale(.3);opacity:0}}
+/* the job site at the bottom of each slide */
+.site-lane{position:relative;height:175px;margin:26px 0 0;border-bottom:10px solid var(--green);border-radius:0 0 6px 6px;overflow:visible}
+.site-lane::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle,rgba(255,255,255,.22) 3px,transparent 3.5px) 0 0/16px 10px}
+.site-lane .stack{position:absolute;bottom:0;width:84px}
+.site-lane .stack .brick{position:absolute;left:0;width:84px;height:22px}
+.site-lane .flyer{position:absolute;width:70px;height:20px;z-index:5}
+.site-lane .crane{position:absolute;bottom:0;width:120px;height:148px;pointer-events:none}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--yellow);animation:spark .5s ease-out forwards;z-index:6}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.bk-cheer{position:fixed;right:18px;bottom:calc(var(--bot) + 6px);width:120px;height:120px;z-index:30;pointer-events:none}
+.bk-cheer .bk{left:30px;width:66px;height:96px;animation:popup 2.8s cubic-bezier(.3,1.4,.5,1) both}
+.bk-cheer .say{bottom:104px;left:0}
+@keyframes popup{0%{transform:translateY(140px)}15%,80%{transform:none}100%{transform:translateY(160px)}}
+.title-crew{position:absolute;left:0;right:0;height:90px;pointer-events:none;z-index:2}
+.title-crew .bk{width:52px;height:76px}
+.title-crew .say{bottom:80px}
+.yard-side{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;z-index:0}
+.slide.yard .slide-inner{position:relative;z-index:1}
+.slide.yard{overflow-x:hidden}
+.cert-crew{position:relative;height:96px;max-width:860px;margin:0 auto -6px}
+.crew .site .bk{left:0}
+body.calm .bk *,body.calm .bk-cheer .bk,body.calm .say{animation:none!important}
+@media (max-width:600px){.site-lane{height:130px}.bk{width:54px;height:80px}.say{font-size:.8rem;bottom:84px}}
+.crew{overflow:hidden}
+.crew .site .bk{width:60px;height:88px}
 </style>
 </head>
 <body>
@@ -199,6 +266,7 @@ body.calm .yard-wall .brick,body.calm .title-card,body.calm .rain .brick,body.ca
 </script>
 <!--KIT:JS-->
 <script>
+<!--INCLUDE:crew.js-->
 <!--INCLUDE:app.js-->
 </script>
 </body>
