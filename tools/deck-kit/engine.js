@@ -189,7 +189,6 @@
     $$("[data-fs]").forEach(function(b){ b.addEventListener("click", toggleFs); });
     document.addEventListener("fullscreenchange", fsChanged);
     document.addEventListener("webkitfullscreenchange", fsChanged);
-    document.addEventListener("mousemove", function(e){ document.body.classList.toggle("peek", e.clientY < 50); });
   } else {
     $("#b-fs").hidden = true; $$("[data-fs]").forEach(function(b){ b.hidden = true; });
   }
