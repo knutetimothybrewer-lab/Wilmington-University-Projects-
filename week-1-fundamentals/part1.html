@@ -1,0 +1,201 @@
+<!-- ================= INTRO ================= -->
+<section class="screen" id="intro" data-title="Welcome">
+<div class="card">
+  <p class="kick">Week 1 · Start here</p>
+  <h1>LLM Fundamentals: The Story Tree Classroom</h1>
+  <p class="lead">This is for you if you've never used an AI chat tool, or if you've tried one and weren't sure what was going on behind the screen. We'll go slowly, and you'll try everything yourself.</p>
+  <div class="note"><b class="who">Teacher's note</b>
+    <p>This isn't a test. There are no scores. If you pick something that isn't right, you'll get a clue. Miss again and you'll get a stronger hint. You'll always work your way to the answer.</p>
+  </div>
+  <div class="parts">
+    <div class="pt"><h3>Part 1 · Meet the model</h3><ul><li>What an LLM is</li><li>How it learned</li><li>The model vs. the chat app</li><li>Your prompt</li><li>Its output</li></ul></div>
+    <div class="pt"><h3>Part 2 · Inside the conversation</h3><ul><li>Tokens</li><li>The context window</li><li>Memory and a new chat</li></ul></div>
+    <div class="pt"><h3>Part 3 · Using it wisely</h3><ul><li>Knowledge cutoff</li><li>Made-up answers</li><li>A tour of the chat screen</li><li>What never to paste</li><li>Practice chat</li><li>Review</li></ul></div>
+  </div>
+  <p>It takes about <b>45 minutes</b>. Each stop has a short activity. Finish all 14 to unlock your certificate. Your name and progress are saved only in this browser, so you can stop and come back.</p>
+  <label for="stu-name"><b>Your name, as it should appear on your certificate</b></label>
+  <div class="namebox"><input id="stu-name" autocomplete="name" maxlength="60" placeholder="First and last name"><button class="btn" id="start-btn" type="button">Start Part 1 →</button></div>
+  <p class="fb" id="name-fb" aria-live="polite"></p>
+</div>
+</section>
+
+<!-- ================= PART 1 ================= -->
+<section class="screen stop" id="s-llm" data-part="1" data-title="What an LLM is" data-req="nw nw-write flips-llm q-llm">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 1</p>
+  <h2>What is a large language model?</h2>
+  <p class="lead">You've played this game in your own classroom: you say, "Once upon a…" and the whole room says "time." Nobody looks it up. You've just heard those words together so often that you know what comes next.</p>
+  <p>A <b>large language model</b> (LLM) plays that same game. It's the technology inside AI chat tools. It writes by guessing the most likely next word, then the next, then the next, very quickly.</p>
+
+  <div class="task" id="nw-task"><div class="tl">Try it: finish the sentence</div>
+    <p>Pick the word you think <b>most people</b> would say next.</p>
+    <div id="nw"></div>
+  </div>
+
+  <div class="task" id="nw-write-task"><div class="tl">Watch it write, one word at a time</div>
+    <p>Press the button to add one word at a time. Each time, look at the bar chart. Those are the top choices the model is weighing. It usually takes a likely one, but not always the very top one.</p>
+    <div class="writeline" id="nw-line" aria-live="polite">Today in class we will</div>
+    <div class="bars" id="nw-bars"></div>
+    <div class="row"><button class="btn teal" id="nw-step" type="button">Add the next word</button><span class="small" id="nw-left"></span></div>
+    <p class="small">The percentages are made up to show the idea. Real models weigh many thousands of options at every step.</p>
+  </div>
+
+  <h3>Unpack the name</h3>
+  <p>Click each card to turn it over.</p>
+  <div class="flips" id="flips-llm">
+    <button class="flip" type="button"><span class="in"><span class="f"><big>Large</big><small>click to turn</small></span><span class="b">It learned from an enormous amount of text, much more than any person could read in many lifetimes. Inside, it has billions of tiny number settings called <b>parameters</b> that store the patterns it found.</span></span></button>
+    <button class="flip" type="button"><span class="in"><span class="f"><big>Language</big><small>click to turn</small></span><span class="b">Its job is words: reading them and producing them. Explaining, summarizing, drafting, translating, and answering questions all come from that one skill.</span></span></button>
+    <button class="flip" type="button"><span class="in"><span class="f"><big>Model</big><small>click to turn</small></span><span class="b">A model is a pattern-predictor built from examples. Think of it as a very detailed "what usually comes next" map. It isn't a person, and it isn't a search engine.</span></span></button>
+  </div>
+
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-llm" data-hint="Think back to the &quot;Once upon a…&quot; game. The model wasn't looking anything up. It was guessing what usually comes next.">
+      <p class="q">So when an AI chat tool answers you, what is the LLM actually doing?</p>
+      <div class="opts">
+        <button class="opt" data-clue="There's no encyclopedia inside to open. It only has patterns it learned earlier.">Looking up the answer in a giant built-in encyclopedia</button>
+        <button class="opt" data-ok data-say="Yes. It builds the answer piece by piece by predicting what's likely to come next, based on patterns in the text it learned from.">Predicting likely next words, one piece at a time, from patterns it learned</button>
+        <button class="opt" data-clue="It can sound thoughtful, but it doesn't check facts the way a careful person does. That's why you'll learn to check its work.">Thinking it through like a person and checking every fact</button>
+        <button class="opt" data-clue="Nobody pre-wrote your answer. It's generated fresh each time, which is why the wording changes.">Copying an answer that a person wrote and stored ahead of time</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: finish the sentences, watch it write, turn all three cards, and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-learn" data-part="1" data-title="How it learned" data-req="sort-learn">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 2</p>
+  <h2>How did it learn?</h2>
+  <p class="lead">Picture a student who read every book in the reading tree, plus millions more, and then the library closed. They can't go back and open a book. What they kept was a feel for how words, facts, and ideas usually go together.</p>
+  <p>That's roughly what <b>training</b> is. The model was shown a huge collection of text: books, websites, articles, and more. Over and over, it practiced predicting the next word and adjusted its parameters when it guessed wrong. After that, people tested its answers and gave feedback to make it more helpful, more polite, and less likely to say harmful things.</p>
+  <div class="note teal"><b class="who">Why this matters for you</b>
+    <p>It learned <b>patterns</b>, not a list of checked facts. So it can be fluent and helpful, and still be wrong with total confidence. It also picked up the patterns, and the biases, of whatever text it learned from.</p>
+  </div>
+  <div class="task"><div class="tl">Sort it: pattern fact or myth?</div>
+    <p>For each statement, choose whether it's true about how an LLM learned, or a common myth.</p>
+    <div class="sort" id="sort-learn" data-bins="True|Myth">
+      <div class="it" data-bin="0" data-clue="Think about the student who read the whole library. What did they keep?" data-hint="Training is practice predicting words from a huge amount of text. That's how it picked up patterns.">It learned by practicing next-word predictions on a huge amount of text.</div>
+      <div class="it" data-bin="1" data-clue="Remember, the library closed. Is there a database it opens up to check?" data-hint="There's no fact database inside. It only has patterns stored in its parameters, so this is a myth.">It keeps a database of checked facts and looks answers up in it.</div>
+      <div class="it" data-bin="1" data-clue="Training happened before you ever typed anything. Does it keep reading after that?" data-hint="Training stops at a certain point. A plain model doesn't keep reading the internet as you chat, so this is a myth.">It's constantly reading the whole internet while you chat with it.</div>
+      <div class="it" data-bin="0" data-clue="Fluent writing and correct facts aren't the same thing." data-hint="Because it predicts likely words, it can sound sure and still be wrong. This is true.">It can sound completely sure of itself and still be wrong.</div>
+      <div class="it" data-bin="0" data-clue="Its text came from people, and people's writing isn't neutral." data-hint="If the text it learned from leans one way, the model can lean that way too. This is true.">It can repeat biases found in the text it learned from.</div>
+      <div class="it" data-bin="0" data-clue="After the reading stage, there was a second stage involving people." data-hint="People rated and corrected its answers to shape how it behaves. This is true.">People gave feedback on its answers to make it more helpful and polite.</div>
+      <div class="it" data-bin="1" data-clue="It's very good with language. Does that mean it understands the way you do?" data-hint="It works with patterns in text. It doesn't have experiences, feelings, or a person's understanding, so this is a myth.">It understands the world the same way a person does.</div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: sort all seven statements.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-app" data-part="1" data-title="The model vs. the app" data-req="sort-app">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 3</p>
+  <h2>The model and the chat app are two different things</h2>
+  <p class="lead">When people say "I asked the AI," they're really using two things at once. The <b>model</b> is the part that writes. The <b>chat app</b> is the classroom built around it: the text box, your chat history, the buttons, and the settings.</p>
+  <div class="nest" aria-label="Diagram: the model sits inside the chat app">
+    <span class="lab">The chat app (website or phone app)</span>
+    <div class="chips"><span class="chip">text box</span><span class="chip">chat history</span><span class="chip">upload button</span><span class="chip">settings</span><span class="chip">account and sign-in</span><span class="chip">sometimes web search</span></div>
+    <div class="core"><span class="lab">The model (the LLM)</span><p style="margin:.2em 0 0">Reads what the app sends it and predicts the reply, word by word.</p></div>
+  </div>
+  <div class="note"><b class="who">Teacher's note</b>
+    <p>Several companies make chat apps, and they look a lot alike. Some let you pick from more than one model inside the same app. Your school or district may have an approved tool, so check with them before you use one with any school information.</p>
+  </div>
+  <div class="task"><div class="tl">Sort it: model or app?</div>
+    <div class="sort" id="sort-app" data-bins="The model|The app">
+      <div class="it" data-bin="0" data-clue="Which part does the actual writing?" data-hint="Predicting the next word is the model's one job.">Predicts the next word of the reply</div>
+      <div class="it" data-bin="1" data-clue="Is this about writing words, or about the screen around them?" data-hint="Saving and listing old chats is something the app does.">Saves your old conversations in a list</div>
+      <div class="it" data-bin="1" data-clue="This is a button you click." data-hint="Buttons, like the paperclip for uploads, belong to the app.">The paperclip button for attaching a file</div>
+      <div class="it" data-bin="0" data-clue="Where are the patterns stored?" data-hint="The patterns from training live inside the model, in its parameters.">Holds the patterns it learned during training</div>
+      <div class="it" data-bin="1" data-clue="Think of a settings menu." data-hint="Privacy and data settings are part of the app around the model.">Privacy and data settings</div>
+      <div class="it" data-bin="1" data-clue="This is about who's allowed in." data-hint="Sign-in and accounts are handled by the app.">Your account and sign-in</div>
+      <div class="it" data-bin="0" data-clue="Which part produces the words you read?" data-hint="Whether the answer is a poem or a list, the model writes the words.">Writes the poem, the list, or the email draft</div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: sort all seven items.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-prompt" data-part="1" data-title="Your prompt" data-req="pb q-prompt">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 4</p>
+  <h2>The prompt: what you hand it</h2>
+  <p class="lead">A <b>prompt</b> is whatever you give the model: a question, a request, directions, or text you paste in. Think of it as the note card you hand a substitute teacher. A clear card gets you what you wanted. "Do the lesson" doesn't.</p>
+  <p>You don't need special words or a secret formula. Write the way you'd explain the job to a capable colleague who knows nothing about your class.</p>
+  <div class="task" id="pb-task"><div class="tl">Build a prompt</div>
+    <p>Click cards to add them to the note card (click again to remove). Build a prompt that will get you useful fraction practice for your class, then press <b>Check my prompt</b>.</p>
+    <div class="pb">
+      <div class="pool" id="pb-pool">
+        <button class="pcard" type="button" data-k="task" aria-pressed="false"><span class="tag">What to make</span>Write 6 practice questions on equivalent fractions</button>
+        <button class="pcard" type="button" data-k="vague" aria-pressed="false"><span class="tag">?</span>Make it really good</button>
+        <button class="pcard" type="button" data-k="aud" aria-pressed="false"><span class="tag">Who it's for</span>for my 4th graders, several of whom are still building reading skills.</button>
+        <button class="pcard" type="button" data-k="ctx" aria-pressed="false"><span class="tag">Background</span>We just finished a unit that used pizza and fraction-strip models.</button>
+        <button class="pcard" type="button" data-k="fmt" aria-pressed="false"><span class="tag">How it should look</span>Number the questions and put an answer key at the end.</button>
+        <button class="pcard" type="button" data-k="vague2" aria-pressed="false"><span class="tag">?</span>You know what I mean.</button>
+        <button class="pcard" type="button" data-k="tone" aria-pressed="false"><span class="tag">Tone</span>Keep the wording short and friendly.</button>
+      </div>
+      <div>
+        <div class="notecard"><span class="h">My prompt</span><div class="txt" id="pb-text"><span class="ph">Click cards to build your prompt…</span></div></div>
+        <div class="row" style="margin-top:.7rem"><button class="btn" id="pb-check" type="button">Check my prompt</button></div>
+        <div class="fb" id="pb-fb" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-prompt" data-hint="Look for the prompt that says what to make, who it's for, and how it should look. The model can't see your classroom, so it only knows what you write.">
+      <p class="q">Which prompt will most likely give a teacher something they can use right away?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Short is fine, but this leaves out who it's for and what it should look like. The model will have to guess.">"Make a fractions worksheet."</button>
+        <button class="opt" data-clue="Being polite is nice, but it doesn't tell the model anything about your class or the format.">"Please, if you don't mind, could you help me with fractions? Thank you so much!"</button>
+        <button class="opt" data-ok data-say="Yes. It names the task, the audience, the background, and the format. Clear beats clever.">"Write 6 equivalent-fraction questions for 4th graders who used fraction strips. Number them and add an answer key."</button>
+        <button class="opt" data-clue="Using all capitals and &quot;best&quot; doesn't add information. What does the model still not know?">"WRITE THE BEST FRACTIONS WORKSHEET EVER MADE."</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: build a prompt that passes the check, and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-output" data-part="1" data-title="Its output" data-req="regen q-out1 q-out2">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 5</p>
+  <h2>The output: what it hands back</h2>
+  <p class="lead">The <b>output</b> (also called the response) is what the model writes back. Two things surprise new users. Ask the exact same thing twice and you'll often get different wording. And a polished-looking output still needs a teacher's eye.</p>
+  <div class="task" id="regen-task"><div class="tl">Try it: ask the same thing again</div>
+    <div class="chatbox">
+      <div class="msg you"><span class="who">You</span>Give me a one-sentence way to explain what a noun is to 2nd graders.</div>
+      <div class="msg ai" id="regen-out" aria-live="polite"><span class="who">AI · version 1</span>A noun is a word that names a person, place, or thing, like "teacher," "park," or "ball."</div>
+    </div>
+    <div class="row"><button class="btn teal" id="regen-btn" type="button">↻ Ask the same prompt again</button><span class="vcount" id="regen-count">You've seen 1 of 3 versions.</span></div>
+  </div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-out1" data-hint="Remember the bar chart from Stop 1. The model doesn't always take the very top word. A little bit of chance is built in.">
+      <p class="q">Why did the same prompt give different answers?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Nothing went wrong. This happens on purpose.">The tool is broken and should be reported</button>
+        <button class="opt" data-ok data-say="Right. It picks from likely words with a little built-in chance, so wording varies. That's also why it's worth asking again if the first draft misses.">It chooses among likely words with a bit of chance, so each answer can come out differently</button>
+        <button class="opt" data-clue="It didn't learn anything new between your two clicks. Its training was finished long before.">It got smarter between the first and second try</button>
+        <button class="opt" data-clue="The same model wrote all three. Nobody else is behind the curtain.">A different person typed each answer</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="q-out2" data-hint="Treat it the way you'd treat a draft from a student teacher: often a good start, and always reviewed by you.">
+      <p class="q">What's the best way to treat an output before it reaches your students?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Polished isn't the same as correct or right for your class.">Use it as-is, because it looks professional</button>
+        <button class="opt" data-clue="Outputs can be really useful. There's a middle ground between trusting it completely and tossing it.">Throw it away, since AI can't be trusted at all</button>
+        <button class="opt" data-ok data-say="Exactly. You're the teacher. Read it, fix what's off, check facts, and make it fit your students.">Treat it as a first draft that you read, edit, and fact-check</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: see all three versions and answer both questions.</p>
+</div>
+</section>
