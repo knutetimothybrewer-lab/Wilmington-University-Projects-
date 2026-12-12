@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  THE SKYLINE JOB: Week 6 student walkthrough, "AI Literacy for Educators" (Wilmington University)
+  Theme: a realistic construction site where the jobs keep getting bigger. AI is the power tool; it can't build anything on its own. Original characters only.
+  Built from src.html with tools/deck-kit/build.py. Edit the sources, then rebuild index.html.
+  One self-contained file: inline CSS and JS, no tracking. Progress and name are saved only in this browser.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Skyline Job · Week 6 · AI Literacy for Educators</title>
+<meta name="description" content="Week 6 interactive walkthrough: teaching students to verify and disclose AI use, AI-resistant and AI-supported assignment design, student AI rules, and copyright and attribution.">
+<meta name="theme-color" content="#ffcc00">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500;600&display=swap">
+<!--KIT:CSS-->
+<style>
+<!--INCLUDE:../tools/deck-kit/walk.css-->
+<!--INCLUDE:../tools/deck-kit/figures.css-->
+/* =========================================================
+   THEME: "The Skyline Job": safety yellow, hi-vis orange, structural steel, poured concrete, blueprint blue
+   ========================================================= */
+:root{
+  --yellow:#ffcc00; --orange:#e65100; --steel:#4a5560; --concrete:#d6d2c9; --blueprint:#0b4f8a;
+  --bg:#ebe8e1; --bg-2:#dcd8cf; --ink:#1f2428; --ink-2:#343b42; --muted:#565d64;
+  --panel:#ffffff; --panel-2:#f8f7f4; --line:rgba(31,36,40,.2);
+  --accent:#1f2428; --accent-2:#0b4f8a; --accent-3:#ffcc00;
+  --ok:#2e7d32; --ok-bg:#e5f2e4; --bad:#c62828; --bad-bg:#fde6e4;
+  --font-display:"Oswald","Arial Narrow","Segoe UI",sans-serif;
+  --lane-ground:#8d8579;
+}
+body{background:var(--bg);background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.3px),radial-gradient(rgba(255,255,255,.35) 1px,transparent 1.3px);background-size:13px 13px,17px 17px;background-position:0 0,6px 8px}
+h1,h2,h3{font-weight:600;letter-spacing:.01em;text-transform:uppercase}
+h2{display:inline-block;position:relative;padding:4px 14px 4px 18px;background:var(--ink);color:#fff;border-left:10px solid var(--yellow);animation:k-slide .5s var(--ease) both}
+@keyframes k-slide{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.kicker{color:var(--orange);letter-spacing:.08em;font-weight:600}
+.card{border-radius:4px;border:2px solid var(--ink);border-top:6px solid var(--yellow)}
+.btn{font-family:var(--font-display);font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-radius:4px;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.ghost{background:#fff}
+.toggle button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--yellow)}
+.chip{border-radius:4px}
+.chip[aria-pressed="true"]{background:var(--blueprint);border-color:var(--blueprint);color:#fff}
+.bin{border-radius:4px;border:2px dashed var(--steel);background:#fff}
+.mcq{border-radius:4px;border:2px solid var(--ink);border-top:6px solid var(--steel)}
+.callout{border-left-color:var(--yellow);background:#fff9db}
+.done-badge{background:var(--ok);color:#fff;border-radius:4px;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);text-transform:uppercase}
+.stamp{border-radius:4px} .stamp.done{border-color:var(--ink);background:#fff9db} .stamp.done .dot{background:var(--ok);border-color:var(--ok)}
+.meter .seg.on{border-radius:2px;background:linear-gradient(90deg,var(--seg) 0 70%,rgba(255,255,255,.55) 70% 76%,var(--seg) 76%)}
+
+/* title: the site */
+.slide.sitetitle{background:linear-gradient(#9ec6e6,#d8e6ef 62%,#bfb8ab 62%)}
+.site{position:relative;height:260px;max-width:1040px;margin:0 auto;overflow:hidden}
+.sky-sun{position:absolute;right:16%;top:18px;width:60px;height:60px;border-radius:50%;background:#ffe082;box-shadow:0 0 40px #ffe082}
+.crane{position:absolute;left:42%;bottom:28px;width:420px;height:236px;pointer-events:none}
+.crane .mast{position:absolute;left:0;bottom:0;width:22px;height:220px;background:repeating-linear-gradient(45deg,transparent 0 8px,var(--yellow) 8px 11px),repeating-linear-gradient(-45deg,transparent 0 8px,var(--yellow) 8px 11px);border-left:4px solid var(--yellow);border-right:4px solid var(--yellow)}
+.crane .jib{position:absolute;left:-90px;top:0;width:510px;height:16px;background:repeating-linear-gradient(45deg,transparent 0 7px,var(--yellow) 7px 10px);border-top:4px solid var(--yellow);border-bottom:4px solid var(--yellow)}
+.crane .cab{position:absolute;left:-4px;top:16px;width:30px;height:22px;background:#f5f5f5;border:3px solid var(--ink)}
+.crane .trolley{position:absolute;top:14px;left:180px;width:18px;height:8px;background:var(--ink);animation:k-trolley 9s ease-in-out infinite}
+.crane .cable{position:absolute;left:8px;top:8px;width:2px;height:40px;background:#333;animation:k-cable 9s ease-in-out infinite}
+.crane .beam-load{position:absolute;left:-30px;top:48px;width:80px;height:12px;background:var(--orange);border-top:3px solid #8a3200;border-bottom:3px solid #8a3200;animation:k-load 9s ease-in-out infinite}
+@keyframes k-trolley{0%,10%{left:380px}45%,70%{left:120px}100%{left:380px}}
+@keyframes k-cable{0%,10%{height:150px}30%{height:30px}45%{height:30px}60%,70%{height:110px}85%{height:30px}100%{height:150px}}
+@keyframes k-load{0%,10%{top:150px;opacity:1}30%,45%{top:30px}60%{top:110px;opacity:1}65%,90%{opacity:0}100%{top:150px;opacity:1}}
+.tower{position:absolute;left:calc(42% + 40px);bottom:28px;width:150px;display:flex;flex-direction:column-reverse}
+.tower .fl{height:18px;background:var(--concrete);border:2px solid var(--steel);border-bottom:0;background-image:repeating-linear-gradient(90deg,transparent 0 16px,rgba(11,79,138,.55) 16px 30px);animation:k-floor .5s var(--ease) both}
+@keyframes k-floor{from{transform:translateY(-40px);opacity:0}}
+.fence{position:absolute;left:0;right:0;bottom:0;height:28px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 18px,var(--ink) 18px 36px);color:transparent}
+.fence::after{content:"HARD HAT AREA · AUTHORIZED BUILDERS ONLY";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:var(--yellow);font-family:var(--font-display);font-weight:600;padding:1px 10px;white-space:nowrap;font-size:.8rem}
+.site .fg{bottom:28px}
+.title-card{background:#fff;border:2px solid var(--ink);border-top:10px solid var(--yellow);border-radius:4px;box-shadow:0 8px 0 var(--steel);max-width:880px;margin:14px auto 0;padding:clamp(16px,3vw,30px);position:relative;z-index:2}
+.title-card h1{font-size:clamp(2.2rem,1rem + 4.6vw,4.4rem);line-height:1;margin:0 0 .15em}
+.title-card h1 span{background:var(--yellow);padding:0 .15em}
+.title-card .sub{font-family:var(--font-display);font-size:var(--fs-lg);color:var(--blueprint);margin:0 0 .5em}
+
+/* job board */
+.jobs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;margin:8px 0 16px;max-width:760px}
+.job{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:.85rem}
+.job b{font-family:var(--font-display);text-transform:uppercase}
+.bld{width:60%;background:var(--concrete);border:2px solid var(--steel);background-image:repeating-linear-gradient(0deg,transparent 0 10px,rgba(11,79,138,.5) 10px 14px);margin-bottom:6px;animation:k-floor .6s var(--ease) both}
+.bld.b1{height:30px;width:40%;background:#a1887f;background-image:none} .bld.b2{height:60px;animation-delay:.15s} .bld.b3{height:110px;width:45%;animation-delay:.3s} .bld.b4{height:170px;width:30%;animation-delay:.45s;clip-path:polygon(0 12%,50% 0,100% 12%,100% 100%,0 100%)}
+
+/* framing demo */
+.framer{position:relative;height:200px;background:linear-gradient(#e3eef5 0 80%,#8d8579 80%);border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.wall{position:absolute;left:50%;bottom:20%;width:300px;height:130px;margin-left:-150px;border-bottom:10px solid #c9a46b;border-top:10px solid transparent}
+.wall.top{border-top-color:#c9a46b}
+.stud{position:absolute;bottom:0;width:10px;height:130px;background:#d8b47c;border:1px solid #9b7a45;transform-origin:50% 100%;animation:k-stud .35s var(--ease) both}
+@keyframes k-stud{from{transform:translateY(-80px) rotate(var(--r,0deg));opacity:0}to{transform:rotate(var(--r,0deg))}}
+.nail{position:absolute;width:12px;height:3px;background:#555;border-radius:1px;animation:k-nail .7s ease-out forwards}
+@keyframes k-nail{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:.9}}
+.framer .fg{bottom:20%}
+
+/* red-tag */
+.aiout{border:2px solid var(--ink);border-radius:4px;background:#fff;padding:12px;display:grid;gap:6px}
+.claim{font:inherit;text-align:left;border:2px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:4px;padding:8px 10px;cursor:pointer;position:relative}
+.claim:hover{border-color:var(--blueprint)}
+.claim.tagged{border-color:var(--bad);background:var(--bad-bg);padding-right:96px}
+.claim.tagged::after{content:"RED TAG";position:absolute;right:8px;top:50%;transform:translateY(-50%) rotate(-6deg);background:var(--bad);color:#fff;font-family:var(--font-display);font-weight:600;padding:2px 8px;border-radius:3px;animation:w-snap .4s both}
+.claim.passed{border-color:var(--ok);background:var(--ok-bg)}
+
+/* permit */
+.permit{border:3px double var(--ink);background:#fffdf5;padding:12px;border-radius:4px}
+.permit-head{font-family:var(--font-display);font-weight:600;letter-spacing:.08em;background:var(--ink);color:var(--yellow);padding:4px 10px;margin:-12px -12px 12px}
+
+/* blueprints */
+.bp .ff,.bp .fbk{background-color:var(--blueprint)!important;color:#fff!important;background-image:linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px)!important;background-size:20px 20px!important;border:2px solid #fff!important;outline:2px solid var(--blueprint)}
+.bp .ff b{font-family:var(--font-display);font-size:1.6rem;text-transform:uppercase}
+.bp .fbk b{color:var(--yellow)}
+#bps .flip,#bps .flip .fi{min-height:190px}
+
+/* mini tower */
+.mini-tower{position:relative;height:300px;border-bottom:8px solid #8d8579;display:flex;flex-direction:column-reverse;align-items:center}
+.mini-tower .fl{width:90px;height:30px;background:var(--concrete);border:2px solid var(--steel);border-bottom:0;background-image:repeating-linear-gradient(90deg,transparent 0 12px,rgba(11,79,138,.6) 12px 22px);animation:k-floor .5s var(--ease) both}
+.mini-tower .fl.spire{height:40px;width:40px;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--yellow)}
+.mini-tower .mt-crane{position:absolute;top:0;right:0;width:6px;height:100%;background:repeating-linear-gradient(45deg,var(--yellow) 0 4px,transparent 4px 8px)}
+@media (max-width:760px){.split[style*="150px"]{grid-template-columns:1fr!important}.mini-tower{height:200px}.mini-tower .fl{height:18px}}
+
+/* certificate */
+.cert{border-radius:4px;border-color:var(--ink);box-shadow:0 8px 0 var(--steel)}
+.tape{height:20px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 14px,var(--ink) 14px 28px);margin:0 -10px}
+body.calm h2,body.calm .crane *,body.calm .tower .fl,body.calm .bld,body.calm .stud,body.calm .nail,body.calm .mini-tower .fl{animation:none!important}
+@media (max-width:600px){.site{height:210px}.crane{left:30%;transform:scale(.7);transform-origin:0 100%}.tower{left:calc(30% + 28px);width:105px}.jobs{gap:6px}.job{font-size:.72rem}}
+</style>
+</head>
+<body>
+<!--KIT:TOPBAR title="The Skyline Job" sub="Week 6 walkthrough"-->
+<main class="stage" id="stage">
+<!--INCLUDE:slides.html-->
+</main>
+<!--KIT:CHROME-->
+<script>
+<!--INCLUDE:data.js-->
+</script>
+<!--KIT:JS-->
+<script>
+<!--INCLUDE:../tools/deck-kit/figures.js-->
+</script>
+<script>
+<!--INCLUDE:../tools/deck-kit/walk.js-->
+</script>
+<script>
+<!--INCLUDE:app.js-->
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /* ===== Animated characters (original design) and job-site lanes, shared by the Week 4 to 7 walkthroughs =====
    Theme settings come from window.FIG (set in each week's data.js):
    looks: [[shirt, pants, hat, item], ...]   hats: ["cap","hard","visor","top","beret","hair","none"]
-   outfit: "overalls" | "jersey" | "suit" | "plain"
+   outfit: "overalls" | "jersey" | "suit" | "vest" (hi-vis, color FIG.vest) | "plain"
    tool:  SVG drawn in the right hand (hand is at 48.5,66)      carry: function(color) -> SVG above the head (y -20..-2)
    pile:  function(color, i) -> HTML for one stacked item       pileStep: px per stacked item    pileMax: items before reset
    buff: true | function(lookIndex) -> true for big lifters (Week 5)
@@ -34,6 +34,7 @@
   function outfitSvg(kind, sh, pa){
     if(kind==="overalls") return '<rect x="18" y="51" width="24" height="18" rx="4" fill="'+pa+'"/><rect x="20" y="44" width="3" height="9" fill="'+pa+'"/><rect x="37" y="44" width="3" height="9" fill="'+pa+'"/><circle cx="21.5" cy="54" r="1.7" fill="#ffd54a"/><circle cx="38.5" cy="54" r="1.7" fill="#ffd54a"/>';
     if(kind==="jersey") return '<rect x="15" y="40" width="30" height="5" rx="2" fill="rgba(255,255,255,.35)"/><text x="30" y="62" text-anchor="middle" font-size="13" font-weight="700" font-family="Arial,sans-serif" fill="rgba(255,255,255,.85)">'+(1+n*7%40)+'</text>';
+    if(kind==="vest") return '<path d="M15 42 L24 42 L30 56 L36 42 L45 42 L45 66 Q45 70 41 70 L19 70 Q15 70 15 66 Z" fill="'+(F.vest||"#ff8f00")+'"/><rect x="15" y="57" width="30" height="3.4" fill="#e0e0e0"/><rect x="18" y="44" width="3" height="26" fill="#e0e0e0"/><rect x="39" y="44" width="3" height="26" fill="#e0e0e0"/>';
     if(kind==="suit") return '<path d="M26 40 L30 50 L34 40 Z" fill="#fff"/><path d="M29 44 L31 44 L32 60 L30 63 L28 60 Z" fill="'+pa+'"/>';
     return "";
   }

@@ -1,0 +1,331 @@
+<!-- ================= TITLE ================= -->
+<section class="slide sitetitle" data-title="The Skyline Job" data-section="Start" data-activity>
+  <div class="slide-inner">
+    <div class="site" id="site" aria-hidden="true">
+      <div class="sky-sun"></div>
+      <div class="crane" id="crane"><div class="mast"></div><div class="jib"></div><div class="cab"></div><div class="trolley" id="trolley"><div class="cable"></div><div class="beam-load"></div></div></div>
+      <div class="tower" id="tower"></div>
+      <div class="fence">DANGER · HARD HAT AREA · AUTHORIZED BUILDERS ONLY</div>
+    </div>
+    <div class="title-card">
+      <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 6</p>
+      <h1>The Skyline <span>Job</span></h1>
+      <p class="sub">Teaching students to use AI, and designing AI-resistant and AI-supported assignments</p>
+      <p>Your crew started with a garden shed. Now the jobs keep getting bigger: a school, a 60-story tower, and finally <b>The Spire</b>. Bigger jobs need better power tools, and AI is the most powerful tool on the site. But no tool builds anything on its own. This week you'll teach your crew (your students) when to pick up the tool, how to inspect its work, how to file the permit that shows what was used, and who owns the blueprints.</p>
+      <p class="small" style="margin:0">Nothing here is graded. If something doesn't pass inspection, you'll get a clue, then a hint if you miss again. Top out the building to earn your Master Builder's License. All students and assignments are fictional.</p>
+      <div class="field" style="margin-top:12px"><label for="stu-name">Builder's name (it goes on your license)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Clock in &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JOB BOARD ================= -->
+<section class="slide" data-title="The job board" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">The job board</p>
+    <h2>Nine inspections to top out</h2>
+    <p class="lede">Every inspection you pass adds a floor to the building on the side. Fail one and you'll get a clue, then a hint. Pass all nine to earn your license. Click any inspection to jump to it.</p>
+    <div class="jobs" aria-hidden="true">
+      <div class="job"><div class="bld b1"></div><b>Job 1</b><span>Garden shed</span></div>
+      <div class="job"><div class="bld b2"></div><b>Job 2</b><span>Three-story school</span></div>
+      <div class="job"><div class="bld b3"></div><b>Job 3</b><span>60-story tower</span></div>
+      <div class="job"><div class="bld b4"></div><b>Job 4</b><span>The Spire</span></div>
+    </div>
+    <div class="pass" id="passport"></div>
+  </div>
+</section>
+
+<!-- ================= 1. TOOLS CAN'T BUILD ALONE ================= -->
+<section class="slide" data-title="The tool can't build alone" data-section="Job 1 · Teach students to use AI" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Job 1: the garden shed</p>
+    <h2>The tool can't build alone</h2>
+    <p class="lede">Try framing the shed wall three ways. Watch what happens.</p>
+    <div class="framer" id="framer" aria-hidden="true"><div class="wall" id="wall"></div></div>
+    <div class="toggle" role="group" aria-label="Ways to frame the wall">
+      <button data-way="tool" aria-pressed="false">Nail gun, no builder</button>
+      <button data-way="hand" aria-pressed="false">Apprentice with a hammer</button>
+      <button data-way="both" aria-pressed="false">Skilled builder with a nail gun</button>
+    </div>
+    <div class="card" id="frame-note" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Pick a way to frame the wall.</p></div>
+    <div id="crutch" hidden>
+      <p class="lede" style="margin-top:14px">AI works the same way. Students need to recognize when AI would do the thinking they're supposed to practice. Sort each use.</p>
+      <div class="sorter" id="sort-crutch">
+        <div class="pool">
+          <button class="chip" data-bin="help" data-clue="Is the student still doing the thinking the goal asks for?" data-hint="Getting quizzed on thesis features means the student still does the work.">Goal: write a thesis. The student asks AI to quiz them on what makes a strong thesis.</button>
+          <button class="chip" data-bin="crutch" data-clue="Who is practicing the skill here?" data-hint="If AI writes the thesis, the student never practices writing one.">Goal: write a thesis. The student asks AI to write the thesis.</button>
+          <button class="chip" data-bin="help" data-clue="Is the target skill solving, or finding mistakes in work the student did?" data-hint="Checking finished work for errors keeps the solving with the student.">Goal: solve equations. The student solves them, then asks AI to point out which step went wrong.</button>
+          <button class="chip" data-bin="crutch" data-clue="Is the student doing the solving?" data-hint="Copying AI's solutions skips the practice.">Goal: solve equations. The student copies AI's worked solutions.</button>
+          <button class="chip" data-bin="help" data-clue="Is the goal the vocabulary, or the analysis?" data-hint="When the goal is analysis, defining a hard word lets the student get to the real work.">Goal: analyze a speech. The student asks AI to define three hard words first.</button>
+          <button class="chip" data-bin="crutch" data-clue="What's the skill being practiced?" data-hint="If AI does the analysis, the student doesn't.">Goal: analyze a speech. The student asks AI for the analysis.</button>
+        </div>
+        <div class="bins"><div class="bin" data-bin="help"><h4><span>Power tool: AI supports the learning</span></h4><div class="chips"></div></div><div class="bin" data-bin="crutch"><h4><span>Crutch: AI does the thinking</span></h4><div class="chips"></div></div></div>
+        <p class="sr-only sorter-status" aria-live="polite"></p>
+        <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+        <p class="score" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="tool">Inspection passed: Tools and thinking</p>
+  </div>
+  <aside class="notes">Stop: try all three ways of framing, then sort six uses.</aside>
+</section>
+
+<!-- ================= 2. VERIFY ================= -->
+<section class="slide" data-title="Red-tag it: verify AI output" data-section="Job 1 · Teach students to use AI" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Job 1: the garden shed</p>
+    <h2>Red-tag it: verify AI output</h2>
+    <p class="lede">Before anything gets built, the inspector checks it. Teach students to do the same with AI. A student got this answer for a project. Click each claim to inspect it. <b>Three</b> should be red-tagged.</p>
+    <div class="aiout" id="aiout">
+      <p class="small" style="margin:0 0 6px"><b>AI answer</b> (fictional)</p>
+      <button class="claim" data-c="ok1">Photosynthesis takes place mainly in a plant's leaves.</button>
+      <button class="claim" data-c="myth">The Great Wall of China is visible from the Moon with the naked eye.</button>
+      <button class="claim" data-c="old">Pluto is the ninth planet in our solar system.</button>
+      <button class="claim" data-c="ok2">At sea level, water freezes at 0°C (32°F).</button>
+      <button class="claim" data-c="cite">Source: Rivera, L. (2022). The complete history of walls. <i>Journal of Ancient Engineering, 14</i>(2), 45–67.</button>
+    </div>
+    <div class="card" id="tag-msg" aria-live="polite" style="padding:12px 14px;margin-top:10px"><p style="margin:0">Click a claim to inspect it.</p></div>
+    <p class="score" id="tag-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="verify">Inspection passed: Verify</p>
+  </div>
+</section>
+
+<!-- ================= 3. PERMIT ================= -->
+<section class="slide" data-title="File the permit: disclose AI use" data-section="Job 2 · Disclose and cite" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Job 2: the three-story school</p>
+    <h2>File the permit: disclose AI use</h2>
+    <p class="lede">On a real job, the permit and the sign-off show which tools and crews did the work. A student's AI disclosure does the same. A good one names the <b>tool</b>, <b>what it was used for</b>, and <b>what the student checked or changed</b>.</p>
+    <div class="permit">
+      <div class="permit-head">BUILDING PERMIT · AI USE DISCLOSURE</div>
+      <div class="grid g2">
+        <div class="mcq" id="mcq-disc" data-answer="b">
+          <p class="q">Which disclosure passes inspection?</p>
+          <div class="opts">
+            <button class="opt" data-k="a" data-fb="It doesn't say which tool, what it did, or what you checked. What's missing?">"I used AI."</button>
+            <button class="opt" data-k="b" data-fb="Tool, purpose, and what the student checked and changed. That's a full permit.">"I used ChatGPT to brainstorm three counterarguments. I checked each against our class sources, kept one, and wrote the paragraph myself."</button>
+            <button class="opt" data-k="c" data-fb="Hiding it isn't disclosure. Which statement tells the reader what AI did?">"All of this is my own work." (AI wrote the outline.)</button>
+          </div><div class="fb"></div>
+        </div>
+        <div class="mcq" id="mcq-cite" data-answer="a">
+          <p class="q">Which is a properly formatted APA-style reference for an AI tool?</p>
+          <div class="opts">
+            <button class="opt" data-k="a" data-fb="Company as author, year, tool name and version, [Large language model], and a URL. Check your style guide each year; AI-citation formats are still evolving.">OpenAI. (2026). <i>ChatGPT</i> (version used) [Large language model]. https://chatgpt.com</button>
+            <button class="opt" data-k="b" data-fb="A reference needs an author, date, title, and where to find it. What's missing?">ChatGPT said so.</button>
+            <button class="opt" data-k="c" data-fb="The AI isn't a person you interviewed. In APA, the company is the author. Which option shows that?">Personal communication with AI, 2026.</button>
+          </div><div class="fb"></div>
+        </div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="permit">Inspection passed: Permit filed</p>
+  </div>
+  <aside class="notes">APA, MLA, and Chicago all publish guidance on citing generative AI. Recheck each term.</aside>
+</section>
+
+<!-- ================= 4. TWO BLUEPRINTS ================= -->
+<section class="slide" data-title="Two blueprints" data-section="Job 3 · Design the assignment" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Job 3: the 60-story tower</p>
+    <h2>Two blueprints for the same job</h2>
+    <p class="lede">Every assignment can be drawn two ways. Flip both blueprints.</p>
+    <div class="grid g2" id="bps">
+      <button class="flip bp"><span class="fi"><span class="ff"><b>AI-resistant</b><span class="small">The builder's own skill and judgment</span></span><span class="fbk"><span><b>AI-RESISTANT:</b> Students show <b>independent reasoning</b> with evidence: source annotations, drafts, or an explanation of how they reached a decision. The goal is <b>better evidence of learning</b>, not an assignment that's impossible to cheat on.</span></span></span></button>
+      <button class="flip bp"><span class="fi"><span class="ff"><b>AI-supported</b><span class="small">A skilled builder using power tools well</span></span><span class="fbk"><span><b>AI-SUPPORTED:</b> AI is <b>intentionally part of the task</b>. Students still verify claims, make decisions, and explain what they <b>kept, changed, or rejected</b>.</span></span></span></button>
+    </div>
+    <div class="mcq" id="mcq-bp" data-answer="c" hidden>
+      <p class="q">What's the real goal of an AI-resistant design?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="No design is truly cheat-proof. What does it aim to collect instead?">Make cheating impossible</button>
+        <button class="opt" data-k="b" data-fb="Banning tools doesn't show what students learned. What does the design collect?">Ban every device during the task</button>
+        <button class="opt" data-k="c" data-fb="Annotations, drafts, and explanations show the thinking. That's the point.">Collect better evidence of each student's own thinking</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="blueprints">Inspection passed: Two blueprints</p>
+  </div>
+</section>
+
+<!-- ================= 5. REDESIGN ================= -->
+<section class="slide" data-title="Redesign the job both ways" data-section="Job 3 · Design the assignment" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Job 3: the 60-story tower</p>
+    <h2>Redesign the job both ways</h2>
+    <p class="lede">The original assignment: <i>"Write a five-paragraph essay on the causes of World War I."</i> AI can write that in seconds. Sort each upgrade into the blueprint it belongs to, or scrap it. Every right piece raises the tower.</p>
+    <div class="split" style="align-items:end;grid-template-columns:1fr 150px">
+      <div class="sorter" id="sort-redesign">
+        <div class="pool">
+          <button class="chip" data-bin="res" data-clue="Does this show the student's own reading and thinking?" data-hint="Annotated sources are evidence of independent reasoning: AI-resistant.">Annotate two primary sources with your own notes</button>
+          <button class="chip" data-bin="res" data-clue="Does this capture thinking as it develops?" data-hint="In-class draft checkpoints show the work in progress: AI-resistant.">Turn in a dated outline and a first draft at class checkpoints</button>
+          <button class="chip" data-bin="res" data-clue="Does the student explain their own choices?" data-hint="Explaining how you ranked the causes shows your reasoning: AI-resistant.">Record a 2-minute explanation of how you ranked the causes</button>
+          <button class="chip" data-bin="sup" data-clue="Is AI part of the task, with students checking it?" data-hint="Fact-checking an AI draft against sources uses AI on purpose: AI-supported.">Fact-check an AI-written summary of the causes against two sources</button>
+          <button class="chip" data-bin="sup" data-clue="Does the student explain what they did with AI's output?" data-hint="A kept, changed, rejected log is the core of AI-supported work.">Keep a log of what you kept, changed, or rejected from AI and why</button>
+          <button class="chip" data-bin="scrap" data-clue="Does this give better evidence of learning?" data-hint="Making it longer doesn't change who does the thinking. Scrap it.">Make it a ten-paragraph essay instead</button>
+          <button class="chip" data-bin="scrap" data-clue="Does this show students' thinking?" data-hint="Turning in AI's essay as-is shows nothing about learning. Scrap it.">Submit AI's essay as-is, with a disclosure</button>
+        </div>
+        <div class="bins"><div class="bin" data-bin="res"><h4><span>AI-resistant</span></h4><div class="chips"></div></div><div class="bin" data-bin="sup"><h4><span>AI-supported</span></h4><div class="chips"></div></div><div class="bin" data-bin="scrap"><h4><span>Scrap it</span></h4><div class="chips"></div></div></div>
+        <p class="sr-only sorter-status" aria-live="polite"></p>
+        <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+        <p class="score" aria-live="polite"></p>
+      </div>
+      <div class="mini-tower" id="mini-tower" aria-hidden="true"><div class="mt-crane"></div></div>
+    </div>
+    <p class="done-badge" data-badge="redesign">Inspection passed: Redesign</p>
+  </div>
+</section>
+
+<!-- ================= 6. SITE RULES ================= -->
+<section class="slide" data-title="Post the site rules" data-section="Job 3 · Design the assignment" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Job 3: the 60-story tower</p>
+    <h2>Post the site rules</h2>
+    <p class="lede">Every site posts clear rules at the gate. Students need clear AI rules for each assignment: what's allowed, what isn't, how to disclose, and what to do without an approved tool. Sort each draft rule.</p>
+    <div class="sorter" id="sort-rules">
+      <div class="pool">
+        <button class="chip" data-bin="clear" data-clue="Could a student tell exactly what's allowed?" data-hint="It names what's allowed and what isn't. Clear.">"You may use AI to brainstorm topics. You may not use it to write your paragraphs."</button>
+        <button class="chip" data-bin="vague" data-clue="What does &quot;responsibly&quot; mean to a 14-year-old?" data-hint="Too vague to follow. Say what's allowed.">"Use AI responsibly."</button>
+        <button class="chip" data-bin="clear" data-clue="Does it say how to disclose?" data-hint="It tells students exactly what to write. Clear.">"If you use AI, add a note: which tool, what you asked, and what you changed."</button>
+        <button class="chip" data-bin="vague" data-clue="Does it say what counts as cheating with AI?" data-hint="Students can't follow a rule that doesn't define the line.">"Don't cheat."</button>
+        <button class="chip" data-bin="clear" data-clue="Does it help students who can't access an approved tool?" data-hint="Providing sample output keeps the task fair for everyone. Clear.">"No approved AI tool at home? Use the sample AI output in our class folder."</button>
+        <button class="chip" data-bin="vague" data-clue="When is &quot;sometimes&quot;?" data-hint="Students can't tell when it's OK. Too vague.">"AI is fine sometimes."</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="clear"><h4><span>Clear rule: post it</span></h4><div class="chips"></div></div><div class="bin" data-bin="vague"><h4><span>Too vague: rewrite it</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="rules">Inspection passed: Site rules</p>
+  </div>
+</section>
+
+<!-- ================= 7. WHO OWNS THE BLUEPRINTS ================= -->
+<section class="slide" data-title="Who owns the blueprints?" data-section="Job 4 · Copyright and attribution" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Job 4: The Spire</p>
+    <h2>Who owns the blueprints?</h2>
+    <p class="lede">You can't build from blueprints you don't have the rights to use. Before you upload a text, image, or publisher material to an AI tool, check that you have the right to, and follow your institution's AI policy. Sort each upload.</p>
+    <div class="sorter" id="sort-own">
+      <div class="pool">
+        <button class="chip" data-bin="ok" data-clue="Who wrote it?" data-hint="Your own materials are yours to use (in an approved tool).">Your own lesson notes</button>
+        <button class="chip" data-bin="ok" data-clue="Is this text still under copyright?" data-hint="The U.S. Constitution is in the public domain.">The text of the U.S. Constitution</button>
+        <button class="chip" data-bin="ok" data-clue="What does the license allow?" data-hint="Openly licensed images can be used if you follow the license, such as giving credit.">An openly licensed (CC BY) diagram, with credit</button>
+        <button class="chip" data-bin="check" data-clue="Who owns the textbook?" data-hint="Publisher material is copyrighted. Check your license and policy first.">A full chapter from your publisher's textbook</button>
+        <button class="chip" data-bin="check" data-clue="Whose work is it, and is it private?" data-hint="Student work belongs to the student and is protected by privacy rules. Get permission and follow policy.">A student's essay with their name on it</button>
+        <button class="chip" data-bin="check" data-clue="Is this a legal copy you have rights to?" data-hint="A copyrighted novel's PDF from the internet isn't yours to upload.">A PDF of a new bestselling novel found online</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="ok"><h4><span>OK to use (approved tool)</span></h4><div class="chips"></div></div><div class="bin" data-bin="check"><h4><span>Stop: check rights and policy first</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="own">Inspection passed: Blueprint rights</p>
+  </div>
+</section>
+
+<!-- ================= 8. COPYRIGHT OFFICE ================= -->
+<section class="slide" data-title="Can AI-made work be copyrighted?" data-section="Job 4 · Copyright and attribution" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Job 4: The Spire</p>
+    <h2>Can AI-made work be copyrighted?</h2>
+    <p class="lede">The <b>U.S. Copyright Office</b> has concluded that material generated entirely by AI, without enough human authorship, isn't protected by copyright. A prompt alone usually isn't enough. Human contributions, like your own writing or your creative selection and arrangement, can be.</p>
+    <div class="grid g2">
+      <div class="mcq" id="mcq-cr1" data-answer="b">
+        <p class="q">A student types one sentence and AI generates an entire poster. Is the poster's AI-made content protected by copyright?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="A single prompt usually isn't enough human authorship. What did the Copyright Office conclude?">Yes, the student wrote the prompt</button>
+          <button class="opt" data-k="b" data-fb="Entirely AI-generated material without enough human authorship isn't protected.">No, not without enough human authorship</button>
+          <button class="opt" data-k="c" data-fb="AI tools aren't authors under U.S. copyright law. Who could own it?">Yes, the AI company owns the copyright</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-cr2" data-answer="a">
+        <p class="q">A teacher writes a lesson, asks AI for suggestions, then picks, rewrites, and arranges them. What can be protected?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="The teacher's own writing and creative choices are human authorship.">The teacher's own writing and creative choices</button>
+          <button class="opt" data-k="b" data-fb="Using AI doesn't erase the teacher's own contributions. What can still be protected?">Nothing, because AI was used</button>
+          <button class="opt" data-k="c" data-fb="Raw AI output isn't protected on its own. What part is human?">Only the AI's suggestions</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <div class="callout">Teach students to credit AI the way builders credit their crews: disclose what AI did, cite it, and check every source and AI-made item in an assignment can be used legally.</div>
+    <p class="done-badge" data-badge="copyright">Inspection passed: Copyright</p>
+  </div>
+  <aside class="notes">U.S. Copyright Office, Copyright and Artificial Intelligence, Part 2: Copyrightability (January 2025). Recheck each term; this area of law is changing.</aside>
+</section>
+
+<!-- ================= 9. REVIEW ================= -->
+<section class="slide" data-title="Quick review" data-section="Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Final inspection</p>
+    <h2>Final walk-through</h2>
+    <p class="lede">Not graded. If an answer isn't right, you'll see why and try again.</p>
+    <div class="grid g2" id="quiz" data-quizbox>
+      <div class="mcq" data-answer="b"><p class="q">1. AI becomes a crutch when…</p><div class="opts"><button class="opt" data-k="a" data-fb="Defining a word can free students for the real work.">it defines a hard word</button><button class="opt" data-k="b" data-fb="Then the student skips the practice.">it does the thinking students need to practice</button><button class="opt" data-k="c" data-fb="Checking finished work keeps the thinking with the student.">it checks finished work for mistakes</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">2. A strong AI disclosure names…</p><div class="opts"><button class="opt" data-k="a" data-fb="That's part of it. What else?">only the tool</button><button class="opt" data-k="b" data-fb="Disclosure is about AI use, not grades.">the grade the student expects</button><button class="opt" data-k="c" data-fb="Tool, purpose, and what was checked or changed.">the tool, what it did, and what the student checked or changed</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a"><p class="q">3. AI-resistant assignments aim to…</p><div class="opts"><button class="opt" data-k="a" data-fb="Annotations, drafts, and explanations.">collect better evidence of students' own reasoning</button><button class="opt" data-k="b" data-fb="Nothing is truly cheat-proof.">be impossible to cheat on</button><button class="opt" data-k="c" data-fb="Length doesn't change who does the thinking.">be longer</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">4. In an AI-supported assignment, students…</p><div class="opts"><button class="opt" data-k="a" data-fb="Then AI does all the work.">submit AI output as-is</button><button class="opt" data-k="b" data-fb="Verify, decide, and explain.">verify AI's claims and explain what they kept, changed, or rejected</button><button class="opt" data-k="c" data-fb="AI is part of this task on purpose.">avoid AI entirely</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">5. Before uploading a publisher's chapter to AI, you…</p><div class="opts"><button class="opt" data-k="a" data-fb="Uploading copyrighted material can break the license.">just upload it; it's for teaching</button><button class="opt" data-k="b" data-fb="Some uses may be allowed. What should you check?">never use any published text</button><button class="opt" data-k="c" data-fb="Rights and policy come first.">check your rights and your institution's AI policy</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a"><p class="q">6. Entirely AI-generated material, with no meaningful human authorship, is…</p><div class="opts"><button class="opt" data-k="a" data-fb="That's the U.S. Copyright Office's conclusion.">not protected by U.S. copyright</button><button class="opt" data-k="b" data-fb="A prompt alone usually isn't enough.">owned by whoever wrote the prompt</button><button class="opt" data-k="c" data-fb="AI isn't an author under U.S. law.">owned by the AI</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Inspection passed: Final walk-through</p>
+  </div>
+</section>
+
+<!-- ================= CERTIFICATE ================= -->
+<section class="slide" data-title="Your Master Builder's License" data-section="Finish">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Not topped out yet</p>
+      <h2>A few inspections left</h2>
+      <p>Pass these to top out the building:</p>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="cert" id="cert">
+        <div class="tape" aria-hidden="true"></div>
+        <p class="kicker" style="margin:10px 0 0">Wilmington University · AI Literacy for Educators</p>
+        <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0">Master Builder's License</h1>
+        <p style="margin:0">This certifies that</p>
+        <div class="who" id="cert-name">Your name</div>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>The Skyline Job</b>, the Week 6 walkthrough: teaching students to verify and disclose AI use, recognizing when AI does the thinking, designing AI-resistant and AI-supported assignments, writing student AI rules, and checking copyright and attribution.</p>
+        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> inspections passed</b> · <span id="cert-date"></span></p>
+        <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
+        <p class="small" style="margin:4px 0 10px">License number</p>
+        <div class="tape" aria-hidden="true"></div>
+      </div>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my license (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your license in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="slide" data-title="This week's lab" data-section="Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: the Week 6 lab</p>
+    <h2>Draw both blueprints</h2>
+    <div class="grid g3">
+      <div class="card" style="padding:14px"><h3>1 · Redesign</h3><p>Redesign the same assignment from your lesson two ways: AI-resistant and AI-supported. Identify what students will submit to show their reasoning.</p></div>
+      <div class="card" style="padding:14px"><h3>2 · Post the rules</h3><p>Write student-facing AI rules, including how to disclose and cite AI use. Provide sample AI output for students without access to an approved tool.</p></div>
+      <div class="card" style="padding:14px"><h3>3 · Inspect</h3><p>Check that every source and AI-generated item can be used legally, and explain which version better serves the learning goal.</p></div>
+    </div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="slide" data-title="Sources" data-section="Finish">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean" style="font-size:1rem">
+      <li>U.S. Copyright Office (2025). <a href="https://www.copyright.gov/ai/" target="_blank" rel="noopener">Copyright and Artificial Intelligence, Part 2: Copyrightability</a>.</li>
+      <li>American Psychological Association. <a href="https://apastyle.apa.org/blog/how-to-cite-chatgpt" target="_blank" rel="noopener">How to cite ChatGPT</a> (APA Style blog).</li>
+      <li>Creative Commons. <a href="https://creativecommons.org/share-your-work/cclicenses/" target="_blank" rel="noopener">About CC licenses</a>.</li>
+      <li>NASA. <a href="https://science.nasa.gov/dwarf-planets/pluto/" target="_blank" rel="noopener">Pluto</a> (dwarf planet since 2006).</li>
+    </ul>
+    <p class="small">All students, assignments, and AI answers here are fictional. Copyright guidance and citation formats change; recheck them each term. This isn't legal advice: follow your institution's policy.</p>
+  </div>
+</section>
