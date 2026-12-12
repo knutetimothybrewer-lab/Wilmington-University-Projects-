@@ -149,9 +149,9 @@
   (function(){
     var wall = $("#yard-wall"); if(!wall) return;
     var top = document.createElement("div"); top.className = "title-crew"; top.style.bottom = "calc(var(--rh) * 2 + 26px)"; wall.appendChild(top);
-    var a = make({look:0, parent:top, pose:"hammer", left:"18%"}), b = make({look:2, parent:top, pose:"wave", left:"46%", flip:true}), c = make({look:4, parent:top, pose:"walk carry", left:"70%"});
+    var a = make({look:0, parent:top, pose:"hammer", left:"1%"}), b = make({look:2, parent:top, pose:"wave", left:"86%", flip:true}), c = make({look:4, parent:top, pose:"walk carry", left:"8%"});
     [a,b,c].forEach(function(f, i){ f.style.opacity = 0; setTimeout(function(){ f.style.transition = "opacity .4s"; f.style.opacity = 1; if(!calm() && f.animate) f.animate([{transform:"translateY(-120px)"}, {transform:"none"}], {duration:600, easing:"cubic-bezier(.3,1.4,.5,1)"}); }, 1500 + i*250); });
-    if(c.animate && !calm()) c.animate([{left:"70%"}, {left:"88%"}, {left:"70%"}], {duration:6000, iterations:Infinity, delay:2400});
+    if(c.animate && !calm()) c.animate([{left:"8%"}, {left:"14%"}, {left:"8%"}], {duration:5000, iterations:Infinity, delay:2400});
     setTimeout(function(){ say(top, b, "Welcome to the yard!", 3200); }, 2300);
     // ground crews on both sides of the title card
     var slide = wall.closest(".slide"), side = document.createElement("div"); side.className = "yard-side"; side.setAttribute("aria-hidden","true"); slide.appendChild(side);

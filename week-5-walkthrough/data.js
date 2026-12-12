@@ -47,34 +47,37 @@ window.WALK = {
   },
   cheer: ["YEAH BUDDY!", "New PR!", "Gains!", "Beast mode!", "Spotted!", "Feel the burn!", "Chalk it up!", "Do you even rubric?"],
   allDone: "CHAMPION!",
-  meterColors: ["#d81b7a", "#16181d", "#b6f000", "#1565c0", "#d81b7a", "#16181d"],
+  meterColors: ["#c8372a", "#2f6fd6", "#e6b422", "#3a9a4a"],
   meterLabel: "Plates",
   meterLook: 1,
-  confetti: ["#d81b7a", "#b6f000", "#16181d", "#ffffff", "#8d96a0"],
-  cert: { bg: "#16181d", card: "#ffffff", ink: "#16181d", frame: "#16181d", accent: "#d81b7a", accent2: "#16181d", muted: "#555c66",
+  confetti: ["#c8372a", "#2f6fd6", "#e6b422", "#3a9a4a", "#ffffff"],
+  cert: { bg: "#3a3330", card: "#ffffff", ink: "#16181d", frame: "#16181d", accent: "#c8372a", accent2: "#16181d", muted: "#555c66",
     title: "Head Coach", font: '"Bungee"',
     line: "completed The Swole Academy, the Week 5 walkthrough: checking AI-suggested grades and feedback, study buddies, responding fairly to detector reports, assessment quality, and progress monitoring with human judgment." },
   drawCert: function(x, W, H){
     function bar(y){
       x.fillStyle = "#8d96a0"; x.fillRect(W/2-360, y-5, 720, 10);
-      [[-340,"#16181d",70],[-300,"#d81b7a",54],[300,"#d81b7a",54],[340,"#16181d",70]].forEach(function(p){ x.fillStyle = p[1]; var w = 26, h = p[2]; x.beginPath(); if(x.roundRect) x.roundRect(W/2+p[0]-w/2, y-h/2, w, h, 6); else x.rect(W/2+p[0]-w/2, y-h/2, w, h); x.fill(); });
+      [[-350,"#3a9a4a",74],[-322,"#e6b422",66],[-296,"#2f6fd6",58],[296,"#2f6fd6",58],[322,"#e6b422",66],[350,"#3a9a4a",74]].forEach(function(p){ x.fillStyle = p[1]; var w = 26, h = p[2]; x.beginPath(); if(x.roundRect) x.roundRect(W/2+p[0]-w/2, y-h/2, w, h, 6); else x.rect(W/2+p[0]-w/2, y-h/2, w, h); x.fill(); });
     }
     bar(140); bar(H-140);
-    x.fillStyle = "#b6f000"; x.fillRect(90, 90, 18, H-180); x.fillRect(W-108, 90, 18, H-180);
+    x.fillStyle = "#c8372a"; x.fillRect(90, 90, 18, H-180); x.fillRect(W-108, 90, 18, H-180);
   }
 };
 
 /* animated lifters (original characters) */
 window.FIG = {
-  looks: [["#d81b7a","#16181d","#16181d","#d81b7a"],["#16181d","#d81b7a","#b6f000","#16181d"],["#b6f000","#16181d","#d81b7a","#1565c0"],["#1565c0","#16181d","#b6f000","#d81b7a"],["#ff7043","#16181d","#16181d","#16181d"],["#7e57c2","#16181d","#b6f000","#d81b7a"]],
-  hats: ["hair", "visor", "bun", "cap", "none", "hair"],
+  looks: [["#b3261e","#2b2d33","#2b2d33","#c8372a"],["#12a19a","#16181d","#12a19a","#2f6fd6"],["#e6b422","#2b2d33","#2b2d33","#3a9a4a"],["#6d7480","#2b2d33","#c8372a","#e6b422"],["#d63f7a","#3a3f47","#7e3fa0","#c8372a"],["#3f7d4c","#2b2d33","#2b2d33","#2f6fd6"]],
+  hats: ["hair", "pony", "hair", "cap", "bun", "hair"],
+  beard: function(i){ return i % 6 === 0 || i % 6 === 3; },
   outfit: "plain",
   buff: function(i){ return i % 5 !== 4; },
   tool: '<rect x="44" y="64.5" width="17" height="3.4" rx="1.4" fill="#8d96a0"/><rect x="40.5" y="58" width="6" height="16" rx="2" fill="#16181d"/><rect x="58.5" y="58" width="6" height="16" rx="2" fill="#16181d"/>',
-  carry: function(c){ return '<path d="M-14 -6 Q30 1 74 -6" stroke="#8d96a0" stroke-width="3.5" fill="none"/><rect x="-16" y="-20" width="9" height="28" rx="2.5" fill="'+c+'"/><rect x="-7" y="-15" width="6" height="18" rx="2" fill="#16181d"/><rect x="61" y="-15" width="6" height="18" rx="2" fill="#16181d"/><rect x="67" y="-20" width="9" height="28" rx="2.5" fill="'+c+'"/>'; },
-  pile: function(c, i){ return '<span style="display:block;width:'+(82-i*6)+'px;margin-left:'+(i*3)+'px;height:14px;border-radius:5px;background:'+c+';box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)"></span>'; },
-  pileStep: 14, pileMax: 7,
-  pileColors: ["#16181d", "#d81b7a", "#16181d", "#b6f000"],
+  carry: function(c){
+    var p = function(x, w, h, col){ return '<rect x="'+x+'" y="'+(-6-h/2)+'" width="'+w+'" height="'+h+'" rx="2.5" fill="'+col+'" stroke="rgba(0,0,0,.35)" stroke-width="1"/>'; };
+    return '<path d="M-18 -6 Q30 2 78 -6" stroke="#a7adb5" stroke-width="3.5" fill="none"/>' + p(-20,7,34,"#3a9a4a") + p(-13,7,32,"#e6b422") + p(-6,6,30,"#2f6fd6") + p(0,6,30,"#c8372a") + p(54,6,30,"#c8372a") + p(60,6,30,"#2f6fd6") + p(66,7,32,"#e6b422") + p(73,7,34,"#3a9a4a"); },
+  pile: function(c, i){ return '<span style="display:block;width:'+(84-i*4)+'px;margin-left:'+(i*2)+'px;height:13px;border-radius:6px;background:'+c+';box-shadow:inset 0 -4px 0 rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.25)"></span>'; },
+  pileStep: 13, pileMax: 8,
+  pileColors: ["#c8372a", "#2f6fd6", "#e6b422", "#3a9a4a"],
   lines: {
     "Today's workout": ["Never skip feedback day!", "Eleven sets, let's go!", "Chalk up, coach!"],
     "Spot the AI's scores": ["I spot, you decide!", "Check the evidence!", "Form check!"],

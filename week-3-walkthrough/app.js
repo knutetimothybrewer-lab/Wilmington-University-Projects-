@@ -62,17 +62,47 @@
     if(!nameIn.value.trim()){ nameIn.focus(); nameIn.setAttribute("aria-invalid","true"); nameIn.placeholder = "Please type your name first"; return; }
     nameIn.removeAttribute("aria-invalid"); K.next();
   });
-  // brick wall on the title slide: 4 rows, offset like real brickwork
+  // brick-built 3D title logo: every stud cell flies in from somewhere off to the side
   (function(){
-    var wall = $("#yard-wall"), h = "", d = 0;
-    for(var r=0;r<3;r++){
-      var off = r%2 ? -6 : 0;
-      for(var c=0;c<9;c++){
-        var left = off + c*12.5; if(left < -2 || left > 96) continue;
-        h += '<span class="brick '+COLORS[(r*3+c)%5]+'" style="left:'+left+'%;width:11.8%;bottom:calc(var(--rh) * '+r+');animation-delay:'+(d*0.04).toFixed(2)+'s"></span>'; d++;
-      }
+    var wall = $("#yard-wall"); if(!wall) return;
+    var G = {
+      T:["#####","..#..","..#..","..#..","..#.."], H:["#...#","#...#","#####","#...#","#...#"], E:["#####","#....","####.","#....","#####"],
+      B:["####.","#...#","####.","#...#","####."], U:["#...#","#...#","#...#","#...#",".###."], I:["###",".#.",".#.",".#.","###"],
+      L:["#...","#...","#...","#...","####"], D:["####.","#...#","#...#","#...#","####."], Y:["#...#",".#.#.","..#..","..#..","..#.."],
+      A:[".###.","#...#","#####","#...#","#...#"], R:["####.","#...#","####.","#..#.","#...#"]
+    };
+    var d = 0;
+    function word(txt, cls){
+      return '<div class="word ' + cls + '">' + txt.split("").map(function(ch){
+        if(ch === " ") return '<div class="sp"></div>';
+        var g = G[ch], cols = g[0].length, h = '<div class="ltr" style="grid-template-columns:repeat(' + cols + ',var(--c))">';
+        g.forEach(function(row){ row.split("").forEach(function(px){
+          if(px === "#"){ var a = Math.random()*Math.PI*2, r = 260 + Math.random()*300;
+            h += '<i class="cell" style="--fx:' + Math.round(Math.cos(a)*r) + 'px;--fy:' + Math.round(Math.sin(a)*r - 120) + 'px;--fr:' + Math.round(Math.random()*720-360) + 'deg;animation-delay:' + (0.2 + (d++)*0.006).toFixed(3) + 's"></i>'; }
+          else h += '<i></i>';
+        }); });
+        return h + '</div>';
+      }).join("") + '</div>';
     }
-    wall.insertAdjacentHTML("afterbegin", h);
+    wall.insertAdjacentHTML("afterbegin", '<div class="logo">' + word("THE BUILD", "l1") + word("YARD", "l2") + '</div>');
+  })();
+
+  // loose bricks drifting and tumbling across the yellow wall
+  (function(){
+    if(calm()) return;
+    var cols = [["#e3221b","#a3120c"],["#f4f5f2","#9aa1ab"],["#1565c0","#0b3f80"],["#2e8b3e","#1c5e28"],["#f07d16","#a8510a"],["#ffb300","#c77f00"]];
+    function brick(c, w, h){
+      var s = '<svg width="' + w + '" height="' + (h + 8) + '" viewBox="0 0 ' + w + ' ' + (h + 8) + '"><rect x="0" y="8" width="' + w + '" height="' + h + '" rx="4" fill="' + c[0] + '"/><rect x="0" y="' + (h + 2) + '" width="' + w + '" height="6" rx="3" fill="' + c[1] + '" opacity=".6"/>';
+      for(var x = 10; x < w - 4; x += 20) s += '<rect x="' + (x - 6) + '" y="1" width="12" height="9" rx="3" fill="' + c[0] + '"/><rect x="' + (x - 6) + '" y="1" width="12" height="3" rx="1.5" fill="#fff" opacity=".35"/>';
+      return s + '</svg>';
+    }
+    var box = document.createElement("div"); box.className = "flyers"; box.setAttribute("aria-hidden", "true");
+    var h = "";
+    for(var k = 0; k < 9; k++){
+      var c = cols[k % cols.length], w = [40, 60, 80][k % 3], up = k % 2;
+      h += '<div class="fb" style="--x0:' + (-120) + 'px;--y0:' + (8 + k*11) + 'vh;--x1:110vw;--y1:' + (up ? -10 : 18) + 'vh;--d:' + (22 + k*3) + 's;--dl:' + (-k*4.5) + 's;--sd:' + (8 + k) + 's">' + brick(c, w, 20) + '</div>';
+    }
+    box.innerHTML = h; document.body.insertBefore(box, document.body.firstChild);
   })();
 
   /* ---------- brick rain helper ---------- */
