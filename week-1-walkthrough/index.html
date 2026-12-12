@@ -306,6 +306,29 @@ body{background:var(--bg) radial-gradient(circle at 12% 8%,rgba(233,178,58,.10),
 .range{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .range input{flex:1;min-width:180px;accent-color:var(--accent)}
 
+/* context window */
+.cw-bar{position:relative;display:flex;height:34px;border-radius:8px;background:var(--bg-2);overflow:visible;margin:8px 0 26px;border:1px solid var(--line)}
+.cw-bar i{display:block;height:100%;border-right:2px solid #fff;transition:width .4s var(--ease),background .3s}
+.cw-bar i:first-of-type{border-radius:8px 0 0 8px}
+.cw-limit{position:absolute;top:-8px;bottom:-8px;width:0;border-left:3px dashed var(--accent);z-index:1}
+.cw-limit::after{content:"8,000-token limit";position:absolute;bottom:-24px;left:-60px;font-size:.75rem;font-weight:700;color:var(--accent);white-space:nowrap}
+/* confident errors */
+.claim{font:inherit;text-align:left;background:none;border:0;border-bottom:2px dotted var(--accent-2);color:inherit;cursor:pointer;padding:0 2px;display:inline;line-height:inherit}
+.claim:hover{background:var(--panel-2)}
+.claim.checked{background:var(--ok-bg);border-bottom-color:var(--ok)}
+.claim.caught{background:var(--bad-bg);border-bottom:3px solid var(--bad);text-decoration:line-through;text-decoration-color:var(--bad);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.source-card{border-left:6px solid var(--teal)}
+/* cutoff */
+.ice{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.search-beam{transition:opacity .5s}
+/* traffic light + bars */
+.traffic svg{max-width:220px;margin:auto}
+.tl-r{animation:lamp 3s infinite} .tl-y{animation:lamp 3s 1s infinite} .tl-g{animation:lamp 3s 2s infinite}
+@keyframes lamp{0%,30%{opacity:1}34%,100%{opacity:.25}}
+.bar.grow{animation:growup 1.1s var(--ease) both;transform-origin:bottom;transform-box:fill-box}
+@keyframes growup{from{transform:scaleY(0)}to{transform:none}}
 /* training vs inference */
 .ti{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:760px){.ti{grid-template-columns:1fr}}
@@ -413,18 +436,18 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
         <button class="btn" id="start-btn">Start the walkthrough &rarr;</button>
         <button class="btn ghost" data-fs style="color:#fff;border-color:#fff">Full screen</button>
       </div>
-      <p class="small" style="margin-top:10px">About 45 minutes. Your name and progress are saved only in this browser, so you can stop and come back on the same device.</p>
+      <p class="small" style="margin-top:10px">About 75 minutes. Your name and progress are saved only in this browser, so you can stop and come back on the same device.</p>
     </div>
   </div>
-  <aside class="notes">Students enter their name first; it only lives in their browser. Encourage full screen. The walkthrough has 16 stamps; the completion screen unlocks once all are earned.</aside>
+  <aside class="notes">Students enter their name first; it only lives in their browser. Encourage full screen. The walkthrough has 24 stamps; the completion screen unlocks once all are earned.</aside>
 </section>
 
 <!-- ================= 2. HOW IT WORKS ================= -->
 <section class="slide" data-title="How this walkthrough works" data-section="Start">
   <div class="slide-inner">
     <p class="kicker">Your ticket</p>
-    <h2>Earn 16 stamps, then screenshot your completion</h2>
-    <p class="lede">Every stop on this trip has something to click, drag, type, or test. Each finished activity stamps your ticket. When all 16 are stamped, the last slide shows your completion certificate. Take a screenshot of it and submit it in Canvas.</p>
+    <h2>Earn 24 stamps, then download your certificate</h2>
+    <p class="lede">Every stop on this trip has something to click, drag, type, or test. Each finished activity stamps your ticket. When all 24 are stamped, the certificate slide unlocks. Download it (or screenshot it) and submit it in Canvas.</p>
     <div class="passport" id="passport"></div>
     <div class="callout warn"><b>Stuck?</b> Use <b>Sections</b> (top left) to jump around, <b>Key terms</b> for plain-language definitions, and the stamps above to jump straight to any activity.</div>
   </div>
@@ -454,17 +477,17 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
   <div class="slide-inner">
     <p class="kicker">Stop 2 · Rules, learning, networks, language</p>
     <h2>Which approach is it?</h2>
-    <p class="lede">Select a card, then select the box it belongs in. You can also drag. Press <b>Check</b> any time: right cards turn green, and any that need to move come back with a hint.</p>
+    <p class="lede">Select a card, then select the box it belongs in. You can also drag. Press <b>Check</b> any time: right cards turn green, and any that need to move come back with a clue. Miss the same card twice and you get a bigger hint.</p>
     <div class="sorter" id="sort-eras" data-explain="Notice the shift: from people writing rules, to machines learning patterns from examples, to huge networks trained on text.">
       <div class="pool">
-        <button class="chip" data-bin="rule" data-hint="Scripted replies written by a person mean rule-based.">ELIZA answers by matching keywords to scripted replies</button>
-        <button class="chip" data-bin="ml" data-hint="Learning from labeled examples, with no mention of deep networks, is classic machine learning.">A spam filter learns which words predict junk mail from labeled examples</button>
-        <button class="chip" data-bin="nn" data-hint="Learning layer by layer from images is a deep neural network, not a language model.">A deep network learns to recognize cats in photos, layer by layer</button>
-        <button class="chip" data-bin="llm" data-hint="Predicting one token at a time to write text is what large language models do.">A chatbot writes a lesson plan by predicting one token at a time</button>
-        <button class="chip" data-bin="rule" data-hint="IF-THEN rules written by specialists are the definition of rule-based.">An expert system follows 2,000 IF-THEN rules written by specialists</button>
-        <button class="chip" data-bin="ml" data-hint="Learning a pattern from numbers in past data is machine learning.">A model predicts house prices from size and location data</button>
-        <button class="chip" data-bin="nn" data-hint="AlexNet was the 2012 deep neural network breakthrough for images.">AlexNet wins an image contest using GPUs</button>
-        <button class="chip" data-bin="llm" data-hint="Training on huge amounts of text and generating new text is an LLM.">A model trained on huge amounts of text summarizes an article it has never seen</button>
+        <button class="chip" data-bin="rule" data-hint="Scripted replies written by a person mean rule-based." data-clue="Who wrote ELIZA's replies: a person, or the computer learning from data?">ELIZA answers by matching keywords to scripted replies</button>
+        <button class="chip" data-bin="ml" data-hint="Learning from labeled examples, with no mention of deep networks, is classic machine learning." data-clue="The key words are labeled examples. Is it following rules or learning a pattern? Does it mention layers or writing text?">A spam filter learns which words predict junk mail from labeled examples</button>
+        <button class="chip" data-bin="nn" data-hint="Learning layer by layer from images is a deep neural network, not a language model." data-clue="Layer by layer is the clue, and it works with photos, not text.">A deep network learns to recognize cats in photos, layer by layer</button>
+        <button class="chip" data-bin="llm" data-hint="Predicting one token at a time to write text is what large language models do." data-clue="Writing text one token at a time: which kind of model does that?">A chatbot writes a lesson plan by predicting one token at a time</button>
+        <button class="chip" data-bin="rule" data-hint="IF-THEN rules written by specialists are the definition of rule-based." data-clue="Who wrote those 2,000 rules: people or the machine?">An expert system follows 2,000 IF-THEN rules written by specialists</button>
+        <button class="chip" data-bin="ml" data-hint="Learning a pattern from numbers in past data is machine learning." data-clue="It learns from numbers in past data. Any layers? Any language?">A model predicts house prices from size and location data</button>
+        <button class="chip" data-bin="nn" data-hint="AlexNet was the 2012 deep neural network breakthrough for images." data-clue="Look back at the 2012 stop on the timeline.">AlexNet wins an image contest using GPUs</button>
+        <button class="chip" data-bin="llm" data-hint="Training on huge amounts of text and generating new text is an LLM." data-clue="It was trained on huge amounts of text and writes new text.">A model trained on huge amounts of text summarizes an article it has never seen</button>
       </div>
       <div class="bins">
         <div class="bin" data-bin="rule"><h4><span>Rule-based</span></h4><div class="chips"></div></div>
@@ -473,12 +496,12 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
         <div class="bin" data-bin="llm"><h4><span>Large language models</span></h4><div class="chips"></div></div>
       </div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
-      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show me</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="eras">Stamp earned: Sort the eras</p>
   </div>
-  <aside class="notes">Stamp is awarded when all eight cards are in the right boxes after Check. Misplaced cards go back to the pile with a hint explaining where they belong; Show me places them for students who are stuck.</aside>
+  <aside class="notes">Stamp is awarded when all eight cards are in the right boxes after Check. No answer reveal. A misplaced card comes back with a clue question; a second miss on the same card gives a stronger hint.</aside>
 </section>
 
 <!-- ================= 5. CHART ================= -->
@@ -531,10 +554,102 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
   <aside class="notes">The paper was written for machine translation (English to German and French). Its key move was dropping recurrence and relying on attention, which runs well in parallel on GPUs. Stamp: answer the question correctly.</aside>
 </section>
 
+<!-- ================= HOW MACHINES LEARN ================= -->
+<section class="slide" data-title="How machines learn: parameters" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 5 · How machine learning works</p>
+    <h2>Be the machine: tune the parameters</h2>
+    <p class="lede">Machine learning means finding the numbers, called <b>parameters</b>, that make a model's predictions match real examples. Here the model predicts a quiz score from minutes studied. It has just two parameters. Move the sliders until the line runs through the dots.</p>
+    <div class="split" style="align-items:start">
+      <div class="chart"><svg id="fit" viewBox="0 0 520 330" role="img" aria-labelledby="fit-t"><title id="fit-t">Scatter plot of minutes studied versus quiz score, with the model's prediction line</title></svg></div>
+      <div>
+        <div class="card">
+          <div class="range"><label for="fit-w"><b>Parameter 1:</b> points per minute</label><input type="range" id="fit-w" min="0" max="2" step="0.05" value="0.3"><output id="fit-w-v" for="fit-w">0.30</output></div>
+          <div class="range" style="margin-top:8px"><label for="fit-b"><b>Parameter 2:</b> starting score</label><input type="range" id="fit-b" min="20" max="80" step="1" value="35"><output id="fit-b-v" for="fit-b">35</output></div>
+          <div class="meter" style="margin-top:12px"><span>Average error</span><div class="tr"><i id="fit-err-bar" style="background:var(--accent)"></i></div><b id="fit-err">0</b></div>
+          <p class="small" id="fit-msg" aria-live="polite" style="margin:6px 0 0">Goal: get the average error under 3 points.</p>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <button class="btn" id="fit-auto" disabled>Now let the algorithm learn</button>
+          <p class="small" id="fit-auto-msg" aria-live="polite" style="margin:8px 0 0">Unlocks once you've fit the line yourself.</p>
+        </div>
+      </div>
+    </div>
+    <div class="callout" id="fit-llm" hidden><b>That's training.</b> The <b>algorithm</b> is the recipe: predict, measure the error, nudge every parameter a little to shrink it, repeat. An LLM is trained the same way, except it has <b>billions</b> of parameters, and instead of a quiz score it predicts the next token in real text.</div>
+    <p class="done-badge" data-badge="learn">Stamp earned: Be the machine</p>
+  </div>
+  <aside class="notes">Students must get mean absolute error under 3 by hand first; that unlocks the automatic "algorithm" (gradient descent), which they watch drive the error down. Key vocabulary: parameters (the learned numbers), algorithm (the procedure that adjusts them), training data (the dots).</aside>
+</section>
+
+<!-- ================= DATA / ALGORITHM / PARAMETERS ================= -->
+<section class="slide" data-title="Data, algorithm, parameters" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 6 · How machine learning works</p>
+    <h2>Three ingredients of a trained model</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Training data</h3><p>The examples the model learns from. For you, the dots. For an LLM, enormous amounts of text from books, websites, and other sources.</p></div>
+      <div class="card"><h3>Algorithm</h3><p>The step-by-step procedure that does the learning: predict, measure the error, adjust, repeat. For neural networks this is called <b>backpropagation</b>.</p></div>
+      <div class="card"><h3>Parameters</h3><p>The numbers the algorithm adjusts and the model keeps. Your line had 2. GPT-3 had 175 billion. They're what make one model different from another.</p></div>
+    </div>
+    <p class="lede" style="margin-top:14px">Sort each card into the right ingredient.</p>
+    <div class="sorter" id="sort-parts" data-explain="Data goes in, the algorithm does the learning, and the parameters are what's left: the trained model.">
+      <div class="pool">
+        <button class="chip" data-bin="data" data-clue="Is this something the model learns from, the method, or what it ends up with?" data-hint="Books and web pages are examples to learn from: training data.">Billions of pages of books and websites</button>
+        <button class="chip" data-bin="params" data-clue="You moved two sliders. What were they?" data-hint="The slope and starting score are the two numbers the model learned: parameters.">The points-per-minute and starting-score numbers in your line</button>
+        <button class="chip" data-bin="alg" data-clue="Is this a thing, or a set of steps?" data-hint="Predict, check, adjust, repeat is a procedure: the algorithm.">Predict, measure the error, nudge the numbers, repeat</button>
+        <button class="chip" data-bin="data" data-clue="Where did the dots on the chart come from?" data-hint="Real examples the model learns from are training data.">The minutes studied and quiz scores of past students</button>
+        <button class="chip" data-bin="params" data-clue="175 billion of what? Look at the Model size chart." data-hint="GPT-3's 175 billion learned numbers are its parameters.">GPT-3's 175 billion learned numbers</button>
+        <button class="chip" data-bin="alg" data-clue="It's a method with a name. What does a method describe?" data-hint="Backpropagation is the training procedure for neural networks: an algorithm.">Backpropagation</button>
+      </div>
+      <div class="bins">
+        <div class="bin" data-bin="data"><h4><span>Training data</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="alg"><h4><span>Algorithm</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="params"><h4><span>Parameters</span></h4><div class="chips"></div></div>
+      </div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="parts">Stamp earned: Data, algorithm, parameters</p>
+  </div>
+  <aside class="notes">Common confusion: "the algorithm" is often used loosely to mean the whole AI. Here it means the learning procedure. The trained model is, in effect, its parameters.</aside>
+</section>
+
+<!-- ================= TRAINING DATA AND BIAS ================= -->
+<section class="slide" data-title="Training data and bias" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 7 · How machine learning works</p>
+    <h2>A model learns whatever its data teaches</h2>
+    <p class="lede">A model can only learn patterns that are in its training data. If most of the data comes from one place or one point of view, the model's answers lean that way too. That's <b>bias</b>. Here, a practice model finishes the sentence <i>"A typical school lunch is…"</i>. Move the sliders to change where its training text comes from.</p>
+    <div class="split" style="align-items:start">
+      <div class="card">
+        <p style="margin:0 0 6px"><b>Where the training text comes from</b></p>
+        <div id="bias-sliders"></div>
+        <p class="small" id="bias-total" style="margin:6px 0 0"></p>
+      </div>
+      <div>
+        <div class="chart"><svg id="bias-chart" viewBox="0 0 520 250" role="img" aria-labelledby="bias-t"><title id="bias-t">How often the model gives each lunch answer</title></svg></div>
+        <div class="card" id="bias-msg" aria-live="polite" style="margin-top:10px"><p style="margin:0"><b>Your goal:</b> make the model's answers reflect all four places fairly, each between 20% and 30%.</p></div>
+      </div>
+    </div>
+    <div class="mcq" id="mcq-bias" data-answer="c" hidden>
+      <p class="q">An AI-drafted reading about the history of your town only describes one group's experience. What's the best next step?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="The model isn't neutral by default. Its answer reflects the text it learned from, so a one-sided draft is a signal to dig deeper.">Use it as is, since AI is neutral</button>
+        <button class="opt" data-k="b" data-fb="That throws away a useful draft. The fix is to ask for missing perspectives and check them against real sources.">Never use AI for social studies again</button>
+        <button class="opt" data-k="c" data-fb="Ask for the perspectives that are missing, then check them against trusted sources, such as local archives, before teaching it.">Ask for other groups' perspectives and check them against trusted sources</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="bias">Stamp earned: Data and bias</p>
+  </div>
+  <aside class="notes">Illustrative model, not a real one. Real LLMs are trained mostly on English-language internet text, so they can under-represent other languages, regions, and communities. Stamp: balance the answers (each 20 to 30%), then answer the question.</aside>
+</section>
+
 <!-- ================= 7. TOKENS ================= -->
 <section class="slide" data-title="Inside the model: tokens" data-section="3 · Inside the model" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 5 · Inside the model</p>
+    <p class="kicker">Stop 8 · Inside the model</p>
     <h2>Tokens: the pieces a model reads</h2>
     <p class="lede">A model doesn't see words or letters. It sees <b>tokens</b>, which are pieces of text. Common words are often one token; longer or rarer words get split into parts. Each token gets an ID number.</p>
     <div class="field"><label for="tok-in">Type a sentence from your own teaching, then press Tokenize</label><textarea id="tok-in" rows="2">Students annotated the photosynthesis reading independently.</textarea></div>
@@ -550,7 +665,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
 <!-- ================= 8. VECTORS ================= -->
 <section class="slide" data-title="Inside the model: vectors" data-section="3 · Inside the model" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 6 · Inside the model</p>
+    <p class="kicker">Stop 9 · Inside the model</p>
     <h2>Vectors: meaning as lists of numbers</h2>
     <div class="split" style="align-items:start">
       <div class="vec"><svg id="vec" viewBox="0 0 520 420" role="group" aria-label="Map of words placed by meaning"></svg></div>
@@ -567,7 +682,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
 <!-- ================= 9. ATTENTION ================= -->
 <section class="slide" data-title="Inside the model: attention" data-section="3 · Inside the model" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 7 · Inside the model</p>
+    <p class="kicker">Stop 10 · Inside the model</p>
     <h2>Attention: which words matter to which?</h2>
     <p class="lede">What does "it" mean in this sentence? You can tell from one word at the end. <b>Attention</b> lets the model weigh how much every other token matters when it works out each token. Switch the last word and watch the weights move.</p>
     <div class="btnrow" style="margin:0 0 6px"><div class="seg" role="group" aria-label="Last word"><button id="att-a" aria-pressed="true">…it was heavy.</button><button id="att-b" aria-pressed="false">…it was wobbly.</button></div></div>
@@ -583,7 +698,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
 <!-- ================= 10. NEXT TOKEN ================= -->
 <section class="slide" data-title="Inside the model: predicting the next token" data-section="3 · Inside the model" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 8 · Inside the model</p>
+    <p class="kicker">Stop 11 · Inside the model</p>
     <h2>One token at a time</h2>
     <p class="lede">An LLM writes by predicting a probability for every possible next token, picking one, adding it, and repeating. The <b>temperature</b> setting changes how adventurous the pick is.</p>
     <div class="nt-prompt" id="nt-prompt" aria-live="polite">After lunch, the students opened their</div>
@@ -601,10 +716,126 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
   <aside class="notes">This is why the same prompt can give different answers each time. Stamp: change the temperature and pick a word three times.</aside>
 </section>
 
+<!-- ================= CONTEXT WINDOW ================= -->
+<section class="slide" data-title="Inside the model: the context window" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 12 · Inside the model</p>
+    <h2>The context window: what the model can see</h2>
+    <p class="lede">A model can only "see" a limited number of tokens at once: everything in the chat, plus any files, plus your new question. That limit is the <b>context window</b>. When a chat runs past it, the oldest material falls out, and the model can no longer see it.</p>
+    <div class="callout warn" style="margin-top:0"><b>Your task:</b> you want feedback on whether your discussion questions match your rubric and the short story. This practice model has a small window of <b>8,000 tokens</b>. Choose what to include so the model can see everything it needs.</div>
+    <div class="split" style="align-items:start">
+      <div class="card">
+        <p style="margin:0 0 6px"><b>The chat, oldest at the top</b></p>
+        <div class="checks" id="cw-items"></div>
+      </div>
+      <div>
+        <div class="card">
+          <p style="margin:0"><b>Context window</b> <span class="small" id="cw-count"></span></p>
+          <div class="cw-bar" id="cw-bar" aria-hidden="true"></div>
+          <p class="small" style="margin:6px 0 0">Each block is one item. Grey blocks fell out of the window.</p>
+          <div class="btnrow"><button class="btn" id="cw-check">Send to the model</button></div>
+          <div id="cw-fb" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mcq" id="mcq-cw" data-answer="b" hidden>
+      <p class="q">Today's models often have windows of 128,000 to over 1 million tokens. You upload a whole novel and it fits. What should you assume?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="Fitting in the window means the model can see it, not that it uses every detail. Models can overlook things, especially in the middle of very long inputs.">The model will use every detail of the novel</button>
+        <button class="opt" data-k="b" data-fb="A big window helps, but models can still miss or blur details in long material. Point it to the part that matters and check its claims against the text.">It can see the whole novel, but may still miss details, so I should check its answers</button>
+        <button class="opt" data-k="c" data-fb="Window size isn't about memory between chats. A new chat starts empty unless the app adds saved information.">The model will remember the novel in all my future chats</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="context">Stamp earned: Context window</p>
+  </div>
+  <aside class="notes">Token counts are illustrative. Real apps handle overflow differently: some drop the oldest messages, some summarize them, some stop and warn. Stamp: a combination that fits and includes the question, rubric, and story, then the follow-up question answered correctly.</aside>
+</section>
+
+<!-- ================= KNOWLEDGE CUTOFF ================= -->
+<section class="slide" data-title="Knowledge cutoff and web search" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 13 · Inside the model</p>
+    <h2>Frozen in time: the knowledge cutoff</h2>
+    <div class="split">
+      <div>
+        <p class="lede">Training stops on a certain date, the <b>knowledge cutoff</b>. After that, the model learns nothing new on its own. Ask about something newer and it may answer with old information, confidently. <b>Web search</b> lets the app look up current pages and show you its sources.</p>
+        <div class="btnrow" style="margin:0"><div class="seg" role="group" aria-label="Web search"><button id="ws-off" aria-pressed="true">Web search off</button><button id="ws-on" aria-pressed="false">Web search on</button></div></div>
+      </div>
+      <div class="card cutoff-card">
+        <svg viewBox="0 0 420 150" aria-hidden="true" class="illus">
+          <line x1="20" y1="80" x2="400" y2="80" stroke="#1d2350" stroke-width="4"/>
+          <rect x="20" y="70" width="250" height="20" rx="4" fill="#2c6bd6" opacity=".35"/>
+          <text x="40" y="60" font-size="14" font-weight="700" fill="#1d2350">Training data</text>
+          <line class="cut-line" x1="270" y1="40" x2="270" y2="120" stroke="#d94f3d" stroke-width="4" stroke-dasharray="6 4"/>
+          <text x="275" y="38" font-size="13" font-weight="700" fill="#d94f3d">Cutoff</text>
+          <g class="ice"><circle cx="270" cy="80" r="16" fill="#cfe7ff" stroke="#2c6bd6" stroke-width="2"/><path d="M262 80h16M270 72v16M264 74l12 12M276 74l-12 12" stroke="#2c6bd6" stroke-width="2"/></g>
+          <text x="292" y="112" font-size="13" fill="#5b6080">Today: news,</text><text x="292" y="128" font-size="13" fill="#5b6080">policies, prices…</text>
+          <g class="search-beam" opacity="0"><path d="M300 80 Q340 40 395 70" stroke="#1f8a83" stroke-width="4" fill="none" stroke-dasharray="7 5" class="flow"/><circle cx="395" cy="70" r="8" fill="#1f8a83"/></g>
+        </svg>
+        <div id="ws-demo" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:12px">Sort each question: can the model answer it from training, or does it need web search or your own document?</p>
+    <div class="sorter" id="sort-cutoff">
+      <div class="pool">
+        <button class="chip" data-bin="train" data-clue="Has this changed in the last few years?" data-hint="Photosynthesis is long-settled science, well covered in training data.">Explain photosynthesis for 7th graders</button>
+        <button class="chip" data-bin="search" data-clue="Could the answer be different today than last year?" data-hint="Prices and plans change often and may be newer than the cutoff: look it up.">What does ChatGPT Plus cost right now?</button>
+        <button class="chip" data-bin="train" data-clue="Is this a classic that's been written about for centuries?" data-hint="A centuries-old play is thoroughly covered in training data.">Summarize the plot of Romeo and Juliet</button>
+        <button class="chip" data-bin="search" data-clue="Did this happen recently?" data-hint="Yesterday's events are after any cutoff. The model needs to search.">Which local schools closed for snow yesterday?</button>
+        <button class="chip" data-bin="search" data-clue="Is this public, and has it been updated lately?" data-hint="A policy updated this year may be after the cutoff. Search, or upload the document itself.">What does our state's newest AI guidance for schools say?</button>
+        <button class="chip" data-bin="train" data-clue="Does the math change over time?" data-hint="Factoring methods don't change; training covers them.">Show three ways to factor a quadratic</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="train"><h4><span>Training is enough</span></h4><div class="chips"></div></div><div class="bin" data-bin="search"><h4><span>Needs search or a document</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="cutoff">Stamp earned: Knowledge cutoff</p>
+  </div>
+  <aside class="notes">Each model has its own cutoff, usually months before release, and companies publish it in their documentation. Even with web search on, open the source links: a cited page may not say what the AI claims. Stamp: sort all six correctly.</aside>
+</section>
+
+<!-- ================= CONFIDENT ERRORS ================= -->
+<section class="slide" data-title="Confident errors: a preview" data-section="3 · Inside the model" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 14 · Inside the model</p>
+    <h2>Fluent isn't the same as true</h2>
+    <p class="lede">An LLM predicts likely-sounding text. Usually that's right, but sometimes it produces something false in the same confident voice. NIST calls these <b>confabulations</b>; most people say <b>hallucinations</b>. Below, an AI answered a teacher's question. Compare it with the source card and click the <b>two</b> sentences that are wrong.</p>
+    <div class="split" style="align-items:start">
+      <div class="card ai-answer">
+        <p class="small" style="margin:0 0 6px"><b>AI answer</b> · "Tell me about the paper Attention Is All You Need."</p>
+        <p id="conf-text" style="margin:0;line-height:1.9">
+          <button class="claim" data-ok="1" data-why="Matches the source card: 2017, by Google researchers.">It was published in 2017 by a team of Google researchers.</button>
+          <button class="claim" data-ok="1" data-why="Matches the source card: it introduced the Transformer.">It introduced the Transformer architecture.</button>
+          <button class="claim" data-ok="0" data-why="Made up. The source card says it was presented at NeurIPS 2017, a conference. There is no such journal article; this is a classic invented citation.">It appeared in the Journal of Neural Computing, volume 31, pages 112–130.</button>
+          <button class="claim" data-ok="1" data-why="Matches the source card: it was written for translating between languages.">The researchers tested it on translating between languages.</button>
+          <button class="claim" data-ok="0" data-why="False. The source card shows no prize. A model can attach an impressive-sounding detail because it fits the pattern of famous papers.">It won the 2018 Nobel Prize in Physics.</button>
+        </p>
+      </div>
+      <div>
+        <div class="card source-card">
+          <p class="small" style="margin:0 0 6px"><b>Source card</b> (from the paper itself)</p>
+          <ul class="clean small" style="font-size:.98rem;color:var(--ink)">
+            <li><b>Authors:</b> Vaswani and seven co-authors, Google researchers</li>
+            <li><b>Where:</b> Advances in Neural Information Processing Systems 30 (NeurIPS 2017), a conference</li>
+            <li><b>What:</b> introduced the Transformer, a network based only on attention</li>
+            <li><b>Tested on:</b> English-to-German and English-to-French translation</li>
+          </ul>
+        </div>
+        <div class="card" id="conf-fb" aria-live="polite" style="margin-top:10px"><p style="margin:0">Found 0 of 2 errors.</p></div>
+      </div>
+    </div>
+    <div class="callout" id="conf-next" hidden><b>Coming in Week 2:</b> how to ground a model in your own sources and check every claim. For now, remember: the more specific and official a detail sounds (citations, page numbers, quotes, statistics), the more important it is to check.</div>
+    <p class="done-badge" data-badge="confab">Stamp earned: Confident errors</p>
+  </div>
+  <aside class="notes">Stamp: find both errors (the invented journal citation and the Nobel Prize). Clicking a true sentence explains how it matches the source, so students practice checking rather than guessing.</aside>
+</section>
+
 <!-- ================= 11. TRAINING VS INFERENCE ================= -->
 <section class="slide" data-title="Training vs. inference" data-section="3 · Inside the model" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 9 · Two different moments</p>
+    <p class="kicker">Stop 15 · Two different moments</p>
     <h2>Training vs. inference</h2>
     <div class="ti">
       <div class="card">
@@ -620,27 +851,27 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
     </div>
     <div class="sorter" id="sort-ti" style="margin-top:14px">
       <div class="pool">
-        <button class="chip" data-bin="train" data-hint="Learning from massive amounts of text happens during training, before anyone uses the model.">Reading billions of pages of text</button>
-        <button class="chip" data-bin="inf" data-hint="Answering your prompt is the trained model at work: inference.">Drafting a quiz from your prompt</button>
-        <button class="chip" data-bin="train" data-hint="Parameters only change during training. During inference they stay fixed.">Adjusting parameters to reduce errors</button>
-        <button class="chip" data-bin="inf" data-hint="Seconds, not months: generating a response is inference.">Streaming an answer back in seconds</button>
-        <button class="chip" data-bin="train" data-hint="Months of computing on thousands of chips describes training.">Weeks or months on thousands of chips</button>
-        <button class="chip" data-bin="inf" data-hint="Every Send triggers inference; training already happened.">Happens each time a teacher presses Send</button>
+        <button class="chip" data-bin="train" data-hint="Learning from massive amounts of text happens during training, before anyone uses the model." data-clue="Does this happen before anyone uses the model, or when someone presses Send?">Reading billions of pages of text</button>
+        <button class="chip" data-bin="inf" data-hint="Answering your prompt is the trained model at work: inference." data-clue="Is the model learning here, or answering someone?">Drafting a quiz from your prompt</button>
+        <button class="chip" data-bin="train" data-hint="Parameters only change during training. During inference they stay fixed." data-clue="When do a model's numbers change: while it learns, or while it answers?">Adjusting parameters to reduce errors</button>
+        <button class="chip" data-bin="inf" data-hint="Seconds, not months: generating a response is inference." data-clue="Does this take seconds or months?">Streaming an answer back in seconds</button>
+        <button class="chip" data-bin="train" data-hint="Months of computing on thousands of chips describes training." data-clue="Does this happen once ahead of time, or every time someone asks?">Weeks or months on thousands of chips</button>
+        <button class="chip" data-bin="inf" data-hint="Every Send triggers inference; training already happened." data-clue="What does the model do the moment you press Send?">Happens each time a teacher presses Send</button>
       </div>
       <div class="bins"><div class="bin" data-bin="train"><h4><span>Training</span></h4><div class="chips"></div></div><div class="bin" data-bin="inf"><h4><span>Inference</span></h4><div class="chips"></div></div></div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
-      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show me</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="traininfer">Stamp earned: Training vs. inference</p>
   </div>
-  <aside class="notes">Common misconception: "it learns from my chats instantly." Some companies may use chats to train future models (that's a data-controls question for Stop 15), but that's a later training run, not live learning.</aside>
+  <aside class="notes">Common misconception: "it learns from my chats instantly." Some companies may use chats to train future models (that's a data-controls question for Stop 22), but that's a later training run, not live learning.</aside>
 </section>
 
 <!-- ================= 12. JOURNEY ================= -->
 <section class="slide" data-title="Follow your prompt to the data center" data-section="4 · Behind the screen" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 10 · Behind the screen</p>
+    <p class="kicker">Stop 16 · Behind the screen</p>
     <h2>Where does your prompt actually go?</h2>
     <p class="lede">Press <b>Next step</b> to send a prompt from a classroom laptop to a data center and back. Watch the packet travel.</p>
     <div class="jr card">
@@ -663,7 +894,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
 <!-- ================= 13. DATA CENTER ================= -->
 <section class="slide" data-title="Inside a data center" data-section="4 · Behind the screen" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 11 · Behind the screen</p>
+    <p class="kicker">Stop 17 · Behind the screen</p>
     <h2>Tour the data center</h2>
     <p class="lede">Click all five glowing hotspots. Then use the slider to see why power and cooling go hand in hand.</p>
     <div class="split" style="align-items:start">
@@ -695,23 +926,58 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
   <aside class="notes">Stamp: open all five hotspots. The slider is qualitative on purpose. The IEA estimated data centers used about 1.5% of the world's electricity in 2024.</aside>
 </section>
 
+<!-- ================= ENERGY AND WATER ================= -->
+<section class="slide" data-title="Energy and water use" data-section="4 · Behind the screen" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 18 · Behind the screen</p>
+    <h2>Energy and water: one prompt vs. the whole picture</h2>
+    <div class="split" style="align-items:start">
+      <div>
+        <p>In 2025 Google published its estimate for a typical (median) Gemini text prompt: about <b>0.24 watt-hours</b> of energy and <b>0.26 milliliters</b> of water, roughly five drops. Water is used mostly for cooling. Use the calculator to scale that up for a class.</p>
+        <div class="card">
+          <div class="range"><label for="en-p"><b>Prompts per student per day</b></label><input type="range" id="en-p" min="1" max="50" step="1" value="10"><output id="en-p-v" for="en-p">10</output></div>
+          <div class="range" style="margin-top:8px"><label for="en-s"><b>Students</b></label><input type="range" id="en-s" min="1" max="150" step="1" value="25"><output id="en-s-v" for="en-s">25</output></div>
+          <div class="range" style="margin-top:8px"><label for="en-d"><b>School days</b></label><input type="range" id="en-d" min="1" max="180" step="1" value="180"><output id="en-d-v" for="en-d">180</output></div>
+          <div class="statrow" style="margin-top:10px"><div class="stat"><b id="en-wh">0</b>kWh per year</div><div class="stat"><b id="en-ml">0</b>liters of water</div></div>
+          <p class="small" id="en-compare" aria-live="polite" style="margin:8px 0 0"></p>
+        </div>
+      </div>
+      <div>
+        <div class="chart"><svg id="en-chart" viewBox="0 0 420 240" role="img" aria-labelledby="en-t"><title id="en-t">World data center electricity use, 2024 and projected 2030</title></svg></div>
+        <p class="small">International Energy Agency (2025): data centers used about 415 TWh in 2024, around 1.5% of the world's electricity, and are projected to reach about 945 TWh by 2030, slightly more than Japan uses today. AI is the main driver of the growth.</p>
+      </div>
+    </div>
+    <div class="mcq" id="mcq-energy" data-answer="b">
+      <p class="q">One prompt uses very little. Why do energy and water still matter?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="Per prompt it's small, but the scale isn't. Look at the chart: total demand is growing fast.">They don't: one prompt is tiny, so AI's footprint is tiny</button>
+        <button class="opt" data-k="b" data-fb="Billions of prompts, plus training huge models, add up to a fast-growing share of electricity and local water, which is why communities debate where data centers go.">Billions of prompts a day, plus training, add up, and data centers draw on local power and water</button>
+        <button class="opt" data-k="c" data-fb="Data centers recycle some water in closed loops, but many still use evaporative cooling, which consumes water.">Data centers don't use water at all</button>
+      </div>
+      <div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="energy">Stamp earned: Energy and water</p>
+  </div>
+  <aside class="notes">Per-prompt figures vary by model, task, and data center, and longer tasks (images, video, deep research) use more. Google's figures are one company's estimate for its median text prompt (August 2025). Stamp: try the calculator and answer the question.</aside>
+</section>
+
 <!-- ================= 14. ORDER ================= -->
 <section class="slide" data-title="Put the journey in order" data-section="4 · Behind the screen" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 12 · Check yourself</p>
+    <p class="kicker">Stop 19 · Check yourself</p>
     <h2>Put the round trip in order</h2>
-    <p class="lede">Use the arrow buttons to move each step, then press <b>Check</b>.</p>
+    <p class="lede">Use the arrow buttons to move each step, then press <b>Check</b>. Steps in the right spot turn green, and you get a hint for the first one that needs to move.</p>
     <div class="orderer" id="ord-journey" data-explain="That's the whole round trip, and it's the diagram you'll draw for this week's lab.">
       <ol>
-        <li data-pos="1">A teacher types a prompt and presses Send.</li>
-        <li data-pos="2">The prompt is encrypted and travels across the internet.</li>
-        <li data-pos="3">A load balancer at the data center routes it to an available server.</li>
-        <li data-pos="4">The text is split into tokens.</li>
-        <li data-pos="5">GPUs run the trained model to predict tokens one at a time (inference).</li>
-        <li data-pos="6">Tokens stream back across the network as they're made.</li>
-        <li data-pos="7">The app shows the response word by word.</li>
+        <li data-pos="1" data-hint="Nothing can happen until someone does something on their own device.">A teacher types a prompt and presses Send.</li>
+        <li data-pos="2" data-hint="Before the data center can do anything, the prompt has to get there.">The prompt is encrypted and travels across the internet.</li>
+        <li data-pos="3" data-hint="Once the prompt arrives, something has to decide which server handles it.">A load balancer at the data center routes it to an available server.</li>
+        <li data-pos="4" data-hint="The model can't read raw text. What does the text have to become first?">The text is split into tokens.</li>
+        <li data-pos="5" data-hint="Only after the text is in tokens can the GPUs start predicting.">GPUs run the trained model to predict tokens one at a time (inference).</li>
+        <li data-pos="6" data-hint="The answer has to travel back before you can see it.">Tokens stream back across the network as they're made.</li>
+        <li data-pos="7" data-hint="The very last thing is what you see on your screen.">The app shows the response word by word.</li>
       </ol>
-      <div class="btnrow"><button class="btn" data-order-check>Check</button><button class="btn ghost" data-order-show>Show me</button></div>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="order">Stamp earned: Round-trip order</p>
@@ -722,7 +988,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
 <!-- ================= 15. COMPANY MODEL APP ================= -->
 <section class="slide" data-title="Company, model, app" data-section="5 · Today's landscape" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 13 · Today's landscape</p>
+    <p class="kicker">Stop 20 · Today's landscape</p>
     <h2>Company, model, app: three different things</h2>
     <p class="lede">People say "I used AI" for all three. Think of a restaurant: the <b>company</b> owns it, the <b>model</b> is the chef doing the cooking, and the <b>app</b> is the dining room where you order.</p>
     <div class="layer">
@@ -733,19 +999,19 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
     <p class="small">Watch out: "Claude" and "Gemini" each name both a model family and an app. Model versions change every few months, while the company and app names stay the same.</p>
     <div class="sorter" id="sort-cma">
       <div class="pool">
-        <button class="chip" data-bin="co" data-hint="Anthropic is the company that makes Claude.">Anthropic</button>
-        <button class="chip" data-bin="mo" data-hint="GPT-5 is a model, the AI itself. The app it runs in is ChatGPT.">GPT-5</button>
-        <button class="chip" data-bin="ap" data-hint="A website or phone app is what you use: that is the app.">The ChatGPT website and phone app</button>
-        <button class="chip" data-bin="co" data-hint="Google is the company behind Gemini.">Google</button>
-        <button class="chip" data-bin="mo" data-hint="Sonnet is one of Anthropic's Claude models, not the app.">Claude Sonnet</button>
-        <button class="chip" data-bin="ap" data-hint="Something you sign in to and use is the app, even inside a school account.">The Gemini app inside a school Google account</button>
-        <button class="chip" data-bin="co" data-hint="OpenAI is the company that makes ChatGPT and the GPT models.">OpenAI</button>
-        <button class="chip" data-bin="mo" data-hint="Gemini Pro is a model. Gemini is also the app name, which is why this is tricky.">Gemini Pro</button>
-        <button class="chip" data-bin="ap" data-hint="A desktop program you open is the app.">The Claude desktop app</button>
+        <button class="chip" data-bin="co" data-hint="Anthropic is the company that makes Claude." data-clue="Is this who builds the AI, the AI itself, or the thing you open and use?">Anthropic</button>
+        <button class="chip" data-bin="mo" data-hint="GPT-5 is a model, the AI itself. The app it runs in is ChatGPT." data-clue="It has a version number. Do versions belong to the AI itself or to the place you use it?">GPT-5</button>
+        <button class="chip" data-bin="ap" data-hint="A website or phone app is what you use: that is the app." data-clue="Can you open it, tap it, or log in to it?">The ChatGPT website and phone app</button>
+        <button class="chip" data-bin="co" data-hint="Google is the company behind Gemini." data-clue="Is this who builds the AI, the AI itself, or the thing you open and use?">Google</button>
+        <button class="chip" data-bin="mo" data-hint="Sonnet is one of Anthropic's Claude models, not the app." data-clue="Sonnet is a version name. What has versions?">Claude Sonnet</button>
+        <button class="chip" data-bin="ap" data-hint="Something you sign in to and use is the app, even inside a school account." data-clue="Can you sign in to it and use it?">The Gemini app inside a school Google account</button>
+        <button class="chip" data-bin="co" data-hint="OpenAI is the company that makes ChatGPT and the GPT models." data-clue="Is this who builds the AI, the AI itself, or the thing you open and use?">OpenAI</button>
+        <button class="chip" data-bin="mo" data-hint="Gemini Pro is a model. Gemini is also the app name, which is why this is tricky." data-clue="&quot;Pro&quot; marks a version. A version of what?">Gemini Pro</button>
+        <button class="chip" data-bin="ap" data-hint="A desktop program you open is the app." data-clue="Something you install and open on a computer is a…?">The Claude desktop app</button>
       </div>
       <div class="bins"><div class="bin" data-bin="co"><h4><span>Company</span></h4><div class="chips"></div></div><div class="bin" data-bin="mo"><h4><span>Model</span></h4><div class="chips"></div></div><div class="bin" data-bin="ap"><h4><span>App</span></h4><div class="chips"></div></div></div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
-      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-show>Show me</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
     <p class="done-badge" data-badge="cma">Stamp earned: Company, model, app</p>
@@ -756,7 +1022,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
 <!-- ================= 16. CAPABILITIES ================= -->
 <section class="slide" data-title="Compare ChatGPT, Claude, and Gemini" data-section="5 · Today's landscape" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 14 · Today's landscape</p>
+    <p class="kicker">Stop 21 · Today's landscape</p>
     <h2>ChatGPT, Claude, and Gemini side by side</h2>
     <p class="lede">All three now share the same core features. Click each feature name to see what it is and how a teacher might use it.</p>
     <div class="tbl-wrap"><table class="tbl">
@@ -778,7 +1044,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
 <!-- ================= 17. ACCESS ================= -->
 <section class="slide" data-title="Free, paid, or school-managed?" data-section="5 · Today's landscape" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 15 · Today's landscape</p>
+    <p class="kicker">Stop 22 · Today's landscape</p>
     <h2>Free, paid, or school-managed?</h2>
     <p class="lede">The same app can come three ways. Switch between the three lenses below.</p>
     <div class="tabs" role="tablist" aria-label="Compare access by">
@@ -803,10 +1069,49 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
   <aside class="notes">This sets up the Week 1 lab, where students write a fuller recommendation for a fictional teacher. Stamp: answer correctly.</aside>
 </section>
 
+<!-- ================= STUDENT DATA AND FERPA ================= -->
+<section class="slide" data-title="Student data, privacy, and FERPA" data-section="5 · Today's landscape" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop 23 · Today's landscape</p>
+    <h2>Before you paste: student data and FERPA</h2>
+    <div class="split" style="align-items:start">
+      <div>
+        <p><b>FERPA</b>, the Family Educational Rights and Privacy Act, protects students' education records and the personally identifiable information in them. A school can share that information with an outside service only under specific conditions, such as an approved agreement that keeps the vendor under the school's control.</p>
+        <p>A free or personal AI account has no such agreement with your school. So the rule of thumb: <b>if it identifies a student, it doesn't go into a personal account</b>.</p>
+      </div>
+      <div class="card traffic" aria-hidden="true">
+        <svg viewBox="0 0 220 120" class="illus"><rect x="70" y="4" width="80" height="112" rx="16" fill="#1d2350"/><circle class="tl-r" cx="110" cy="30" r="13" fill="#d94f3d"/><circle class="tl-y" cx="110" cy="60" r="13" fill="#e9b23a"/><circle class="tl-g" cx="110" cy="90" r="13" fill="#1f8a83"/></svg>
+      </div>
+    </div>
+    <p class="lede">Sort each item by where it can safely go.</p>
+    <div class="sorter" id="sort-ferpa" data-explain="When in doubt, leave it out: remove names and details, or use your district's approved tool.">
+      <div class="pool">
+        <button class="chip" data-bin="red" data-clue="Does it name a student and describe their plan?" data-hint="A named student's IEP accommodations are protected education records. Never in a personal account.">Maya's name with her IEP accommodations</button>
+        <button class="chip" data-bin="green" data-clue="Who owns this, and does it mention any students?" data-hint="Your own lesson plan has no student information. Fine anywhere.">Your own lesson plan for a unit on fractions</button>
+        <button class="chip" data-bin="red" data-clue="What's on a roster, and what's in a gradebook?" data-hint="Names plus grades are education records. Never in a personal account.">A class roster with each student's grades</button>
+        <button class="chip" data-bin="yellow" data-clue="Is it really impossible to tell who wrote it?" data-hint="De-identified work can be OK, but only once names and identifying details are gone, and ideally in your school-approved tool.">A student essay with the name and details removed</button>
+        <button class="chip" data-bin="green" data-clue="Is this public already?" data-hint="A public-domain poem contains no student data. Fine anywhere.">A public-domain poem by Emily Dickinson</button>
+        <button class="chip" data-bin="red" data-clue="Does it identify a family?" data-hint="A parent's email with the family's details identifies a student. Keep it out of personal accounts.">A parent's email that includes their child's name and phone number</button>
+        <button class="chip" data-bin="yellow" data-clue="Could a small group be identified?" data-hint="Class-wide averages with no names are low risk, but in a small class they can point to individuals. Use the approved tool and follow district policy.">Your class's average quiz score, with no names</button>
+      </div>
+      <div class="bins">
+        <div class="bin" data-bin="red"><h4><span>Never in a personal account</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="yellow"><h4><span>Only de-identified, in an approved tool</span></h4><div class="chips"></div></div>
+        <div class="bin" data-bin="green"><h4><span>Fine anywhere</span></h4><div class="chips"></div></div>
+      </div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="ferpa">Stamp earned: Student data and FERPA</p>
+  </div>
+  <aside class="notes">General education, not legal advice. District policy governs. School-managed tools under an education agreement may be approved for some student data; personal accounts are not. IEP and 504 details also fall under IDEA and Section 504 confidentiality. Stamp: sort all seven correctly.</aside>
+</section>
+
 <!-- ================= 18. QUIZ ================= -->
 <section class="slide" data-title="Quick review" data-section="6 · Finish" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop 16 · Review</p>
+    <p class="kicker">Stop 24 · Review</p>
     <h2>Quick review</h2>
     <p class="lede">A quick review of the big ideas. This isn't graded: if you pick an answer that isn't right, you'll see why and can try again.</p>
     <div class="grid g2" id="quiz">
@@ -816,11 +1121,12 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
       <div class="mcq" data-answer="c" data-quiz><p class="q">4. "Attention Is All You Need" (2017) introduced…</p><div class="opts"><button class="opt" data-k="a" data-fb="AI dates to the 1950s.">artificial intelligence</button><button class="opt" data-k="b" data-fb="Language models came long before.">language modeling</button><button class="opt" data-k="c" data-fb="The architecture behind many modern LLMs.">the Transformer architecture</button></div><div class="fb"></div></div>
       <div class="mcq" data-answer="b" data-quiz><p class="q">5. Why does a data center need so much cooling?</p><div class="opts"><button class="opt" data-k="a" data-fb="The heat comes from the chips, not the weather.">Servers are kept in hot climates</button><button class="opt" data-k="b" data-fb="Nearly all the power chips use becomes heat.">Busy chips turn electricity into heat</button><button class="opt" data-k="c" data-fb="Cooling protects the chips; it doesn't speed up the internet.">Cold air makes data travel faster</button></div><div class="fb"></div></div>
       <div class="mcq" data-answer="a" data-quiz><p class="q">6. Which is the main advantage of a school-managed account?</p><div class="opts"><button class="opt" data-k="a" data-fb="A contract sets data terms and gives the school admin controls.">The school's agreement sets data protections and controls</button><button class="opt" data-k="b" data-fb="It still makes mistakes. Always verify.">The AI can't make mistakes</button><button class="opt" data-k="c" data-fb="Usage limits still apply; the license sets them.">There are never usage limits</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">7. A context window is…</p><div class="opts"><button class="opt" data-k="a" data-fb="That's closer to an app's chat history list. The window is about what the model can see right now.">a list of your past chats</button><button class="opt" data-k="b" data-fb="Parameters are learned in training. The window is about the current conversation.">the number of parameters in the model</button><button class="opt" data-k="c" data-fb="Everything in the current chat, files included, has to fit.">how many tokens the model can see at once</button></div><div class="fb"></div></div>
     </div>
     <p class="score" id="quiz-score" aria-live="polite"></p>
     <p class="done-badge" data-badge="quiz">Stamp earned: Quick review</p>
   </div>
-  <aside class="notes">Not graded. Wrong answers explain why and invite another try; the stamp comes when all six are worked through.</aside>
+  <aside class="notes">Not graded. Wrong answers explain why and invite another try; the stamp comes when all seven are worked through.</aside>
 </section>
 
 <!-- ================= 19. COMPLETION ================= -->
@@ -839,7 +1145,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
         <p>This certifies that</p>
         <div class="nm" id="cert-name">Your name</div>
         <p>completed <b>From Rules to Language</b>: AI history, the Transformer, tokens, vectors, attention, training and inference, data centers, and today's AI platforms.</p>
-        <p><b>All 16 stops completed</b></p>
+        <p><b>All 24 stops completed</b></p>
         <p>Completed <b id="cert-date"></b></p>
         <p>Completion code <span class="code" id="cert-code"></span></p>
       </div>
@@ -859,7 +1165,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
     <p class="kicker">Next: the Week 1 lab</p>
     <h2>This week's lab, in three parts</h2>
     <div class="grid g3">
-      <div class="card"><h3>1 · Diagram it</h3><p>Diagram what happens when you send a prompt: browser, internet, data center, tokens, GPUs, and back. Use the round trip from Stop 12.</p></div>
+      <div class="card"><h3>1 · Diagram it</h3><p>Diagram what happens when you send a prompt: browser, internet, data center, tokens, GPUs, and back. Use the round trip from Stop 19.</p></div>
       <div class="card"><h3>2 · Recommend a plan</h3><p>Recommend a platform and type of access for a fictional teacher. Explain your choice with tools, usage limits, and data controls.</p></div>
       <div class="card"><h3>3 · Choose your lesson</h3><p>Pick an existing lesson you'll carry through all seven weeks. Write what students should be able to do by the end.</p></div>
     </div>
@@ -881,6 +1187,9 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-2);bor
       <li>Krizhevsky, A., Sutskever, I., &amp; Hinton, G. E. (2012). ImageNet classification with deep convolutional neural networks (AlexNet).</li>
       <li>Parameter counts: Devlin et al. (2018) BERT; Radford et al. (2019) GPT-2; Brown et al. (2020) GPT-3; Chowdhery et al. (2022) PaLM.</li>
       <li>International Energy Agency (2025). <a href="https://www.iea.org/reports/energy-and-ai" target="_blank" rel="noopener">Energy and AI</a>.</li>
+      <li>Google Cloud (2025, August 21). <a href="https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference" target="_blank" rel="noopener">Measuring the environmental impact of AI inference</a> (0.24 Wh and 0.26 mL per median Gemini text prompt).</li>
+      <li>National Institute of Standards and Technology (2024). <a href="https://doi.org/10.6028/NIST.AI.600-1" target="_blank" rel="noopener">Artificial Intelligence Risk Management Framework: Generative AI Profile (NIST AI 600-1)</a> (confabulation).</li>
+      <li>U.S. Department of Education. <a href="https://studentprivacy.ed.gov/" target="_blank" rel="noopener">Protecting Student Privacy</a> (FERPA guidance).</li>
       <li>Plan and feature pages, checked December 2026: <a href="https://chatgpt.com/pricing" target="_blank" rel="noopener">ChatGPT pricing</a>, <a href="https://claude.com/pricing" target="_blank" rel="noopener">Claude pricing</a>, <a href="https://edu.google.com/intl/ALL_us/ai/gemini-for-education/" target="_blank" rel="noopener">Gemini for Education</a>.</li>
     </ul>
     <p class="small">The token, vector, attention, and probability demos use simplified, illustrative numbers, not output from a real model. All teachers and students in scenarios are fictional.</p>
@@ -928,6 +1237,16 @@ window.DECK = {
     ["Token", "A piece of text, such as a word, part of a word, or a punctuation mark, that a model reads and writes."],
     ["Vector", "A list of numbers that represents information. Tokens with similar meanings get similar vectors."],
     ["Attention", "The part of a Transformer that weighs how much each token should influence the others."],
+    ["Algorithm", "A step-by-step procedure. In machine learning, the training algorithm is the recipe that adjusts a model's parameters: predict, measure the error, nudge the numbers, repeat."],
+    ["Backpropagation", "The training algorithm for neural networks. It works out how much each parameter contributed to an error and nudges each one to reduce it."],
+    ["Training data", "The examples a model learns from. For LLMs, enormous amounts of text from books, websites, and other sources."],
+    ["Error (loss)", "How far a model's predictions are from the right answers. Training tries to make it smaller."],
+    ["Bias", "A tilt in a model's answers that comes from what is over- or under-represented in its training data."],
+    ["Knowledge cutoff", "The date a model's training data ends. It knows nothing newer unless the app searches the web or you provide a document."],
+    ["Confabulation (hallucination)", "A false or made-up statement an AI presents confidently, such as an invented citation. NIST uses the term confabulation."],
+    ["FERPA", "The Family Educational Rights and Privacy Act, a US law that protects students' education records and the personally identifiable information in them."],
+    ["Personally identifiable information (PII)", "Information that identifies a student directly (a name) or indirectly (details that, combined, point to one student)."],
+    ["Context window", "The maximum number of tokens a model can see at once: the chat so far, any files, and your new message. Material beyond it falls out or must be summarized."],
     ["Parameter", "One of the adjustable numbers inside a model that gets tuned during training. Large models have billions."],
     ["Training", "When a model learns from data by adjusting its parameters. Done ahead of time; slow and expensive."],
     ["Inference", "When a trained model generates a response to a prompt. Happens every time you press Send."],
@@ -948,12 +1267,13 @@ window.DECK = {
 
 window.W1 = {
   stamps: [
-    ["timeline", "Timeline", 3], ["eras", "Sort the eras", 4], ["chart", "Model size chart", 5],
-    ["paper", "The 2017 paper", 6], ["tokens", "Tokens", 7], ["vectors", "Vectors", 8],
-    ["attention", "Attention", 9], ["nexttoken", "Next token", 10], ["traininfer", "Training vs. inference", 11],
-    ["journey", "The journey", 12], ["datacenter", "Data center tour", 13], ["order", "Round-trip order", 14],
-    ["cma", "Company, model, app", 15], ["caps", "Feature comparison", 16], ["plan", "Plan for a teacher", 17],
-    ["quiz", "Quick review", 18]
+    ["timeline", "Timeline"], ["eras", "Sort the eras"], ["chart", "Model size chart"], ["paper", "The 2017 paper"],
+    ["learn", "Be the machine"], ["parts", "Data, algorithm, parameters"], ["bias", "Data and bias"],
+    ["tokens", "Tokens"], ["vectors", "Vectors"], ["attention", "Attention"], ["nexttoken", "Next token"],
+    ["context", "Context window"], ["cutoff", "Knowledge cutoff"], ["confab", "Confident errors"], ["traininfer", "Training vs. inference"],
+    ["journey", "The journey"], ["datacenter", "Data center tour"], ["energy", "Energy and water"], ["order", "Round-trip order"],
+    ["cma", "Company, model, app"], ["caps", "Feature comparison"], ["plan", "Plan for a teacher"], ["ferpa", "Student data and FERPA"],
+    ["quiz", "Quick review"]
   ],
   eras: { rule:["Rule-based","#c98a12"], ml:["Machine learning","#1f8a83"], nn:["Deep neural networks","#7b4bb8"], llm:["Large language models","#d94f3d"] },
   timeline: [
@@ -1289,15 +1609,17 @@ window.W1 = {
       $$(".chip", S).forEach(function(c){ c.classList.remove("wrong"); });
       $$(".bin", S).forEach(function(b){ $$(".chip", b).forEach(function(c){
         if(c.dataset.bin===b.dataset.bin){ c.classList.add("right"); ok++; }
-        else { c.classList.remove("right"); c.classList.add("wrong"); pool.appendChild(c); wrong.push([c, $("h4 span", b).textContent]); }
+        else { c.classList.remove("right"); c.classList.add("wrong"); pool.appendChild(c); c._miss = (c._miss||0) + 1; wrong.push([c, $("h4 span", b).textContent]); }
       }); });
       var left = all - ok, esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); };
       if(left===0){ out.textContent = "All sorted. Nice work!" + (S.dataset.explain ? " " + S.dataset.explain : ""); }
       else if(wrong.length){
         out.innerHTML = "<b>Not quite yet.</b> " + (ok ? ok + " " + (ok===1 ? "card is" : "cards are") + " right (green). " : "") +
-          "These went back to the pile, outlined in red. Here's how to fix " + (wrong.length===1 ? "it" : "them") + ":<ul style=\"margin:6px 0 0;padding-left:20px\">" +
-          wrong.map(function(w){ return "<li><b>" + esc(w[0].textContent) + "</b> isn't <i>" + esc(w[1]) + "</i>. " + esc(w[0].dataset.hint || "Read it again and try a different box.") + "</li>"; }).join("") +
-          "</ul>Move " + (wrong.length===1 ? "it" : "them") + " and press Check again. Still stuck? Press Show me.";
+          (wrong.length===1 ? "This card went" : "These cards went") + " back to the pile, outlined in red:<ul style=\"margin:6px 0 0;padding-left:20px\">" +
+          wrong.map(function(w){
+            var c = w[0], tip = c._miss>=2 ? "<b>Hint:</b> " + esc(c.dataset.hint || "Reread the card and try a different box.") : "<b>Clue:</b> " + esc(c.dataset.clue || "Reread the card's key words and think about which box fits.");
+            return "<li><b>" + esc(c.textContent) + "</b> doesn't go in <i>" + esc(w[1]) + "</i>. " + tip + "</li>"; }).join("") +
+          "</ul>Think it through, move " + (wrong.length===1 ? "it" : "them") + ", and press Check again.";
       }
       setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
       if(left && !wrong.length) out.textContent = "Everything you've placed so far is right. Place the " + left + " remaining " + (left===1 ? "card" : "cards") + ", then press Check.";
@@ -1328,11 +1650,20 @@ window.W1 = {
     var out = $(".score", O);
     $("[data-order-check]", O).addEventListener("click", function(){
       var ok = 0; $$("li", ol).forEach(function(li, i){ var r = +li.dataset.pos===i+1; li.classList.toggle("right", r); li.classList.toggle("wrong", !r); if(r) ok++; });
-      out.textContent = ok===items.length ? "That's the right order. Nice work!" + (O.dataset.explain ? " " + O.dataset.explain : "") : "Not quite yet. The steps outlined in red are in the wrong spot; the green ones are right. Ask yourself what has to happen before each red step, move it with the arrows, and press Check again. Still stuck? Press Show me.";
+      if(ok===items.length) out.textContent = "That's the right order. Nice work!" + (O.dataset.explain ? " " + O.dataset.explain : "");
+      else {
+        // hint for the first step that is out of place: the step that belongs in that spot
+        var lis = $$("li", ol), firstBad = -1;
+        for(var k=0;k<lis.length;k++){ if(+lis[k].dataset.pos!==k+1){ firstBad = k; break; } }
+        var need = items.filter(function(li){ return +li.dataset.pos===firstBad+1; })[0];
+        out.innerHTML = "<b>Not quite yet.</b> Green steps are in the right spot; red ones need to move. Look at spot " + (firstBad+1) + ". <b>Hint:</b> " +
+          (need && need.dataset.hint ? need.dataset.hint.replace(/[&<>]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]; }) : "Ask yourself what has to happen first.") + " Move a step there and press Check again.";
+      }
       setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
       document.dispatchEvent(new CustomEvent("deck:order", {detail:{el:O, ok:ok, all:items.length}}));
     });
-    $("[data-order-show]", O).addEventListener("click", function(){
+    var oshow = $("[data-order-show]", O);
+    if(oshow) oshow.addEventListener("click", function(){
       items.slice().sort(function(a,b){ return a.dataset.pos-b.dataset.pos; }).forEach(function(li){ ol.appendChild(li); li.classList.add("right"); li.classList.remove("wrong"); });
       out.textContent = "Correct order shown." + (O.dataset.explain ? " " + O.dataset.explain : "");
     });
@@ -1392,6 +1723,7 @@ window.W1 = {
   function renderStamps(fresh){
     var n = 0;
     $("#passport").innerHTML = W.stamps.map(function(s, i){
+      if(!s[2]){ var bd = document.querySelector('[data-badge="'+s[0]+'"]'); s[2] = bd ? $$(".slide").indexOf(bd.closest(".slide")) + 1 : 1; }
       var d = !!done[s[0]]; if(d) n++;
       return '<button class="stamp'+(d?' done':'')+'" data-goto-slide="'+s[2]+'"><span class="dot">'+(d?'✓':(i+1))+'</span><span>'+esc(s[1])+'<span class="sr-only">'+(d?' (done)':' (not done yet)')+'</span></span></button>';
     }).join("");
@@ -1440,7 +1772,7 @@ window.W1 = {
   $("#tl-score").textContent = Object.keys(tlSeen).length + " of " + W.timeline.length + " stops visited.";
 
   /* ---------- sorters / orderer / mcq stamps ---------- */
-  var sortMap = { "sort-eras":"eras", "sort-ti":"traininfer", "sort-cma":"cma" };
+  var sortMap = { "sort-eras":"eras", "sort-ti":"traininfer", "sort-cma":"cma", "sort-parts":"parts", "sort-cutoff":"cutoff", "sort-ferpa":"ferpa" };
   document.addEventListener("deck:sort", function(e){ var id = sortMap[e.detail.el.id]; if(id && e.detail.ok===e.detail.all) stamp(id); });
   document.addEventListener("deck:order", function(e){ if(e.detail.el.id==="ord-journey" && e.detail.ok===e.detail.all) stamp("order"); });
 
@@ -1499,8 +1831,207 @@ window.W1 = {
     var q = e.detail.q;
     if(q.id==="mcq-paper" && q.dataset.done==="1") stamp("paper");
     if(q.id==="mcq-plan" && q.dataset.done==="1") stamp("plan");
+    if(q.id==="mcq-cw" && q.dataset.done==="1") stamp("context");
     if(q.hasAttribute("data-quiz")) quizUpdate(q);
   });
+
+  /* ---------- be the machine: fit a line by hand, then watch the algorithm ---------- */
+  var FIT = [[5,52],[10,58],[15,63],[20,70],[25,74],[30,81],[35,85],[40,90]];
+  var fitSvg = $("#fit"), fw = $("#fit-w"), fbias = $("#fit-b"), fitDoneHand = false, fitRunning = false;
+  var FX = function(m){ return 50 + m/45*450; }, FY = function(sc){ return 290 - (sc-20)/80*270; };
+  function fitErr(w, b){ var e = 0; FIT.forEach(function(p){ e += Math.abs(w*p[0] + b - p[1]); }); return e/FIT.length; }
+  function drawFit(w, b){
+    fitSvg.innerHTML = '<title id="fit-t">Minutes studied versus quiz score, with the prediction line</title>';
+    [20,40,60,80,100].forEach(function(v){ svgEl("line", {x1:50, x2:500, y1:FY(v), y2:FY(v), stroke:"#1d2350", "stroke-opacity":.1}, fitSvg); var t = svgEl("text", {x:42, y:FY(v)+4, "text-anchor":"end", "font-size":12}, fitSvg); t.textContent = v; });
+    [0,10,20,30,40].forEach(function(v){ var t = svgEl("text", {x:FX(v), y:308, "text-anchor":"middle", "font-size":12}, fitSvg); t.textContent = v; });
+    var xl = svgEl("text", {x:275, y:326, "text-anchor":"middle", "font-size":13, "font-weight":700}, fitSvg); xl.textContent = "Minutes studied";
+    var yl = svgEl("text", {x:14, y:160, "text-anchor":"middle", "font-size":13, "font-weight":700, transform:"rotate(-90 14 160)"}, fitSvg); yl.textContent = "Quiz score";
+    FIT.forEach(function(p){
+      var py = w*p[0] + b;
+      svgEl("line", {x1:FX(p[0]), x2:FX(p[0]), y1:FY(p[1]), y2:FY(Math.max(20, Math.min(100, py))), stroke:"#d94f3d", "stroke-width":2, "stroke-dasharray":"4 3"}, fitSvg);
+      svgEl("circle", {cx:FX(p[0]), cy:FY(p[1]), r:7, fill:"#2c6bd6"}, fitSvg);
+    });
+    var y0 = b, y1 = w*45 + b;
+    svgEl("line", {x1:FX(0), y1:FY(y0), x2:FX(45), y2:FY(y1), stroke:"#1f8a83", "stroke-width":4, "stroke-linecap":"round"}, fitSvg);
+    var e = fitErr(w, b);
+    $("#fit-err").textContent = e.toFixed(1);
+    $("#fit-err-bar").style.width = Math.min(100, e/30*100) + "%";
+    $("#fit-err-bar").style.background = e < 3 ? "var(--ok)" : "var(--accent)";
+    return e;
+  }
+  function fitFromSliders(){
+    if(fitRunning) return;
+    var w = +fw.value, b = +fbias.value;
+    $("#fit-w-v").textContent = w.toFixed(2); $("#fit-b-v").textContent = b;
+    var e = drawFit(w, b), msg = $("#fit-msg");
+    if(e < 3){
+      msg.innerHTML = "<b>You trained it!</b> Average error " + e.toFixed(1) + " points. You just did by hand what a training algorithm does automatically.";
+      if(!fitDoneHand){ fitDoneHand = true; $("#fit-auto").disabled = false; $("#fit-auto-msg").textContent = "Now watch an algorithm find the parameters on its own, starting from a bad guess."; }
+    } else {
+      // coaching: tell them which way to move
+      var avg = 0; FIT.forEach(function(p){ avg += (w*p[0] + b) - p[1]; }); avg /= FIT.length;
+      var early = (w*FIT[0][0] + b) - FIT[0][1], late = (w*FIT[7][0] + b) - FIT[7][1];
+      var tip = (early < 0 && late > 0) || (early > 0 && late < 0) ? (late > early ? "The line is too steep: lower points per minute, then fix the starting score." : "The line isn't steep enough: raise points per minute, then fix the starting score.")
+        : (avg < 0 ? "The line sits below most dots. Raise the starting score or points per minute." : "The line sits above most dots. Lower the starting score or points per minute.");
+      msg.innerHTML = "Average error " + e.toFixed(1) + " points. Goal: under 3. <b>Hint:</b> " + tip;
+    }
+  }
+  fw.addEventListener("input", fitFromSliders); fbias.addEventListener("input", fitFromSliders);
+  $("#fit-auto").addEventListener("click", function(){
+    if(fitRunning) return;
+    fitRunning = true; this.disabled = true; $("#fit-msg").textContent = "Watch the algorithm adjust both parameters, one small step at a time.";
+    var w = 0.1, b = 30, step = 0, btn = this;
+    (function tick(){
+      for(var k=0;k<1;k++){
+        var gw = 0, gb = 0;
+        FIT.forEach(function(p){ var d = w*p[0] + b - p[1]; gw += 2*d*p[0]; gb += 2*d; });
+        w -= 0.0002 * gw/FIT.length; b -= 0.05 * gb/FIT.length; step++;
+      }
+      var e = drawFit(w, b);
+      $("#fit-auto-msg").textContent = "Algorithm step " + step + ": points per minute " + w.toFixed(2) + ", starting score " + b.toFixed(1) + ", average error " + e.toFixed(1) + ".";
+      if(step < 400 && e > 1.0) setTimeout(tick, document.body.classList.contains("calm") ? 0 : 60);
+      else {
+        fitRunning = false; btn.disabled = false; btn.textContent = "Run the algorithm again";
+        $("#fit-auto-msg").textContent = "Done after " + step + " small steps: points per minute " + w.toFixed(2) + ", starting score " + b.toFixed(1) + ". The algorithm never \"knew\" the answer; it just kept nudging both numbers to shrink the error.";
+        fw.value = w.toFixed(2); fbias.value = Math.round(b);
+        $("#fit-llm").hidden = false; stamp("learn");
+      }
+    })();
+  });
+  fitFromSliders();
+  if(done.learn){ $("#fit-llm").hidden = false; }
+
+  /* ---------- context window ---------- */
+  var CW_MAX = 8000;
+  var CWI = [
+    {id:"rubric", label:"Your discussion rubric (you pasted it first)", tok:1200, need:true},
+    {id:"hist", label:"A long side conversation about next month's unit", tok:3500, need:false},
+    {id:"policy", label:"The whole district handbook (PDF)", tok:9000, need:false},
+    {id:"story", label:"The short story", tok:5500, need:true},
+    {id:"q", label:"Your question: \"Do my discussion questions match the rubric and the story?\"", tok:150, need:true, lock:true}
+  ];
+  var cwOn = {hist:true, policy:false, rubric:true, story:true, q:true}, cwSolved = false;
+  var CWCOL = {hist:"#9aa0c3", policy:"#7b4bb8", rubric:"#e9b23a", story:"#2c6bd6", q:"#d94f3d"};
+  $("#cw-items").innerHTML = CWI.map(function(it){
+    return '<label><input type="checkbox" data-cw="'+it.id+'"'+(cwOn[it.id]?' checked':'')+(it.lock?' disabled':'')+'><span><b>'+esc(it.label)+'</b><br><span class="small">'+it.tok.toLocaleString()+' tokens'+(it.lock?' · always included':'')+'</span></span></label>';
+  }).join("");
+  function cwState(){
+    // newest items stay; the oldest fall out once the total passes the window
+    var inc = CWI.filter(function(it){ return cwOn[it.id]; }), total = 0, fell = {};
+    for(var i=inc.length-1;i>=0;i--){ total += inc[i].tok; if(total > CW_MAX) fell[inc[i].id] = true; }
+    var sum = inc.reduce(function(a, it){ return a + it.tok; }, 0);
+    return {inc:inc, fell:fell, sum:sum};
+  }
+  function cwDraw(){
+    var st = cwState();
+    $("#cw-count").textContent = "· " + st.sum.toLocaleString() + " of " + CW_MAX.toLocaleString() + " tokens";
+    var scale = Math.max(st.sum, CW_MAX);
+    $("#cw-bar").innerHTML = '<span class="cw-limit" style="left:'+(CW_MAX/scale*100)+'%"></span>' + st.inc.map(function(it){
+      return '<i style="width:'+(it.tok/scale*100)+'%;background:'+(st.fell[it.id] ? "#c9c9d6" : CWCOL[it.id])+'" title="'+esc(it.label)+'"></i>';
+    }).join("");
+    $$("#cw-items input").forEach(function(c){ c.parentNode.style.opacity = st.fell[c.dataset.cw] ? .55 : 1; });
+  }
+  $("#cw-items").addEventListener("change", function(e){ var c = e.target.closest("input"); if(!c) return; cwOn[c.dataset.cw] = c.checked; cwDraw(); });
+  $("#cw-check").addEventListener("click", function(){
+    var st = cwState(), fb = $("#cw-fb"), lost = CWI.filter(function(it){ return it.need && (st.fell[it.id] || !cwOn[it.id]); });
+    if(!lost.length){
+      cwSolved = true;
+      fb.innerHTML = '<div class="fb show ok"><b>The model can see everything it needs.</b> Your question, rubric, and story fit in the window with room to spare. Leaving out unrelated material keeps the important parts in view.</div>';
+      $("#mcq-cw").hidden = false;
+      if(done.context) return;
+    } else {
+      var why = lost.map(function(it){ return st.fell[it.id] ? "<b>" + esc(it.label) + "</b> fell out of the window because older and bigger items pushed the total past 8,000 tokens" : "<b>" + esc(it.label) + "</b> isn't included, and the model needs it for this question"; });
+      fb.innerHTML = '<div class="fb show no"><b>Not quite.</b> ' + why.join("; ") + '. <b>Hint:</b> look at what the question actually needs, and remove anything that isn\'t about it. Then send again.</div>';
+    }
+  });
+  if(done.context) $("#mcq-cw").hidden = false;
+  cwDraw();
+
+  /* ---------- training data and bias ---------- */
+  var BIAS = [["United States","pizza and chocolate milk","#d94f3d"],["Japan","rice, fish, and miso soup","#2c6bd6"],["Brazil","rice, beans, and salad","#1f8a83"],["India","dal, rice, and roti","#e9b23a"]];
+  var biasMix = [70, 10, 10, 10], biasDone = false;
+  $("#bias-sliders").innerHTML = BIAS.map(function(b, i){
+    return '<div class="range" style="margin:6px 0"><label for="bias-'+i+'" style="min-width:130px"><b>'+esc(b[0])+'</b></label><input type="range" id="bias-'+i+'" data-i="'+i+'" min="0" max="100" step="5" value="'+biasMix[i]+'"><output id="bias-v'+i+'">'+biasMix[i]+'</output></div>';
+  }).join("");
+  function biasShares(){ var t = biasMix.reduce(function(a,b){ return a+b; }, 0) || 1; return biasMix.map(function(v){ return v/t; }); }
+  function drawBias(){
+    var sh = biasShares(), svg = $("#bias-chart");
+    svg.innerHTML = '<title id="bias-t">How often the model gives each lunch answer</title>';
+    BIAS.forEach(function(b, i){
+      var y = 16 + i*56, w = sh[i]*330;
+      var l = svgEl("text", {x:0, y:y+14, "font-size":13, "font-weight":700}, svg); l.textContent = "“" + b[1] + "”";
+      svgEl("rect", {x:0, y:y+22, width:420, height:20, rx:6, fill:"#ece2cb"}, svg);
+      svgEl("rect", {x:0, y:y+22, width:Math.max(2,w*420/330), height:20, rx:6, fill:b[2], class:"bar"}, svg);
+      var v = svgEl("text", {x:430, y:y+37, "font-size":14, "font-weight":700}, svg); v.textContent = Math.round(sh[i]*100) + "%";
+    });
+    $("#bias-total").textContent = "Each answer's share matches its share of the training text.";
+    var off = BIAS.map(function(b, i){ return [b[0], Math.round(sh[i]*100)]; }).filter(function(x){ return x[1] < 20 || x[1] > 30; });
+    if(!off.length){
+      $("#bias-msg").innerHTML = '<p style="margin:0"><b>Balanced!</b> Now the model reflects all four places. Real training data is never this tidy: most LLM training text is English-language web pages, so some languages, regions, and communities show up far less.</p>';
+      $("#mcq-bias").hidden = false; biasDone = true;
+    } else {
+      var hi = off.filter(function(x){ return x[1] > 30; }), lo = off.filter(function(x){ return x[1] < 20; });
+      $("#bias-msg").innerHTML = '<p style="margin:0"><b>Not balanced yet.</b> ' + (hi.length ? 'Too much text from <b>' + hi.map(function(x){ return esc(x[0]); }).join(", ") + '</b>. ' : '') + (lo.length ? 'Too little from <b>' + lo.map(function(x){ return esc(x[0]); }).join(", ") + '</b>. ' : '') + 'Goal: each answer between 20% and 30%.</p>';
+    }
+  }
+  $$("#bias-sliders input").forEach(function(r){ r.addEventListener("input", function(){ biasMix[+r.dataset.i] = +r.value; $("#bias-v"+r.dataset.i).textContent = r.value; drawBias(); }); });
+  drawBias();
+  if(done.bias) $("#mcq-bias").hidden = false;
+
+  /* ---------- knowledge cutoff: web search toggle ---------- */
+  function wsShow(on){
+    $("#ws-off").setAttribute("aria-pressed", on ? "false" : "true"); $("#ws-on").setAttribute("aria-pressed", on ? "true" : "false");
+    $(".search-beam").setAttribute("opacity", on ? "1" : "0");
+    $("#ws-demo").innerHTML = '<p class="small" style="margin:6px 0 2px"><b>You ask:</b> "What does our state\'s newest AI guidance for schools say?"</p>' + (on
+      ? '<p class="small" style="margin:0"><b>AI (search on):</b> "Your state education department posted updated guidance this fall. Here are its four main points…" <span class="tag">Source: state education website</span></p><p class="small" style="margin:4px 0 0;color:var(--ok)"><b>Better:</b> current, with a link you can open and check.</p>'
+      : '<p class="small" style="margin:0"><b>AI (search off):</b> "Your state\'s guidance says…" (describing the version from before its cutoff, as if it were current)</p><p class="small" style="margin:4px 0 0;color:var(--bad)"><b>Risk:</b> sounds confident, may be out of date, and gives no source.</p>');
+  }
+  $("#ws-off").addEventListener("click", function(){ wsShow(false); });
+  $("#ws-on").addEventListener("click", function(){ wsShow(true); });
+  wsShow(false);
+
+  /* ---------- confident errors ---------- */
+  var confFound = {};
+  $$(".claim").forEach(function(c, i){
+    c.addEventListener("click", function(){
+      var ok = c.dataset.ok==="1";
+      c.classList.add(ok ? "checked" : "caught");
+      if(!ok) confFound[i] = 1;
+      var n = Object.keys(confFound).length;
+      $("#conf-fb").innerHTML = '<p style="margin:0 0 6px">' + (ok ? '<b>That one checks out.</b> ' : '<b>Caught one!</b> ') + esc(c.dataset.why) + '</p><p style="margin:0"><b>Found ' + n + ' of 2 errors.</b>' + (n<2 ? (ok ? ' Keep comparing each sentence with the source card.' : ' One more to find.') : '') + '</p>';
+      if(n>=2){ $("#conf-next").hidden = false; stamp("confab"); }
+    });
+  });
+  if(done.confab) $("#conf-next").hidden = false;
+
+  /* ---------- energy and water ---------- */
+  var enTouched = false;
+  function drawEnergy(){
+    var p = +$("#en-p").value, s2 = +$("#en-s").value, d = +$("#en-d").value, n = p*s2*d;
+    $("#en-p-v").textContent = p; $("#en-s-v").textContent = s2; $("#en-d-v").textContent = d;
+    var kwh = n*0.24/1000, liters = n*0.26/1000;
+    $("#en-wh").textContent = kwh < 10 ? kwh.toFixed(1) : Math.round(kwh).toLocaleString();
+    $("#en-ml").textContent = liters < 10 ? liters.toFixed(1) : Math.round(liters).toLocaleString();
+    $("#en-compare").textContent = n.toLocaleString() + " prompts. That's about the energy of running a 10-watt LED bulb for " + Math.round(kwh*1000/10).toLocaleString() + " hours, and about " + (liters/0.5).toFixed(liters/0.5 < 10 ? 1 : 0) + " half-liter water bottles. Small for a class; enormous across billions of prompts a day.";
+  }
+  ["#en-p","#en-s","#en-d"].forEach(function(id){ $(id).addEventListener("input", function(){ enTouched = true; drawEnergy(); }); });
+  drawEnergy();
+  (function(){
+    var svg = $("#en-chart"), data = [["2024", 415, "#2c6bd6"], ["2030 (projected)", 945, "#d94f3d"]];
+    data.forEach(function(d, i){
+      var h = d[1]/1000*170, x = 70 + i*170;
+      svgEl("rect", {x:x, y:200-h, width:110, height:h, rx:8, fill:d[2], class:"bar grow"}, svg);
+      var v = svgEl("text", {x:x+55, y:192-h, "text-anchor":"middle", "font-size":16, "font-weight":700}, svg); v.textContent = d[1] + " TWh";
+      var l = svgEl("text", {x:x+55, y:222, "text-anchor":"middle", "font-size":13}, svg); l.textContent = d[0];
+    });
+    var t = svgEl("text", {x:210, y:18, "text-anchor":"middle", "font-size":14, "font-weight":700}, svg); t.textContent = "World data center electricity use";
+  })();
+  document.addEventListener("deck:mcq", function(e){
+    var q = e.detail.q;
+    if(q.id==="mcq-bias" && q.dataset.done==="1" && biasDone) stamp("bias");
+    if(q.id==="mcq-energy" && q.dataset.done==="1"){ if(enTouched) stamp("energy"); else $("#en-compare").textContent = "Now try the calculator: move any slider to earn this stamp."; }
+  });
+  ["#en-p","#en-s","#en-d"].forEach(function(id){ $(id).addEventListener("input", function(){ if($("#mcq-energy").dataset.done==="1") stamp("energy"); }); });
 
   /* ---------- 7. tokens ---------- */
   var SAMPLE = $("#tok-in").value.trim();
@@ -1696,7 +2227,7 @@ window.W1 = {
     if(q.dataset.done==="1") quiz.right[i] = 1;
     store.set("quiz", quiz);
     var r = Object.keys(quiz.right).length;
-    $("#quiz-score").textContent = r>=qs.length ? "All six reviewed. You're ready for the lab!" : r + " of " + qs.length + " questions finished.";
+    $("#quiz-score").textContent = r>=qs.length ? "All seven reviewed. You're ready for the lab!" : r + " of " + qs.length + " questions finished.";
     if(r>=qs.length) stamp("quiz");
   }
 
@@ -1760,7 +2291,7 @@ window.W1 = {
     line(nm, 465, "700 80px " + serif);
     x.strokeStyle = "rgba(29,35,80,.3)"; x.lineWidth = 3; x.beginPath(); x.moveTo(W2/2-420, 500); x.lineTo(W2/2+420, 500); x.stroke();
     line("completed From Rules to Language: AI history, the Transformer, tokens, vectors, attention, training and inference, data centers, and today's AI platforms.", 575, "32px " + sans);
-    line("All 16 stops completed", 715, "bold 34px " + sans);
+    line("All 24 stops completed", 715, "bold 34px " + sans);
     line("Completed " + store.get("finished", ""), 780, "34px " + sans);
     var code2 = code();
     x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;

@@ -13,6 +13,16 @@ window.DECK = {
     ["Token", "A piece of text, such as a word, part of a word, or a punctuation mark, that a model reads and writes."],
     ["Vector", "A list of numbers that represents information. Tokens with similar meanings get similar vectors."],
     ["Attention", "The part of a Transformer that weighs how much each token should influence the others."],
+    ["Algorithm", "A step-by-step procedure. In machine learning, the training algorithm is the recipe that adjusts a model's parameters: predict, measure the error, nudge the numbers, repeat."],
+    ["Backpropagation", "The training algorithm for neural networks. It works out how much each parameter contributed to an error and nudges each one to reduce it."],
+    ["Training data", "The examples a model learns from. For LLMs, enormous amounts of text from books, websites, and other sources."],
+    ["Error (loss)", "How far a model's predictions are from the right answers. Training tries to make it smaller."],
+    ["Bias", "A tilt in a model's answers that comes from what is over- or under-represented in its training data."],
+    ["Knowledge cutoff", "The date a model's training data ends. It knows nothing newer unless the app searches the web or you provide a document."],
+    ["Confabulation (hallucination)", "A false or made-up statement an AI presents confidently, such as an invented citation. NIST uses the term confabulation."],
+    ["FERPA", "The Family Educational Rights and Privacy Act, a US law that protects students' education records and the personally identifiable information in them."],
+    ["Personally identifiable information (PII)", "Information that identifies a student directly (a name) or indirectly (details that, combined, point to one student)."],
+    ["Context window", "The maximum number of tokens a model can see at once: the chat so far, any files, and your new message. Material beyond it falls out or must be summarized."],
     ["Parameter", "One of the adjustable numbers inside a model that gets tuned during training. Large models have billions."],
     ["Training", "When a model learns from data by adjusting its parameters. Done ahead of time; slow and expensive."],
     ["Inference", "When a trained model generates a response to a prompt. Happens every time you press Send."],
@@ -33,12 +43,13 @@ window.DECK = {
 
 window.W1 = {
   stamps: [
-    ["timeline", "Timeline", 3], ["eras", "Sort the eras", 4], ["chart", "Model size chart", 5],
-    ["paper", "The 2017 paper", 6], ["tokens", "Tokens", 7], ["vectors", "Vectors", 8],
-    ["attention", "Attention", 9], ["nexttoken", "Next token", 10], ["traininfer", "Training vs. inference", 11],
-    ["journey", "The journey", 12], ["datacenter", "Data center tour", 13], ["order", "Round-trip order", 14],
-    ["cma", "Company, model, app", 15], ["caps", "Feature comparison", 16], ["plan", "Plan for a teacher", 17],
-    ["quiz", "Quick review", 18]
+    ["timeline", "Timeline"], ["eras", "Sort the eras"], ["chart", "Model size chart"], ["paper", "The 2017 paper"],
+    ["learn", "Be the machine"], ["parts", "Data, algorithm, parameters"], ["bias", "Data and bias"],
+    ["tokens", "Tokens"], ["vectors", "Vectors"], ["attention", "Attention"], ["nexttoken", "Next token"],
+    ["context", "Context window"], ["cutoff", "Knowledge cutoff"], ["confab", "Confident errors"], ["traininfer", "Training vs. inference"],
+    ["journey", "The journey"], ["datacenter", "Data center tour"], ["energy", "Energy and water"], ["order", "Round-trip order"],
+    ["cma", "Company, model, app"], ["caps", "Feature comparison"], ["plan", "Plan for a teacher"], ["ferpa", "Student data and FERPA"],
+    ["quiz", "Quick review"]
   ],
   eras: { rule:["Rule-based","#c98a12"], ml:["Machine learning","#1f8a83"], nn:["Deep neural networks","#7b4bb8"], llm:["Large language models","#d94f3d"] },
   timeline: [
