@@ -22,6 +22,7 @@
   function renderStamps(fresh){
     var n = 0;
     $("#passport").innerHTML = W.stamps.map(function(s, i){
+      if(!s[2]){ var bd = document.querySelector('[data-badge="'+s[0]+'"]'); s[2] = bd ? $$(".slide").indexOf(bd.closest(".slide")) + 1 : 1; }
       var d = !!done[s[0]]; if(d) n++;
       return '<button class="stamp'+(d?' done':'')+'" data-goto-slide="'+s[2]+'"><span class="dot">'+(d?'✓':(i+1))+'</span><span>'+esc(s[1])+'<span class="sr-only">'+(d?' (done)':' (not done yet)')+'</span></span></button>';
     }).join("");
@@ -70,7 +71,7 @@
   $("#tl-score").textContent = Object.keys(tlSeen).length + " of " + W.timeline.length + " stops visited.";
 
   /* ---------- sorters / orderer / mcq stamps ---------- */
-  var sortMap = { "sort-eras":"eras", "sort-ti":"traininfer", "sort-cma":"cma" };
+  var sortMap = { "sort-eras":"eras", "sort-ti":"traininfer", "sort-cma":"cma", "sort-parts":"parts", "sort-cutoff":"cutoff", "sort-ferpa":"ferpa" };
   document.addEventListener("deck:sort", function(e){ var id = sortMap[e.detail.el.id]; if(id && e.detail.ok===e.detail.all) stamp(id); });
   document.addEventListener("deck:order", function(e){ if(e.detail.el.id==="ord-journey" && e.detail.ok===e.detail.all) stamp("order"); });
 
@@ -129,8 +130,207 @@
     var q = e.detail.q;
     if(q.id==="mcq-paper" && q.dataset.done==="1") stamp("paper");
     if(q.id==="mcq-plan" && q.dataset.done==="1") stamp("plan");
+    if(q.id==="mcq-cw" && q.dataset.done==="1") stamp("context");
     if(q.hasAttribute("data-quiz")) quizUpdate(q);
   });
+
+  /* ---------- be the machine: fit a line by hand, then watch the algorithm ---------- */
+  var FIT = [[5,52],[10,58],[15,63],[20,70],[25,74],[30,81],[35,85],[40,90]];
+  var fitSvg = $("#fit"), fw = $("#fit-w"), fbias = $("#fit-b"), fitDoneHand = false, fitRunning = false;
+  var FX = function(m){ return 50 + m/45*450; }, FY = function(sc){ return 290 - (sc-20)/80*270; };
+  function fitErr(w, b){ var e = 0; FIT.forEach(function(p){ e += Math.abs(w*p[0] + b - p[1]); }); return e/FIT.length; }
+  function drawFit(w, b){
+    fitSvg.innerHTML = '<title id="fit-t">Minutes studied versus quiz score, with the prediction line</title>';
+    [20,40,60,80,100].forEach(function(v){ svgEl("line", {x1:50, x2:500, y1:FY(v), y2:FY(v), stroke:"#1d2350", "stroke-opacity":.1}, fitSvg); var t = svgEl("text", {x:42, y:FY(v)+4, "text-anchor":"end", "font-size":12}, fitSvg); t.textContent = v; });
+    [0,10,20,30,40].forEach(function(v){ var t = svgEl("text", {x:FX(v), y:308, "text-anchor":"middle", "font-size":12}, fitSvg); t.textContent = v; });
+    var xl = svgEl("text", {x:275, y:326, "text-anchor":"middle", "font-size":13, "font-weight":700}, fitSvg); xl.textContent = "Minutes studied";
+    var yl = svgEl("text", {x:14, y:160, "text-anchor":"middle", "font-size":13, "font-weight":700, transform:"rotate(-90 14 160)"}, fitSvg); yl.textContent = "Quiz score";
+    FIT.forEach(function(p){
+      var py = w*p[0] + b;
+      svgEl("line", {x1:FX(p[0]), x2:FX(p[0]), y1:FY(p[1]), y2:FY(Math.max(20, Math.min(100, py))), stroke:"#d94f3d", "stroke-width":2, "stroke-dasharray":"4 3"}, fitSvg);
+      svgEl("circle", {cx:FX(p[0]), cy:FY(p[1]), r:7, fill:"#2c6bd6"}, fitSvg);
+    });
+    var y0 = b, y1 = w*45 + b;
+    svgEl("line", {x1:FX(0), y1:FY(y0), x2:FX(45), y2:FY(y1), stroke:"#1f8a83", "stroke-width":4, "stroke-linecap":"round"}, fitSvg);
+    var e = fitErr(w, b);
+    $("#fit-err").textContent = e.toFixed(1);
+    $("#fit-err-bar").style.width = Math.min(100, e/30*100) + "%";
+    $("#fit-err-bar").style.background = e < 3 ? "var(--ok)" : "var(--accent)";
+    return e;
+  }
+  function fitFromSliders(){
+    if(fitRunning) return;
+    var w = +fw.value, b = +fbias.value;
+    $("#fit-w-v").textContent = w.toFixed(2); $("#fit-b-v").textContent = b;
+    var e = drawFit(w, b), msg = $("#fit-msg");
+    if(e < 3){
+      msg.innerHTML = "<b>You trained it!</b> Average error " + e.toFixed(1) + " points. You just did by hand what a training algorithm does automatically.";
+      if(!fitDoneHand){ fitDoneHand = true; $("#fit-auto").disabled = false; $("#fit-auto-msg").textContent = "Now watch an algorithm find the parameters on its own, starting from a bad guess."; }
+    } else {
+      // coaching: tell them which way to move
+      var avg = 0; FIT.forEach(function(p){ avg += (w*p[0] + b) - p[1]; }); avg /= FIT.length;
+      var early = (w*FIT[0][0] + b) - FIT[0][1], late = (w*FIT[7][0] + b) - FIT[7][1];
+      var tip = (early < 0 && late > 0) || (early > 0 && late < 0) ? (late > early ? "The line is too steep: lower points per minute, then fix the starting score." : "The line isn't steep enough: raise points per minute, then fix the starting score.")
+        : (avg < 0 ? "The line sits below most dots. Raise the starting score or points per minute." : "The line sits above most dots. Lower the starting score or points per minute.");
+      msg.innerHTML = "Average error " + e.toFixed(1) + " points. Goal: under 3. <b>Hint:</b> " + tip;
+    }
+  }
+  fw.addEventListener("input", fitFromSliders); fbias.addEventListener("input", fitFromSliders);
+  $("#fit-auto").addEventListener("click", function(){
+    if(fitRunning) return;
+    fitRunning = true; this.disabled = true; $("#fit-msg").textContent = "Watch the algorithm adjust both parameters, one small step at a time.";
+    var w = 0.1, b = 30, step = 0, btn = this;
+    (function tick(){
+      for(var k=0;k<1;k++){
+        var gw = 0, gb = 0;
+        FIT.forEach(function(p){ var d = w*p[0] + b - p[1]; gw += 2*d*p[0]; gb += 2*d; });
+        w -= 0.0002 * gw/FIT.length; b -= 0.05 * gb/FIT.length; step++;
+      }
+      var e = drawFit(w, b);
+      $("#fit-auto-msg").textContent = "Algorithm step " + step + ": points per minute " + w.toFixed(2) + ", starting score " + b.toFixed(1) + ", average error " + e.toFixed(1) + ".";
+      if(step < 400 && e > 1.0) setTimeout(tick, document.body.classList.contains("calm") ? 0 : 60);
+      else {
+        fitRunning = false; btn.disabled = false; btn.textContent = "Run the algorithm again";
+        $("#fit-auto-msg").textContent = "Done after " + step + " small steps: points per minute " + w.toFixed(2) + ", starting score " + b.toFixed(1) + ". The algorithm never \"knew\" the answer; it just kept nudging both numbers to shrink the error.";
+        fw.value = w.toFixed(2); fbias.value = Math.round(b);
+        $("#fit-llm").hidden = false; stamp("learn");
+      }
+    })();
+  });
+  fitFromSliders();
+  if(done.learn){ $("#fit-llm").hidden = false; }
+
+  /* ---------- context window ---------- */
+  var CW_MAX = 8000;
+  var CWI = [
+    {id:"rubric", label:"Your discussion rubric (you pasted it first)", tok:1200, need:true},
+    {id:"hist", label:"A long side conversation about next month's unit", tok:3500, need:false},
+    {id:"policy", label:"The whole district handbook (PDF)", tok:9000, need:false},
+    {id:"story", label:"The short story", tok:5500, need:true},
+    {id:"q", label:"Your question: \"Do my discussion questions match the rubric and the story?\"", tok:150, need:true, lock:true}
+  ];
+  var cwOn = {hist:true, policy:false, rubric:true, story:true, q:true}, cwSolved = false;
+  var CWCOL = {hist:"#9aa0c3", policy:"#7b4bb8", rubric:"#e9b23a", story:"#2c6bd6", q:"#d94f3d"};
+  $("#cw-items").innerHTML = CWI.map(function(it){
+    return '<label><input type="checkbox" data-cw="'+it.id+'"'+(cwOn[it.id]?' checked':'')+(it.lock?' disabled':'')+'><span><b>'+esc(it.label)+'</b><br><span class="small">'+it.tok.toLocaleString()+' tokens'+(it.lock?' · always included':'')+'</span></span></label>';
+  }).join("");
+  function cwState(){
+    // newest items stay; the oldest fall out once the total passes the window
+    var inc = CWI.filter(function(it){ return cwOn[it.id]; }), total = 0, fell = {};
+    for(var i=inc.length-1;i>=0;i--){ total += inc[i].tok; if(total > CW_MAX) fell[inc[i].id] = true; }
+    var sum = inc.reduce(function(a, it){ return a + it.tok; }, 0);
+    return {inc:inc, fell:fell, sum:sum};
+  }
+  function cwDraw(){
+    var st = cwState();
+    $("#cw-count").textContent = "· " + st.sum.toLocaleString() + " of " + CW_MAX.toLocaleString() + " tokens";
+    var scale = Math.max(st.sum, CW_MAX);
+    $("#cw-bar").innerHTML = '<span class="cw-limit" style="left:'+(CW_MAX/scale*100)+'%"></span>' + st.inc.map(function(it){
+      return '<i style="width:'+(it.tok/scale*100)+'%;background:'+(st.fell[it.id] ? "#c9c9d6" : CWCOL[it.id])+'" title="'+esc(it.label)+'"></i>';
+    }).join("");
+    $$("#cw-items input").forEach(function(c){ c.parentNode.style.opacity = st.fell[c.dataset.cw] ? .55 : 1; });
+  }
+  $("#cw-items").addEventListener("change", function(e){ var c = e.target.closest("input"); if(!c) return; cwOn[c.dataset.cw] = c.checked; cwDraw(); });
+  $("#cw-check").addEventListener("click", function(){
+    var st = cwState(), fb = $("#cw-fb"), lost = CWI.filter(function(it){ return it.need && (st.fell[it.id] || !cwOn[it.id]); });
+    if(!lost.length){
+      cwSolved = true;
+      fb.innerHTML = '<div class="fb show ok"><b>The model can see everything it needs.</b> Your question, rubric, and story fit in the window with room to spare. Leaving out unrelated material keeps the important parts in view.</div>';
+      $("#mcq-cw").hidden = false;
+      if(done.context) return;
+    } else {
+      var why = lost.map(function(it){ return st.fell[it.id] ? "<b>" + esc(it.label) + "</b> fell out of the window because older and bigger items pushed the total past 8,000 tokens" : "<b>" + esc(it.label) + "</b> isn't included, and the model needs it for this question"; });
+      fb.innerHTML = '<div class="fb show no"><b>Not quite.</b> ' + why.join("; ") + '. <b>Hint:</b> look at what the question actually needs, and remove anything that isn\'t about it. Then send again.</div>';
+    }
+  });
+  if(done.context) $("#mcq-cw").hidden = false;
+  cwDraw();
+
+  /* ---------- training data and bias ---------- */
+  var BIAS = [["United States","pizza and chocolate milk","#d94f3d"],["Japan","rice, fish, and miso soup","#2c6bd6"],["Brazil","rice, beans, and salad","#1f8a83"],["India","dal, rice, and roti","#e9b23a"]];
+  var biasMix = [70, 10, 10, 10], biasDone = false;
+  $("#bias-sliders").innerHTML = BIAS.map(function(b, i){
+    return '<div class="range" style="margin:6px 0"><label for="bias-'+i+'" style="min-width:130px"><b>'+esc(b[0])+'</b></label><input type="range" id="bias-'+i+'" data-i="'+i+'" min="0" max="100" step="5" value="'+biasMix[i]+'"><output id="bias-v'+i+'">'+biasMix[i]+'</output></div>';
+  }).join("");
+  function biasShares(){ var t = biasMix.reduce(function(a,b){ return a+b; }, 0) || 1; return biasMix.map(function(v){ return v/t; }); }
+  function drawBias(){
+    var sh = biasShares(), svg = $("#bias-chart");
+    svg.innerHTML = '<title id="bias-t">How often the model gives each lunch answer</title>';
+    BIAS.forEach(function(b, i){
+      var y = 16 + i*56, w = sh[i]*330;
+      var l = svgEl("text", {x:0, y:y+14, "font-size":13, "font-weight":700}, svg); l.textContent = "“" + b[1] + "”";
+      svgEl("rect", {x:0, y:y+22, width:420, height:20, rx:6, fill:"#ece2cb"}, svg);
+      svgEl("rect", {x:0, y:y+22, width:Math.max(2,w*420/330), height:20, rx:6, fill:b[2], class:"bar"}, svg);
+      var v = svgEl("text", {x:430, y:y+37, "font-size":14, "font-weight":700}, svg); v.textContent = Math.round(sh[i]*100) + "%";
+    });
+    $("#bias-total").textContent = "Each answer's share matches its share of the training text.";
+    var off = BIAS.map(function(b, i){ return [b[0], Math.round(sh[i]*100)]; }).filter(function(x){ return x[1] < 20 || x[1] > 30; });
+    if(!off.length){
+      $("#bias-msg").innerHTML = '<p style="margin:0"><b>Balanced!</b> Now the model reflects all four places. Real training data is never this tidy: most LLM training text is English-language web pages, so some languages, regions, and communities show up far less.</p>';
+      $("#mcq-bias").hidden = false; biasDone = true;
+    } else {
+      var hi = off.filter(function(x){ return x[1] > 30; }), lo = off.filter(function(x){ return x[1] < 20; });
+      $("#bias-msg").innerHTML = '<p style="margin:0"><b>Not balanced yet.</b> ' + (hi.length ? 'Too much text from <b>' + hi.map(function(x){ return esc(x[0]); }).join(", ") + '</b>. ' : '') + (lo.length ? 'Too little from <b>' + lo.map(function(x){ return esc(x[0]); }).join(", ") + '</b>. ' : '') + 'Goal: each answer between 20% and 30%.</p>';
+    }
+  }
+  $$("#bias-sliders input").forEach(function(r){ r.addEventListener("input", function(){ biasMix[+r.dataset.i] = +r.value; $("#bias-v"+r.dataset.i).textContent = r.value; drawBias(); }); });
+  drawBias();
+  if(done.bias) $("#mcq-bias").hidden = false;
+
+  /* ---------- knowledge cutoff: web search toggle ---------- */
+  function wsShow(on){
+    $("#ws-off").setAttribute("aria-pressed", on ? "false" : "true"); $("#ws-on").setAttribute("aria-pressed", on ? "true" : "false");
+    $(".search-beam").setAttribute("opacity", on ? "1" : "0");
+    $("#ws-demo").innerHTML = '<p class="small" style="margin:6px 0 2px"><b>You ask:</b> "What does our state\'s newest AI guidance for schools say?"</p>' + (on
+      ? '<p class="small" style="margin:0"><b>AI (search on):</b> "Your state education department posted updated guidance this fall. Here are its four main points…" <span class="tag">Source: state education website</span></p><p class="small" style="margin:4px 0 0;color:var(--ok)"><b>Better:</b> current, with a link you can open and check.</p>'
+      : '<p class="small" style="margin:0"><b>AI (search off):</b> "Your state\'s guidance says…" (describing the version from before its cutoff, as if it were current)</p><p class="small" style="margin:4px 0 0;color:var(--bad)"><b>Risk:</b> sounds confident, may be out of date, and gives no source.</p>');
+  }
+  $("#ws-off").addEventListener("click", function(){ wsShow(false); });
+  $("#ws-on").addEventListener("click", function(){ wsShow(true); });
+  wsShow(false);
+
+  /* ---------- confident errors ---------- */
+  var confFound = {};
+  $$(".claim").forEach(function(c, i){
+    c.addEventListener("click", function(){
+      var ok = c.dataset.ok==="1";
+      c.classList.add(ok ? "checked" : "caught");
+      if(!ok) confFound[i] = 1;
+      var n = Object.keys(confFound).length;
+      $("#conf-fb").innerHTML = '<p style="margin:0 0 6px">' + (ok ? '<b>That one checks out.</b> ' : '<b>Caught one!</b> ') + esc(c.dataset.why) + '</p><p style="margin:0"><b>Found ' + n + ' of 2 errors.</b>' + (n<2 ? (ok ? ' Keep comparing each sentence with the source card.' : ' One more to find.') : '') + '</p>';
+      if(n>=2){ $("#conf-next").hidden = false; stamp("confab"); }
+    });
+  });
+  if(done.confab) $("#conf-next").hidden = false;
+
+  /* ---------- energy and water ---------- */
+  var enTouched = false;
+  function drawEnergy(){
+    var p = +$("#en-p").value, s2 = +$("#en-s").value, d = +$("#en-d").value, n = p*s2*d;
+    $("#en-p-v").textContent = p; $("#en-s-v").textContent = s2; $("#en-d-v").textContent = d;
+    var kwh = n*0.24/1000, liters = n*0.26/1000;
+    $("#en-wh").textContent = kwh < 10 ? kwh.toFixed(1) : Math.round(kwh).toLocaleString();
+    $("#en-ml").textContent = liters < 10 ? liters.toFixed(1) : Math.round(liters).toLocaleString();
+    $("#en-compare").textContent = n.toLocaleString() + " prompts. That's about the energy of running a 10-watt LED bulb for " + Math.round(kwh*1000/10).toLocaleString() + " hours, and about " + (liters/0.5).toFixed(liters/0.5 < 10 ? 1 : 0) + " half-liter water bottles. Small for a class; enormous across billions of prompts a day.";
+  }
+  ["#en-p","#en-s","#en-d"].forEach(function(id){ $(id).addEventListener("input", function(){ enTouched = true; drawEnergy(); }); });
+  drawEnergy();
+  (function(){
+    var svg = $("#en-chart"), data = [["2024", 415, "#2c6bd6"], ["2030 (projected)", 945, "#d94f3d"]];
+    data.forEach(function(d, i){
+      var h = d[1]/1000*170, x = 70 + i*170;
+      svgEl("rect", {x:x, y:200-h, width:110, height:h, rx:8, fill:d[2], class:"bar grow"}, svg);
+      var v = svgEl("text", {x:x+55, y:192-h, "text-anchor":"middle", "font-size":16, "font-weight":700}, svg); v.textContent = d[1] + " TWh";
+      var l = svgEl("text", {x:x+55, y:222, "text-anchor":"middle", "font-size":13}, svg); l.textContent = d[0];
+    });
+    var t = svgEl("text", {x:210, y:18, "text-anchor":"middle", "font-size":14, "font-weight":700}, svg); t.textContent = "World data center electricity use";
+  })();
+  document.addEventListener("deck:mcq", function(e){
+    var q = e.detail.q;
+    if(q.id==="mcq-bias" && q.dataset.done==="1" && biasDone) stamp("bias");
+    if(q.id==="mcq-energy" && q.dataset.done==="1"){ if(enTouched) stamp("energy"); else $("#en-compare").textContent = "Now try the calculator: move any slider to earn this stamp."; }
+  });
+  ["#en-p","#en-s","#en-d"].forEach(function(id){ $(id).addEventListener("input", function(){ if($("#mcq-energy").dataset.done==="1") stamp("energy"); }); });
 
   /* ---------- 7. tokens ---------- */
   var SAMPLE = $("#tok-in").value.trim();
@@ -326,7 +526,7 @@
     if(q.dataset.done==="1") quiz.right[i] = 1;
     store.set("quiz", quiz);
     var r = Object.keys(quiz.right).length;
-    $("#quiz-score").textContent = r>=qs.length ? "All six reviewed. You're ready for the lab!" : r + " of " + qs.length + " questions finished.";
+    $("#quiz-score").textContent = r>=qs.length ? "All seven reviewed. You're ready for the lab!" : r + " of " + qs.length + " questions finished.";
     if(r>=qs.length) stamp("quiz");
   }
 
@@ -390,7 +590,7 @@
     line(nm, 465, "700 80px " + serif);
     x.strokeStyle = "rgba(29,35,80,.3)"; x.lineWidth = 3; x.beginPath(); x.moveTo(W2/2-420, 500); x.lineTo(W2/2+420, 500); x.stroke();
     line("completed From Rules to Language: AI history, the Transformer, tokens, vectors, attention, training and inference, data centers, and today's AI platforms.", 575, "32px " + sans);
-    line("All 16 stops completed", 715, "bold 34px " + sans);
+    line("All 24 stops completed", 715, "bold 34px " + sans);
     line("Completed " + store.get("finished", ""), 780, "34px " + sans);
     var code2 = code();
     x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;
