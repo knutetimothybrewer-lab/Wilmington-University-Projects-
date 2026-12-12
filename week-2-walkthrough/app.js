@@ -47,7 +47,6 @@
     if(!nameIn.value.trim()){ nameIn.focus(); nameIn.setAttribute("aria-invalid","true"); nameIn.placeholder = "Please type your name first"; return; }
     nameIn.removeAttribute("aria-invalid"); K.next();
   });
-  (function(){ var r = $("#press-roll"), h = ""; for(var i=0;i<12;i++) h += '<i style="left:'+(i*8.6)+'%;animation-duration:'+(0.8+(i%3)*0.2)+'s"></i>'; r.innerHTML = h; })();
 
   /* ---------- typewriter helper ---------- */
   function typeInto(el, text, speed, cb){

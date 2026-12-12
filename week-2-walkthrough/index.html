@@ -233,8 +233,6 @@ h2{border-bottom:3px double var(--ink);padding-bottom:.18em;display:inline-block
 .cols{columns:2 260px;column-gap:24px;column-rule:1px solid var(--line);text-align:left;hyphens:auto;font-size:.98rem}
 .cols p{margin:0 0 .6em}
 .dropcap::first-letter{float:left;font-family:var(--font-display);font-size:3.2em;line-height:.85;padding:4px 6px 0 0;font-weight:900}
-.press-roll{height:46px;margin:16px auto 0;max-width:880px;position:relative;overflow:hidden}
-.press-roll i{position:absolute;top:8px;width:30px;height:30px;border-radius:50%;border:5px solid #8a8173;border-top-color:transparent;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* press pass */
@@ -368,7 +366,6 @@ body.calm .claimrow.shake{animation:none}
       <div class="btnrow"><button class="btn" id="start-btn">Start the shift &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
       <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
     </div>
-    <div class="press-roll" aria-hidden="true" id="press-roll"></div>
   </div>
   <aside class="notes">Week 2 opens on a newspaper spinning onto the screen. Students type their name for the front-page certificate.</aside>
 </section>
@@ -1341,7 +1338,6 @@ window.W2 = {
     if(!nameIn.value.trim()){ nameIn.focus(); nameIn.setAttribute("aria-invalid","true"); nameIn.placeholder = "Please type your name first"; return; }
     nameIn.removeAttribute("aria-invalid"); K.next();
   });
-  (function(){ var r = $("#press-roll"), h = ""; for(var i=0;i<12;i++) h += '<i style="left:'+(i*8.6)+'%;animation-duration:'+(0.8+(i%3)*0.2)+'s"></i>'; r.innerHTML = h; })();
 
   /* ---------- typewriter helper ---------- */
   function typeInto(el, text, speed, cb){
