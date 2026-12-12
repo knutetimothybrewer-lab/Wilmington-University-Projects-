@@ -398,6 +398,53 @@ h2{display:inline-block;position:relative;padding:4px 14px 4px 18px;background:v
 .tape{height:20px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 14px,var(--ink) 14px 28px);margin:0 -10px}
 body.calm h2,body.calm .crane *,body.calm .tower .fl,body.calm .bld,body.calm .stud,body.calm .nail,body.calm .mini-tower .fl{animation:none!important}
 @media (max-width:600px){.site{height:210px}.crane{left:30%;transform:scale(.7);transform-origin:0 100%}.tower{left:calc(30% + 28px);width:105px}.jobs{gap:6px}.job{font-size:.72rem}}
+/* ---------- real job site: tower cranes, framing crews, heavy equipment (Knute's reference photos) ---------- */
+:root{--orange:#d94f00;--lane-ground:#7a6a57}
+body{background:#cfc8bb}
+.jobsite{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.jobsite > svg{position:absolute;inset:0;width:100%;height:100%}
+.stage{z-index:1}
+.jobsite .trolley1{animation:j-trol1 14s ease-in-out infinite}
+.jobsite .trolley2{animation:j-trol2 11s ease-in-out infinite}
+@keyframes j-trol1{0%,8%{transform:translateX(0)}42%,58%{transform:translateX(420px)}92%,100%{transform:translateX(0)}}
+@keyframes j-trol2{0%,10%{transform:translateX(0)}45%,60%{transform:translateX(-300px)}95%,100%{transform:translateX(0)}}
+.jobsite .hoist1{animation:j-hoist 14s ease-in-out infinite}
+.jobsite .hoist2{animation:j-hoist 11s ease-in-out infinite}
+@keyframes j-hoist{0%{transform:translateY(260px)}10%,40%{transform:translateY(0)}55%{transform:translateY(200px)}62%,90%{transform:translateY(40px)}100%{transform:translateY(260px)}}
+.jobsite .clouds{animation:j-drift 60s linear infinite alternate}
+@keyframes j-drift{to{transform:translateX(-160px)}}
+.jobsite .roller{position:absolute;bottom:3%;width:200px;animation:j-drive 26s linear infinite}
+@keyframes j-drive{from{left:-260px}to{left:110%}}
+.slide:not(.sitetitle) .slide-inner{background:rgba(252,251,248,.98);border:2px solid var(--ink);border-top:8px solid var(--yellow);border-radius:6px;padding:clamp(16px,2.6vw,34px);box-shadow:0 8px 0 rgba(60,50,40,.45);position:relative;z-index:1}
+.slide.sitetitle{background:transparent}
+.sky-sun{display:none}
+.site{overflow:visible}
+.crane .mast,.crane .jib{--yellow:#ef7d00}
+/* heavy equipment */
+.mach{position:absolute;bottom:28px;width:170px;pointer-events:none;z-index:2}
+.mach svg{display:block;width:100%;height:auto;overflow:visible}
+.mach.fx svg{transform:scaleX(-1)}
+.mach .whl{transform-box:fill-box;transform-origin:50% 50%}
+.mach.moving .whl{animation:g-spin6 .7s linear infinite}
+@keyframes g-spin6{to{transform:rotate(360deg)}}
+.mach .boom{transform-box:view-box;animation:j-dig 3.2s ease-in-out infinite}
+@keyframes j-dig{0%,100%{transform:rotate(0)}40%{transform:rotate(18deg)}60%{transform:rotate(18deg)}}
+.mach .stick{transform-box:view-box;animation:j-stick 3.2s ease-in-out infinite}
+@keyframes j-stick{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(-26deg)}}
+.mach .lift{transform-box:view-box;animation:j-lift 3s ease-in-out infinite alternate}
+@keyframes j-lift{from{transform:rotate(14deg)}to{transform:rotate(-16deg)}}
+.mach .bed{transform-box:view-box;animation:j-bed 7s ease-in-out infinite}
+@keyframes j-bed{0%,55%,100%{transform:rotate(0)}70%,85%{transform:rotate(-28deg)}}
+.mach .beacon{animation:j-beacon .8s steps(2) infinite}
+@keyframes j-beacon{50%{opacity:.25}}
+.mach.push{animation:j-push 5s ease-in-out infinite}
+@keyframes j-push{0%,100%{transform:translateX(0)}45%,55%{transform:translateX(70px)}}
+.mach .dirt{animation:j-dirt 5s ease-in-out infinite;transform-box:fill-box;transform-origin:0 100%}
+@keyframes j-dirt{0%,100%{transform:scale(.5)}45%,55%{transform:scale(1.15)}}
+.msay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border:2px solid var(--ink);border-left:8px solid var(--yellow);border-radius:4px;padding:3px 8px;font-size:.74rem;font-weight:700;white-space:nowrap;animation:w-rise .4s both;z-index:6}
+.fg-lane .mach{bottom:0;width:150px}
+body.calm .jobsite *,body.calm .mach,body.calm .mach *{animation:none!important}
+@media (max-width:600px){.site .mach{width:110px}.site .mach.hide-m,.site .fg.hide-m{display:none}.fg-lane .mach{width:110px}.jobsite .roller{display:none}}
 </style>
 </head>
 <body>
@@ -814,7 +861,7 @@ window.WALK = {
   },
   cheer: ["Passed inspection!", "Signed off!", "Plumb and level!", "Topping out!", "Up to code!", "Solid work!"],
   allDone: "Topped out!",
-  meterColors: ["#0b4f8a", "#4a5560", "#0b4f8a", "#4a5560"],
+  meterColors: ["#ef7d00", "#f2b705", "#ef7d00", "#f2b705"],
   meterLabel: "Floors",
   meterLook: 0,
   confetti: ["#ffcc00", "#1f2428", "#e65100", "#0b4f8a", "#ffffff"],
@@ -835,7 +882,8 @@ window.WALK = {
 window.FIG = {
   looks: [["#455a64","#37474f","#ffcc00","#e65100"],["#1565c0","#263238","#ffffff","#e65100"],["#6d4c41","#37474f","#ffcc00","#e65100"],["#2e7d32","#263238","#e65100","#e65100"],["#37474f","#455a64","#ffcc00","#e65100"],["#0b4f8a","#263238","#ff8f00","#e65100"]],
   hats: ["hard"],
-  outfit: "vest", vest: "#ff8f00",
+  outfit: "vest", vest: "#ff6d00",
+  beard: function(i){ return i % 3 === 1; },
   tool: '<rect x="44" y="60" width="16" height="9" rx="2" fill="#ffcc00" stroke="#1f2428" stroke-width="1.2"/><rect x="46" y="68" width="6" height="11" rx="1.5" fill="#1f2428"/><rect x="59" y="63" width="8" height="2.4" fill="#9e9e9e"/>',
   carry: function(c){ return '<rect x="-8" y="-18" width="76" height="4" fill="'+c+'"/><rect x="-8" y="-6" width="76" height="4" fill="'+c+'"/><rect x="-8" y="-15" width="76" height="10" fill="'+c+'" opacity=".75"/>'; },
   pile: function(c, i){ return i % 2 ? '<span style="display:block;width:88px;height:14px;background:#d6d2c9;border:2px solid #8d8579"></span>' : '<span style="display:block;width:88px;height:14px;background:#e65100;border-top:3px solid #8a3200;border-bottom:3px solid #8a3200"></span>'; },
@@ -1233,7 +1281,8 @@ window.W6 = {
    outfit: "overalls" | "jersey" | "suit" | "vest" (hi-vis, color FIG.vest) | "plain"
    tool:  SVG drawn in the right hand (hand is at 48.5,66)      carry: function(color) -> SVG above the head (y -20..-2)
    pile:  function(color, i) -> HTML for one stacked item       pileStep: px per stacked item    pileMax: items before reset
-   buff: true | function(lookIndex) -> true for big lifters (Week 5)
+   buff: true | function(lookIndex) -> true for big lifters (Week 5)      beard: function(lookIndex) -> true for a beard (buff figures)
+   hats also: "pony" (ponytail)
    lines: { "Slide title": ["tip", ...] }                        cheer: ["Nice!", ...]
 */
 (function(){
@@ -1256,6 +1305,7 @@ window.W6 = {
       case "top": return '<rect x="18" y="-13" width="24" height="24" rx="2" fill="'+col+'"/><rect x="18" y="5" width="24" height="4" fill="rgba(255,255,255,.35)"/><rect x="10" y="9" width="40" height="5" rx="2.5" fill="'+col+'"/>';
       case "beret": return '<path d="M14 20 Q14 8 30 8 Q46 8 46 20 Z" fill="'+hair+'"/><ellipse cx="28" cy="10" rx="19" ry="6.5" fill="'+col+'"/><circle cx="27" cy="3.5" r="2" fill="'+col+'"/>';
       case "hair": return '<path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/>';
+      case "pony": return '<path d="M44 12 Q60 14 58 34 Q56 44 50 46 Q54 34 46 20 Z" fill="'+hair+'"/><path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/><rect x="43" y="12" width="6" height="5" rx="2" fill="'+col+'"/>';
       case "bun": return '<path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/><circle cx="30" cy="3" r="7" fill="'+hair+'"/>';
       default: return "";
     }
@@ -1268,7 +1318,7 @@ window.W6 = {
     return "";
   }
   /* "buff" body for big lifters (FIG.buff or make({buff:true})): tank top, shorts, lifting belt; right hand at 52,66 */
-  function svgBuff(look, skin, hair, hat){
+  function svgBuff(look, skin, hair, hat, beard){
     var sh = look[0], pa = look[1], ha = look[2], it = look[3];
     var leg = function(x, c){ return '<g class="leg '+c+'"><rect x="'+x+'" y="64" width="15" height="16" rx="4" fill="'+pa+'"/><rect x="'+(x+1.5)+'" y="77" width="12" height="16" rx="5" fill="'+skin+'"/><rect x="'+(x-3)+'" y="89" width="18" height="8" rx="3.5" fill="#2b2f36"/></g>'; };
     var arm = function(c, x, bx){ return '<g class="arm '+c+'"><circle cx="'+(x+6)+'" cy="44" r="7.5" fill="'+skin+'"/><rect x="'+x+'" y="42" width="12" height="23" rx="6" fill="'+skin+'"/><ellipse cx="'+bx+'" cy="52" rx="7.5" ry="6" fill="'+skin+'"/><path d="M'+(bx-4)+' 54 Q'+bx+' 57 '+(bx+4)+' 54" stroke="rgba(0,0,0,.18)" stroke-width="1.4" fill="none"/><circle cx="'+(x+6)+'" cy="66" r="5.5" fill="'+skin+'"/></g>'; };
@@ -1282,14 +1332,17 @@ window.W6 = {
       '<g class="arm armR"><g class="tool">'+(F.tool || "")+'</g>' + arm("", 46, 54).replace('<g class="arm ">', "").replace(/<\/g>$/, "") + '</g>' +
       '<g class="head"><rect x="14" y="11" width="32" height="28" rx="11" fill="'+skin+'"/>' +
         '<g class="eyes"><ellipse cx="24" cy="25" rx="2.6" ry="3.2" fill="#1d1f24"/><ellipse cx="36" cy="25" rx="2.6" ry="3.2" fill="#1d1f24"/><circle cx="25" cy="23.6" r=".9" fill="#fff"/><circle cx="37" cy="23.6" r=".9" fill="#fff"/></g>' +
-        '<path d="M19.5 19.5 L27 21.5 M40.5 19.5 L33 21.5" stroke="#1d1f24" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M23 31 Q30 37 37 31 Z" fill="#fff" stroke="#1d1f24" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M19.5 19 Q23.5 16 27.5 18.5 M32.5 18.5 Q36.5 16 40.5 19" stroke="#1d1f24" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        (beard ? '<path d="M14 26 Q14 42 30 43 Q46 42 46 26 Q44 34 38 34 L22 34 Q16 34 14 26 Z" fill="'+hair+'"/>' : '') +
+        '<path d="M21.5 29.5 Q30 29 38.5 29.5 Q37.5 39.5 30 39.5 Q22.5 39.5 21.5 29.5 Z" fill="#5a1a1a" stroke="#1d1f24" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M22.6 30 Q30 29.6 37.4 30 L37 32.2 Q30 31.8 23 32.2 Z" fill="#fff"/><ellipse cx="30" cy="37" rx="4.5" ry="2.2" fill="#e57373"/>' +
+        '<ellipse cx="18.5" cy="29.5" rx="3" ry="2" fill="rgba(230,90,90,.35)"/><ellipse cx="41.5" cy="29.5" rx="3" ry="2" fill="rgba(230,90,90,.35)"/>' +
         hatSvg(hat, ha, hair) + '</g>' +
       '<g class="carry">' + (F.carry ? F.carry(it) : '<rect x="8" y="-17" width="44" height="14" rx="3" fill="'+it+'"/>') + '</g>' +
       '</g></svg>';
   }
-  function svg(look, skin, hair, hat, buff){
-    if(buff) return svgBuff(look, skin, hair, hat);
+  function svg(look, skin, hair, hat, buff, beard){
+    if(buff) return svgBuff(look, skin, hair, hat, beard);
     var sh = look[0], pa = look[1], ha = look[2], it = look[3];
     return '<svg viewBox="-12 -20 84 124" aria-hidden="true"><g class="fgb">' +
       '<g class="leg legL"><rect x="19" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="15" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
@@ -1311,7 +1364,7 @@ window.W6 = {
     var hat = opts.hat || HATS[i % HATS.length]; n++;
     var el = document.createElement("div");
     el.className = "fg " + (opts.pose || "idle") + (opts.flip ? " fx" : "");
-    el.innerHTML = svg(look, skin, hair, hat, opts.buff!=null ? opts.buff : (typeof F.buff === "function" ? F.buff(i) : F.buff));
+    el.innerHTML = svg(look, skin, hair, hat, opts.buff!=null ? opts.buff : (typeof F.buff === "function" ? F.buff(i) : F.buff), opts.beard!=null ? opts.beard : (typeof F.beard === "function" ? F.beard(i) : false));
     el._item = look[3];
     if(opts.left!=null) el.style.left = opts.left;
     if(opts.bottom!=null) el.style.bottom = opts.bottom;
@@ -1606,6 +1659,84 @@ window.W6 = {
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var calm = Wk.calm;
 
+
+  /* ---------- heavy equipment (original designs, no brands): the machines help, the crew directs ---------- */
+  var Y = "#f2b705", YD = "#b98700", DK = "#2b2b2b";
+  function tracks(x, y, w){ var h = '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="22" rx="11" fill="'+DK+'"/>'; for(var i = 0; i < 4; i++) h += '<g class="whl"><circle cx="'+(x+12+i*(w-24)/3)+'" cy="'+(y+11)+'" r="7" fill="#555"/><circle cx="'+(x+12+i*(w-24)/3)+'" cy="'+(y+11)+'" r="2.5" fill="#999"/></g>'; return h; }
+  function tire(cx, cy, r){ return '<g class="whl"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+DK+'"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.5)+'" fill="'+Y+'"/><rect x="'+(cx-1.5)+'" y="'+(cy-r*.5)+'" width="3" height="'+r+'" fill="'+YD+'"/></g>'; }
+  function cab(x, y, w, h){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+Y+'" stroke="'+YD+'" stroke-width="2"/><rect x="'+(x+5)+'" y="'+(y+5)+'" width="'+(w-10)+'" height="'+(h*.55)+'" rx="2" fill="#bfe0f0" stroke="'+DK+'" stroke-width="1.5"/><circle cx="'+(x+w/2)+'" cy="'+(y+h*.36)+'" r="5" fill="#c68642"/><path d="M'+(x+w/2-6)+' '+(y+h*.3)+' a6 5 0 0 1 12 0 z" fill="#fff"/><rect x="'+(x+w/2-3)+'" y="'+(y-6)+'" width="6" height="6" rx="1" class="beacon" fill="#ff8c00"/>'; }
+  var MACH = {
+    dozer: function(){ return '<svg viewBox="0 0 200 110" aria-hidden="true">' + tracks(20, 84, 130) + '<rect x="24" y="56" width="120" height="30" rx="4" fill="'+Y+'" stroke="'+YD+'" stroke-width="2"/><rect x="40" y="38" width="8" height="20" fill="'+DK+'"/>' + cab(70, 22, 50, 36) + '<path d="M144 66 L166 60 M144 80 L166 74" stroke="'+DK+'" stroke-width="5"/><path d="M164 40 Q180 70 164 104 L176 104 Q190 70 176 40 Z" fill="'+YD+'" stroke="'+DK+'" stroke-width="2"/><path class="dirt" d="M182 104 Q196 82 206 104 Z" fill="#8a6d4e"/></svg>'; },
+    loader: function(){ return '<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="22" y="62" width="110" height="30" rx="5" fill="'+Y+'" stroke="'+YD+'" stroke-width="2"/><rect x="30" y="42" width="7" height="22" fill="'+DK+'"/>' + cab(70, 20, 48, 44) + '<g class="lift" style="transform-origin:120px 70px"><path d="M118 70 L170 82" stroke="'+YD+'" stroke-width="8" stroke-linecap="round"/><path d="M162 66 L192 66 L196 98 L164 98 Z" fill="'+Y+'" stroke="'+DK+'" stroke-width="2"/></g>' + tire(48, 96, 20) + tire(118, 96, 20) + '</svg>'; },
+    excavator: function(){ return '<svg viewBox="0 0 220 130" aria-hidden="true">' + tracks(20, 104, 120) + '<rect x="40" y="96" width="80" height="10" fill="'+DK+'"/><rect x="24" y="70" width="112" height="28" rx="4" fill="'+Y+'" stroke="'+YD+'" stroke-width="2"/><rect x="22" y="66" width="30" height="32" rx="3" fill="#7a7a7a"/>' + cab(92, 36, 40, 36) + '<g class="boom" style="transform-origin:120px 80px"><path d="M120 80 L170 26" stroke="'+Y+'" stroke-width="12" stroke-linecap="round"/><g class="stick" style="transform-origin:170px 26px"><path d="M170 26 L196 84" stroke="'+YD+'" stroke-width="9" stroke-linecap="round"/><path d="M188 82 L214 84 L206 104 Q192 104 188 92 Z" fill="'+DK+'"/></g></g></svg>'; },
+    dump: function(){ return '<svg viewBox="0 0 220 120" aria-hidden="true"><rect x="10" y="80" width="190" height="10" fill="'+DK+'"/><g class="bed" style="transform-origin:16px 80px"><path d="M10 34 L140 34 L136 80 L16 80 Z" fill="'+Y+'" stroke="'+YD+'" stroke-width="2"/><path d="M14 34 Q60 18 120 34 Z" fill="#8a6d4e"/><path d="M30 44 L30 74 M60 44 L60 74 M90 44 L90 74 M118 44 L118 74" stroke="'+YD+'" stroke-width="2"/></g>' + cab(146, 30, 44, 50) + '<rect x="188" y="58" width="16" height="22" rx="3" fill="'+Y+'" stroke="'+YD+'" stroke-width="2"/>' + tire(38, 96, 16) + tire(78, 96, 16) + tire(176, 96, 16) + '</svg>'; }
+  };
+  function machine(parent, kind, o){
+    o = o || {};
+    var m = document.createElement("div"); m.className = "mach " + kind + (o.flip ? " fx" : "") + (o.cls ? " " + o.cls : ""); m.setAttribute("aria-hidden", "true");
+    m.innerHTML = MACH[kind](); if(o.left) m.style.left = o.left; parent.appendChild(m);
+    if(o.say && !calm()){ setTimeout(function(){ var b = document.createElement("span"); b.className = "msay"; b.textContent = o.say; m.appendChild(b); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, 3600); }, o.delay || 2400); }
+    return m;
+  }
+  var MACH_LINES = ["Where do you want it, boss?", "Waiting on the crew's signal.", "I lift it. You decide where it goes.", "Need a spotter back here!", "Fast, strong, and no blueprint. Help!"];
+  var KINDS = ["loader", "dozer", "dump", "excavator"];
+  function laneMachine(slide){
+    var lane = slide && slide.querySelector(".fg-lane"); if(!lane || lane.querySelector(".mach")) return;
+    var W = lane.clientWidth || 800, idx = $$(".slide").indexOf(slide), mirror = idx % 2 === 1, mw = W < 600 ? 110 : 150;
+    var k = KINDS[idx % KINDS.length];
+    var m = machine(lane, k, {left:(mirror ? 0 : Math.min(W - mw, Math.round(W*0.84))) + "px", flip:mirror, cls:k === "dozer" ? "push moving" : "", say:MACH_LINES[idx % MACH_LINES.length], delay:3000});
+  }
+  document.addEventListener("deck:slide", function(e){ var s = e.detail.slide; setTimeout(function(){ laneMachine(s); }, 160); });
+  window.addEventListener("resize", function(){ setTimeout(function(){ laneMachine($(".slide.active")); }, 200); });
+  setTimeout(function(){ laneMachine($(".slide.active")); }, 300);
+
+  /* ---------- the job site behind every slide ---------- */
+  (function(){
+    function lattice(x, y, w, h, col, vert){
+      var s = '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+col+'" stroke-width="4"/>', p = '';
+      if(vert){ for(var yy = y; yy < y+h; yy += w){ p += 'M'+x+' '+yy+' L'+(x+w)+' '+Math.min(y+h, yy+w)+' M'+(x+w)+' '+yy+' L'+x+' '+Math.min(y+h, yy+w)+' '; } }
+      else { for(var xx = x; xx < x+w; xx += h){ p += 'M'+xx+' '+y+' L'+Math.min(x+w, xx+h)+' '+(y+h)+' M'+xx+' '+(y+h)+' L'+Math.min(x+w, xx+h)+' '+y+' '; } }
+      return s + '<path d="'+p+'" stroke="'+col+'" stroke-width="2.4" fill="none"/>';
+    }
+    function crane(mx, top, base, jl, jr, col, tcls, hcls, tx){
+      var h = lattice(mx, top, 30, base-top, col, true) + lattice(mx-jl, top, jl+jr, 22, col, false);
+      h += '<path d="M'+(mx+15)+' '+(top-70)+' L'+(mx-jl+20)+' '+top+' M'+(mx+15)+' '+(top-70)+' L'+(mx+jr-10)+' '+top+'" stroke="#555" stroke-width="2"/>' + lattice(mx, top-70, 30, 70, col, true);
+      h += '<rect x="'+(mx-jl+6)+'" y="'+(top+22)+'" width="50" height="40" fill="#8f8f8f" stroke="#666" stroke-width="2"/><rect x="'+(mx-4)+'" y="'+(top+22)+'" width="38" height="28" fill="#f4f1ea" stroke="#555" stroke-width="2"/>';
+      h += '<g class="'+tcls+'"><rect x="'+(tx-10)+'" y="'+(top+20)+'" width="22" height="8" fill="#333"/><clipPath id="c'+hcls+'"><rect x="-4000" y="'+(top+28)+'" width="9000" height="2000"/></clipPath><g clip-path="url(#c'+hcls+')"><g class="'+hcls+'"><line x1="'+tx+'" y1="'+(top-260+28)+'" x2="'+tx+'" y2="'+(top+70)+'" stroke="#333" stroke-width="2"/><rect x="'+(tx-40)+'" y="'+(top+70)+'" width="80" height="12" fill="#c96a1a" stroke="#7a3b00" stroke-width="2"/><rect x="'+(tx-40)+'" y="'+(top+82)+'" width="80" height="12" fill="#c96a1a" stroke="#7a3b00" stroke-width="2"/></g></g></g>';
+      return h;
+    }
+    var bldg = '', col = '#bdb6aa';
+    [300, 420, 540, 660].forEach(function(y){ bldg += '<rect x="60" y="'+y+'" width="460" height="18" fill="#d3cdc2" stroke="#9d968a" stroke-width="2"/>'; });
+    [80, 200, 330, 470].forEach(function(x){ bldg += '<rect x="'+x+'" y="300" width="22" height="420" fill="'+col+'"/>'; });
+    bldg += '<rect x="250" y="180" width="40" height="540" fill="#c7c0b4"/>';
+    for(var sx = 520; sx <= 640; sx += 40) bldg += '<line x1="'+sx+'" y1="250" x2="'+sx+'" y2="720" stroke="#c0392b" stroke-width="4"/>';
+    for(var sy = 270; sy <= 700; sy += 60) bldg += '<line x1="520" y1="'+sy+'" x2="640" y2="'+sy+'" stroke="#c0392b" stroke-width="4"/><line x1="520" y1="'+sy+'" x2="560" y2="'+(sy+60)+'" stroke="#e07b39" stroke-width="2.5"/>';
+    var frame = '<rect x="1060" y="610" width="440" height="10" fill="#c9a46b"/><rect x="1060" y="716" width="440" height="10" fill="#c9a46b"/>';
+    for(var fx = 1064; fx <= 1494; fx += 20) frame += '<rect x="'+fx+'" y="620" width="6" height="96" fill="#d9b77e"/>';
+    frame += '<path d="M1060 610 L1280 530 L1500 610" stroke="#c9a46b" stroke-width="8" fill="none"/>';
+    for(var tx2 = 1100; tx2 < 1480; tx2 += 40) frame += '<line x1="'+tx2+'" y1="610" x2="1280" y2="534" stroke="#d9b77e" stroke-width="3"/>';
+    var skyline = '';
+    [[620,600,40,120],[670,570,30,150],[880,590,50,130],[960,620,36,100],[1560,580,40,140]].forEach(function(b){ skyline += '<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'" fill="#a9b0b8" opacity=".75"/>'; });
+    var pylon = '<path d="M820 720 L860 420 L900 720 M832 620 L888 620 M842 540 L878 540 M820 720 L888 620 L842 540 L878 540 L832 620 L900 720 M800 470 L920 470 M812 520 L908 520" stroke="#8d949c" stroke-width="3" fill="none"/>';
+    var gravel = ''; for(var g = 0; g < 70; g++) gravel += '<circle cx="'+((g*233)%1600)+'" cy="'+(740 + (g*61)%150)+'" r="'+(2 + g%4)+'" fill="'+(g%2 ? '#6e5e4c' : '#a39079')+'"/>';
+    var svg = '<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs>'
+      + '<linearGradient id="jsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ea7b1"/><stop offset=".45" stop-color="#cfd0cc"/><stop offset=".75" stop-color="#f3d7a0"/><stop offset="1" stop-color="#f7c77a"/></linearGradient>'
+      + '<linearGradient id="jdirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d7b66"/><stop offset="1" stop-color="#6b5b4a"/></linearGradient>'
+      + '<filter id="jblur"><feGaussianBlur stdDeviation="22"/></filter></defs>'
+      + '<rect width="1600" height="900" fill="url(#jsky)"/>'
+      + '<g class="clouds" opacity=".55"><ellipse cx="300" cy="120" rx="260" ry="60" fill="#8f98a3" filter="url(#jblur)"/><ellipse cx="900" cy="80" rx="320" ry="70" fill="#9aa2ac" filter="url(#jblur)"/><ellipse cx="1450" cy="160" rx="260" ry="60" fill="#8f98a3" filter="url(#jblur)"/></g>'
+      + '<ellipse cx="1150" cy="600" rx="300" ry="160" fill="#ffe2a6" opacity=".8" filter="url(#jblur)"/>'
+      + skyline + pylon + bldg + frame
+      + crane(700, 130, 730, 230, 640, "#ef7d00", "trolley1", "hoist1", 820)
+      + crane(1420, 260, 730, 380, 180, "#f2b705", "trolley2", "hoist2", 1560)
+      + '<rect x="0" y="720" width="1600" height="180" fill="url(#jdirt)"/>' + gravel
+      + '<path d="M0 722 H1600" stroke="#5c4d3d" stroke-width="4"/>'
+      + '</svg>';
+    var j = document.createElement("div"); j.className = "jobsite"; j.setAttribute("aria-hidden", "true"); j.innerHTML = svg;
+    document.body.insertBefore(j, document.body.firstChild);
+    var r = machine(j, "dump", {cls:"roller moving"}); r.style.bottom = "3%";
+  })();
+
   /* ---------- title: the tower rises floor by floor while the crane works ---------- */
   var tower = $("#tower"), site = $("#site");
   if(tower){
@@ -1617,13 +1748,17 @@ window.W6 = {
     };
     if(calm()){ for(var i=0;i<8;i++) grow(); } else grow();
     if(F){
-      F.make({look:0, parent:site, pose:"walk carry", left:"6%"});
-      F.make({look:1, parent:site, pose:"work", left:"20%"});
-      F.make({look:2, parent:site, pose:"point", left:"30%", flip:true});
-      F.make({look:3, parent:site, pose:"wave", left:"84%", flip:true});
+      machine(site, "excavator", {left:"0%", cls:"hide-m"});
+      F.make({look:0, parent:site, pose:"walk carry", left:"16%"}).classList.add("hide-m");
+      machine(site, "dump", {left:"24%", say:"Load's here. Where do you want it?", delay:2600});
+      F.make({look:2, parent:site, pose:"point", left:"62%", flip:true, beard:true});
+      F.make({look:1, parent:site, pose:"work", left:"35%"}).classList.add("hide-m");
+      machine(site, "dozer", {left:"67%", flip:true, cls:"push moving hide-m"});
+      F.make({look:3, parent:site, pose:"wave", left:"88%", flip:true});
+      machine(site, "loader", {left:"86%", cls:"hide-m"}).style.zIndex = 1;
       var w = $(".site .fg.walk"), dir = 1;
       if(w && w.animate && !calm()){
-        (function pace(){ var a = w.animate([{left: dir>0 ? "4%" : "16%"}, {left: dir>0 ? "16%" : "4%"}], {duration:2600, fill:"forwards"}); F.pose(w, dir>0 ? "walk carry" : "walk", dir<0); a.onfinish = function(){ dir = -dir; setTimeout(pace, 600); }; })();
+        (function pace(){ var a = w.animate([{left: dir>0 ? "14%" : "22%"}, {left: dir>0 ? "22%" : "14%"}], {duration:2000, fill:"forwards"}); F.pose(w, dir>0 ? "walk carry" : "walk", dir<0); a.onfinish = function(){ dir = -dir; setTimeout(pace, 600); }; })();
       }
     }
   }

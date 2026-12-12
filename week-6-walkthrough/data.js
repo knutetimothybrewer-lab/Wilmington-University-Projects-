@@ -39,7 +39,7 @@ window.WALK = {
   },
   cheer: ["Passed inspection!", "Signed off!", "Plumb and level!", "Topping out!", "Up to code!", "Solid work!"],
   allDone: "Topped out!",
-  meterColors: ["#0b4f8a", "#4a5560", "#0b4f8a", "#4a5560"],
+  meterColors: ["#ef7d00", "#f2b705", "#ef7d00", "#f2b705"],
   meterLabel: "Floors",
   meterLook: 0,
   confetti: ["#ffcc00", "#1f2428", "#e65100", "#0b4f8a", "#ffffff"],
@@ -60,7 +60,8 @@ window.WALK = {
 window.FIG = {
   looks: [["#455a64","#37474f","#ffcc00","#e65100"],["#1565c0","#263238","#ffffff","#e65100"],["#6d4c41","#37474f","#ffcc00","#e65100"],["#2e7d32","#263238","#e65100","#e65100"],["#37474f","#455a64","#ffcc00","#e65100"],["#0b4f8a","#263238","#ff8f00","#e65100"]],
   hats: ["hard"],
-  outfit: "vest", vest: "#ff8f00",
+  outfit: "vest", vest: "#ff6d00",
+  beard: function(i){ return i % 3 === 1; },
   tool: '<rect x="44" y="60" width="16" height="9" rx="2" fill="#ffcc00" stroke="#1f2428" stroke-width="1.2"/><rect x="46" y="68" width="6" height="11" rx="1.5" fill="#1f2428"/><rect x="59" y="63" width="8" height="2.4" fill="#9e9e9e"/>',
   carry: function(c){ return '<rect x="-8" y="-18" width="76" height="4" fill="'+c+'"/><rect x="-8" y="-6" width="76" height="4" fill="'+c+'"/><rect x="-8" y="-15" width="76" height="10" fill="'+c+'" opacity=".75"/>'; },
   pile: function(c, i){ return i % 2 ? '<span style="display:block;width:88px;height:14px;background:#d6d2c9;border:2px solid #8d8579"></span>' : '<span style="display:block;width:88px;height:14px;background:#e65100;border-top:3px solid #8a3200;border-bottom:3px solid #8a3200"></span>'; },

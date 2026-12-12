@@ -122,6 +122,53 @@ h2{display:inline-block;position:relative;padding:4px 14px 4px 18px;background:v
 .tape{height:20px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 14px,var(--ink) 14px 28px);margin:0 -10px}
 body.calm h2,body.calm .crane *,body.calm .tower .fl,body.calm .bld,body.calm .stud,body.calm .nail,body.calm .mini-tower .fl{animation:none!important}
 @media (max-width:600px){.site{height:210px}.crane{left:30%;transform:scale(.7);transform-origin:0 100%}.tower{left:calc(30% + 28px);width:105px}.jobs{gap:6px}.job{font-size:.72rem}}
+/* ---------- real job site: tower cranes, framing crews, heavy equipment (Knute's reference photos) ---------- */
+:root{--orange:#d94f00;--lane-ground:#7a6a57}
+body{background:#cfc8bb}
+.jobsite{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.jobsite > svg{position:absolute;inset:0;width:100%;height:100%}
+.stage{z-index:1}
+.jobsite .trolley1{animation:j-trol1 14s ease-in-out infinite}
+.jobsite .trolley2{animation:j-trol2 11s ease-in-out infinite}
+@keyframes j-trol1{0%,8%{transform:translateX(0)}42%,58%{transform:translateX(420px)}92%,100%{transform:translateX(0)}}
+@keyframes j-trol2{0%,10%{transform:translateX(0)}45%,60%{transform:translateX(-300px)}95%,100%{transform:translateX(0)}}
+.jobsite .hoist1{animation:j-hoist 14s ease-in-out infinite}
+.jobsite .hoist2{animation:j-hoist 11s ease-in-out infinite}
+@keyframes j-hoist{0%{transform:translateY(260px)}10%,40%{transform:translateY(0)}55%{transform:translateY(200px)}62%,90%{transform:translateY(40px)}100%{transform:translateY(260px)}}
+.jobsite .clouds{animation:j-drift 60s linear infinite alternate}
+@keyframes j-drift{to{transform:translateX(-160px)}}
+.jobsite .roller{position:absolute;bottom:3%;width:200px;animation:j-drive 26s linear infinite}
+@keyframes j-drive{from{left:-260px}to{left:110%}}
+.slide:not(.sitetitle) .slide-inner{background:rgba(252,251,248,.98);border:2px solid var(--ink);border-top:8px solid var(--yellow);border-radius:6px;padding:clamp(16px,2.6vw,34px);box-shadow:0 8px 0 rgba(60,50,40,.45);position:relative;z-index:1}
+.slide.sitetitle{background:transparent}
+.sky-sun{display:none}
+.site{overflow:visible}
+.crane .mast,.crane .jib{--yellow:#ef7d00}
+/* heavy equipment */
+.mach{position:absolute;bottom:28px;width:170px;pointer-events:none;z-index:2}
+.mach svg{display:block;width:100%;height:auto;overflow:visible}
+.mach.fx svg{transform:scaleX(-1)}
+.mach .whl{transform-box:fill-box;transform-origin:50% 50%}
+.mach.moving .whl{animation:g-spin6 .7s linear infinite}
+@keyframes g-spin6{to{transform:rotate(360deg)}}
+.mach .boom{transform-box:view-box;animation:j-dig 3.2s ease-in-out infinite}
+@keyframes j-dig{0%,100%{transform:rotate(0)}40%{transform:rotate(18deg)}60%{transform:rotate(18deg)}}
+.mach .stick{transform-box:view-box;animation:j-stick 3.2s ease-in-out infinite}
+@keyframes j-stick{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(-26deg)}}
+.mach .lift{transform-box:view-box;animation:j-lift 3s ease-in-out infinite alternate}
+@keyframes j-lift{from{transform:rotate(14deg)}to{transform:rotate(-16deg)}}
+.mach .bed{transform-box:view-box;animation:j-bed 7s ease-in-out infinite}
+@keyframes j-bed{0%,55%,100%{transform:rotate(0)}70%,85%{transform:rotate(-28deg)}}
+.mach .beacon{animation:j-beacon .8s steps(2) infinite}
+@keyframes j-beacon{50%{opacity:.25}}
+.mach.push{animation:j-push 5s ease-in-out infinite}
+@keyframes j-push{0%,100%{transform:translateX(0)}45%,55%{transform:translateX(70px)}}
+.mach .dirt{animation:j-dirt 5s ease-in-out infinite;transform-box:fill-box;transform-origin:0 100%}
+@keyframes j-dirt{0%,100%{transform:scale(.5)}45%,55%{transform:scale(1.15)}}
+.msay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border:2px solid var(--ink);border-left:8px solid var(--yellow);border-radius:4px;padding:3px 8px;font-size:.74rem;font-weight:700;white-space:nowrap;animation:w-rise .4s both;z-index:6}
+.fg-lane .mach{bottom:0;width:150px}
+body.calm .jobsite *,body.calm .mach,body.calm .mach *{animation:none!important}
+@media (max-width:600px){.site .mach{width:110px}.site .mach.hide-m,.site .fg.hide-m{display:none}.fg-lane .mach{width:110px}.jobsite .roller{display:none}}
 </style>
 </head>
 <body>
