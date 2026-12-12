@@ -1,0 +1,71 @@
+/* ===== Animated characters (original design), shared by the Week 4 to 7 walkthroughs ===== */
+.fg{position:absolute;bottom:0;width:72px;height:106px;pointer-events:none;z-index:3}
+.fg svg{width:100%;height:100%;overflow:visible;display:block}
+.fg.fx svg{transform:scaleX(-1)}
+.fg .leg,.fg .arm,.fg .head,.fg .fgb{transform-box:fill-box}
+.fg .leg{transform-origin:50% 0}
+.fg .arm{transform-origin:50% 6%}
+.fg .head{transform-origin:50% 100%}
+.fg .fgb{transform-origin:50% 100%;animation:fg-bob 2.4s ease-in-out infinite}
+.fg .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:fg-blink 4s infinite}
+.fg .carry,.fg .tool{display:none}
+.fg.carry .carry{display:inline}
+.fg.work .tool,.fg.point .tool{display:inline}
+.fg.walk .legL{animation:fg-stepA .5s ease-in-out infinite alternate}
+.fg.walk .legR{animation:fg-stepB .5s ease-in-out infinite alternate}
+.fg.walk .armL{animation:fg-stepB .5s ease-in-out infinite alternate}
+.fg.walk .armR{animation:fg-stepA .5s ease-in-out infinite alternate}
+.fg.walk .fgb{animation:fg-walkbob .25s ease-in-out infinite alternate}
+.fg.carry .armL{animation:none;transform:rotate(160deg)}
+.fg.carry .armR{animation:none;transform:rotate(-160deg)}
+.fg.work .armR{animation:fg-work .45s cubic-bezier(.5,0,.6,1) infinite alternate}
+.fg.work .head{animation:fg-nod .45s ease-in-out infinite alternate}
+.fg.cheer .armL{animation:fg-cheerL .35s ease-in-out infinite alternate}
+.fg.cheer .armR{animation:fg-cheerR .35s ease-in-out infinite alternate}
+.fg.cheer .fgb{animation:fg-jump .5s cubic-bezier(.3,0,.5,1) infinite alternate}
+.fg.wave .armR{animation:fg-wave .4s ease-in-out infinite alternate}
+.fg.point .armR{transform:rotate(-100deg)}
+.fg.think .armR{transform:rotate(-150deg)} .fg.think .head{animation:fg-tilt 1.6s ease-in-out infinite alternate}
+@keyframes fg-stepA{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes fg-stepB{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+@keyframes fg-walkbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes fg-bob{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes fg-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes fg-work{from{transform:rotate(-165deg)}to{transform:rotate(-40deg)}}
+@keyframes fg-nod{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes fg-tilt{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes fg-cheerL{from{transform:rotate(130deg)}to{transform:rotate(170deg)}}
+@keyframes fg-cheerR{from{transform:rotate(-130deg)}to{transform:rotate(-170deg)}}
+@keyframes fg-jump{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes fg-wave{from{transform:rotate(-150deg)}to{transform:rotate(-115deg)}}
+.fg-say{position:absolute;bottom:112px;transform:translateX(-30%);background:#fff;color:#1d1f24;border:2px solid #1d1f24;border-radius:14px;padding:4px 10px;font-family:var(--font-display);font-weight:700;font-size:.9rem;white-space:nowrap;box-shadow:3px 3px 0 #1d1f24;animation:fg-pop .35s cubic-bezier(.3,1.6,.5,1) both;z-index:6}
+.fg-say::after{content:"";position:absolute;left:24px;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid #1d1f24;border-bottom:2px solid #1d1f24;transform:rotate(45deg)}
+@keyframes fg-pop{from{transform:translateX(-30%) scale(.3);opacity:0}}
+.fg-lane{position:relative;height:175px;margin:26px 0 0;border-bottom:8px solid var(--lane-ground,#555);overflow:visible}
+.fg-lane .pile{position:absolute;bottom:0;width:90px}
+.fg-lane .pile > *{position:absolute;left:0}
+.fg-spark{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--spark,#ffd54a);animation:fg-spark .5s ease-out forwards;z-index:6}
+@keyframes fg-spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.fg-cheer{position:fixed;right:84px;bottom:calc(var(--bot) + 6px);width:120px;height:120px;z-index:30;pointer-events:none}
+.fg-cheer .fg{left:30px;width:66px;height:96px;animation:fg-popup 2.8s cubic-bezier(.3,1.4,.5,1) both}
+.fg-cheer .fg-say{bottom:104px;left:0}
+@keyframes fg-popup{0%{transform:translateY(140px)}15%,80%{transform:none}100%{transform:translateY(160px)}}
+/* progress meter: fills one segment per stop finished */
+.meter{position:fixed;right:14px;bottom:calc(var(--bot) + 12px);width:58px;z-index:15;display:flex;flex-direction:column-reverse;align-items:center;gap:5px;pointer-events:none}
+.meter .seg{width:44px;height:16px;border:2px dashed rgba(0,0,0,.35);border-radius:4px;background:rgba(255,255,255,.7)}
+.meter .seg.on{border:2px solid rgba(0,0,0,.25);background:var(--seg,var(--accent))}
+.meter .seg.on.new{animation:fg-segin .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fg-segin{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:none}}
+.meter .count{font-family:var(--font-display);font-weight:700;font-size:.8rem;background:#fff;color:#1d1f24;border:2px solid #1d1f24;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.meter .fg{position:relative;width:44px;height:64px;bottom:auto;left:auto}
+.meter .mlabel{font-size:.7rem;font-weight:700;background:#fff;color:#1d1f24;border-radius:6px;padding:1px 4px;text-align:center;line-height:1.1}
+@media (max-width:1280px){
+  .meter{left:0;right:0;bottom:var(--bot);width:auto;flex-direction:row;justify-content:center;gap:4px;padding:4px 8px;background:var(--panel);border-top:1px solid var(--line)}
+  .meter .seg{width:clamp(14px,5vw,40px);height:12px}
+  .meter .fg,.meter .mlabel{display:none}
+  .meter .count{order:99;font-size:.72rem;margin-left:6px}
+  .slide{padding-bottom:64px}
+  .fg-cheer{right:10px;bottom:calc(var(--bot) + 26px)}
+}
+body.calm .fg *,body.calm .fg-cheer .fg,body.calm .fg-say,body.calm .meter .seg.on.new{animation:none!important}
+@media (max-width:600px){.fg-lane{height:130px}.fg{width:54px;height:80px}.fg-say{font-size:.8rem;bottom:84px}}

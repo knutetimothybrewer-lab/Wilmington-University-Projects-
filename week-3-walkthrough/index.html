@@ -1,0 +1,1843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  THE BUILD YARD: Week 3 student walkthrough, "AI Literacy for Educators" (Wilmington University)
+  Theme: an original building-brick world. Each AI model is a builder crew; the teaching brief is the instruction booklet.
+  Built from src.html with tools/deck-kit/build.py. Edit the sources, then rebuild index.html.
+  One self-contained file: inline CSS and JS, no tracking, no analytics.
+  The only external request is the optional Google Fonts stylesheet (system fonts take over if blocked).
+  Progress and the student's name are saved only in this browser (localStorage).
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Build Yard · Week 3 · AI Literacy for Educators</title>
+<meta name="description" content="Week 3 interactive walkthrough: using AI to build worksheets and answer keys, slide decks, HTML activities and project briefs, comparing models on the same brief, and polishing materials for the classroom.">
+<meta name="theme-color" content="#d7261e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Theme files set the colour and font variables below.
+   ========================================================= */
+:root{
+  --wilmu:#00693C; --wilmu-2:#0B8A52;
+  --bg:#fbf6ec; --bg-2:#f3ead8; --ink:#1f2430; --ink-2:#3d4455; --muted:#5d6475;
+  --panel:#ffffff; --panel-2:#fffaf0; --line:rgba(31,36,48,.18);
+  --accent:#d9572b; --accent-2:#2a6fdb; --accent-3:#e8b931;
+  --ok:#1d7a46; --ok-bg:#e3f4ea; --bad:#a3261c; --bad-bg:#fbe7e4; --warn-bg:#fff3d6;
+  --on-accent:#fff;
+  --font-display:"Fraunces","Georgia","Times New Roman",serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI","Roboto","Helvetica Neue",Arial,system-ui,sans-serif;
+  --r-s:8px; --r-m:14px; --r-l:22px; --r-pill:999px;
+  --shadow:0 10px 30px rgba(31,36,48,.14);
+  --fs-sm:.95rem;
+  --fs-base:clamp(1.02rem,.96rem + .3vw,1.18rem);
+  --fs-md:clamp(1.1rem,1rem + .45vw,1.35rem);
+  --fs-lg:clamp(1.3rem,1.1rem + .9vw,1.8rem);
+  --fs-xl:clamp(1.65rem,1.2rem + 1.9vw,2.7rem);
+  --fs-hero:clamp(2.2rem,1rem + 5.4vw,5rem);
+  --top:58px; --bot:64px;
+  --ease:cubic-bezier(.22,.8,.28,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--fs-base);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2)}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px;border-radius:4px}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--ink);color:#fff;padding:8px 14px;border-radius:var(--r-s)}
+.skip:focus{top:8px}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--top);display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff;background:var(--wilmu);padding:6px 12px;border-radius:var(--r-pill);font-size:.9rem;white-space:nowrap;text-decoration:none}
+.wordmark svg{width:18px;height:18px}
+.deck-title{font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.deck-title small{font-family:var(--font-body);font-weight:400;color:var(--muted);margin-left:6px}
+.tools{display:flex;gap:6px;flex-wrap:nowrap}
+.tbtn{font:inherit;font-size:.88rem;font-weight:700;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:var(--r-pill);padding:6px 12px;cursor:pointer;white-space:nowrap;min-height:38px}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ico-calm{display:none}
+@media (max-width:900px){.tbtn .lbl{display:none}.ico-calm{display:inline}.deck-title small{display:none}}
+@media (max-width:560px){.deck-title{display:none}.wordmark span{display:none}}
+
+/* ---------- stage & slides ---------- */
+.stage{position:fixed;inset:var(--top) 0 var(--bot) 0;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(18px,3.5vw,48px) clamp(16px,5vw,72px) 40px;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .45s var(--ease),transform .45s var(--ease),visibility 0s linear .45s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.slide.prev{transform:translateX(-24px)}
+.slide-inner{max-width:1180px;margin:0 auto}
+.slide aside.notes{display:none}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0 0 .5em;color:var(--ink)}
+h1{font-size:var(--fs-hero)} h2{font-size:var(--fs-xl)} h3{font-size:var(--fs-lg)}
+.kicker{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem;color:var(--accent);margin:0 0 .4em}
+.lede{font-size:var(--fs-md);color:var(--ink-2);max-width:62ch}
+p{max-width:72ch}
+.grid{display:grid;gap:clamp(12px,2vw,22px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(16px,3vw,40px);align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:clamp(14px,2vw,22px);box-shadow:var(--shadow)}
+.card h3{font-size:var(--fs-md);margin-bottom:.35em}
+.card p{margin:.3em 0}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:var(--r-pill);background:var(--bg-2);color:var(--ink-2);margin:0 4px 4px 0}
+.callout{border-left:6px solid var(--accent);background:var(--panel-2);padding:12px 16px;border-radius:0 var(--r-s) var(--r-s) 0;margin:14px 0;max-width:80ch}
+.callout.ok{border-color:var(--ok)} .callout.warn{border-color:var(--accent-3)}
+.btn{font:inherit;font-weight:700;border:0;background:var(--accent);color:var(--on-accent);border-radius:var(--r-pill);padding:10px 20px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+table.tbl{border-collapse:collapse;width:100%;background:var(--panel);border-radius:var(--r-m);overflow:hidden;box-shadow:var(--shadow);font-size:var(--fs-sm)}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--bg-2);font-family:var(--font-display)}
+.tbl-wrap{overflow-x:auto}
+ul.clean{list-style:none;padding:0;margin:0} ul.clean li{margin:.35em 0}
+.illus{width:100%;height:auto;display:block}
+.small{font-size:var(--fs-sm);color:var(--muted)}
+
+/* ---------- bottom bar ---------- */
+.botbar{position:fixed;inset:auto 0 0 0;height:var(--bot);display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--panel);border-top:1px solid var(--line);z-index:20}
+.navbtn{font:inherit;font-weight:700;min-width:96px;min-height:44px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.navbtn.next{background:var(--ink);color:#fff}
+.navbtn:disabled{opacity:.35;cursor:default}
+.progress{flex:1;height:8px;background:var(--bg-2);border-radius:var(--r-pill);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--wilmu),var(--accent));transition:width .4s var(--ease)}
+.counter{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink-2);min-width:64px;text-align:center}
+.autostatus{font-size:.85rem;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){.autostatus{display:none}.navbtn{min-width:72px}}
+
+/* ---------- drawers / dialogs ---------- */
+.drawer{position:fixed;top:var(--top);bottom:var(--bot);width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);z-index:30;display:flex;flex-direction:column;transition:transform .35s var(--ease)}
+.drawer.right{right:0;transform:translateX(105%)} .drawer.left{left:0;transform:translateX(-105%)}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:1.15rem;margin:0}
+.drawer .body{overflow-y:auto;padding:12px 16px;flex:1}
+.xbtn{font:inherit;border:0;background:var(--bg-2);border-radius:var(--r-pill);width:38px;height:38px;cursor:pointer;font-size:1.1rem}
+.toc a{display:flex;gap:10px;padding:8px 10px;border-radius:var(--r-s);color:var(--ink);text-decoration:none}
+.toc a:hover,.toc a[aria-current="true"]{background:var(--bg-2)}
+.toc a b{min-width:2ch;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc .sec{font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.08em;color:var(--accent);margin:12px 10px 4px}
+.gl-search{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);margin-bottom:10px}
+.gl dt{font-weight:700;margin-top:10px} .gl dd{margin:2px 0 0;color:var(--ink-2)}
+.notes-body{font-size:1rem}
+.notes-body .nt{white-space:pre-line}
+.notes-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.notes-next{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:.9rem}
+
+/* ---------- activities ---------- */
+.activity{margin-top:12px}
+.mcq{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:16px;box-shadow:var(--shadow);margin:12px 0}
+.mcq .q{font-weight:700;margin:0 0 10px}
+.mcq .opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;padding:10px 14px;border:2px solid var(--line);background:var(--panel-2);border-radius:var(--r-s);cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--accent-2)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:var(--r-s);display:none}
+.fb.show{display:block} .fb.ok{background:var(--ok-bg)} .fb.no{background:var(--bad-bg)}
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:var(--r-m);min-height:60px;background:var(--panel-2)}
+.chip{font:inherit;font-size:.95rem;padding:8px 12px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:grab;user-select:none}
+.chip[aria-pressed="true"]{background:var(--accent-2);color:#fff;border-color:var(--accent-2)}
+.chip.right{border-color:var(--ok);background:var(--ok-bg)} .chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.bins{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.bin{border:2px solid var(--line);border-radius:var(--r-m);padding:10px;min-height:120px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.bin h4{margin:0 0 6px;font-family:var(--font-display);font-size:1.02rem;display:flex;justify-content:space-between;gap:6px}
+.bin.over{border-color:var(--accent-2);background:var(--panel-2)}
+.bin .binbtn{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-pill);padding:2px 10px;cursor:pointer}
+.bin .chips{display:flex;flex-wrap:wrap;gap:6px}
+.orderer ol{padding:0;margin:0;list-style:none;display:grid;gap:8px;counter-reset:o}
+.orderer li{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r-s);padding:8px 10px;counter-increment:o}
+.orderer li::before{content:counter(o);font-weight:700;width:1.8em;height:1.8em;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;flex:none}
+.orderer li span{flex:1}
+.orderer li.right{border-color:var(--ok);background:var(--ok-bg)} .orderer li.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.mv{font:inherit;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-s);width:36px;height:36px;cursor:pointer}
+.flip{perspective:900px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;min-height:170px;display:block;width:100%}
+.flip .fi{position:relative;display:block;width:100%;height:100%;min-height:170px;transition:transform .6s var(--ease);transform-style:preserve-3d}
+.flip[aria-pressed="true"] .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r-m);padding:16px;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
+.flip .ff{background:var(--panel)} .flip .fbk{background:var(--ink);color:#fff;transform:rotateY(180deg)}
+.flip .ff b{font-family:var(--font-display);font-size:var(--fs-md)}
+.flip .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+.field{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.field label{font-weight:700}
+.field input,.field textarea,.field select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink)}
+.field textarea{min-height:84px;resize:vertical}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:3px;flex:none}
+.out{background:var(--panel);border:2px solid var(--wilmu);border-radius:var(--r-m);padding:16px;white-space:pre-wrap;font-size:.98rem}
+.score{font-weight:700;margin-top:8px}
+
+/* ---------- full screen / calm / print ---------- */
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  body{overflow:visible} .topbar,.botbar,.drawer{display:none}
+  .stage{position:static} .slide{position:static;opacity:1;visibility:visible;transform:none;page-break-after:always;overflow:visible}
+}
+</style>
+<style>
+/* =========================================================
+   THEME: "The Build Yard", an original building-brick world
+   brick red, sky blue, sunny yellow, baseplate green
+   ========================================================= */
+:root{
+  --red:#d7261e; --blue:#1565c0; --yellow:#f5c000; --green:#2e8b3e; --orange:#f07d16; --white:#fbfbf8; --gray:#8d949e;
+  --bg:#f2f5f8; --bg-2:#e3e9ef; --ink:#1d1f24; --ink-2:#363a42; --muted:#5a616c;
+  --panel:#ffffff; --panel-2:#f8fafc; --line:rgba(29,31,36,.16);
+  --accent:#d7261e; --accent-2:#1565c0; --accent-3:#f5c000;
+  --ok:#1f7a35; --ok-bg:#e2f4e6; --bad:#b3261e; --bad-bg:#fde6e4;
+  --font-display:"Fredoka","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --r-m:12px; --shadow:0 6px 0 rgba(29,31,36,.12),0 12px 26px rgba(29,31,36,.10);
+}
+body{background:var(--bg);background-image:radial-gradient(rgba(21,101,192,.07) 3px,transparent 3.5px);background-size:26px 26px}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:0}
+h2{display:inline-block;position:relative;padding-bottom:.2em}
+h2::after{content:"";position:absolute;left:0;bottom:0;height:8px;width:100%;border-radius:3px;background:repeating-linear-gradient(90deg,var(--red) 0 40px,var(--blue) 40px 80px,var(--yellow) 80px 120px,var(--green) 120px 160px);transform-origin:left;animation:lay .7s var(--ease) both}
+@keyframes lay{from{transform:scaleX(0)}}
+.kicker{font-family:var(--font-display);color:var(--blue);letter-spacing:.06em}
+.card{border-radius:var(--r-m);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.btn{font-family:var(--font-display);font-weight:600;border-radius:8px;background:var(--red);color:#fff;border:0;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22);padding:12px 18px 15px}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:inset 0 -4px 0 rgba(0,0,0,.1)}
+.chip{border-radius:8px;font-size:.93rem;box-shadow:inset 0 -3px 0 rgba(0,0,0,.1)}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue)}
+.bin{border-radius:var(--r-m);border:2px dashed var(--ink);background:#fff}
+.bin h4{font-family:var(--font-display)}
+.mcq{border-radius:var(--r-m);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.opt{border-radius:8px}
+.callout{border-left-color:var(--yellow);background:#fffbe6}
+.range{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.range input{flex:1;min-width:180px;accent-color:var(--red)}
+.done-badge{display:none;margin:12px 0 0;padding:8px 16px 11px;border-radius:8px;background:var(--green);color:#fff;font-family:var(--font-display);font-weight:600;width:max-content;max-width:100%;position:relative;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
+.done-badge.show{display:inline-block;animation:snap .5s cubic-bezier(.3,1.6,.5,1)}
+.done-badge::before{content:"";position:absolute;left:10px;right:10px;top:-7px;height:8px;background:radial-gradient(ellipse 7px 4px at 50% 100%,var(--green) 98%,transparent) 0 0/26px 8px repeat-x}
+@keyframes snap{0%{transform:translateY(-40px);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:none}}
+.missing li{margin:6px 0}
+kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-size:.9em}
+.flip .ff{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.flip .fbk{background:var(--blue)}
+
+/* ---------- bricks ---------- */
+.brick{--c:var(--red);position:relative;display:inline-block;background:var(--c);border-radius:4px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.3)}
+.brick::before{content:"";position:absolute;left:5px;right:5px;top:-7px;height:8px;background:radial-gradient(ellipse 7px 4px at 50% 100%,var(--c) 96%,transparent) 0 0/22px 8px repeat-x;filter:brightness(1.06)}
+.b-red{--c:var(--red)} .b-blue{--c:var(--blue)} .b-yellow{--c:var(--yellow)} .b-green{--c:var(--green)} .b-orange{--c:var(--orange)} .b-white{--c:#e9ecef} .b-gray{--c:var(--gray)}
+
+/* ---------- title ---------- */
+.slide.yard{background:linear-gradient(#9fd3ff,#dff1ff 62%,#3c9a4a 62%,#2e8b3e)}
+.yard-wall{--rh:36px;position:relative;height:178px;max-width:900px;margin:0 auto}
+.split>div{min-width:0}
+.yard-wall .brick{position:absolute;height:30px;animation:drop .7s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes drop{0%{transform:translateY(-420px);opacity:0}70%{opacity:1}100%{transform:none}}
+.title-card{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 10px 0 var(--ink);max-width:860px;margin:0 auto;padding:clamp(16px,3vw,30px);position:relative;animation:snap .8s .9s cubic-bezier(.3,1.5,.5,1) both}
+.title-card h1{font-size:clamp(2.3rem,1rem + 5vw,4.4rem);line-height:1;margin:0 0 .15em}
+.title-card h1 span{color:var(--red)}
+.title-card .sub{font-family:var(--font-display);font-size:var(--fs-lg);color:var(--blue);margin:0 0 .5em}
+
+/* ---------- build plate (stamps) ---------- */
+.plate{background:var(--green);border-radius:14px;padding:22px 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 12px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2);background-image:radial-gradient(circle,rgba(255,255,255,.18) 4px,transparent 4.5px);background-size:22px 22px}
+.stamp{font:inherit;font-size:.92rem;text-align:left;cursor:pointer;border:2px dashed var(--ink);background:#fff;color:var(--ink);font-weight:700;border-radius:6px;padding:12px 10px;display:flex;gap:8px;align-items:center;min-height:56px}
+.stamp .dot{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.stamp.done{--c:var(--red);border:0;background:var(--c);position:relative;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22);animation:snap .5s cubic-bezier(.3,1.6,.5,1)}
+.stamp.done::before{content:"";position:absolute;left:8px;right:8px;top:-8px;height:9px;background:radial-gradient(ellipse 8px 4.5px at 50% 100%,var(--c) 96%,transparent) 0 0/24px 9px repeat-x}
+.stamp.done .dot{background:#fff;color:var(--ink)}
+.stamp.done{color:#fff} .stamp.done .dot{border-color:#fff}
+.stamp.done.c1{--c:var(--blue)} .stamp.done.c2{--c:var(--yellow);color:var(--ink)} .stamp.done.c2 .dot,.stamp.done.c3 .dot{border-color:var(--ink)} .stamp.done.c3{--c:var(--orange);color:var(--ink)}
+
+/* ---------- kits ---------- */
+.kits{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0}
+.kit{font:inherit;cursor:pointer;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:12px;text-align:left;box-shadow:4px 4px 0 var(--ink);display:flex;gap:10px;align-items:center;color:var(--ink)}
+.kit .box{flex:none;width:44px;height:38px;border-radius:5px;position:relative}
+.kit[aria-pressed="true"]{background:#fffbe6;transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.kit.seen .box::after{content:"✓";position:absolute;right:-8px;top:-8px;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-size:.75rem;display:grid;place-items:center}
+.buildzone{position:relative;min-height:260px;border:2px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden;padding:14px}
+.buildzone .rain{position:absolute;inset:0;pointer-events:none}
+.buildzone .rain .brick{position:absolute;height:22px;animation:drop .55s cubic-bezier(.3,1.4,.5,1) both}
+.buildzone .rain.clear .brick{animation:fade .4s forwards}
+@keyframes fade{to{opacity:0;transform:translateY(30px)}}
+.reveal{animation:rise .5s .55s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+
+/* mock materials */
+.mock{border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:12px;font-size:.88rem;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.mock h4{font-family:var(--font-display);margin:0 0 6px;font-size:1rem}
+.mock ol{margin:0;padding-left:20px} .mock li{margin:2px 0}
+.mock .key{border-top:2px dashed var(--line);margin-top:8px;padding-top:6px;color:var(--muted)}
+.mock.slide-mock{aspect-ratio:16/9;background:linear-gradient(#1565c0 0 22%,#fff 22%);color:var(--ink);position:relative}
+.mock.slide-mock h4{color:#fff}
+.mock .pill{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;margin:3px;background:#fff}
+.mock .bar{height:8px;border-radius:4px;background:var(--bg-2);margin:4px 0}
+
+/* crews */
+.crews{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}
+.crew{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:12px;box-shadow:4px 4px 0 var(--ink)}
+.crew .hat{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700}
+.crew .hat svg{flex:none}
+.crew .site{height:120px;position:relative;border-bottom:6px solid var(--green);margin:8px 0}
+.crew .site .brick{position:absolute;height:16px;animation:drop .5s cubic-bezier(.3,1.4,.5,1) both}
+.crew .cout{font-size:.9rem;min-height:4em}
+.crew .cout ul{margin:4px 0 0;padding-left:18px}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;border-radius:999px;padding:1px 8px;margin:2px 4px 0 0}
+.tag.good{background:var(--ok-bg);color:var(--ok)} .tag.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* blueprint */
+.blueprint{background:#0f4c8a;color:#e8f2ff;border-radius:12px;padding:14px;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:20px 20px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem}
+.blueprint b{color:var(--yellow)}
+.toggle{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.toggle button{font:inherit;font-family:var(--font-display);font-weight:600;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:8px 12px 10px;border-radius:8px;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.1)}
+.toggle button[aria-pressed="true"]{background:var(--yellow);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.rebuild{animation:rebuild .5s var(--ease)}
+@keyframes rebuild{0%{opacity:.2;transform:scale(.97)}100%{opacity:1;transform:none}}
+.pages{font-family:var(--font-display);font-weight:700;color:var(--blue)}
+
+/* answer key check */
+.ws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.keyrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+.keyrow button{font:inherit;font-weight:700;border:2px solid var(--ink);background:#fffbe6;border-radius:6px;padding:4px 10px;cursor:pointer;min-width:84px}
+.keyrow.flagged{border-color:var(--bad);background:var(--bad-bg)}
+.keyrow.flagged button{background:var(--bad);color:#fff;border-color:var(--bad);text-decoration:line-through}
+.keyrow.okd{border-color:var(--ok)}
+.keyrow .note{grid-column:1/-1;font-size:.88rem;margin:0}
+
+/* export check */
+.export{position:relative;max-width:640px;aspect-ratio:16/9;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden;box-shadow:4px 4px 0 var(--ink)}
+.export .ex-title{position:absolute;left:5%;top:5%;width:90%;font-family:Georgia,serif;font-size:clamp(1rem,.6rem + 1.6vw,1.6rem);font-weight:700}
+.export .ex-body{position:absolute;left:5%;top:26%;width:52%;height:60%;font-size:clamp(.7rem,.5rem + .6vw,.95rem);line-height:1.35;border:1px dashed #c9ced6}
+.export .ex-body .spill{color:#333;position:absolute;left:0;top:100%;width:100%}
+.export .ex-img{position:absolute;right:5%;top:26%;width:34%;height:44%;border:1px solid #c9ced6;background:#f1f3f5;display:grid;place-items:center;color:#8a929c;font-size:.8rem;text-align:center}
+.export .ex-tiny{position:absolute;right:5%;bottom:14%;width:34%;font-size:7px;color:#555}
+.export .ex-low{position:absolute;right:5%;top:17%;color:#f3e7a0;font-size:clamp(.7rem,.5rem + .5vw,.9rem);font-weight:700}
+.export .ex-num{position:absolute;right:3%;bottom:3%;font-size:.7rem;color:#666}
+.hot{position:absolute;border:2px solid transparent;border-radius:6px;background:transparent;cursor:pointer;padding:0}
+.hot:hover,.hot:focus-visible{border-color:var(--blue);background:rgba(21,101,192,.06)}
+.hot.found{border-color:var(--red);background:rgba(215,38,30,.08);animation:ring .5s}
+.hot.fine{border-color:var(--ok);border-style:dashed}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(215,38,30,.6)}100%{box-shadow:0 0 0 14px rgba(215,38,30,0)}}
+
+/* devices */
+.devbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.devframe{margin:10px 0 0;border:10px solid #2b2f36;border-radius:18px;background:#fff;transition:width .5s var(--ease),height .5s var(--ease);position:relative;overflow:hidden;max-width:100%}
+.devframe .scr{padding:10px;font-size:.8rem;height:100%;overflow:hidden;position:relative}
+.devframe .scr h5{font-family:var(--font-display);margin:0 0 6px;font-size:.95rem}
+.vocab{display:flex;gap:8px;flex-wrap:nowrap}
+.vocab span{flex:none;border:2px solid var(--blue);border-radius:8px;padding:6px 10px;background:#e8f1fc;font-weight:700}
+.targets{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
+.targets div{border:2px dashed var(--line);border-radius:8px;padding:8px;min-height:44px}
+.devframe .chk{position:absolute;left:10px;bottom:10px;background:var(--red);color:#fff;border-radius:6px;padding:6px 12px;font-weight:700}
+.issue{position:absolute;background:var(--red);color:#fff;font-size:.75rem;font-weight:700;border-radius:999px;padding:3px 9px;animation:snap .5s cubic-bezier(.3,1.6,.5,1) both;z-index:2;white-space:nowrap}
+.dev-note{min-height:3.2em}
+.devframe[data-dev="chromebook"] .chk{bottom:-26px}
+.devframe[data-dev="phone"] .targets{grid-template-columns:1fr}
+
+/* brief */
+.brief-sheet{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:14px;box-shadow:4px 4px 0 var(--ink)}
+
+/* certificate */
+.cert{max-width:860px;margin:0 auto;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 10px 0 var(--ink);padding:26px clamp(16px,4vw,40px) 22px;text-align:center;position:relative;animation:snap .7s cubic-bezier(.3,1.5,.5,1) both}
+.cert .row{display:flex;gap:4px;justify-content:center;margin:0 0 14px}
+.cert .row .brick{width:46px;height:18px}
+.cert .who{font-family:var(--font-display);font-weight:700;font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:4px 0;line-height:1.1}
+.cert .code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--ink);color:#fff;padding:4px 12px;border-radius:6px;display:inline-block;font-size:1.15rem}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-30px;width:22px;height:12px;border-radius:3px;animation:fall 3s linear forwards;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+@keyframes fall{to{transform:translateY(110vh) rotate(400deg)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+body.calm .yard-wall .brick,body.calm .title-card,body.calm .rain .brick,body.calm .crew .site .brick,body.calm .stamp.done,body.calm .shake,body.calm h2::after{animation:none}
+@media (max-width:600px){.yard-wall{height:130px;--rh:24px}.yard-wall .brick{height:20px}.crew .site{height:90px}}
+
+/* ---------- builder characters ("Brickies": an original design) ---------- */
+.bk{position:absolute;bottom:0;width:72px;height:106px;pointer-events:none;z-index:3}
+.bk svg{width:100%;height:100%;overflow:visible;display:block}
+.bk.fx svg{transform:scaleX(-1)}
+.bk .leg,.bk .arm,.bk .head,.bk .bkb{transform-box:fill-box}
+.bk .leg{transform-origin:50% 0}
+.bk .arm{transform-origin:50% 6%}
+.bk .head{transform-origin:50% 100%}
+.bk .bkb{transform-origin:50% 100%;animation:bob 2.4s ease-in-out infinite}
+.bk .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4s infinite}
+.bk .carry,.bk .tool{display:none}
+.bk.carry .carry{display:inline}
+.bk.hammer .tool{display:inline}
+.bk.walk .legL{animation:stepA .5s ease-in-out infinite alternate}
+.bk.walk .legR{animation:stepB .5s ease-in-out infinite alternate}
+.bk.walk .armL{animation:stepB .5s ease-in-out infinite alternate}
+.bk.walk .armR{animation:stepA .5s ease-in-out infinite alternate}
+.bk.walk .bkb{animation:walkbob .25s ease-in-out infinite alternate}
+.bk.carry .armL{animation:none;transform:rotate(160deg)}
+.bk.carry .armR{animation:none;transform:rotate(-160deg)}
+.bk.hammer .armR{animation:hammer .45s cubic-bezier(.5,0,.6,1) infinite alternate}
+.bk.hammer .head{animation:nod .45s ease-in-out infinite alternate}
+.bk.cheer .armL{animation:cheerL .35s ease-in-out infinite alternate}
+.bk.cheer .armR{animation:cheerR .35s ease-in-out infinite alternate}
+.bk.cheer .bkb{animation:jump .5s cubic-bezier(.3,0,.5,1) infinite alternate}
+.bk.wave .armR{animation:wave .4s ease-in-out infinite alternate}
+.bk.point .armR{transform:rotate(-95deg)}
+@keyframes stepA{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes stepB{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+@keyframes walkbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes hammer{from{transform:rotate(-165deg)}to{transform:rotate(-40deg)}}
+@keyframes nod{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes cheerL{from{transform:rotate(130deg)}to{transform:rotate(170deg)}}
+@keyframes cheerR{from{transform:rotate(-130deg)}to{transform:rotate(-170deg)}}
+@keyframes jump{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes wave{from{transform:rotate(-150deg)}to{transform:rotate(-115deg)}}
+.say{position:absolute;bottom:112px;transform:translateX(-30%);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:4px 10px;font-family:var(--font-display);font-weight:600;font-size:.9rem;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);animation:pop .35s cubic-bezier(.3,1.6,.5,1) both;z-index:4}
+.say::after{content:"";position:absolute;left:24px;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+@keyframes pop{from{transform:translateX(-30%) scale(.3);opacity:0}}
+/* the job site at the bottom of each slide */
+.site-lane{position:relative;height:175px;margin:26px 0 0;border-bottom:10px solid var(--green);border-radius:0 0 6px 6px;overflow:visible}
+.site-lane::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle,rgba(255,255,255,.22) 3px,transparent 3.5px) 0 0/16px 10px}
+.site-lane .stack{position:absolute;bottom:0;width:84px}
+.site-lane .stack .brick{position:absolute;left:0;width:84px;height:22px}
+.site-lane .flyer{position:absolute;width:70px;height:20px;z-index:5}
+.site-lane .crane{position:absolute;bottom:0;width:120px;height:148px;pointer-events:none}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--yellow);animation:spark .5s ease-out forwards;z-index:6}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.bk-cheer{position:fixed;right:84px;bottom:calc(var(--bot) + 6px);width:120px;height:120px;z-index:30;pointer-events:none}
+.bk-cheer .bk{left:30px;width:66px;height:96px;animation:popup 2.8s cubic-bezier(.3,1.4,.5,1) both}
+.bk-cheer .say{bottom:104px;left:0}
+@keyframes popup{0%{transform:translateY(140px)}15%,80%{transform:none}100%{transform:translateY(160px)}}
+.title-crew{position:absolute;left:0;right:0;height:90px;pointer-events:none;z-index:2}
+.title-crew .bk{width:52px;height:76px}
+.title-crew .say{bottom:80px}
+.yard-side{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;z-index:0}
+.slide.yard .slide-inner{position:relative;z-index:1}
+.slide.yard{overflow-x:hidden}
+.cert-crew{position:relative;height:96px;max-width:860px;margin:0 auto -6px}
+.crew .site .bk{left:0}
+body.calm .bk *,body.calm .bk-cheer .bk,body.calm .say{animation:none!important}
+@media (max-width:600px){.site-lane{height:130px}.bk{width:54px;height:80px}.say{font-size:.8rem;bottom:84px}}
+.crew{overflow:hidden}
+.crew .site .bk{width:60px;height:88px}
+
+/* ---------- progress tower: one brick per stop completed ---------- */
+.tower{position:fixed;right:14px;bottom:calc(var(--bot) + 12px);width:58px;z-index:15;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;pointer-events:none}
+.tower .slot{width:52px;height:18px;border:2px dashed rgba(29,31,36,.35);border-radius:4px;background:rgba(255,255,255,.6)}
+.tower .slot.on{border:0;height:18px;background:var(--c)}
+.tower .slot.on.new{animation:snap .6s cubic-bezier(.3,1.6,.5,1)}
+.tower .base{width:58px;height:10px;border-radius:3px;background:var(--green);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);order:-1}
+.tower .count{font-family:var(--font-display);font-weight:700;font-size:.8rem;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tower .bk{position:relative;width:44px;height:64px;bottom:auto;left:auto}
+@media (max-width:1280px){
+  .tower{left:0;right:0;bottom:var(--bot);width:auto;flex-direction:row;justify-content:center;gap:4px;padding:4px 8px;background:rgba(242,245,248,.92);border-top:1px solid var(--line)}
+  .tower .slot{width:clamp(16px,5vw,40px);height:12px}.tower .slot.on{height:12px}
+  .tower .base,.tower .bk{display:none}
+  .tower .count{order:99;font-size:.72rem;margin-left:6px}
+  .slide{padding-bottom:64px}
+  .bk-cheer{right:10px;bottom:calc(var(--bot) + 26px)}
+}
+body.calm .tower .slot.on.new{animation:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the slide</a>
+<header class="topbar">
+  <span class="wordmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5Zm-6 8.2V15c0 1.9 2.7 3.5 6 3.5s6-1.6 6-3.5v-4.8l-6 3-6-3Z"/></svg><span>Wilmington University</span></span>
+  <div class="deck-title">The Build Yard<small>Week 3 walkthrough</small></div>
+  <div class="tools">
+    <button class="tbtn" id="b-toc" aria-expanded="false" aria-controls="d-toc" title="Sections (M)">&#9776; <span class="lbl">Sections</span></button>
+    <button class="tbtn" id="b-gloss" aria-expanded="false" aria-controls="d-gloss" title="Key terms (G)">Aa <span class="lbl">Key terms</span></button>
+    <button class="tbtn" id="b-notes" aria-pressed="false" aria-expanded="false" aria-controls="d-notes" title="Presenter notes (P)">&#9998; <span class="lbl">Notes</span></button>
+    <button class="tbtn" id="b-auto" aria-pressed="false" title="Autoplay (A)">&#9654; <span class="lbl">Autoplay</span></button>
+    <button class="tbtn" id="b-calm" aria-pressed="false" title="Calm mode: less motion"><span class="lbl">Calm</span><span aria-hidden="true" class="ico-calm">~</span></button>
+    <button class="tbtn" id="b-fs" aria-pressed="false" title="Full screen (F)">&#x26F6; <span class="lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="stage" id="stage">
+<!-- ================= TITLE ================= -->
+<section class="slide yard" data-title="The Build Yard" data-section="Start" data-activity>
+  <div class="slide-inner">
+    <div class="yard-wall" id="yard-wall" aria-hidden="true"></div>
+    <div class="title-card">
+      <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 3</p>
+      <h1>The Build <span>Yard</span></h1>
+      <p class="sub">Creating classroom materials across AI models</p>
+      <p>Welcome to the yard. Your teaching brief is the instruction booklet, and each AI model is a builder crew. Give two crews the same brief and you'll get two different builds. This week you'll see what AI can build for your classroom (worksheets and answer keys, slide decks, HTML activities, and project briefs), compare builds from different crews, and inspect each one before it goes to students.</p>
+      <p class="small" style="margin:0">Nothing here is graded. If a piece doesn't fit, you'll get a clue, then a hint if you miss again. Snap every brick onto your build plate to unlock your Master Builder certificate.</p>
+      <div class="field" style="margin-top:12px"><label for="stu-name">Builder's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Open the yard &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
+    </div>
+  </div>
+  <aside class="notes">Week 3 opens with bricks dropping into a wall. Students type their name for the certificate.</aside>
+</section>
+
+<!-- ================= BUILD PLATE ================= -->
+<section class="slide" data-title="Your build plate" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Your build plate</p>
+    <h2>Snap on every brick</h2>
+    <p class="lede">Each stop has something to build, sort, or inspect. Finish it and a brick snaps onto your plate. When the plate is full, your Master Builder certificate unlocks. Download it and submit it in Canvas. Click any spot to jump to that stop.</p>
+    <div class="plate" id="passport"></div>
+  </div>
+</section>
+
+<!-- ================= 1. KITS ================= -->
+<section class="slide" data-title="What AI can build for your class" data-section="1 · What AI can build" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · What AI can build</p>
+    <h2>Four kits in the yard</h2>
+    <p class="lede">AI tools can draft many kinds of classroom materials. Open each kit and watch the crew build it.</p>
+    <div class="kits" role="group" aria-label="Material kits">
+      <button class="kit" data-kit="ws" aria-pressed="false"><span class="box brick b-red" aria-hidden="true"></span><span><b>Worksheet + answer key</b></span></button>
+      <button class="kit" data-kit="ppt" aria-pressed="false"><span class="box brick b-blue" aria-hidden="true"></span><span><b>Slide deck</b></span></button>
+      <button class="kit" data-kit="html" aria-pressed="false"><span class="box brick b-yellow" aria-hidden="true"></span><span><b>HTML activity</b></span></button>
+      <button class="kit" data-kit="brief" aria-pressed="false"><span class="box brick b-green" aria-hidden="true"></span><span><b>Project brief</b></span></button>
+    </div>
+    <div class="buildzone" id="kit-zone" aria-live="polite"><div class="rain" aria-hidden="true"></div><div id="kit-out"><p class="small" style="margin:0">Pick a kit to start building.</p></div></div>
+    <p class="done-badge" data-badge="kits">Brick added: Four kits</p>
+  </div>
+  <aside class="notes">Each kit shows a sample build, what AI does well, and what the teacher must check. Brick: open all four kits.</aside>
+</section>
+
+<!-- ================= 2. CREWS ================= -->
+<section class="slide" data-title="Same brief, different crews" data-section="2 · Comparing models" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Comparing models</p>
+    <h2>Same brief, different crews</h2>
+    <p class="lede">Three crews get the identical instruction booklet. Press <b>Build</b> and watch what each crew makes.</p>
+    <div class="blueprint" id="crew-brief">BRIEF: Make a 10-question worksheet on area and perimeter of rectangles for 4th graders, with an answer key.</div>
+    <div class="btnrow"><button class="btn" id="crew-go">Build!</button></div>
+    <div class="crews" id="crews"></div>
+    <div class="callout">In real life, your crews are AI models: ChatGPT (from OpenAI), Claude (from Anthropic), and Gemini (from Google), or different models from the same company. These three crews are made up, and their builds are written for teaching. Real models change with every update, so you'll compare real ones in this week's lab.</div>
+    <div class="mcq" id="mcq-crews" data-answer="c" hidden>
+      <p class="q">Why did three crews build three different worksheets from the same brief?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="The brief was identical for all three. What's different about the builders themselves?">One crew got a different brief</button>
+        <button class="opt" data-k="b" data-fb="Each build had strengths and gaps; no crew was simply broken. Think about how models are made and tuned.">Two of the crews are broken</button>
+        <button class="opt" data-k="c" data-fb="Models differ in training data, tuning, default style, and tools, and every response has some randomness. Even the same crew can build differently twice.">Models are trained and tuned differently, and each response varies</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="crews">Brick added: Different crews</p>
+  </div>
+  <aside class="notes">Crew outputs are illustrative. Brick: build, then answer the question.</aside>
+</section>
+
+<!-- ================= 3. BLUEPRINT ================= -->
+<section class="slide" data-title="Change the blueprint" data-section="2 · Comparing models" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Comparing models</p>
+    <h2>Change the blueprint, change the build</h2>
+    <p class="lede">Crews aren't the only thing that changes a build. Your brief does too. Keep the same crew and change one line of the blueprint at a time. Try all three changes.</p>
+    <div class="split" style="align-items:start">
+      <div>
+        <div class="blueprint" id="bp-text" aria-live="polite"></div>
+        <div class="toggle" role="group" aria-label="Blueprint changes">
+          <button data-bp="grade" aria-pressed="false">Grade 4 → Grade 7</button>
+          <button data-bp="key" aria-pressed="false">+ Answer key</button>
+          <button data-bp="page" aria-pressed="false">+ Fits one printed page</button>
+        </div>
+        <div class="card" id="bp-note" aria-live="polite" style="padding:12px 14px"></div>
+      </div>
+      <div class="mock" id="bp-out"></div>
+    </div>
+    <p class="done-badge" data-badge="blueprint">Brick added: Blueprint changes</p>
+  </div>
+  <aside class="notes">Same model, different prompt: grade level, an answer key, and a page limit each reshape the build. Brick: try all three changes.</aside>
+</section>
+
+<!-- ================= 4. COMPARE ================= -->
+<section class="slide" data-title="Compare two builds" data-section="2 · Comparing models" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Comparing models</p>
+    <h2>Inspect two builds side by side</h2>
+    <p class="lede">Here are Crew Red's and Crew Blue's worksheets from the brief. Sort each inspection note under the crew whose build is stronger on it.</p>
+    <div class="grid g2" style="margin-bottom:12px">
+      <div class="mock"><h4>Crew Red</h4><ol><li>Find the area: 6 cm × 4 cm</li><li>Find the perimeter: 6 cm × 4 cm</li><li>…10 problems in all, numbers only</li></ol><div class="key">Answer key: every answer checks out · 1 page</div></div>
+      <div class="mock"><h4>Crew Blue</h4><ol><li>Maya is fencing a 9 ft by 5 ft garden. How much fence does she need? (picture of the garden)</li><li>…8 word problems, each with a drawing</li></ol><div class="key">Answer key: 1 error · 3 pages</div></div>
+    </div>
+    <div class="sorter" id="sort-compare">
+      <div class="pool">
+        <button class="chip" data-bin="red" data-clue="Look at the answer key line under each build." data-hint="Crew Blue's key has an error; Crew Red's checks out.">Every answer in the key is correct</button>
+        <button class="chip" data-bin="blue" data-clue="Which build ties the math to a situation students know?" data-hint="Crew Blue's garden and fence problems connect to real life.">Problems connect to real-life situations</button>
+        <button class="chip" data-bin="red" data-clue="The brief asked for 10 questions. Count them." data-hint="Crew Red made 10; Crew Blue made only 8.">Matches the number of problems in the brief</button>
+        <button class="chip" data-bin="blue" data-clue="Which build includes pictures?" data-hint="Crew Blue drew each shape; Crew Red is numbers only.">Includes a drawing for each problem</button>
+        <button class="chip" data-bin="red" data-clue="Check the page count." data-hint="Crew Red fits on 1 page; Crew Blue needs 3.">Easiest to print and hand out</button>
+        <button class="chip" data-bin="blue" data-clue="Which build asks students to decide what to calculate, not just calculate?" data-hint="Word problems make students choose area or perimeter, so they show deeper understanding.">Better shows whether students can apply the idea</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="red"><h4><span>Crew Red stronger</span></h4><div class="chips"></div></div><div class="bin" data-bin="blue"><h4><span>Crew Blue stronger</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="compare">Brick added: Compare builds</p>
+  </div>
+  <aside class="notes">Takeaway: neither build wins on everything. Pick the stronger base for your goal, then polish (for example, Crew Blue's problems with a fixed key, trimmed to fit). Brick: sort all six notes.</aside>
+</section>
+
+<!-- ================= 5. ANSWER KEY ================= -->
+<section class="slide" data-title="Check the answer key" data-section="3 · Worksheets and slides" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Worksheets and slides</p>
+    <h2>Check the answer key</h2>
+    <p class="lede">An AI-made answer key looks finished, but <b>two answers are wrong</b>. Work each problem yourself, then flag the wrong answers. A wrong key teaches students the wrong thing.</p>
+    <div class="ws" id="keycheck"></div>
+    <p class="score" id="key-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="key">Brick added: Answer key check</p>
+  </div>
+  <aside class="notes">Area = length × width; perimeter = add all four sides. Brick: flag both wrong answers.</aside>
+</section>
+
+<!-- ================= 6. SLIDE TEXT VS FILE ================= -->
+<section class="slide" data-title="Slide text or a real PowerPoint?" data-section="3 · Worksheets and slides" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Worksheets and slides</p>
+    <h2>Slide text or a real PowerPoint?</h2>
+    <p class="lede">Asking AI for "a slide deck" can get you two very different things: <b>draft slide content</b> typed in the chat, which you still have to build into slides, or an <b>exported PowerPoint file</b> you can open and present. Some tools can make files; others only write text. Sort each piece.</p>
+    <div class="sorter" id="sort-slides">
+      <div class="pool">
+        <button class="chip" data-bin="draft" data-clue="Is this something you could open in PowerPoint?" data-hint="An outline typed in the chat is draft content, not a file.">A bulleted outline typed in the chat</button>
+        <button class="chip" data-bin="file" data-clue="Look at the file extension." data-hint="A .pptx file opens in PowerPoint, Keynote, or Google Slides.">A download ending in .pptx</button>
+        <button class="chip" data-bin="draft" data-clue="Do PowerPoint slides use ### symbols?" data-hint="### is formatting in a chat reply; you'd still have to make the slides.">"### Slide 3: Photosynthesis" headings in the reply</button>
+        <button class="chip" data-bin="file" data-clue="Where does the title text live?" data-hint="Text inside real title and body boxes means it's an actual slide file.">Titles sit in real title boxes you can click and edit</button>
+        <button class="chip" data-bin="draft" data-clue="Where do these notes live right now?" data-hint="Notes written under bullets in the chat still need to be copied into the deck.">Speaker notes written under each slide's bullets in the chat</button>
+        <button class="chip" data-bin="file" data-clue="What shows up when you open the file?" data-hint="Notes that already appear in the Notes pane mean the file is built.">Speaker notes already in the Notes pane</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="draft"><h4><span>Draft slide content</span></h4><div class="chips"></div></div><div class="bin" data-bin="file"><h4><span>Usable PowerPoint file</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="slidesort">Brick added: Text vs. file</p>
+  </div>
+</section>
+
+<!-- ================= 7. OPEN THE EXPORT ================= -->
+<section class="slide" data-title="Open the exported file" data-section="3 · Worksheets and slides" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Worksheets and slides</p>
+    <h2>Always open the export</h2>
+    <p class="lede">The AI made a .pptx file. It looked fine in the chat, but exported files can break. Click every problem you find on this slide. <b>Four problems are hidden.</b></p>
+    <div class="split" style="align-items:start">
+      <div class="export" id="export">
+        <div class="ex-title">How Plants Make Food</div>
+        <div class="ex-body">• Plants take in carbon dioxide through tiny openings in their leaves called stomata.<br>• Roots take in water from the soil.<br>• Chlorophyll captures energy from sunlight.<br>• The plant combines water and carbon dioxide to make sugar and release oxygen.<span class="spill">• Oxygen leaves through the stomata into the air we breathe.</span></div>
+        <div class="ex-img">[image could not be displayed]</div>
+        <div class="ex-tiny">Source: adapted from the Unit 4 reading, pages 112 to 118, including the diagram of a leaf cross-section.</div>
+        <div class="ex-low">Key word: photosynthesis</div>
+        <div class="ex-num">4</div>
+        <button class="hot" data-hot="overflow" style="left:4%;top:74%;width:54%;height:25%" aria-label="Bottom of the bullet list"></button>
+        <button class="hot" data-hot="image" style="left:60%;top:25%;width:36%;height:46%" aria-label="Picture area"></button>
+        <button class="hot" data-hot="tiny" style="left:60%;top:74%;width:36%;height:14%" aria-label="Source line"></button>
+        <button class="hot" data-hot="contrast" style="left:58%;top:15%;width:39%;height:9%" aria-label="Key word line"></button>
+        <button class="hot" data-hot="title" style="left:4%;top:3%;width:52%;height:20%" aria-label="Slide title"></button>
+        <button class="hot" data-hot="num" style="left:92%;top:90%;width:7%;height:9%" aria-label="Slide number"></button>
+      </div>
+      <div><div class="card" id="export-msg" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Click anywhere on the slide that looks wrong.</p></div><p class="score" id="export-score" aria-live="polite"></p></div>
+    </div>
+    <p class="done-badge" data-badge="export">Brick added: Open the export</p>
+  </div>
+  <aside class="notes">Four problems: text overflowing the box, a missing image, tiny source text, and low-contrast yellow text. The title and slide number are fine. Brick: find all four.</aside>
+</section>
+
+<!-- ================= 8. DEVICES ================= -->
+<section class="slide" data-title="Test the HTML activity on student devices" data-section="4 · HTML activities and projects" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · HTML activities</p>
+    <h2>Test it where students will use it</h2>
+    <p class="lede">AI can write a <b>standalone HTML activity</b>: one file that runs in a web browser, like a matching game or a quiz. It worked on your laptop. Now try it on the devices your students use.</p>
+    <div class="devbar toggle" role="group" aria-label="Devices">
+      <button data-dev="laptop" aria-pressed="true">Teacher laptop</button>
+      <button data-dev="chromebook" aria-pressed="false">Chromebook</button>
+      <button data-dev="tablet" aria-pressed="false">Tablet</button>
+      <button data-dev="phone" aria-pressed="false">Phone</button>
+    </div>
+    <div class="split" style="align-items:start">
+      <div><div class="devframe" id="devframe"><div class="scr"><h5>Match each word to its meaning</h5><div class="vocab"><span>habitat</span><span>predator</span><span>prey</span><span>adaptation</span></div><div class="targets"><div>an animal hunted for food</div><div>where a living thing lives</div><div>a trait that helps it survive</div><div>an animal that hunts others</div></div><div class="chk">Check</div></div></div></div>
+      <div>
+        <div class="card dev-note" id="dev-note" aria-live="polite" style="padding:12px 14px"></div>
+        <div class="mcq" id="mcq-dev" data-answer="b" hidden>
+          <p class="q">Which follow-up prompt fixes the most problems?</p>
+          <div class="opts">
+            <button class="opt" data-k="a" data-fb="Colors don't fix the touch, width, or scrolling problems you found. Which prompt names those?">"Make it more colorful and fun."</button>
+            <button class="opt" data-k="b" data-fb="It names every problem you found: touch, narrow screens, and a hidden button.">"Let students tap to select as well as drag, fit screens 360 pixels wide without sideways scrolling, and keep the Check button visible without scrolling."</button>
+            <button class="opt" data-k="c" data-fb="Students use these devices, so the activity has to work on them. What would you ask the AI to change?">"Tell students to use a laptop."</button>
+          </div><div class="fb"></div>
+        </div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="devices">Brick added: Device test</p>
+  </div>
+  <aside class="notes">Also check that your school network or Canvas doesn't block the file, and that it works in the browser your district uses. Brick: try all four devices and answer the question.</aside>
+</section>
+
+<!-- ================= 9. PROJECT BRIEF ================= -->
+<section class="slide" data-title="Build a project brief" data-section="4 · HTML activities and projects" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Project briefs</p>
+    <h2>Milestones and a rubric that works</h2>
+    <p class="lede">A <b>project brief</b> gives students the goal, milestones, and a rubric. AI drafts these quickly, but you check that the steps make sense and the rubric can be scored fairly. The AI scrambled the milestones for <i>"Design a pollinator garden for our school"</i> (grade 6). Put them in order.</p>
+    <div class="orderer" id="ord-brief" data-explain="Research comes first, then design, then cost it out, get feedback, and present.">
+      <ol>
+        <li data-pos="1" data-hint="You can't plan a garden before you know what pollinators and plants live here.">Research which pollinators and native plants live in our area</li>
+        <li data-pos="2" data-hint="After research, students sketch their design.">Draft a garden plan with a labeled map</li>
+        <li data-pos="3" data-hint="Once there's a plan, students can figure out what it costs.">Build a plant budget for the plan</li>
+        <li data-pos="4" data-hint="Feedback comes before the final version, so there's time to revise.">Get peer feedback and revise</li>
+        <li data-pos="5" data-hint="The last milestone shares the finished work.">Present the final proposal to the principal</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <div class="mcq" id="mcq-rubric" data-answer="b">
+      <p class="q">Which rubric row could two different teachers score the same way?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="&quot;Creative&quot; means different things to different people. Which row can be counted or checked?">"The garden plan is creative and shows effort."</button>
+        <button class="opt" data-k="b" data-fb="It's observable and countable, so scores are consistent and students know what's expected.">"The map labels at least 5 native plants and shows where each one goes."</button>
+        <button class="opt" data-k="c" data-fb="Students can't see what &quot;good&quot; means here. Which row describes something you can check?">"The student does a good job on the map."</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="brief">Brick added: Project brief</p>
+  </div>
+</section>
+
+<!-- ================= 10. WORKSPACE ================= -->
+<section class="slide" data-title="Organize a project workspace" data-section="4 · HTML activities and projects" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Project workspaces</p>
+    <h2>Keep your build site organized</h2>
+    <p class="lede">Many AI apps offer a <b>project workspace</b> that keeps related chats, files, and standing instructions together. Examples include ChatGPT Projects, Claude Projects, and Gemini Gems. Names and features change, and some need a paid or school plan. Sort each item into the part of the workspace where it belongs.</p>
+    <div class="sorter" id="sort-ws">
+      <div class="pool">
+        <button class="chip" data-bin="ins" data-clue="Should this apply to every chat in the project?" data-hint="A rule for every response belongs in the project's instructions.">"Write at a 6th-grade reading level."</button>
+        <button class="chip" data-bin="files" data-clue="Is this a document the AI should read from?" data-hint="A reading the AI works from is a source file.">Unit 4 textbook chapter (PDF)</button>
+        <button class="chip" data-bin="chats" data-clue="Is this something you're still working on?" data-hint="A draft in progress lives in a chat.">Worksheet draft, version 2</button>
+        <button class="chip" data-bin="files" data-clue="Is this reference material?" data-hint="Standards are a source the AI should check against.">Our state science standards</button>
+        <button class="chip" data-bin="ins" data-clue="Is this a standing rule?" data-hint="A format to follow every time belongs in instructions.">"Use our school's 4-point rubric format."</button>
+        <button class="chip" data-bin="chats" data-clue="Is this an ongoing conversation?" data-hint="Brainstorming a slide outline happens in a chat.">Brainstorming the slide deck outline</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="ins"><h4><span>Project instructions</span></h4><div class="chips"></div></div><div class="bin" data-bin="files"><h4><span>Source files</span></h4><div class="chips"></div></div><div class="bin" data-bin="chats"><h4><span>Chats and drafts</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <div class="callout">Use a school-approved tool, and keep student names and records out of any workspace.</div>
+    <p class="done-badge" data-badge="workspace">Brick added: Workspace</p>
+  </div>
+  <aside class="notes">Recheck workspace names and plan requirements each term. Brick: sort all six items.</aside>
+</section>
+
+<!-- ================= 11. POLISH ================= -->
+<section class="slide" data-title="The polish routine" data-section="5 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Polish</p>
+    <h2>From first build to classroom-ready</h2>
+    <p class="lede">Put the polish routine in order. You'll use it in this week's lab.</p>
+    <div class="orderer" id="ord-polish" data-explain="Choose, check, open, test, make it accessible, and save it with the prompt so you can rebuild it next time.">
+      <ol>
+        <li data-pos="1" data-hint="Before polishing, decide which build to work from.">Pick the stronger build as your starting point</li>
+        <li data-pos="2" data-hint="Accuracy comes before looks: check the content first.">Check every fact and every answer in the key</li>
+        <li data-pos="3" data-hint="Next, make sure the file actually works outside the chat.">Open the exported file in the app students will use</li>
+        <li data-pos="4" data-hint="After it opens for you, try it where students will use it.">Test it on a student device</li>
+        <li data-pos="5" data-hint="Before it's final, make sure every student can read and use it.">Check reading level and accessibility</li>
+        <li data-pos="6" data-hint="The last step saves your work for next time.">Save the final version and the prompt that made it</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="polish">Brick added: Polish routine</p>
+  </div>
+</section>
+
+<!-- ================= 12. REVIEW ================= -->
+<section class="slide" data-title="Quick review" data-section="5 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Review</p>
+    <h2>Quick review</h2>
+    <p class="lede">Not graded. If an answer isn't right, you'll see why and try again.</p>
+    <div class="grid g2" id="quiz">
+      <div class="mcq" data-answer="b" data-quiz><p class="q">1. You give ChatGPT and Gemini the same brief. You should expect…</p><div class="opts"><button class="opt" data-k="a" data-fb="Different models are trained and tuned differently. Would their builds match?">identical worksheets</button><button class="opt" data-k="b" data-fb="Compare them, then polish the stronger one.">different builds, each with strengths and gaps</button><button class="opt" data-k="c" data-fb="Each model can do the job. The point is that results differ.">one of them to refuse</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">2. The AI wrote a beautiful answer key. Before you use it, you…</p><div class="opts"><button class="opt" data-k="a" data-fb="A key that looks finished can still be wrong.">work the problems and check each answer</button><button class="opt" data-k="b" data-fb="Formatting doesn't make answers correct. What catches errors?">check that the formatting looks good</button><button class="opt" data-k="c" data-fb="The model may repeat the same mistake. What do you do yourself?">ask the AI if it's sure</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">3. A bulleted outline typed in the chat is…</p><div class="opts"><button class="opt" data-k="a" data-fb="You can't open chat text in PowerPoint. What is it, then?">a finished PowerPoint file</button><button class="opt" data-k="b" data-fb="It's useful material. It just isn't a file yet.">useless</button><button class="opt" data-k="c" data-fb="You still have to build it into slides, or ask a tool that can export a .pptx.">draft slide content</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b" data-quiz><p class="q">4. An HTML activity works on your laptop. Next you…</p><div class="opts"><button class="opt" data-k="a" data-fb="Students don't use your laptop. Where should you test?">post it; it works</button><button class="opt" data-k="b" data-fb="Touch screens, small screens, and school filters can all break it.">test it on the devices students will use</button><button class="opt" data-k="c" data-fb="Printing loses the interaction. Test it on devices first.">print it out instead</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">5. "Use our school's 4-point rubric format" belongs in a workspace's…</p><div class="opts"><button class="opt" data-k="a" data-fb="It should apply to every chat in the project.">project instructions</button><button class="opt" data-k="b" data-fb="Source files are material the AI reads. This is a rule to follow every time.">source files</button><button class="opt" data-k="c" data-fb="A single chat forgets it next time. Where would it apply to every chat?">one chat</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">6. The best rubric rows are…</p><div class="opts"><button class="opt" data-k="a" data-fb="Short isn't enough if it can't be scored the same way twice.">as short as possible</button><button class="opt" data-k="b" data-fb="Words like &quot;creative&quot; are hard to score consistently.">about effort and creativity</button><button class="opt" data-k="c" data-fb="Observable and countable means fair, consistent scoring.">observable, so two teachers would score them the same</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score" id="quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Brick added: Quick review</p>
+  </div>
+</section>
+
+<!-- ================= CERTIFICATE ================= -->
+<section class="slide" data-title="Your Master Builder certificate" data-section="5 · Finish">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Almost built</p>
+      <h2>A few bricks to go</h2>
+      <p>Finish these stops to complete your build plate:</p>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="cert" id="cert">
+        <div class="row" aria-hidden="true"><span class="brick b-red"></span><span class="brick b-blue"></span><span class="brick b-yellow"></span><span class="brick b-green"></span><span class="brick b-orange"></span><span class="brick b-red"></span><span class="brick b-blue"></span></div>
+        <p class="kicker" style="margin:0">Wilmington University · AI Literacy for Educators</p>
+        <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0">Master Builder</h1>
+        <p style="margin:0">This certifies that</p>
+        <div class="who" id="cert-name">Your name</div>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>The Build Yard</b>, the Week 3 walkthrough: building classroom materials with AI, comparing models on the same brief, and checking every build before it reaches students.</p>
+        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> bricks placed</b> · <span id="cert-date"></span></p>
+        <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
+        <p class="small" style="margin:4px 0 0">Completion code</p>
+      </div>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my certificate (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your certificate in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="slide" data-title="This week's lab" data-section="5 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: the Week 3 lab</p>
+    <h2>Two crews, one polished build</h2>
+    <div class="grid g3">
+      <div class="card" style="padding:14px"><h3>1 · Brief</h3><p>Choose a real material you need: a worksheet with a key, a slide deck, an HTML activity, or a project brief. Write one CRAFT brief for it.</p></div>
+      <div class="card" style="padding:14px"><h3>2 · Compare</h3><p>Give the same brief to two different AI models. Compare the builds for accuracy, fit to the brief, reading level, and format.</p></div>
+      <div class="card" style="padding:14px"><h3>3 · Polish</h3><p>Pick the stronger build and run the polish routine: verify the key, open any exported file, and test any HTML activity on a student device.</p></div>
+    </div>
+    <div class="callout">If you don't have access to a paid feature (such as file export), your instructor's sample outputs can stand in.</div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="slide" data-title="Sources" data-section="5 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean" style="font-size:1rem">
+      <li>W3C (2023). <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.2</a> (contrast, text size, and reflow on small screens).</li>
+      <li>CAST (2024). <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">Universal Design for Learning Guidelines 3.0</a>.</li>
+      <li>Project workspaces and file export: check the current help pages for ChatGPT (OpenAI), Claude (Anthropic), and Gemini (Google) each term, because features and plan requirements change often.</li>
+    </ul>
+    <p class="small">The crews, their builds, and all teachers and students here are fictional. AI outputs are written for teaching and show typical behavior; they are not captured from a specific model. This walkthrough is an original design and is not affiliated with any toy brand.</p>
+  </div>
+</section>
+
+</main>
+<nav class="botbar" aria-label="Slide navigation">
+  <button class="navbtn" id="prev">&larr; Back</button>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  <span class="autostatus" id="autostatus" aria-live="off"></span>
+  <span class="counter" id="count">1 / 1</span>
+  <button class="navbtn next" id="next">Next &rarr;</button>
+</nav>
+<aside class="drawer left" id="d-toc" aria-label="Sections" aria-hidden="true">
+  <header><h2>Sections</h2><button class="xbtn" data-close="toc" aria-label="Close sections">&times;</button></header>
+  <div class="body"><nav class="toc" id="toc"></nav></div>
+</aside>
+<aside class="drawer right" id="d-gloss" aria-label="Key terms" aria-hidden="true">
+  <header><h2>Key terms</h2><button class="xbtn" data-close="gloss" aria-label="Close key terms">&times;</button></header>
+  <div class="body"><label class="sr-only" for="gl-q">Search key terms</label><input class="gl-search" id="gl-q" type="search" placeholder="Search terms"><dl class="gl" id="gl"></dl></div>
+</aside>
+<aside class="drawer right" id="d-notes" aria-label="Presenter notes" aria-hidden="true">
+  <header><h2>Presenter notes</h2><button class="xbtn" data-close="notes" aria-label="Close presenter notes">&times;</button></header>
+  <div class="body notes-body">
+    <div class="notes-meta"><span id="notes-slide"></span><span><span id="notes-timer">Elapsed 0:00</span> <button class="binbtn" id="notes-reset" type="button">Reset</button></span></div>
+    <div class="nt" id="notes-text"></div>
+    <div class="notes-next" id="notes-next"></div>
+  </div>
+</aside>
+<div class="sr-only" id="live" aria-live="polite"></div>
+<script>
+/* ===== Editable content for the Week 3 walkthrough ===== */
+window.DECK = {
+  id: "wu-ai-w3-walkthrough",
+  dwell: 30,
+  glossary: [
+    ["Teaching brief", "The prompt that describes the material you want: topic, grade, format, length, and checks. In this walkthrough, it's the instruction booklet."],
+    ["Model", "The AI system that generates the response, such as a GPT model, a Claude model, or a Gemini model. Different models produce different results from the same brief."],
+    ["Company, model, app", "The company builds the model (OpenAI, Anthropic, Google), and you use it through an app (ChatGPT, Claude, Gemini)."],
+    ["Answer key", "The correct answers for a worksheet or quiz. AI-made keys can contain errors, so check every answer."],
+    ["Draft slide content", "Slide titles, bullets, and notes written as text in the chat. You still have to build them into slides."],
+    [".pptx file", "A PowerPoint file. It opens in PowerPoint, Keynote, or Google Slides. Some AI tools can export one; others only write text."],
+    ["Export", "Saving AI output as a file, such as .pptx, .docx, .pdf, or .html. Always open an export to check it."],
+    ["Standalone HTML activity", "A single web-page file, such as a matching game or quiz, that runs in a browser without a website or account."],
+    ["Responsive design", "Layout that adjusts to different screen sizes, so an activity works on phones, tablets, and laptops."],
+    ["Project brief", "Student-facing directions for a project: the goal, milestones, deliverables, and a rubric."],
+    ["Milestone", "A checkpoint in a project with something to turn in, such as a plan, a draft, or a presentation."],
+    ["Rubric", "A scoring guide that describes levels of quality for each criterion. Good rows are observable, so two teachers would score them the same."],
+    ["Project workspace", "A space in an AI app that keeps related chats, files, and standing instructions together, such as ChatGPT Projects, Claude Projects, or Gemini Gems."],
+    ["Project instructions", "Standing rules in a workspace that apply to every chat, such as a reading level or a rubric format."],
+    ["Contrast", "How much text stands out from its background. Low contrast, like yellow on white, is hard to read. WCAG sets minimum contrast levels."],
+    ["Accessibility", "Designing materials so every student can perceive, use, and understand them, including students who use assistive technology."]
+  ]
+};
+
+window.W3 = {
+  stamps: [
+    ["kits", "Four kits"], ["crews", "Different crews"], ["blueprint", "Blueprint changes"], ["compare", "Compare builds"],
+    ["key", "Answer key check"], ["slidesort", "Text vs. file"], ["export", "Open the export"],
+    ["devices", "Device test"], ["brief", "Project brief"], ["workspace", "Workspace"], ["polish", "Polish routine"], ["quiz", "Quick review"]
+  ],
+
+  /* 1. kits: [title, mock HTML, AI is good at, you must check] */
+  kits: {
+    ws: ["Worksheet + answer key",
+      '<div class="mock"><h4>Fractions on a Number Line · Grade 3</h4><ol><li>Mark 1/4 on the number line.</li><li>Which is larger, 2/3 or 2/6?</li><li>Shade 3/8 of the bar.</li></ol><div class="key">Answer key: 1) one quarter of the way from 0 to 1 · 2) 2/3 · 3) 3 of 8 parts shaded</div></div>',
+      "Fast drafts at a set level, many versions (easier, harder, different numbers), and a matching key.",
+      "Work every answer in the key yourself. Check that the problems match your standard and your students."],
+    ppt: ["Slide deck",
+      '<div class="mock slide-mock"><h4>The Water Cycle</h4><p style="margin:14px 0 4px"><span class="pill">Evaporation</span><span class="pill">Condensation</span><span class="pill">Precipitation</span><span class="pill">Collection</span></p><div class="bar" style="width:80%"></div><div class="bar" style="width:60%"></div></div>',
+      "Outlines, slide titles, bullet text, speaker notes, and image ideas. Some tools can export a real .pptx file.",
+      "Whether you got slide text or a usable file, and what the file looks like when you open it."],
+    html: ["HTML activity",
+      '<div class="mock"><h4>Drag each animal to its habitat</h4><p style="margin:4px 0"><span class="pill">frog</span><span class="pill">camel</span><span class="pill">polar bear</span></p><div class="grid g3" style="gap:6px;margin-top:6px"><div class="bar" style="height:40px"></div><div class="bar" style="height:40px"></div><div class="bar" style="height:40px"></div></div></div>',
+      "Interactive practice in one file: matching, sorting, flashcards, quick quizzes. No website needed.",
+      "That it runs on the devices and browsers students use, and that your school doesn't block it."],
+    brief: ["Project brief",
+      '<div class="mock"><h4>Project: Design a Pollinator Garden</h4><p style="margin:2px 0"><b>Goal:</b> propose a garden that supports local pollinators.</p><p style="margin:2px 0"><b>Milestones:</b> research · plan · budget · feedback · present</p><p style="margin:2px 0"><b>Rubric:</b> 4 criteria × 4 levels</p></div>',
+      "Student-friendly directions, milestone schedules, and a first-draft rubric.",
+      "That milestones are in a sensible order, the timeline is realistic, and rubric rows can be scored fairly."]
+  },
+
+  /* 2. crews: [name, color class, hat color, brick layout, output HTML] */
+  crews: [
+    ["Crew Red", "b-red", "#d7261e", "tower",
+      "<b>10 problems</b>, numbers only, plus an answer key.<ul><li>Clear and quick to print</li><li>No word problems or pictures</li></ul><span class='tag good'>Key correct</span><span class='tag bad'>Little real-world use</span>"],
+    ["Crew Blue", "b-blue", "#1565c0", "wall",
+      "<b>8 word problems</b> with drawings, plus an answer key.<ul><li>Engaging, real-life situations</li><li>Only 8 problems, 3 pages long</li></ul><span class='tag good'>Rich problems</span><span class='tag bad'>1 key error</span>"],
+    ["Crew Yellow", "b-yellow", "#e0a800", "stairs",
+      "<b>10 problems</b> from easy to hard, plus a bonus challenge.<ul><li>Nice difficulty ramp</li><li>Uses \"square units\" and \"sq. cm\" inconsistently</li></ul><span class='tag good'>Good ramp</span><span class='tag bad'>Mixed units</span>"]
+  ],
+
+  /* 3. blueprint */
+  bp: {
+    base: { grade: "Grade 4", key: false, page: false },
+    note: {
+      grade: "<b>Grade level:</b> bigger numbers, decimals, and composite shapes. Same crew, very different worksheet.",
+      key: "<b>Answer key:</b> the crew added a key. Now you have one more thing to verify.",
+      page: "<b>Page limit:</b> fewer problems, tighter layout, so it prints on one page."
+    }
+  },
+
+  /* 5. answer key: [problem, key answer, correct?, check note, clue if wrongly flagged] */
+  key: [
+    ["Area of a rectangle 6 cm by 4 cm", "24 sq cm", true, "6 × 4 = 24. Correct."],
+    ["Perimeter of a rectangle 6 cm by 4 cm", "20 cm", true, "6 + 4 + 6 + 4 = 20. Correct."],
+    ["Area of a rectangle 7 m by 3 m", "21 sq m", true, "7 × 3 = 21. Correct."],
+    ["Perimeter of a square with 5 cm sides", "25 cm", false, "A square has 4 sides: 5 + 5 + 5 + 5 = 20 cm. The key multiplied 5 × 5, which is the area."],
+    ["Area of a rectangle 8 ft by 2 ft", "16 sq ft", true, "8 × 2 = 16. Correct."],
+    ["Perimeter of a rectangle 9 in by 3 in", "24 in", true, "9 + 3 + 9 + 3 = 24. Correct."],
+    ["Area of a rectangle 4 yd by 9 yd", "32 sq yd", false, "4 × 9 = 36 sq yd, not 32."],
+    ["Fence around a garden 10 ft by 3 ft", "26 ft", true, "10 + 3 + 10 + 3 = 26. Correct."]
+  ],
+  keyClues: [
+    "Keep checking. Work each problem yourself and compare with the key.",
+    "Hint: one error mixes up area and perimeter on a square. The other is a multiplication slip in an area problem."
+  ],
+
+  /* 7. export: [found?, message] */
+  hots: {
+    overflow: [true, "<b>Text overflow:</b> the last bullet spills past the bottom of its box. Shorten the text, or split it across two slides."],
+    image: [true, "<b>Missing image:</b> the picture didn't come through in the export. Add the image yourself, with alt text."],
+    tiny: [true, "<b>Tiny text:</b> the source line is far too small to read from the back of the room. Use at least 18-point text on slides."],
+    contrast: [true, "<b>Low contrast:</b> pale yellow on white is nearly invisible, and it fails WCAG contrast guidelines. Use a dark color."],
+    title: [false, "The title is clear and fits its box. Keep looking."],
+    num: [false, "The slide number is fine. Keep looking."]
+  },
+
+  /* 8. devices: [width px, height px, note, issues [[text, left%, top%]]] */
+  devs: {
+    laptop: [560, 300, "<b>Teacher laptop:</b> everything works. That's why testing only here is risky.", []],
+    chromebook: [520, 230, "<b>Chromebook:</b> the short screen pushes the Check button below the bottom edge, so students have to scroll to find it.", [["Check button cut off", 4, 78]]],
+    tablet: [400, 300, "<b>Tablet:</b> the cards can only be dragged with a mouse. Touching them does nothing.", [["Touch doesn't drag", 8, 22]]],
+    phone: [230, 360, "<b>Phone:</b> the word cards run off the right edge, and students have to scroll sideways.", [["Cards cut off", 18, 26]]]
+  }
+};
+
+</script>
+<script>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Needs: window.DECK = { id, glossary:[[term,def],...], dwell:25 }
+   Slides: <section class="slide" data-title="..." data-section="..." data-dwell="30" data-activity>
+           with an optional <aside class="notes">presenter notes</aside>
+   Activities (data driven, keyboard + click + drag):
+     .mcq[data-answer]  > .opts > button.opt[data-k][data-fb]
+     .sorter            > .pool > button.chip[data-bin]   + .bins > .bin[data-bin]
+     .orderer           > ol > li[data-pos]
+     button.flip        > .fi > .ff + .fbk
+   ========================================================= */
+(function(){
+  "use strict";
+  var D = window.DECK || {};
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var store = {
+    get:function(k){ try{ return localStorage.getItem(D.id+":"+k); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem(D.id+":"+k,v); }catch(e){} }
+  };
+  var slides = $$(".slide");
+  var N = slides.length, cur = 0;
+  var live = $("#live");
+  function say(t){ if(live){ live.textContent = ""; setTimeout(function(){ live.textContent = t; }, 30); } }
+
+  /* ---------- navigation ---------- */
+  function go(i, opts){
+    opts = opts || {};
+    i = Math.max(0, Math.min(N-1, i));
+    slides.forEach(function(s, k){
+      s.classList.toggle("active", k===i);
+      s.classList.toggle("prev", k<i);
+      s.setAttribute("aria-hidden", k===i ? "false" : "true");
+      if(k!==i) s.setAttribute("inert",""); else s.removeAttribute("inert");
+    });
+    cur = i;
+    $("#prev").disabled = i===0;
+    $("#next").disabled = i===N-1;
+    $("#count").textContent = (i+1) + " / " + N;
+    $("#bar").style.width = ((i+1)/N*100) + "%";
+    $$("#toc a").forEach(function(a){ a.setAttribute("aria-current", +a.dataset.i===i ? "true" : "false"); });
+    if(!opts.noHash){ try{ history.replaceState(null, "", "#s"+(i+1)); }catch(e){ location.hash = "s"+(i+1); } }
+    var s = slides[i]; s.scrollTop = 0;
+    var h = $("h1,h2", s);
+    if(h && !opts.noFocus){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+    say("Slide " + (i+1) + " of " + N + ": " + (s.dataset.title || ""));
+    renderNotes();
+    autoArm();
+    document.dispatchEvent(new CustomEvent("deck:slide", {detail:{index:i, slide:s}}));
+  }
+  function next(){ if(cur<N-1) go(cur+1); }
+  function prev(){ if(cur>0) go(cur-1); }
+  $("#prev").addEventListener("click", function(){ userAct(); prev(); });
+  $("#next").addEventListener("click", function(){ userAct(); next(); });
+  $$("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ go(+b.dataset.goto-1); }); });
+  $$("[data-next]").forEach(function(b){ b.addEventListener("click", next); });
+
+  document.addEventListener("keydown", function(e){
+    var t = e.target, tag = (t.tagName||"").toLowerCase();
+    var typing = tag==="input" || tag==="textarea" || tag==="select" || t.isContentEditable;
+    if(e.key==="Escape"){ closeDrawers(); return; }
+    if(typing || e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key;
+    if(k==="ArrowRight" || k==="PageDown"){ e.preventDefault(); userAct(); next(); }
+    else if(k==="ArrowLeft" || k==="PageUp"){ e.preventDefault(); userAct(); prev(); }
+    else if(k==="Home"){ e.preventDefault(); go(0); }
+    else if(k==="End"){ e.preventDefault(); go(N-1); }
+    else if(k==="Enter" && /^h[12]$/i.test(tag)){ e.preventDefault(); next(); }
+    else if(k==="f" || k==="F"){ toggleFs(); }
+    else if(k==="p" || k==="P"){ toggleDrawer("notes"); }
+    else if(k==="a" || k==="A"){ toggleAuto(); }
+    else if(k==="g" || k==="G"){ toggleDrawer("gloss"); }
+    else if(k==="m" || k==="M"){ toggleDrawer("toc"); }
+  });
+
+  // swipe
+  var sx = null, sy = null;
+  $("#stage").addEventListener("touchstart", function(e){ var p = e.touches[0]; sx = p.clientX; sy = p.clientY; }, {passive:true});
+  $("#stage").addEventListener("touchend", function(e){
+    if(sx===null) return;
+    var p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*1.6 && !e.target.closest(".sorter,.orderer,input,textarea")){ userAct(); dx<0 ? next() : prev(); }
+    sx = null;
+  }, {passive:true});
+
+  /* ---------- drawers: sections, glossary, presenter notes ---------- */
+  var drawers = { toc:$("#d-toc"), gloss:$("#d-gloss"), notes:$("#d-notes") };
+  var dbtn = { toc:$("#b-toc"), gloss:$("#b-gloss"), notes:$("#b-notes") };
+  function closeDrawers(except){
+    Object.keys(drawers).forEach(function(k){
+      if(k===except) return;
+      drawers[k].classList.remove("open"); dbtn[k].setAttribute("aria-expanded","false");
+      drawers[k].setAttribute("aria-hidden","true");
+    });
+  }
+  function toggleDrawer(k){
+    var open = !drawers[k].classList.contains("open");
+    closeDrawers(k);
+    drawers[k].classList.toggle("open", open);
+    drawers[k].setAttribute("aria-hidden", open ? "false" : "true");
+    dbtn[k].setAttribute("aria-expanded", open ? "true" : "false");
+    if(k==="notes") dbtn.notes.setAttribute("aria-pressed", open ? "true" : "false");
+    if(open){ var f = $("input,a,button.xbtn", drawers[k]); if(f) f.focus(); }
+    else dbtn[k].focus();
+  }
+  Object.keys(dbtn).forEach(function(k){ dbtn[k].addEventListener("click", function(){ toggleDrawer(k); }); });
+  $$(".drawer .xbtn").forEach(function(b){ b.addEventListener("click", function(){ toggleDrawer(b.dataset.close); }); });
+
+  // table of contents
+  var toc = $("#toc"), lastSec = null, html = "";
+  slides.forEach(function(s, i){
+    var sec = s.dataset.section;
+    if(sec && sec!==lastSec){ html += '<div class="sec">'+sec+'</div>'; lastSec = sec; }
+    html += '<a href="#s'+(i+1)+'" data-i="'+i+'"><b>'+(i+1)+'</b><span>'+(s.dataset.title||("Slide "+(i+1)))+'</span></a>';
+  });
+  toc.innerHTML = html;
+  toc.addEventListener("click", function(e){
+    var a = e.target.closest("a"); if(!a) return;
+    e.preventDefault(); go(+a.dataset.i); toggleDrawer("toc");
+  });
+
+  // glossary
+  var gl = (D.glossary||[]).slice().sort(function(a,b){ return a[0].localeCompare(b[0]); });
+  function renderGloss(q){
+    q = (q||"").trim().toLowerCase();
+    var rows = gl.filter(function(g){ return !q || (g[0]+" "+g[1]).toLowerCase().indexOf(q) > -1; });
+    $("#gl").innerHTML = rows.length ? rows.map(function(g){ return "<dt>"+g[0]+"</dt><dd>"+g[1]+"</dd>"; }).join("") : "<dd>No matching terms.</dd>";
+  }
+  renderGloss("");
+  $("#gl-q").addEventListener("input", function(){ renderGloss(this.value); });
+
+  // presenter notes + timer
+  var t0 = Date.now();
+  function fmt(ms){ var s = Math.floor(ms/1000); return Math.floor(s/60) + ":" + ("0"+(s%60)).slice(-2); }
+  function renderNotes(){
+    var s = slides[cur], n = $("aside.notes", s);
+    $("#notes-text").textContent = n ? n.textContent.trim().replace(/[ \t]+/g," ") : "No notes for this slide.";
+    $("#notes-slide").textContent = "Slide " + (cur+1) + " of " + N;
+    var nx = slides[cur+1];
+    $("#notes-next").textContent = nx ? "Next: " + (nx.dataset.title||"") : "Last slide.";
+  }
+  setInterval(function(){ $("#notes-timer").textContent = "Elapsed " + fmt(Date.now()-t0); }, 1000);
+  $("#notes-reset").addEventListener("click", function(){ t0 = Date.now(); });
+
+  /* ---------- autoplay ---------- */
+  var auto = false, autoT = null, autoEnd = 0, tick = null;
+  function autoArm(){
+    clearTimeout(autoT); clearInterval(tick);
+    var st = $("#autostatus");
+    if(!auto){ st.textContent = ""; return; }
+    var s = slides[cur];
+    if(cur===N-1){ st.textContent = "Autoplay finished"; setAuto(false); return; }
+    if(s.hasAttribute("data-activity")){ st.textContent = "Autoplay paused: try the activity, then press Next"; return; }
+    var dwell = (+s.dataset.dwell || D.dwell || 25) * 1000;
+    autoEnd = Date.now() + dwell;
+    tick = setInterval(function(){ st.textContent = "Next slide in " + Math.max(0, Math.ceil((autoEnd-Date.now())/1000)) + "s"; }, 250);
+    autoT = setTimeout(function(){ go(cur+1, {noFocus:true}); }, dwell);
+  }
+  function setAuto(on){
+    auto = on;
+    var b = $("#b-auto"); b.setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", b).textContent = on ? "Autoplay on" : "Autoplay";
+    if(!on){ clearTimeout(autoT); clearInterval(tick); }
+  }
+  function toggleAuto(){ setAuto(!auto); autoArm(); say(auto ? "Autoplay on" : "Autoplay off"); }
+  function userAct(){ /* manual navigation restarts the countdown on the next slide */ }
+  $("#b-auto").addEventListener("click", toggleAuto);
+  $("#stage").addEventListener("pointerdown", function(e){
+    if(auto && e.target.closest("button,input,textarea,select,.chip")){ /* interacting pauses autoplay */ setAuto(false); $("#autostatus").textContent = "Autoplay stopped while you work"; }
+  });
+
+  /* ---------- full screen ---------- */
+  var fsEl = document.documentElement;
+  var canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  function isFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFs(){
+    if(!canFs) return;
+    if(isFs()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else { (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); }
+  }
+  function fsChanged(){
+    var on = isFs();
+    document.body.classList.toggle("fs", on);
+    $("#b-fs").setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", $("#b-fs")).textContent = on ? "Exit full screen" : "Full screen";
+  }
+  if(canFs){
+    $("#b-fs").addEventListener("click", toggleFs);
+    $$("[data-fs]").forEach(function(b){ b.addEventListener("click", toggleFs); });
+    document.addEventListener("fullscreenchange", fsChanged);
+    document.addEventListener("webkitfullscreenchange", fsChanged);
+  } else {
+    $("#b-fs").hidden = true; $$("[data-fs]").forEach(function(b){ b.hidden = true; });
+  }
+
+  /* ---------- calm mode ---------- */
+  function setCalm(on){
+    document.body.classList.toggle("calm", on);
+    $("#b-calm").setAttribute("aria-pressed", on ? "true" : "false");
+    store.set("calm", on ? "1" : "0");
+  }
+  var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setCalm(store.get("calm")==="1" || (store.get("calm")===null && rm));
+  $("#b-calm").addEventListener("click", function(){ setCalm(!document.body.classList.contains("calm")); });
+
+  /* ---------- activities ---------- */
+  // multiple choice
+  $$(".mcq").forEach(function(q){
+    var fb = $(".fb", q);
+    $$(".opt", q).forEach(function(o){
+      o.addEventListener("click", function(){
+        var right = o.dataset.k === q.dataset.answer;
+        $$(".opt", q).forEach(function(x){ x.classList.remove("right","wrong"); x.removeAttribute("aria-describedby"); });
+        o.classList.add(right ? "right" : "wrong");
+        fb.className = "fb show " + (right ? "ok" : "no");
+        fb.innerHTML = (right ? "<b>Yes!</b> " : "<b>Not quite.</b> ") + (o.dataset.fb || "") + (right ? "" : " <b>Try another answer.</b>");
+        q.dataset.done = right ? "1" : "0";
+        document.dispatchEvent(new CustomEvent("deck:mcq", {detail:{q:q}}));
+      });
+    });
+  });
+
+  // sorter: pick a chip (click / Enter), then pick a bin; or drag
+  $$(".sorter").forEach(function(S){
+    var pool = $(".pool", S), picked = null;
+    function pick(c){
+      if(picked) picked.setAttribute("aria-pressed","false");
+      picked = (picked===c) ? null : c;
+      if(picked) picked.setAttribute("aria-pressed","true");
+      $(".sorter-status", S).textContent = picked ? "Selected: " + picked.textContent + ". Now choose a box." : "";
+    }
+    function place(c, bin){
+      c.classList.remove("right","wrong");
+      (bin ? $(".chips", bin) : pool).appendChild(c);
+      c.setAttribute("aria-pressed","false"); picked = null;
+      $(".sorter-status", S).textContent = bin ? c.textContent + " placed in " + $("h4 span", bin).textContent + "." : "";
+    }
+    $$(".chip", S).forEach(function(c){
+      c.setAttribute("aria-pressed","false"); c.draggable = true;
+      c.addEventListener("click", function(e){ e.stopPropagation(); pick(c); });
+      c.addEventListener("dragstart", function(e){ picked = c; try{ e.dataTransfer.setData("text/plain","x"); }catch(_){} });
+    });
+    $$(".bin", S).forEach(function(b){
+      var bb = document.createElement("button");
+      bb.className = "binbtn"; bb.type = "button"; bb.textContent = "Place here";
+      bb.setAttribute("aria-label", "Place selected card in " + $("h4 span", b).textContent);
+      $("h4", b).appendChild(bb);
+      bb.addEventListener("click", function(){ if(picked) place(picked, b); });
+      b.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, b); });
+      b.addEventListener("dragover", function(e){ e.preventDefault(); b.classList.add("over"); });
+      b.addEventListener("dragleave", function(){ b.classList.remove("over"); });
+      b.addEventListener("drop", function(e){ e.preventDefault(); b.classList.remove("over"); if(picked) place(picked, b); });
+    });
+    pool.addEventListener("dragover", function(e){ e.preventDefault(); });
+    pool.addEventListener("drop", function(e){ e.preventDefault(); if(picked) place(picked, null); });
+    pool.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, null); });
+    var check = $("[data-sort-check]", S), show = $("[data-sort-show]", S), reset = $("[data-sort-reset]", S), out = $(".score", S);
+    if(check) check.addEventListener("click", function(){
+      // coaching, not scoring: correct cards turn green; misplaced cards go back to the pile, outlined in red, with a hint
+      var ok = 0, all = $$(".chip", S).length, wrong = [];
+      $$(".chip", S).forEach(function(c){ c.classList.remove("wrong"); });
+      $$(".bin", S).forEach(function(b){ $$(".chip", b).forEach(function(c){
+        if(c.dataset.bin===b.dataset.bin){ c.classList.add("right"); ok++; }
+        else { c.classList.remove("right"); c.classList.add("wrong"); pool.appendChild(c); c._miss = (c._miss||0) + 1; wrong.push([c, $("h4 span", b).textContent]); }
+      }); });
+      var left = all - ok, esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); };
+      if(left===0){ out.textContent = "All sorted. Nice work!" + (S.dataset.explain ? " " + S.dataset.explain : ""); }
+      else if(wrong.length){
+        out.innerHTML = "<b>Not quite yet.</b> " + (ok ? ok + " " + (ok===1 ? "card is" : "cards are") + " right (green). " : "") +
+          (wrong.length===1 ? "This card went" : "These cards went") + " back to the pile, outlined in red:<ul style=\"margin:6px 0 0;padding-left:20px\">" +
+          wrong.map(function(w){
+            var c = w[0], tip = c._miss>=2 ? "<b>Hint:</b> " + esc(c.dataset.hint || "Reread the card and try a different box.") : "<b>Clue:</b> " + esc(c.dataset.clue || "Reread the card's key words and think about which box fits.");
+            return "<li><b>" + esc(c.textContent) + "</b> doesn't go in <i>" + esc(w[1]) + "</i>. " + tip + "</li>"; }).join("") +
+          "</ul>Think it through, move " + (wrong.length===1 ? "it" : "them") + ", and press Check again.";
+      }
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+      if(left && !wrong.length) out.textContent = "Everything you've placed so far is right. Place the " + left + " remaining " + (left===1 ? "card" : "cards") + ", then press Check.";
+      document.dispatchEvent(new CustomEvent("deck:sort", {detail:{el:S, ok:ok, all:all}}));
+    });
+    if(show) show.addEventListener("click", function(){
+      $$(".chip", S).forEach(function(c){ var b = $('.bin[data-bin="'+c.dataset.bin+'"]', S); if(b){ $(".chips", b).appendChild(c); c.classList.add("right"); c.classList.remove("wrong"); } });
+      out.textContent = "Answers shown." + (S.dataset.explain ? " " + S.dataset.explain : "");
+    });
+    if(reset) reset.addEventListener("click", function(){ $$(".chip", S).forEach(function(c){ c.classList.remove("right","wrong"); pool.appendChild(c); }); out.textContent = ""; });
+  });
+
+  // orderer: shuffled list with up/down buttons
+  $$(".orderer").forEach(function(O){
+    var ol = $("ol", O), items = $$("li", ol);
+    items.forEach(function(li){
+      var t = li.innerHTML; li.innerHTML = "<span>"+t+"</span>";
+      var up = document.createElement("button"), dn = document.createElement("button");
+      up.className = dn.className = "mv"; up.type = dn.type = "button";
+      up.textContent = "↑"; dn.textContent = "↓";
+      up.setAttribute("aria-label","Move up: " + li.textContent); dn.setAttribute("aria-label","Move down: " + li.textContent);
+      up.addEventListener("click", function(){ var p = li.previousElementSibling; if(p){ ol.insertBefore(li, p); up.focus(); } });
+      dn.addEventListener("click", function(){ var n = li.nextElementSibling; if(n){ ol.insertBefore(n, li); dn.focus(); } });
+      li.appendChild(up); li.appendChild(dn);
+    });
+    // deterministic shuffle so it never starts solved
+    var arr = items.slice(); arr.push(arr.shift()); arr.reverse(); arr.forEach(function(li){ ol.appendChild(li); });
+    var out = $(".score", O);
+    $("[data-order-check]", O).addEventListener("click", function(){
+      var ok = 0; $$("li", ol).forEach(function(li, i){ var r = +li.dataset.pos===i+1; li.classList.toggle("right", r); li.classList.toggle("wrong", !r); if(r) ok++; });
+      if(ok===items.length) out.textContent = "That's the right order. Nice work!" + (O.dataset.explain ? " " + O.dataset.explain : "");
+      else {
+        // hint for the first step that is out of place: the step that belongs in that spot
+        var lis = $$("li", ol), firstBad = -1;
+        for(var k=0;k<lis.length;k++){ if(+lis[k].dataset.pos!==k+1){ firstBad = k; break; } }
+        var need = items.filter(function(li){ return +li.dataset.pos===firstBad+1; })[0];
+        out.innerHTML = "<b>Not quite yet.</b> Green steps are in the right spot; red ones need to move. Look at spot " + (firstBad+1) + ". <b>Hint:</b> " +
+          (need && need.dataset.hint ? need.dataset.hint.replace(/[&<>]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]; }) : "Ask yourself what has to happen first.") + " Move a step there and press Check again.";
+      }
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+      document.dispatchEvent(new CustomEvent("deck:order", {detail:{el:O, ok:ok, all:items.length}}));
+    });
+    var oshow = $("[data-order-show]", O);
+    if(oshow) oshow.addEventListener("click", function(){
+      items.slice().sort(function(a,b){ return a.dataset.pos-b.dataset.pos; }).forEach(function(li){ ol.appendChild(li); li.classList.add("right"); li.classList.remove("wrong"); });
+      out.textContent = "Correct order shown." + (O.dataset.explain ? " " + O.dataset.explain : "");
+    });
+  });
+
+  // flip cards
+  $$("button.flip").forEach(function(f){
+    f.setAttribute("aria-pressed","false");
+    f.addEventListener("click", function(){ f.setAttribute("aria-pressed", f.getAttribute("aria-pressed")==="true" ? "false" : "true"); });
+  });
+
+  // copy & download helpers for generated text
+  window.DeckKit = {
+    go:go, next:next,
+    copy:function(text, btn){
+      function done(){ if(btn){ var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = o; }, 1600); } }
+      if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(done, fallback); } else fallback();
+      function fallback(){ var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){} document.body.removeChild(ta); }
+    },
+    download:function(name, text){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], {type:"text/plain"}));
+      a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    },
+    esc:function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  };
+
+  /* ---------- start ---------- */
+  var m = /^#s(\d+)$/.exec(location.hash);
+  go(m ? (+m[1]-1) : 0, {noFocus:true, noHash:!m});
+  window.addEventListener("hashchange", function(){ var m2 = /^#s(\d+)$/.exec(location.hash); if(m2 && +m2[1]-1!==cur) go(+m2[1]-1); });
+})();
+</script>
+<script>
+/* ===== Week 3: the builder crew ("Brickies", an original character design) ===== */
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var calm = function(){ return document.body.classList.contains("calm"); };
+  var SKIN = ["#f6d2ae","#e0a477","#c98b5e","#8d5a3b","#f2c49b","#6b4428"];
+  var LOOKS = [ // shirt, pants, hat, brick
+    ["#d7261e","#1565c0","#f5c000","#2e8b3e"], ["#1565c0","#3b3f46","#d7261e","#f5c000"], ["#f5c000","#1565c0","#f07d16","#d7261e"],
+    ["#2e8b3e","#5a3d2b","#f5c000","#1565c0"], ["#f07d16","#1d3b70","#1565c0","#2e8b3e"], ["#7b4bb8","#3b3f46","#f5c000","#f07d16"]
+  ];
+  var n = 0;
+
+  function svg(look, skin){
+    var sh = look[0], pa = look[1], ha = look[2], br = look[3];
+    return '<svg viewBox="-12 -20 84 124" aria-hidden="true"><g class="bkb">' +
+      '<g class="leg legL"><rect x="19" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="15" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
+      '<g class="leg legR"><rect x="31" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="30" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
+      '<g class="arm armL"><rect x="7" y="42" width="9" height="23" rx="4.5" fill="'+sh+'"/><circle cx="11.5" cy="66" r="5" fill="'+skin+'"/></g>' +
+      '<rect x="15" y="40" width="30" height="30" rx="8" fill="'+sh+'"/>' +
+      '<rect x="18" y="51" width="24" height="18" rx="4" fill="'+pa+'"/><rect x="20" y="44" width="3" height="9" fill="'+pa+'"/><rect x="37" y="44" width="3" height="9" fill="'+pa+'"/>' +
+      '<circle cx="21.5" cy="54" r="1.7" fill="#ffd54a"/><circle cx="38.5" cy="54" r="1.7" fill="#ffd54a"/><rect x="26" y="57" width="8" height="6" rx="1.5" fill="rgba(255,255,255,.25)"/>' +
+      '<g class="arm armR"><g class="tool"><rect x="47" y="60" width="3.2" height="17" rx="1.2" fill="#8a5a2b"/><rect x="42" y="74" width="13" height="7" rx="2" fill="#9aa3ad"/></g><rect x="44" y="42" width="9" height="23" rx="4.5" fill="'+sh+'"/><circle cx="48.5" cy="66" r="5" fill="'+skin+'"/></g>' +
+      '<g class="head"><rect x="14" y="11" width="32" height="30" rx="11" fill="'+skin+'"/>' +
+        '<g class="eyes"><ellipse cx="24" cy="25" rx="2.6" ry="3.4" fill="#1d1f24"/><ellipse cx="36" cy="25" rx="2.6" ry="3.4" fill="#1d1f24"/><circle cx="25" cy="23.6" r=".9" fill="#fff"/><circle cx="37" cy="23.6" r=".9" fill="#fff"/></g>' +
+        '<path d="M23.5 31.5 Q30 37.5 36.5 31.5" stroke="#1d1f24" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="19" cy="31" rx="3" ry="2" fill="rgba(230,90,90,.3)"/><ellipse cx="41" cy="31" rx="3" ry="2" fill="rgba(230,90,90,.3)"/></g>' +
+      '<g class="hat"><path d="M12 15 Q12 0 30 0 Q48 0 48 15 Z" fill="'+ha+'"/><rect x="8" y="13" width="44" height="5" rx="2.5" fill="'+ha+'"/><rect x="28" y="1" width="4" height="12" rx="2" fill="rgba(255,255,255,.45)"/></g>' +
+      '<g class="carry"><rect x="8" y="-17" width="44" height="14" rx="3" fill="'+br+'"/><rect x="8" y="-7" width="44" height="4" rx="2" fill="rgba(0,0,0,.2)"/>' +
+        '<ellipse cx="17" cy="-17" rx="5" ry="2.6" fill="'+br+'"/><ellipse cx="30" cy="-17" rx="5" ry="2.6" fill="'+br+'"/><ellipse cx="43" cy="-17" rx="5" ry="2.6" fill="'+br+'"/></g>' +
+      '</g></svg>';
+  }
+  function make(opts){
+    opts = opts || {};
+    var i = opts.look!=null ? opts.look : n, look = LOOKS[i % LOOKS.length], skin = SKIN[(opts.skin!=null ? opts.skin : n*2+1) % SKIN.length]; n++;
+    var el = document.createElement("div");
+    el.className = "bk " + (opts.pose || "idle") + (opts.flip ? " fx" : "");
+    el.innerHTML = svg(look, skin);
+    el._brick = look[3];
+    if(opts.left!=null) el.style.left = opts.left;
+    if(opts.bottom!=null) el.style.bottom = opts.bottom;
+    if(opts.parent) opts.parent.appendChild(el);
+    return el;
+  }
+  function pose(el, p, flip){ el.className = "bk " + p + (flip ? " fx" : ""); }
+  function say(parent, el, text, ms){
+    $$(".say", parent).forEach(function(s){ s.remove(); });
+    var b = document.createElement("div"); b.className = "say"; b.textContent = text;
+    b.style.left = (el.offsetLeft + 10) + "px";
+    if(el.style.bottom) b.style.bottom = "calc(" + el.style.bottom + " + 112px)";
+    parent.appendChild(b);
+    setTimeout(function(){ b.remove(); }, ms || 2600);
+  }
+  function sparks(parent, x, y){
+    if(calm()) return;
+    for(var i=0;i<6;i++){ var s = document.createElement("i"); s.className = "spark"; s.style.left = x + "px"; s.style.bottom = y + "px";
+      s.style.setProperty("--dx", (Math.random()*40-20) + "px"); s.style.setProperty("--dy", (-Math.random()*30-6) + "px");
+      parent.appendChild(s); setTimeout(function(s){ return function(){ s.remove(); }; }(s), 600); }
+  }
+
+  /* ---------- the job site at the bottom of each content slide ---------- */
+  var LINES = {
+    "Your build plate": ["Every brick counts!", "Fill that plate!"],
+    "What AI can build for your class": ["Four kits, one yard!", "What should we build?"],
+    "Same brief, different crews": ["Same booklet, new build!", "Our crew builds it taller!"],
+    "Change the blueprint": ["New blueprint coming up!", "Change one line, watch!"],
+    "Compare two builds": ["Inspect before you pick!", "Strengths AND gaps!"],
+    "Check the answer key": ["Measure twice!", "Check every answer!"],
+    "Slide text or a real PowerPoint?": ["Text or a real file?", "Look for .pptx!"],
+    "Open the exported file": ["Open it up!", "Did it export right?"],
+    "Test the HTML activity on student devices": ["Try it on a tablet!", "Tap, don't just drag!"],
+    "Build a project brief": ["Milestones first!", "Can you score that row?"],
+    "Organize a project workspace": ["Keep the site tidy!", "Files go on the shelf!"],
+    "The polish routine": ["Polish time!", "Almost classroom-ready!"],
+    "Quick review": ["You've got this!", "Last inspection!"],
+    "This week's lab": ["Your turn to build!", "Two crews, one brief!"]
+  };
+  var sites = [];
+  $$(".slide").forEach(function(sl, idx){
+    var t = sl.dataset.title; if(!LINES[t]) return;
+    var lane = document.createElement("div"); lane.className = "site-lane"; lane.setAttribute("aria-hidden", "true");
+    $(".slide-inner", sl).appendChild(lane);
+    var mirror = idx % 2 === 1;
+    sites.push({slide:sl, lane:lane, lines:LINES[t], mirror:mirror, look:idx});
+  });
+  function buildSite(s){
+    var L = s.lane; L.innerHTML = "";
+    var W = L.clientWidth || 800;
+    var stackX = s.mirror ? Math.round(W*0.18) : Math.round(W*0.72);
+    var stack = document.createElement("div"); stack.className = "stack"; stack.style.left = stackX + "px"; L.appendChild(stack);
+    s.stack = stack; s.count = 0;
+    for(var i=0;i<2;i++) addBrick(s, ["#d7261e","#1565c0","#f5c000","#2e8b3e","#f07d16"][(s.look+i)%5], true);
+    s.walker = make({look:s.look, parent:L, pose:"idle"});
+    s.hammerer = make({look:s.look+3, parent:L, pose:"hammer", flip:s.mirror});
+    s.hammerer.style.left = (s.mirror ? stackX + 92 : stackX - 74) + "px";
+    s.home = s.mirror ? W - 80 : 10;
+    s.drop = s.mirror ? stackX + 150 : stackX - 140;
+    s.walker.style.left = s.home + "px";
+    s.watcher = make({look:s.look+1, parent:L, pose:"wave", flip:s.mirror});
+    s.watcher.style.left = (s.mirror ? Math.round(W*0.55) : Math.round(W*0.4)) + "px";
+  }
+  function addBrick(s, col, instant){
+    if(s.count >= 5){ // clear the stack: tumble and restart
+      $$(".brick", s.stack).forEach(function(b, i){ if(!calm() && b.animate) b.animate([{transform:"none", opacity:1}, {transform:"translate("+((i%2?1:-1)*60)+"px,40px) rotate("+((i%2?1:-1)*80)+"deg)", opacity:0}], {duration:600, delay:i*40, fill:"forwards"}); });
+      setTimeout(function(){ s.stack.innerHTML = ""; }, 900); s.count = 0;
+      return;
+    }
+    var b = document.createElement("span"); b.className = "brick"; b.style.setProperty("--c", col); b.style.bottom = (s.count*22) + "px";
+    s.stack.appendChild(b); s.count++;
+    if(!instant && !calm() && b.animate) b.animate([{transform:"translateY(-60px)", opacity:0}, {transform:"translateY(4px)", opacity:1, offset:.7}, {transform:"none", opacity:1}], {duration:450, easing:"ease-out"});
+  }
+  var running = null, timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function stopSite(){ timers.forEach(clearTimeout); timers = []; if(running && running.walker && running.walker.getAnimations) running.walker.getAnimations().forEach(function(a){ a.cancel(); }); running = null; }
+  function cycle(s){
+    if(running !== s) return;
+    var w = s.walker, from = s.home, to = s.drop, dur = Math.max(1600, Math.abs(to-from)*5);
+    pose(w, "walk carry", s.mirror);
+    var a = w.animate([{left:from+"px"}, {left:to+"px"}], {duration:dur, easing:"linear", fill:"forwards"});
+    a.onfinish = function(){
+      if(running !== s) return;
+      pose(w, "idle", s.mirror);
+      addBrick(s, w._brick);
+      sparks(s.lane, s.stack.offsetLeft + 40, s.count*22);
+      if(Math.random() < .55) say(s.lane, Math.random() < .5 ? w : s.watcher, s.lines[Math.floor(Math.random()*s.lines.length)]);
+      pose(s.watcher, "cheer", s.mirror); later(function(){ pose(s.watcher, "wave", s.mirror); }, 1400);
+      later(function(){
+        if(running !== s) return;
+        pose(w, "walk", !s.mirror);
+        var b2 = w.animate([{left:to+"px"}, {left:from+"px"}], {duration:dur*0.8, easing:"linear", fill:"forwards"});
+        b2.onfinish = function(){ later(function(){ cycle(s); }, 500); };
+      }, 700);
+    };
+  }
+  function startFor(slide){
+    stopSite();
+    var s = sites.filter(function(x){ return x.slide===slide; })[0]; if(!s) return;
+    buildSite(s);
+    if(calm() || !s.walker.animate){ pose(s.walker, "carry", s.mirror); return; }
+    running = s;
+    later(function(){ say(s.lane, s.watcher, s.lines[0]); }, 600);
+    later(function(){ cycle(s); }, 900);
+  }
+  document.addEventListener("deck:slide", function(e){ startFor(e.detail.slide); });
+  var act = $(".slide.active"); if(act) setTimeout(function(){ startFor(act); }, 100);
+  window.addEventListener("resize", function(){ var a = $(".slide.active"); if(a) startFor(a); });
+
+  /* ---------- title slide crew ---------- */
+  (function(){
+    var wall = $("#yard-wall"); if(!wall) return;
+    var top = document.createElement("div"); top.className = "title-crew"; top.style.bottom = "calc(var(--rh) * 2 + 26px)"; wall.appendChild(top);
+    var a = make({look:0, parent:top, pose:"hammer", left:"18%"}), b = make({look:2, parent:top, pose:"wave", left:"46%", flip:true}), c = make({look:4, parent:top, pose:"walk carry", left:"70%"});
+    [a,b,c].forEach(function(f, i){ f.style.opacity = 0; setTimeout(function(){ f.style.transition = "opacity .4s"; f.style.opacity = 1; if(!calm() && f.animate) f.animate([{transform:"translateY(-120px)"}, {transform:"none"}], {duration:600, easing:"cubic-bezier(.3,1.4,.5,1)"}); }, 1500 + i*250); });
+    if(c.animate && !calm()) c.animate([{left:"70%"}, {left:"88%"}, {left:"70%"}], {duration:6000, iterations:Infinity, delay:2400});
+    setTimeout(function(){ say(top, b, "Welcome to the yard!", 3200); }, 2300);
+    // ground crews on both sides of the title card
+    var slide = wall.closest(".slide"), side = document.createElement("div"); side.className = "yard-side"; side.setAttribute("aria-hidden","true"); slide.appendChild(side);
+    var w1 = make({look:1, parent:side, pose:"walk carry", left:"2%"}), w2 = make({look:5, parent:side, pose:"hammer", left:"88%", flip:true}), w3 = make({look:3, parent:side, pose:"cheer", left:"94%"});
+    if(w1.animate && !calm()) w1.animate([{left:"1%"}, {left:"14%"}, {left:"1%"}], {duration:5000, iterations:Infinity});
+    var st = document.createElement("div"); st.className = "stack"; st.style.cssText = "position:absolute;bottom:0;left:15%;width:70px"; side.appendChild(st);
+    ["#f5c000","#d7261e"].forEach(function(c, i){ var b = document.createElement("span"); b.className = "brick"; b.style.cssText = "position:absolute;left:0;width:70px;height:20px;bottom:" + (i*20) + "px;--c:" + c; st.appendChild(b); });
+  })();
+
+  /* ---------- helpers other code can call ---------- */
+  window.Brickies = {
+    make: make, pose: pose, say: say, sparks: sparks,
+    cheer: function(text){
+      if(calm()) return;
+      var old = $(".bk-cheer"); if(old) old.remove();
+      var box = document.createElement("div"); box.className = "bk-cheer"; box.setAttribute("aria-hidden", "true");
+      document.body.appendChild(box);
+      var f = make({parent:box, pose:"cheer carry"});
+      var b = document.createElement("div"); b.className = "say"; b.textContent = text; box.appendChild(b);
+      setTimeout(function(){ box.remove(); }, 2900);
+    }
+  };
+})();
+
+/* ===== Week 3 walkthrough: activities, bricks, certificate ===== */
+(function(){
+  "use strict";
+  var W = window.W3, K = window.DeckKit, ID = window.DECK.id;
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var esc = K.esc;
+  var store = {
+    get:function(k, d){ try{ var v = localStorage.getItem(ID+":"+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+    set:function(k, v){ try{ localStorage.setItem(ID+":"+k, JSON.stringify(v)); }catch(e){} }
+  };
+  var calm = function(){ return document.body.classList.contains("calm"); };
+  var COLORS = ["b-red","b-blue","b-yellow","b-green","b-orange"];
+
+  /* number the stops */
+  var stopN = 0;
+  $$(".kicker").forEach(function(k){ if(/^Stop X/.test(k.textContent)){ stopN++; k.textContent = k.textContent.replace("Stop X", "Stop " + stopN); } });
+
+  /* ---------- bricks on the plate ---------- */
+  var done = store.get("done", {});
+  function stamp(id){
+    if(done[id]) return;
+    done[id] = Date.now(); store.set("done", done);
+    renderStamps(true);
+    if(window.Brickies){ var left = W.stamps.filter(function(s){ return !done[s[0]]; }).length; window.Brickies.cheer(left ? "Brick added!" : "Plate complete!"); }
+  }
+  function renderStamps(fresh){
+    var n = 0;
+    $("#passport").innerHTML = W.stamps.map(function(s, i){
+      if(!s[2]){ var bd = document.querySelector('[data-badge="'+s[0]+'"]'); s[2] = bd ? $$(".slide").indexOf(bd.closest(".slide")) + 1 : 1; }
+      var d = !!done[s[0]]; if(d) n++;
+      return '<button class="stamp'+(d?' done c'+(i%4):'')+'" data-goto-slide="'+s[2]+'"><span class="dot">'+(d?'✓':(i+1))+'</span><span>'+esc(s[1])+'<span class="sr-only">'+(d?' (done)':' (not done yet)')+'</span></span></button>';
+    }).join("");
+    $$("[data-badge]").forEach(function(b){ b.classList.toggle("show", !!done[b.dataset.badge]); });
+    var t = $(".deck-title small"); if(t) t.textContent = "Week 3 walkthrough · " + n + " of " + W.stamps.length + " bricks";
+    renderTower(n, fresh);
+    renderCert(fresh);
+  }
+  var tower = document.createElement("div"); tower.className = "tower"; tower.setAttribute("role", "img"); document.body.appendChild(tower);
+  var towerCols = ["#d7261e","#1565c0","#f5c000","#2e8b3e","#f07d16"], towerShown = -1;
+  function renderTower(n, fresh){
+    tower.setAttribute("aria-label", "Progress tower: " + n + " of " + W.stamps.length + " bricks");
+    var h = '<span class="base"></span>';
+    for(var i=0;i<W.stamps.length;i++){
+      var on = i < n;
+      h += '<span class="slot' + (on ? ' on brick' : '') + (on && fresh && i===n-1 ? ' new' : '') + '"' + (on ? ' style="--c:' + towerCols[i%5] + '"' : '') + '></span>';
+    }
+    h += '<span class="count">' + n + '/' + W.stamps.length + '</span>';
+    tower.innerHTML = h;
+    if(window.Brickies){ var f = window.Brickies.make({look:2, parent:tower, pose: n>=W.stamps.length ? "cheer" : (fresh ? "cheer" : "wave")}); tower.insertBefore(f, tower.querySelector(".count")); if(fresh && n<W.stamps.length) setTimeout(function(){ window.Brickies.pose(f, "wave"); }, 1600); }
+    towerShown = n;
+  }
+  document.addEventListener("click", function(e){ var b = e.target.closest("[data-goto-slide]"); if(b) K.go(+b.dataset.gotoSlide - 1); });
+
+  /* ---------- name + title ---------- */
+  var nameIn = $("#stu-name"), fixIn = $("#cert-fix");
+  nameIn.value = store.get("name", "");
+  function setName(v){ v = v.trim().slice(0,60); store.set("name", v); if(nameIn.value.trim()!==v) nameIn.value = v; if(fixIn.value.trim()!==v) fixIn.value = v; renderCert(); }
+  nameIn.addEventListener("input", function(){ setName(nameIn.value); });
+  fixIn.addEventListener("input", function(){ setName(fixIn.value); });
+  $("#start-btn").addEventListener("click", function(){
+    if(!nameIn.value.trim()){ nameIn.focus(); nameIn.setAttribute("aria-invalid","true"); nameIn.placeholder = "Please type your name first"; return; }
+    nameIn.removeAttribute("aria-invalid"); K.next();
+  });
+  // brick wall on the title slide: 4 rows, offset like real brickwork
+  (function(){
+    var wall = $("#yard-wall"), h = "", d = 0;
+    for(var r=0;r<3;r++){
+      var off = r%2 ? -6 : 0;
+      for(var c=0;c<9;c++){
+        var left = off + c*12.5; if(left < -2 || left > 96) continue;
+        h += '<span class="brick '+COLORS[(r*3+c)%5]+'" style="left:'+left+'%;width:11.8%;bottom:calc(var(--rh) * '+r+');animation-delay:'+(d*0.04).toFixed(2)+'s"></span>'; d++;
+      }
+    }
+    wall.insertAdjacentHTML("afterbegin", h);
+  })();
+
+  /* ---------- brick rain helper ---------- */
+  function rain(zone, n){
+    var r = $(".rain", zone); if(!r || calm()) return 0;
+    var h = "";
+    for(var i=0;i<n;i++){
+      var row = Math.floor(i/6), col = i%6;
+      h += '<span class="brick '+COLORS[(i*7)%5]+'" style="left:'+(4+col*16)+'%;width:14%;bottom:'+(10+row*28)+'px;animation-delay:'+(i*0.03).toFixed(2)+'s"></span>';
+    }
+    clearTimeout(r._t1); clearTimeout(r._t2);
+    r.classList.remove("clear"); r.innerHTML = h;
+    r._t1 = setTimeout(function(){ r.classList.add("clear"); }, 650);
+    r._t2 = setTimeout(function(){ r.innerHTML = ""; }, 1100);
+    return 1;
+  }
+
+  /* ---------- generic wiring ---------- */
+  var sortMap = { "sort-compare":"compare", "sort-slides":"slidesort", "sort-ws":"workspace" };
+  document.addEventListener("deck:sort", function(e){ var id = sortMap[e.detail.el.id]; if(id && e.detail.ok===e.detail.all) stamp(id); });
+  var ordOk = {};
+  document.addEventListener("deck:order", function(e){
+    var el = e.detail.el, ok = e.detail.ok===e.detail.all;
+    if(el.id==="ord-polish" && ok) stamp("polish");
+    if(el.id==="ord-brief"){ ordOk.brief = ok; checkBrief(); }
+  });
+  var quiz = store.get("quiz", {right:{}}), qs = $$("#quiz .mcq");
+  document.addEventListener("deck:mcq", function(e){
+    var q = e.detail.q;
+    if(q.id==="mcq-crews" && q.dataset.done==="1") stamp("crews");
+    if(q.id==="mcq-dev" && q.dataset.done==="1") stamp("devices");
+    if(q.id==="mcq-rubric") checkBrief();
+    if(q.hasAttribute("data-quiz")) quizUpdate(q);
+  });
+  function checkBrief(){ if(ordOk.brief && $("#mcq-rubric").dataset.done==="1") stamp("brief"); }
+
+  /* ---------- 1. kits ---------- */
+  var kitSeen = {}, kitFig = window.Brickies ? window.Brickies.make({look:3, parent:$("#kit-zone"), pose:"wave", flip:true}) : null;
+  if(kitFig){ kitFig.style.left = "auto"; kitFig.style.right = "12px"; kitFig.style.bottom = "6px"; }
+  $$(".kit").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = W.kits[b.dataset.kit]; kitSeen[b.dataset.kit] = 1;
+      $$(".kit").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+      b.classList.add("seen");
+      var anim = rain($("#kit-zone"), 18);
+      if(kitFig){ window.Brickies.pose(kitFig, "hammer", true); clearTimeout(kitFig._t); kitFig._t = setTimeout(function(){ window.Brickies.pose(kitFig, "cheer", true); }, 700); }
+      var n = Object.keys(kitSeen).length;
+      $("#kit-out").innerHTML = '<div class="'+(anim?'reveal':'')+'"><h3 style="margin:0 0 8px">'+esc(k[0])+'</h3><div class="grid g2" style="align-items:start">'+k[1]+
+        '<div><p style="margin:0 0 6px"><b>AI is good at:</b> '+esc(k[2])+'</p><p style="margin:0 0 6px"><b>You must check:</b> '+esc(k[3])+'</p><p class="small" style="margin:0">'+(n>=4 ? "All four kits opened." : n + " of 4 kits opened.")+'</p></div></div></div>';
+      if(n>=4) stamp("kits");
+    });
+  });
+
+  /* ---------- 2. crews ---------- */
+  function hat(col){ return '<svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M3 22 Q3 6 17 5 Q31 6 31 22 Z" fill="'+col+'"/><rect x="0" y="21" width="34" height="5" rx="2" fill="'+col+'"/><rect x="15" y="3" width="4" height="12" rx="2" fill="rgba(255,255,255,.5)"/></svg>'; }
+  function layout(kind){
+    var out = [];
+    if(kind==="tower") for(var i=0;i<6;i++) out.push([48, 28, i]);
+    if(kind==="wall") for(var j=0;j<6;j++) out.push([28 + (j%3)*24, 22, Math.floor(j/3)]);
+    if(kind==="stairs"){ var s = [[28,0],[52,0],[76,0],[52,1],[76,1],[76,2]]; s.forEach(function(p){ out.push([p[0], 22, p[1]]); }); }
+    return out;
+  }
+  $("#crews").innerHTML = W.crews.map(function(c, i){
+    return '<div class="crew"><div class="hat">'+hat(c[2])+'<span>'+esc(c[0])+'</span></div><div class="site" data-i="'+i+'"></div><div class="cout" aria-live="polite"><span class="small">Waiting for the brief…</span></div></div>';
+  }).join("");
+  $$("#crews .crew .site").forEach(function(site, i){ if(window.Brickies) window.Brickies.make({look:i, parent:site, pose:"wave"}); });
+  $("#crew-go").addEventListener("click", function(){
+    $$("#crews .crew").forEach(function(el, i){
+      var c = W.crews[i], site = $(".site", el), d = 0;
+      $$(".brick", site).forEach(function(b){ site.removeChild(b); });
+      var fig = $(".bk", site); if(fig && window.Brickies){ window.Brickies.pose(fig, "hammer"); setTimeout(function(){ window.Brickies.pose(fig, "cheer"); }, calm() ? 0 : 1100 + i*150); }
+      site.insertAdjacentHTML("beforeend", layout(c[3]).map(function(p){ return '<span class="brick '+c[1]+'" style="left:'+p[0]+'%;width:'+p[1]+'%;bottom:'+(p[2]*19)+'px;animation-delay:'+((d++)*0.12 + i*0.15).toFixed(2)+'s"></span>'; }).join(""));
+      var o = $(".cout", el); o.innerHTML = '<span class="small">Building…</span>';
+      setTimeout(function(){ o.innerHTML = c[4]; }, calm() ? 0 : 900 + i*150);
+    });
+    setTimeout(function(){ $("#mcq-crews").hidden = false; }, calm() ? 0 : 1300);
+  });
+
+  /* ---------- 3. blueprint ---------- */
+  var bp = { grade:false, key:false, page:false }, bpTried = store.get("bpTried", {});
+  function bpRender(changed){
+    var g7 = bp.grade;
+    $("#bp-text").innerHTML = "BRIEF: Make a worksheet on area and perimeter for <b>" + (g7 ? "Grade 7" : "Grade 4") + "</b> students." +
+      (bp.key ? " <b>Include an answer key.</b>" : "") + (bp.page ? " <b>It must fit on one printed page.</b>" : "");
+    var probs = g7 ? ["Find the area of a 12.5 m by 8 m rectangle.", "A room is an L-shape: 10 ft by 6 ft plus 4 ft by 3 ft. Find its area.", "A square has an area of 81 sq cm. Find its perimeter.", "Find the perimeter of a 7.2 cm by 3.4 cm rectangle.", "A 15 m by 9 m pool has a 1 m path around it. Find the path's area.", "Write an expression for the perimeter of a rectangle with sides x and 2x."]
+                   : ["Find the area: 5 cm by 3 cm.", "Find the perimeter: 5 cm by 3 cm.", "Find the area: 6 m by 2 m.", "Find the perimeter of a square with 4 in sides.", "Count the squares to find the area of the shaded shape.", "A rug is 4 ft by 2 ft. What is its area?"];
+    var keys = g7 ? ["100 sq m", "72 sq ft", "36 cm", "21.2 cm", "52 sq m", "6x"] : ["15 sq cm", "16 cm", "12 sq m", "16 in", "8 squares", "8 sq ft"];
+    var n = bp.page ? 4 : 6;
+    var out = $("#bp-out");
+    out.innerHTML = '<h4>' + (g7 ? "Area and Perimeter · Grade 7" : "Area and Perimeter · Grade 4") + '</h4><ol' + (bp.page ? ' style="font-size:.82rem"' : '') + '>' +
+      probs.slice(0, n).map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("") + (bp.page ? "" : "<li>…and 4 more</li>") + "</ol>" +
+      (bp.key ? '<div class="key"><b>Answer key:</b> ' + keys.slice(0, n).map(function(k, i){ return (i+1) + ") " + esc(k); }).join(" · ") + "</div>" : "") +
+      '<p class="pages" style="margin:8px 0 0">' + (bp.page ? "1 page" : (bp.key ? "3 pages" : "2 pages")) + "</p>";
+    out.classList.remove("rebuild"); void out.offsetWidth; if(changed && !calm()) out.classList.add("rebuild");
+    var t = Object.keys(bpTried).length;
+    $("#bp-note").innerHTML = (changed && bp[changed] ? "<p style='margin:0 0 6px'>" + W.bp.note[changed] + "</p>" : "<p style='margin:0 0 6px'>Change one line and watch the crew rebuild.</p>") +
+      "<p class='small' style='margin:0'>" + (t>=3 ? "All three changes tried. A small change to the brief reshapes the whole build." : t + " of 3 changes tried.") + "</p>";
+  }
+  $$("[data-bp]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = b.dataset.bp; bp[k] = !bp[k]; b.setAttribute("aria-pressed", bp[k] ? "true" : "false");
+      if(bp[k]){ bpTried[k] = 1; store.set("bpTried", bpTried); }
+      bpRender(k);
+      if(Object.keys(bpTried).length>=3) stamp("blueprint");
+    });
+  });
+  bpRender();
+
+  /* ---------- 5. answer key ---------- */
+  var keyFound = {}, keyMiss = 0, wrongCount = W.key.filter(function(k){ return !k[2]; }).length;
+  $("#keycheck").innerHTML = W.key.map(function(k, i){
+    return '<div class="keyrow" data-i="'+i+'"><span><b>'+(i+1)+'.</b> '+esc(k[0])+'</span><button aria-label="Flag answer '+(i+1)+': '+esc(k[1])+' as wrong">'+esc(k[1])+'</button><p class="note" aria-live="polite"></p></div>';
+  }).join("");
+  $$("#keycheck .keyrow").forEach(function(row){
+    var i = +row.dataset.i, k = W.key[i];
+    $("button", row).addEventListener("click", function(){
+      if(!k[2]){
+        keyFound[i] = 1; row.classList.add("flagged");
+        $(".note", row).innerHTML = "<b>Good catch.</b> " + esc(k[3]);
+        var n = Object.keys(keyFound).length;
+        $("#key-score").textContent = n>=wrongCount ? "Both errors found. Imagine 30 students learning from that key." : n + " of " + wrongCount + " errors found.";
+        if(n>=wrongCount) stamp("key");
+      } else {
+        keyMiss++; row.classList.add("okd");
+        $(".note", row).innerHTML = "<b>This one checks out:</b> " + esc(k[3]);
+        $("#key-score").textContent = keyMiss>=2 ? W.keyClues[1] : W.keyClues[0];
+        row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
+      }
+    });
+  });
+
+  /* ---------- 7. export ---------- */
+  var hotFound = {}, hotNeed = Object.keys(W.hots).filter(function(k){ return W.hots[k][0]; }).length;
+  $$("#export .hot").forEach(function(b){
+    b.addEventListener("click", function(){
+      var h = W.hots[b.dataset.hot];
+      if(h[0]){ hotFound[b.dataset.hot] = 1; b.classList.add("found"); }
+      else b.classList.add("fine");
+      $("#export-msg").innerHTML = "<p style='margin:0'>" + h[1] + "</p>";
+      var n = Object.keys(hotFound).length;
+      $("#export-score").textContent = n>=hotNeed ? "All four found. Opening the file is the only way to catch these." : n + " of " + hotNeed + " problems found.";
+      if(n>=hotNeed) stamp("export");
+    });
+  });
+
+  /* ---------- 8. devices ---------- */
+  var devSeen = {laptop:1}, frame = $("#devframe");
+  function devShow(k){
+    var d = W.devs[k];
+    $$("[data-dev]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.dev===k ? "true" : "false"); });
+    frame.style.width = d[0] + "px"; frame.style.height = d[1] + "px"; frame.dataset.dev = k;
+    $$(".issue", frame).forEach(function(x){ x.remove(); });
+    d[3].forEach(function(s, i){ var e = document.createElement("span"); e.className = "issue"; e.textContent = s[0]; e.style.left = s[1] + "%"; e.style.top = s[2] + "%"; e.style.animationDelay = (0.5 + i*0.1) + "s"; frame.appendChild(e); });
+    devSeen[k] = 1;
+    var n = Object.keys(devSeen).length;
+    $("#dev-note").innerHTML = "<p style='margin:0 0 6px'>" + d[2] + "</p><p class='small' style='margin:0'>" + (n>=4 ? "All four devices tested. Now fix it." : n + " of 4 devices tried.") + "</p>";
+    if(n>=4) $("#mcq-dev").hidden = false;
+  }
+  $$("[data-dev]").forEach(function(b){ b.addEventListener("click", function(){ devShow(b.dataset.dev); }); });
+  devShow("laptop");
+
+  /* ---------- 12. quiz ---------- */
+  function quizUpdate(q){
+    var i = qs.indexOf(q);
+    if(q.dataset.done==="1") quiz.right[i] = 1;
+    store.set("quiz", quiz);
+    var r = Object.keys(quiz.right).length;
+    $("#quiz-score").textContent = r>=qs.length ? "All six reviewed. You're ready for the lab!" : r + " of " + qs.length + " questions finished.";
+    if(r>=qs.length) stamp("quiz");
+  }
+
+  /* ---------- certificate ---------- */
+  function code(){
+    var s = (store.get("name","")||"").toLowerCase().replace(/\s+/g," ").trim() + "|" + (store.get("finished","")||"");
+    var h = 5381; for(var i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0;
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
+    return "W3-" + out.slice(0,4) + "-" + out.slice(4);
+  }
+  function renderCert(fresh){
+    var all = W.stamps.every(function(s){ return done[s[0]]; });
+    $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
+    if(!all){
+      $("#missing").innerHTML = W.stamps.filter(function(s){ return !done[s[0]]; }).map(function(s){ return '<li><button class="btn ghost" data-goto-slide="'+s[2]+'">'+esc(s[1])+' &rarr;</button></li>'; }).join("");
+      return;
+    }
+    if(!store.get("finished","")){
+      var d = new Date();
+      store.set("finished", d.toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"}) + " at " + d.toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"}));
+      if(fresh) confetti();
+    }
+    if(window.Brickies && !$(".cert-crew")){
+      var cc = document.createElement("div"); cc.className = "cert-crew"; cc.setAttribute("aria-hidden","true"); $("#cert").parentNode.insertBefore(cc, $("#cert"));
+      [["12%",0,"cheer"],["40%",2,"cheer carry"],["70%",4,"cheer"]].forEach(function(f){ window.Brickies.make({look:f[1], parent:cc, pose:f[2], left:f[0]}); });
+    }
+    var nm = store.get("name","");
+    $("#cert-name").textContent = nm || "Add your name below";
+    $("#cert-date").textContent = store.get("finished","");
+    $("#cert-code").textContent = code();
+    $("#cert-count").textContent = W.stamps.length;
+    if(!fixIn.value) fixIn.value = nm;
+  }
+  function confetti(){
+    if(calm()) return;
+    var c = document.createElement("div"); c.className = "confetti"; c.setAttribute("aria-hidden","true");
+    var cols = ["#d7261e","#1565c0","#f5c000","#2e8b3e","#f07d16"], h = "";
+    for(var i=0;i<70;i++) h += '<i style="left:'+(Math.random()*100)+'%;background:'+cols[i%5]+';animation-delay:'+(Math.random()*1.2)+'s;animation-duration:'+(2+Math.random()*1.6)+'s"></i>';
+    c.innerHTML = h; document.body.appendChild(c); setTimeout(function(){ c.remove(); }, 5000);
+  }
+  document.addEventListener("deck:slide", function(e){ if(e.detail.slide.dataset.title==="Your Master Builder certificate") renderCert(false); });
+
+  function drawCertificate(){
+    var W2 = 1600, H2 = 1100, c = document.createElement("canvas"); c.width = W2; c.height = H2;
+    var x = c.getContext("2d"), INK = "#1d1f24", cols = ["#d7261e","#1565c0","#f5c000","#2e8b3e","#f07d16"];
+    var disp = '"Fredoka", "Trebuchet MS", "Segoe UI", sans-serif', sans = '"Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif';
+    x.fillStyle = "#f2f5f8"; x.fillRect(0, 0, W2, H2);
+    function brick(bx, by, bw, bh, col){
+      x.fillStyle = col; x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 8) : x.rect(bx, by, bw, bh); x.fill();
+      x.fillStyle = "rgba(0,0,0,.2)"; x.fillRect(bx, by + bh - 10, bw, 10);
+      var studs = Math.max(2, Math.round(bw / 46));
+      for(var s=0;s<studs;s++){ var cx = bx + (s + .5) * bw / studs; x.fillStyle = col; x.beginPath(); x.ellipse(cx, by, 14, 8, 0, Math.PI, 0); x.fill(); x.fillStyle = "rgba(255,255,255,.25)"; x.fillRect(cx - 10, by - 6, 6, 3); }
+    }
+    // brick border, top and bottom
+    for(var i=0;i<12;i++){ brick(40 + i*128, 60, 120, 44, cols[i%5]); brick(40 + i*128, H2-100, 120, 44, cols[(i+2)%5]); }
+    // card
+    x.fillStyle = "#fff"; x.strokeStyle = INK; x.lineWidth = 5; x.beginPath(); x.roundRect ? x.roundRect(110, 150, W2-220, H2-300, 26) : x.rect(110, 150, W2-220, H2-300); x.fill(); x.stroke();
+    function line(t, y, font, color, maxW){ x.font = font; x.fillStyle = color || INK; x.textAlign = "center";
+      var words = String(t).split(" "), cur = "", lines = [];
+      words.forEach(function(w){ var test = cur ? cur + " " + w : w; if(x.measureText(test).width > (maxW || W2-360) && cur){ lines.push(cur); cur = w; } else cur = test; });
+      lines.push(cur); lines.forEach(function(l, i){ x.fillText(l, W2/2, y + i*Math.round(parseInt(font.match(/(\d+)px/)[1], 10)*1.3)); });
+      return lines.length; }
+    line("WILMINGTON UNIVERSITY · AI LITERACY FOR EDUCATORS", 225, "bold 28px " + sans, "#1565c0");
+    line("Master Builder", 325, "700 92px " + disp, "#d7261e");
+    line("This certifies that", 395, "32px " + sans);
+    var nm = store.get("name", "") || "Name not entered";
+    line(nm, 490, "700 78px " + disp);
+    x.fillStyle = "rgba(29,31,36,.25)"; x.fillRect(W2/2-420, 520, 840, 4);
+    line("completed The Build Yard, the Week 3 walkthrough: building classroom materials with AI, comparing models on the same brief, and checking every build before it reaches students.", 585, "30px " + sans, INK, W2-420);
+    line("All " + W.stamps.length + " bricks placed · " + store.get("finished", ""), 735, "bold 32px " + sans);
+    var code2 = code();
+    x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;
+    x.fillStyle = INK; x.beginPath(); x.roundRect ? x.roundRect(W2/2 - cw/2, 775, cw, 76, 10) : x.rect(W2/2 - cw/2, 775, cw, 76); x.fill();
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText(code2, W2/2, 830);
+    line("Completion code", 892, "26px " + sans, "#5a616c");
+    return c;
+  }
+  $("#cert-dl").addEventListener("click", function(){
+    var msg = $("#cert-dl-msg");
+    if(!store.get("name", "")){ msg.textContent = "Add your name in the box below first."; fixIn.focus(); return; }
+    var fname = "Week3-certificate-" + (store.get("name","").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "student") + ".png";
+    var c = drawCertificate();
+    function fallback(){ var w = window.open(); if(w){ w.document.write('<title>Week 3 certificate</title><p style="font-family:sans-serif">Right-click or long-press the image and choose Save image.</p><img style="max-width:100%" src="' + c.toDataURL("image/png") + '">'); msg.textContent = "Opened in a new tab: save the image from there."; } else msg.textContent = "Your browser blocked the download. Take a screenshot instead."; }
+    try{
+      c.toBlob(function(blob){
+        if(!blob){ fallback(); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        msg.textContent = "Saved as " + fname + ". Check your Downloads folder, then upload it in Canvas.";
+      }, "image/png");
+    }catch(e){ fallback(); }
+  });
+
+  $("#restart-all").addEventListener("click", function(){
+    var b = this;
+    if(b.dataset.armed){ ["done","name","quiz","finished","bpTried"].forEach(function(k){ try{ localStorage.removeItem(ID+":"+k); }catch(e){} }); location.hash = "#s1"; location.reload(); }
+    else { b.dataset.armed = "1"; b.textContent = "Press again to erase your progress and start over"; setTimeout(function(){ delete b.dataset.armed; b.textContent = "Start the walkthrough over (clears this browser's progress)"; }, 5000); }
+  });
+
+  renderStamps(false);
+})();
+
+</script>
+</body>
+</html>

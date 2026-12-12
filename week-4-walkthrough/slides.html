@@ -1,0 +1,384 @@
+<!-- ================= TITLE ================= -->
+<section class="slide garage" data-title="The Custom Garage" data-section="Start" data-activity>
+  <div class="door" aria-hidden="true"></div>
+  <div class="slide-inner">
+    <div class="showroom" id="showroom" aria-hidden="true"></div>
+    <div class="title-card">
+      <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 4</p>
+      <h1>The Custom <span>Garage</span></h1>
+      <p class="sub">Adapting lessons for IEPs and 504s, and auditing AI tools for access</p>
+      <p>Welcome to the shop. Every driver who rolls in is headed for the same finish line, but no two drivers need the same build. Your lesson is the vehicle. This week you'll use AI to customize it so every student can drive it: tuning materials for documented accommodations, telling an accommodation from a modification, inspecting AI tools for access, and choosing the right aftermarket parts.</p>
+      <p class="small" style="margin:0">Nothing here is graded. If a part doesn't fit, you'll get a clue, then a hint if you miss again. Fill the gauge to earn your Master Mechanic certificate. All students and plans are fictional.</p>
+      <div class="field" style="margin-top:12px"><label for="stu-name">Mechanic's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Open the garage &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORK ORDERS ================= -->
+<section class="slide" data-title="Your work orders" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Your work orders</p>
+    <h2>Eleven jobs in the shop</h2>
+    <p class="lede">Finish each job and the gauge on the side fills up. Wrong parts come back with a clue, then a hint. When every job is signed off, your certificate unlocks. Click any job to jump to it.</p>
+    <div class="pass" id="passport"></div>
+  </div>
+</section>
+
+<!-- ================= 1. SAME FINISH LINE ================= -->
+<section class="slide" data-title="Same finish line" data-section="1 · Accommodation or modification" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Accommodation or modification</p>
+    <h2>Same finish line, or a new race?</h2>
+    <p class="lede">This driver can't reach the pedals. The <b>finish line</b> is the learning goal. Try each fix and watch what happens to the race.</p>
+    <div class="track" id="track" aria-hidden="true"><div class="flag" id="flag" style="left:88%"><span></span></div></div>
+    <div class="toggle" role="group" aria-label="Fixes">
+      <button data-fix="none" aria-pressed="false">No change</button>
+      <button data-fix="acc" aria-pressed="false">Install hand controls</button>
+      <button data-fix="mod" aria-pressed="false">Move the finish line closer</button>
+    </div>
+    <div class="card track-note" id="track-note" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Pick a fix.</p></div>
+    <div class="mcq" id="mcq-race" data-answer="b" hidden>
+      <p class="q">A student's IEP says "text read aloud." You let them listen to the same grade-level article everyone reads. That's…</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="A modification changes what the student is expected to learn. Is this student still reading the same article for the same goal?">a modification</button>
+        <button class="opt" data-k="b" data-fb="Same article, same goal. Only the way in changed: hand controls, same finish line.">an accommodation</button>
+        <button class="opt" data-k="c" data-fb="Specially designed instruction changes how you teach the student. Here you changed how they access the same text.">specially designed instruction</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="race">Signed off: Same finish line</p>
+  </div>
+  <aside class="notes">Accommodation: changes how a student accesses or shows learning. Modification: changes what they're expected to learn. Stop: try all three fixes, then answer.</aside>
+</section>
+
+<!-- ================= 2. SORT ================= -->
+<section class="slide" data-title="Sort the shop orders" data-section="1 · Accommodation or modification" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Accommodation or modification</p>
+    <h2>Sort the shop orders</h2>
+    <p class="lede">There's a third bay too. <b>Specially designed instruction</b> (SDI) changes <i>how you teach</i> a student: the content, method, or delivery of instruction, adapted to their needs. Think of it as custom driver training. Sort each order.</p>
+    <div class="sorter" id="sort-acc">
+      <div class="pool">
+        <button class="chip" data-bin="acc" data-clue="Is the student still working toward the same goal?" data-hint="Extra time changes the how, not the what. That's an accommodation.">Extended time on the unit test</button>
+        <button class="chip" data-bin="mod" data-clue="Is the student expected to learn the same thing?" data-hint="Fewer, easier standards change what's expected. That's a modification.">Grade on 2 of the 5 standards, at a lower level</button>
+        <button class="chip" data-bin="acc" data-clue="Does this change the goal or the access?" data-hint="Guided notes help the student access the same lesson.">Guided notes for the same lecture</button>
+        <button class="chip" data-bin="sdi" data-clue="Is this about how the teacher teaches, rather than the materials?" data-hint="Explicit small-group instruction in decoding is specially designed instruction.">Small-group explicit decoding lessons with a special educator</button>
+        <button class="chip" data-bin="mod" data-clue="Is the text itself different in what it asks students to learn?" data-hint="A different, lower-level book with a different goal is a modification.">A shorter, simpler book with a different reading goal</button>
+        <button class="chip" data-bin="acc" data-clue="Does the student still show the same learning?" data-hint="Answering orally shows the same learning in a different way.">Answering test questions orally instead of in writing</button>
+        <button class="chip" data-bin="sdi" data-clue="Is this a teaching method planned for this student?" data-hint="Step-by-step modeling with a planned prompting sequence is specially designed instruction.">Modeled, step-by-step strategy instruction with planned prompts</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="acc"><h4><span>Accommodation</span></h4><div class="chips"></div></div><div class="bin" data-bin="mod"><h4><span>Modification</span></h4><div class="chips"></div></div><div class="bin" data-bin="sdi"><h4><span>Specially designed instruction</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="sort">Signed off: Shop orders</p>
+  </div>
+</section>
+
+<!-- ================= 3. BUILD SHEET ================= -->
+<section class="slide" data-title="Turn the plan into parts" data-section="2 · Using AI to adapt" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Using AI to adapt</p>
+    <h2>Turn the build sheet into parts</h2>
+    <p class="lede">Fictional student <b>Jordan</b> has a 504 plan with three accommodations. You ask AI to adapt your science lab for each one. Pick the AI output that actually delivers each accommodation.</p>
+    <div class="grid g3">
+      <div class="mcq" id="mcq-b1" data-answer="b">
+        <p class="q">"Directions broken into steps"</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="It's shorter, but still one block of text with several steps hidden inside. What does &quot;broken into steps&quot; look like?">One shorter paragraph of directions</button>
+          <button class="opt" data-k="b" data-fb="Numbered, one action each, with a checkbox: exactly what the accommodation describes.">A numbered checklist, one action per line, with checkboxes</button>
+          <button class="opt" data-k="c" data-fb="Removing steps changes the task. The accommodation is about access, not doing less.">Skip the hardest steps</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-b2" data-answer="a">
+        <p class="q">"Guided notes"</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Fill-in-the-blank notes that follow the slides help Jordan focus on the key ideas.">Notes that follow the slides, with blanks for key terms</button>
+          <button class="opt" data-k="b" data-fb="A full transcript is a lot to read. What gives structure while Jordan still engages?">A full transcript of the lecture</button>
+          <button class="opt" data-k="c" data-fb="A summary after class doesn't guide note-taking during it.">A one-paragraph summary after class</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-b3" data-answer="c">
+        <p class="q">"Accessible slides"</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Animations can distract and don't fix access. What helps Jordan read and use the slides?">More animations to keep attention</button>
+          <button class="opt" data-k="b" data-fb="Smaller text makes slides harder to read. Which choice improves access?">Fit more text on each slide</button>
+          <button class="opt" data-k="c" data-fb="Large text, strong contrast, alt text, and one idea per slide make the deck accessible.">Large text, high contrast, alt text, one idea per slide</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <div class="callout">Check every AI adaptation against the plan's exact wording. AI helps adapt materials. It doesn't decide what support a student needs or rewrite their plan.</div>
+    <p class="done-badge" data-badge="parts">Signed off: Build sheet</p>
+  </div>
+</section>
+
+<!-- ================= 4. WHO DECIDES ================= -->
+<section class="slide" data-title="Who decides?" data-section="2 · Using AI to adapt" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Using AI to adapt</p>
+    <h2>The crew chief signs the build sheet</h2>
+    <p class="lede">Under <b>IDEA</b>, the federal special education law, decisions about a student's supports, goals, and placement belong to the <b>IEP team</b>, which includes the family. (For a 504 plan, it's the school's 504 team.) AI is a tool in the shop, not the crew chief. Sort who does each job.</p>
+    <div class="sorter" id="sort-who">
+      <div class="pool">
+        <button class="chip" data-bin="ai" data-clue="Is this turning an existing decision into materials?" data-hint="Breaking directions into steps carries out an accommodation the team already chose.">Break the lab directions into numbered steps</button>
+        <button class="chip" data-bin="team" data-clue="Is this deciding what support the student gets?" data-hint="Whether a student gets extended time is the team's decision.">Decide whether the student should get extended time</button>
+        <button class="chip" data-bin="ai" data-clue="Is this making a material from a plan?" data-hint="Drafting guided notes is material work the teacher then checks.">Draft guided notes for Tuesday's slides</button>
+        <button class="chip" data-bin="team" data-clue="Who can change the plan itself?" data-hint="Rewriting goals changes the plan. Only the IEP team can.">Rewrite the student's annual IEP goals</button>
+        <button class="chip" data-bin="ai" data-clue="Is this a draft the teacher will review?" data-hint="Alt text drafts are a good AI job, checked by the teacher.">Suggest alt text for slide images</button>
+        <button class="chip" data-bin="team" data-clue="Does this change what the student is expected to learn?" data-hint="Modifying grade-level expectations is the team's call.">Decide to modify the grade-level standard</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="ai"><h4><span>AI can draft it (you check)</span></h4><div class="chips"></div></div><div class="bin" data-bin="team"><h4><span>The IEP or 504 team decides</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <div class="callout">Never paste a real student's plan into an AI tool. Use fictional cases, or de-identified details in a school-approved tool.</div>
+    <p class="done-badge" data-badge="who">Signed off: Who decides</p>
+  </div>
+</section>
+
+<!-- ================= 5. SLIDE TUNE-UP ================= -->
+<section class="slide" data-title="Slide accessibility tune-up" data-section="2 · Using AI to adapt" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Using AI to adapt</p>
+    <h2>Tune up the slide</h2>
+    <p class="lede">AI drafted this slide. Put it on the lift and apply each fix. Watch the access gauge climb.</p>
+    <div class="tune">
+      <div>
+        <div class="tslide lowc small" id="tslide"><div class="tt">The Rock Cycle</div><div class="tb" id="tb">Rocks change from one type to another over time through melting, cooling, weathering, erosion, compaction, and cementation, and also heat and pressure deep underground, and this is called the rock cycle, and it never really ends.</div><div class="ti" id="ti">image</div><div class="tag" id="ttag">Read: grade 11</div></div>
+        <p class="small" style="margin:8px 0 4px"><b>Access gauge</b></p><div class="gauge"><i id="gauge"></i></div>
+      </div>
+      <div>
+        <div class="fixes" role="group" aria-label="Fixes">
+          <button data-tfix="contrast" aria-pressed="false"><span class="ck">✓</span><span>Raise text contrast</span></button>
+          <button data-tfix="size" aria-pressed="false"><span class="ck">✓</span><span>Make text at least 24 point</span></button>
+          <button data-tfix="chunk" aria-pressed="false"><span class="ck">✓</span><span>Chunk into short bullets</span></button>
+          <button data-tfix="alt" aria-pressed="false"><span class="ck">✓</span><span>Add alt text to the image</span></button>
+          <button data-tfix="level" aria-pressed="false"><span class="ck">✓</span><span>Lower the reading level</span></button>
+        </div>
+        <div class="card" id="tune-note" aria-live="polite" style="padding:10px 12px;margin-top:10px"><p style="margin:0">Apply a fix.</p></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="tune">Signed off: Slide tune-up</p>
+  </div>
+</section>
+
+<!-- ================= 6. UDL ================= -->
+<section class="slide" data-title="UDL: build it for every driver" data-section="3 · Design for everyone" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Design for everyone</p>
+    <h2>Build it for every driver</h2>
+    <p class="lede"><b>Universal Design for Learning</b> (UDL) is like building every vehicle with adjustable seats, a ramp, and big clear gauges from the start. Supports planned for everyone help students with plans and without them. Flip each of the three UDL principles.</p>
+    <div class="grid g3" id="udl">
+      <button class="flip" data-u="0"><span class="fi"><span class="ff"><b>Engagement</b><span class="hint">Flip</span></span><span class="fbk">The why of learning. Offer choices, real-world purpose, and ways to keep going. Example: students choose which ecosystem to study.</span></span></button>
+      <button class="flip" data-u="1"><span class="fi"><span class="ff"><b>Representation</b><span class="hint">Flip</span></span><span class="fbk">The what. Present ideas more than one way: text, audio, video, diagrams, vocabulary support. Example: a reading with a read-aloud and a labeled diagram.</span></span></button>
+      <button class="flip" data-u="2"><span class="fi"><span class="ff"><b>Action &amp; Expression</b><span class="hint">Flip</span></span><span class="fbk">The how. Let students show learning in different ways: writing, speaking, drawing, building. Example: explain the water cycle in a paragraph, a recording, or a comic.</span></span></button>
+    </div>
+    <div class="mcq" id="mcq-udl" data-answer="c" hidden>
+      <p class="q">Which choice is UDL, not an individual accommodation?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="That's for one student, based on their plan. UDL is planned for the whole class from the start.">Extended time for one student with a 504 plan</button>
+        <button class="opt" data-k="b" data-fb="That's a change for one student. Which choice is built in for everyone?">A modified test for one student</button>
+        <button class="opt" data-k="c" data-fb="Built in for everyone from the start, like a ramp on every vehicle.">Every student can read, listen to, or watch the lesson content</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="udl">Signed off: UDL</p>
+  </div>
+  <aside class="notes">CAST UDL Guidelines 3.0. Stop: flip all three, then answer.</aside>
+</section>
+
+<!-- ================= 7. INSPECTION BAY ================= -->
+<section class="slide" data-title="Inspect the AI tool" data-section="4 · Audit the tool" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Audit the tool</p>
+    <h2>The inspection bay</h2>
+    <p class="lede">Before an AI tool goes to students, inspect it like a vehicle on the lift. Check access (screen reader, keyboard, captions, reading level) and inclusion (representation, culture, and who can actually use it). This study app has <b>six problems</b>. Click each one you find.</p>
+    <div class="split" style="align-items:start">
+      <div class="bay" id="bay">
+        <div class="tbar"><span class="ico"></span><span class="ico"></span><span class="ico"></span><span style="margin-left:auto">StudyPal AI</span></div>
+        <div class="vid">▶ Lesson video</div>
+        <div class="txt">Photosynthesis is the anabolic process by which autotrophic organisms synthesize carbohydrates utilizing electromagnetic radiation.</div>
+        <div class="pics"><span>👨‍🔬</span><span>👨‍🔬</span><span>👨‍🔬</span><span>👨‍🔬</span></div>
+        <div class="net">Needs high-speed internet · app only</div>
+        <div class="kb">Tab key: jumps straight past the menu</div>
+        <button class="hot" data-hot="icons" style="left:2%;top:1%;width:32%;height:11%" aria-label="Toolbar icons"></button>
+        <button class="hot" data-hot="video" style="left:3%;top:15%;width:54%;height:40%" aria-label="Lesson video"></button>
+        <button class="hot" data-hot="text" style="left:3%;top:56%;width:54%;height:24%" aria-label="Lesson text"></button>
+        <button class="hot" data-hot="pics" style="left:59%;top:15%;width:38%;height:50%" aria-label="Pictures of scientists"></button>
+        <button class="hot" data-hot="net" style="left:59%;top:80%;width:38%;height:16%" aria-label="Requirements note"></button>
+        <button class="hot" data-hot="name" style="left:70%;top:1%;width:28%;height:11%" aria-label="App name"></button>
+        <button class="hot" data-hot="kb" style="left:3%;top:88%;width:54%;height:10%" aria-label="Keyboard note"></button>
+      </div>
+      <div><div class="card" id="bay-msg" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Click anything that would keep a student from using or seeing themselves in this tool.</p></div><p class="score" id="bay-score" aria-live="polite"></p></div>
+    </div>
+    <p class="done-badge" data-badge="audit">Signed off: Inspection</p>
+  </div>
+  <aside class="notes">Six problems: unlabeled icon buttons (screen reader), no captions, reading level too high, keyboard can't reach the menu, images show only one kind of scientist, and high-speed internet only. The app name is fine. Stop: find all six.</aside>
+</section>
+
+<!-- ================= 8. WHO BENEFITS ================= -->
+<section class="slide" data-title="Who benefits from the tool?" data-section="4 · Audit the tool" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Audit the tool</p>
+    <h2>Does every driver get on the road?</h2>
+    <p class="lede">A tool can work great for some students and fail others. Algorithmic bias, disability, home language, culture, and device or internet access all affect who benefits. Choose the equitable fix for each case.</p>
+    <div class="grid g2">
+      <div class="mcq" id="mcq-e1" data-answer="b">
+        <p class="q">The speech-to-text tool keeps misreading Amara's accent, so her answers come out wrong.</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="That puts the burden on Amara for the tool's bias. What keeps her access without blaming her?">Tell Amara to speak more clearly</button>
+          <button class="opt" data-k="b" data-fb="It names the bias, keeps her voice, and offers another path to show learning.">Let her type, record audio for you, or use a tool trained on more voices, and report the problem</button>
+          <button class="opt" data-k="c" data-fb="Dropping the support removes her access. What's an equitable alternative?">Stop using speech tools for her</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-e2" data-answer="c">
+        <p class="q">Homework requires an AI app, but three students have no internet at home.</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="A late penalty punishes access, not learning. What gives every student a fair route?">Accept it late with a penalty</button>
+          <button class="opt" data-k="b" data-fb="That still leaves them without a way to do it. What's an equitable alternative?">Tell them to find Wi-Fi somewhere</button>
+          <button class="opt" data-k="c" data-fb="Class time or a printed version gives the same task to every student.">Offer class or library time, or a printed version of the same task</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <div class="mcq" id="mcq-e3" data-answer="a" style="margin-top:12px">
+      <p class="q">The AI writing tool's examples all assume students speak English at home and celebrate the same holidays.</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="Students learn more when they see their own languages and cultures. Fix the examples and tell the vendor.">Ask for examples from many cultures and home languages, check them yourself, and report the gap</button>
+        <button class="opt" data-k="b" data-fb="Examples shape who feels the lesson is for them. Does this one reach every student?">Leave it; examples don't matter much</button>
+        <button class="opt" data-k="c" data-fb="Removing all examples makes the task harder for everyone. What makes them include everyone instead?">Remove every example from the lesson</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="equity">Signed off: Every driver</p>
+  </div>
+</section>
+
+<!-- ================= 9. PARTS CATALOG ================= -->
+<section class="slide" data-title="The assistive tech parts catalog" data-section="5 · Assistive technology" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Assistive technology</p>
+    <h2>The aftermarket parts catalog</h2>
+    <p class="lede">AI now powers many <b>assistive technologies</b>. Install each part to see what it does, who it helps, and what to check.</p>
+    <div class="parts" role="group" aria-label="Assistive technology parts">
+      <button class="part" data-part="tts" aria-pressed="false"><span class="box" style="background:#c62828">🔊</span><b>Text-to-speech</b></button>
+      <button class="part" data-part="stt" aria-pressed="false"><span class="box" style="background:#0d47a1">🎤</span><b>Speech-to-text</b></button>
+      <button class="part" data-part="wp" aria-pressed="false"><span class="box" style="background:#2e7d32">⌨</span><b>Word prediction</b></button>
+      <button class="part" data-part="cap" aria-pressed="false"><span class="box" style="background:#6a1b9a">CC</span><b>Live captioning</b></button>
+    </div>
+    <div class="card install" id="install" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Pick a part to install.</p></div>
+    <div class="mcq" id="mcq-at" data-answer="a" hidden>
+      <p class="q">Live captions keep garbling science vocabulary, and Leo, who is hard of hearing, is missing key terms. What do you do?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="When a tool falls short, an equitable alternative keeps access to the same content.">Add a vocabulary list to the captions' custom words if it allows, and give Leo a transcript or notes with the key terms</button>
+        <button class="opt" data-k="b" data-fb="Some captions still miss key words. What would give Leo full access?">Keep the captions on; they're mostly right</button>
+        <button class="opt" data-k="c" data-fb="Turning captions off removes his access. What fills the gap instead?">Turn captions off since they're unreliable</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="at">Signed off: Parts catalog</p>
+  </div>
+</section>
+
+<!-- ================= 10. DASHBOARD (SEB) ================= -->
+<section class="slide" data-title="Beyond academics" data-section="5 · Assistive technology" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Beyond academics</p>
+    <h2>The dashboard: social, emotional, and behavioral supports</h2>
+    <p class="lede">AI can help draft supports such as social narratives, visual schedules, and self-regulation check-ins. The teacher reviews every one. AI is <b>never</b> used to diagnose, label, or monitor a student's emotions. Sort each use.</p>
+    <div class="sorter" id="sort-seb">
+      <div class="pool">
+        <button class="chip" data-bin="ok" data-clue="Is AI drafting a support that the teacher then reviews?" data-hint="A teacher-reviewed social narrative is an appropriate use.">Draft a social narrative about fire drills for the teacher to review</button>
+        <button class="chip" data-bin="no" data-clue="Is AI watching a student's feelings?" data-hint="Reading a student's mood from a webcam is monitoring emotions. Not allowed.">Use a webcam app to read a student's mood during class</button>
+        <button class="chip" data-bin="ok" data-clue="Is this a classroom tool the teacher checks?" data-hint="A picture-based visual schedule is a helpful, reviewed support.">Make a visual schedule with pictures for the morning routine</button>
+        <button class="chip" data-bin="no" data-clue="Is AI deciding what a student has?" data-hint="Diagnosing or labeling is never AI's job.">Ask AI whether a student has anxiety</button>
+        <button class="chip" data-bin="ok" data-clue="Does the student choose and share, with the teacher reviewing?" data-hint="A self-regulation check-in card the student fills out is an appropriate support.">Draft a self-regulation check-in card students fill out themselves</button>
+        <button class="chip" data-bin="no" data-clue="Is AI tracking a student's emotions?" data-hint="Scanning messages for emotions is monitoring. Not allowed.">Scan students' chat messages to flag emotional problems</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="ok"><h4><span>OK, with teacher review</span></h4><div class="chips"></div></div><div class="bin" data-bin="no"><h4><span>Never</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="seb">Signed off: Dashboard</p>
+  </div>
+</section>
+
+<!-- ================= 11. REVIEW ================= -->
+<section class="slide" data-title="Quick review" data-section="6 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Review</p>
+    <h2>Final inspection</h2>
+    <p class="lede">Not graded. If an answer isn't right, you'll see why and try again.</p>
+    <div class="grid g2" id="quiz" data-quizbox>
+      <div class="mcq" data-answer="b"><p class="q">1. A modification changes…</p><div class="opts"><button class="opt" data-k="a" data-fb="That's an accommodation. What changes in a modification?">how a student accesses the lesson</button><button class="opt" data-k="b" data-fb="It moves the finish line.">what the student is expected to learn</button><button class="opt" data-k="c" data-fb="That describes specially designed instruction.">how the teacher teaches the student</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">2. Under IDEA, who decides a student's supports?</p><div class="opts"><button class="opt" data-k="a" data-fb="AI can draft materials. It never decides supports.">The AI tool</button><button class="opt" data-k="b" data-fb="Teachers are key members, but they don't decide alone.">The classroom teacher alone</button><button class="opt" data-k="c" data-fb="The team, including the family, makes these decisions.">The IEP team, including the family</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a"><p class="q">3. UDL means…</p><div class="opts"><button class="opt" data-k="a" data-fb="Like a ramp on every vehicle.">planning supports for every student from the start</button><button class="opt" data-k="b" data-fb="That's an individual change. UDL is for everyone.">adding supports for one student after they struggle</button><button class="opt" data-k="c" data-fb="UDL keeps goals high and offers more ways in.">lowering expectations for the class</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">4. Which is part of an accessibility audit?</p><div class="opts"><button class="opt" data-k="a" data-fb="Price matters, but it isn't access. What can a student with a disability actually use?">Checking the subscription price</button><button class="opt" data-k="b" data-fb="Screen reader, keyboard, captions, and reading level are core checks.">Checking screen-reader and keyboard use, captions, and reading level</button><button class="opt" data-k="c" data-fb="Popularity doesn't tell you who can use it.">Checking how popular the app is</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">5. When an assistive tool doesn't work for a student, you…</p><div class="opts"><button class="opt" data-k="a" data-fb="That removes their access. What keeps it?">stop the support</button><button class="opt" data-k="b" data-fb="Waiting leaves the student without access now.">wait for the company to fix it</button><button class="opt" data-k="c" data-fb="Access to the same learning, another way.">recommend an equitable alternative</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a"><p class="q">6. AI and a student's emotions:</p><div class="opts"><button class="opt" data-k="a" data-fb="AI can draft supports that the teacher reviews; it never diagnoses, labels, or monitors.">AI may draft supports; it never diagnoses, labels, or monitors</button><button class="opt" data-k="b" data-fb="Monitoring emotions with AI is never appropriate.">AI can monitor moods if parents agree</button><button class="opt" data-k="c" data-fb="Labeling is never AI's job.">AI can label behavior patterns</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Signed off: Final inspection</p>
+  </div>
+</section>
+
+<!-- ================= CERTIFICATE ================= -->
+<section class="slide" data-title="Your Master Mechanic certificate" data-section="6 · Finish">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Still on the lift</p>
+      <h2>A few jobs to go</h2>
+      <p>Finish these to sign off your work orders:</p>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="cert" id="cert">
+        <div class="cert-flag" aria-hidden="true"></div>
+        <p class="kicker" style="margin:0">Wilmington University · AI Literacy for Educators</p>
+        <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0;color:var(--red)">Master Mechanic</h1>
+        <p style="margin:0">This certifies that</p>
+        <div class="who" id="cert-name">Your name</div>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>The Custom Garage</b>, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, telling accommodations from modifications, applying UDL, auditing AI tools for access, and choosing assistive technology.</p>
+        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> jobs signed off</b> · <span id="cert-date"></span></p>
+        <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
+        <p class="small" style="margin:4px 0 0">Completion code</p>
+        <div class="cert-flag" aria-hidden="true" style="margin:12px 0 0"></div>
+      </div>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my certificate (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your certificate in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="slide" data-title="This week's lab" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: the Week 4 lab</p>
+    <h2>Customize a build</h2>
+    <div class="grid g3">
+      <div class="card" style="padding:14px"><h3>1 · Adapt</h3><p>Use a fictional IEP or 504 case to adapt a lesson and its slides, including one support for a social, emotional, or behavioral goal.</p></div>
+      <div class="card" style="padding:14px"><h3>2 · Show and check</h3><p>Show where each accommodation appears, explain whether the learning target stayed the same, and document what you checked for accuracy and accessibility.</p></div>
+      <div class="card" style="padding:14px"><h3>3 · Audit</h3><p>Audit one AI tool or AI-enabled assistive technology, and recommend an equitable alternative if it falls short.</p></div>
+    </div>
+    <div class="callout">Do not upload actual student plans. Use the fictional case your instructor provides.</div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="slide" data-title="Sources" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean" style="font-size:1rem">
+      <li>U.S. Department of Education. <a href="https://sites.ed.gov/idea/" target="_blank" rel="noopener">Individuals with Disabilities Education Act (IDEA)</a>.</li>
+      <li>U.S. Department of Education, Office for Civil Rights. <a href="https://www.ed.gov/laws-and-policy/civil-rights-laws/disability-discrimination" target="_blank" rel="noopener">Section 504 and disability discrimination</a>.</li>
+      <li>CAST (2024). <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">Universal Design for Learning Guidelines 3.0</a>.</li>
+      <li>W3C (2023). <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.2</a>.</li>
+    </ul>
+    <p class="small">All students, plans, and apps here are fictional. Vehicles and characters are original designs and don't represent any real brand.</p>
+  </div>
+</section>

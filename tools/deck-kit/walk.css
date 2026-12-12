@@ -1,0 +1,40 @@
+/* ===== Shared walkthrough pieces for Weeks 4 to 7 (themes override colors and fonts) ===== */
+h1,h2,h3{font-family:var(--font-display)}
+.kicker{font-family:var(--font-display)}
+.done-badge{display:none;margin:12px 0 0;padding:8px 16px;border-radius:8px;background:var(--ok);color:#fff;font-family:var(--font-display);font-weight:700;width:max-content;max-width:100%}
+.done-badge.show{display:inline-block;animation:w-snap .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes w-snap{0%{transform:translateY(-30px) scale(.8);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:none}}
+@keyframes w-rise{from{opacity:0;transform:translateY(14px)}}
+.range{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.range input{flex:1;min-width:180px;accent-color:var(--accent)}
+.missing li{margin:6px 0}
+kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-size:.9em}
+.split>div{min-width:0}
+/* pass grid */
+.pass{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+.stamp{font:inherit;font-size:.93rem;font-weight:700;text-align:left;cursor:pointer;border:2px dashed var(--ink);background:var(--panel);color:var(--ink);border-radius:10px;padding:12px 10px;display:flex;gap:8px;align-items:center;min-height:56px}
+.stamp .dot{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:.85rem}
+.stamp.done{border-style:solid;border-color:var(--ok);background:var(--ok-bg);animation:w-snap .5s cubic-bezier(.3,1.6,.5,1)}
+.stamp.done .dot{background:var(--ok);color:#fff;border-color:var(--ok)}
+/* toggles */
+.toggle{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.toggle button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+/* hotspots */
+.hot{position:absolute;border:2px solid transparent;border-radius:6px;background:transparent;cursor:pointer;padding:0}
+.hot:hover,.hot:focus-visible{border-color:var(--accent-2);background:rgba(0,0,0,.04)}
+.hot.found{border-color:var(--bad);background:rgba(200,30,30,.08);animation:w-ring .5s}
+.hot.fine{border-color:var(--ok);border-style:dashed}
+@keyframes w-ring{0%{box-shadow:0 0 0 0 rgba(200,30,30,.6)}100%{box-shadow:0 0 0 14px rgba(200,30,30,0)}}
+.shake{animation:w-shake .4s}
+@keyframes w-shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.mock{border:1.5px solid var(--line);border-radius:8px;background:#fff;color:#1d1f24;padding:12px;font-size:.9rem}
+/* certificate */
+.cert{max-width:860px;margin:0 auto;background:var(--panel);border:3px solid var(--ink);border-radius:16px;box-shadow:0 10px 0 var(--ink);padding:26px clamp(16px,4vw,40px) 22px;text-align:center;position:relative;animation:w-snap .7s cubic-bezier(.3,1.5,.5,1) both}
+.cert .who{font-family:var(--font-display);font-weight:700;font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:4px 0;line-height:1.1}
+.cert .code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--ink);color:var(--panel);padding:4px 12px;border-radius:6px;display:inline-block;font-size:1.15rem}
+.cert-crew{position:relative;height:110px;max-width:860px;margin:0 auto -6px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-30px;width:14px;height:10px;border-radius:2px;animation:w-fall 3s linear forwards}
+@keyframes w-fall{to{transform:translateY(110vh) rotate(500deg)}}
+body.calm .shake,body.calm .done-badge.show,body.calm .stamp.done,body.calm .cert{animation:none}

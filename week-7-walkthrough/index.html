@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  OPENING NIGHT: Week 7 student walkthrough, "AI Literacy for Educators" (Wilmington University)
+  Theme: Opening Night at the theater. The lesson is the premiere, the revision log is the rehearsal notes, the rubric is the critics' review, and the advocacy plan is the curtain speech. Original characters only.
+  Built from src.html with tools/deck-kit/build.py. Edit the sources, then rebuild index.html.
+  One self-contained file: inline CSS and JS, no tracking. Progress and name are saved only in this browser.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opening Night · Week 7 · AI Literacy for Educators</title>
+<meta name="description" content="Week 7 capstone walkthrough: generating and refining a complete lesson with AI, the lesson package, the prompt-and-revision log, peer feedback, the advocacy plan, and the capstone rubric.">
+<meta name="theme-color" content="#8e1023">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Abril+Fatface&display=swap">
+<style>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Theme files set the colour and font variables below.
+   ========================================================= */
+:root{
+  --wilmu:#00693C; --wilmu-2:#0B8A52;
+  --bg:#fbf6ec; --bg-2:#f3ead8; --ink:#1f2430; --ink-2:#3d4455; --muted:#5d6475;
+  --panel:#ffffff; --panel-2:#fffaf0; --line:rgba(31,36,48,.18);
+  --accent:#d9572b; --accent-2:#2a6fdb; --accent-3:#e8b931;
+  --ok:#1d7a46; --ok-bg:#e3f4ea; --bad:#a3261c; --bad-bg:#fbe7e4; --warn-bg:#fff3d6;
+  --on-accent:#fff;
+  --font-display:"Fraunces","Georgia","Times New Roman",serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI","Roboto","Helvetica Neue",Arial,system-ui,sans-serif;
+  --r-s:8px; --r-m:14px; --r-l:22px; --r-pill:999px;
+  --shadow:0 10px 30px rgba(31,36,48,.14);
+  --fs-sm:.95rem;
+  --fs-base:clamp(1.02rem,.96rem + .3vw,1.18rem);
+  --fs-md:clamp(1.1rem,1rem + .45vw,1.35rem);
+  --fs-lg:clamp(1.3rem,1.1rem + .9vw,1.8rem);
+  --fs-xl:clamp(1.65rem,1.2rem + 1.9vw,2.7rem);
+  --fs-hero:clamp(2.2rem,1rem + 5.4vw,5rem);
+  --top:58px; --bot:64px;
+  --ease:cubic-bezier(.22,.8,.28,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--fs-base);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2)}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px;border-radius:4px}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--ink);color:#fff;padding:8px 14px;border-radius:var(--r-s)}
+.skip:focus{top:8px}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--top);display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff;background:var(--wilmu);padding:6px 12px;border-radius:var(--r-pill);font-size:.9rem;white-space:nowrap;text-decoration:none}
+.wordmark svg{width:18px;height:18px}
+.deck-title{font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.deck-title small{font-family:var(--font-body);font-weight:400;color:var(--muted);margin-left:6px}
+.tools{display:flex;gap:6px;flex-wrap:nowrap}
+.tbtn{font:inherit;font-size:.88rem;font-weight:700;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:var(--r-pill);padding:6px 12px;cursor:pointer;white-space:nowrap;min-height:38px}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ico-calm{display:none}
+@media (max-width:900px){.tbtn .lbl{display:none}.ico-calm{display:inline}.deck-title small{display:none}}
+@media (max-width:560px){.deck-title{display:none}.wordmark span{display:none}}
+
+/* ---------- stage & slides ---------- */
+.stage{position:fixed;inset:var(--top) 0 var(--bot) 0;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(18px,3.5vw,48px) clamp(16px,5vw,72px) 40px;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .45s var(--ease),transform .45s var(--ease),visibility 0s linear .45s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.slide.prev{transform:translateX(-24px)}
+.slide-inner{max-width:1180px;margin:0 auto}
+.slide aside.notes{display:none}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0 0 .5em;color:var(--ink)}
+h1{font-size:var(--fs-hero)} h2{font-size:var(--fs-xl)} h3{font-size:var(--fs-lg)}
+.kicker{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem;color:var(--accent);margin:0 0 .4em}
+.lede{font-size:var(--fs-md);color:var(--ink-2);max-width:62ch}
+p{max-width:72ch}
+.grid{display:grid;gap:clamp(12px,2vw,22px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(16px,3vw,40px);align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:clamp(14px,2vw,22px);box-shadow:var(--shadow)}
+.card h3{font-size:var(--fs-md);margin-bottom:.35em}
+.card p{margin:.3em 0}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:var(--r-pill);background:var(--bg-2);color:var(--ink-2);margin:0 4px 4px 0}
+.callout{border-left:6px solid var(--accent);background:var(--panel-2);padding:12px 16px;border-radius:0 var(--r-s) var(--r-s) 0;margin:14px 0;max-width:80ch}
+.callout.ok{border-color:var(--ok)} .callout.warn{border-color:var(--accent-3)}
+.btn{font:inherit;font-weight:700;border:0;background:var(--accent);color:var(--on-accent);border-radius:var(--r-pill);padding:10px 20px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+table.tbl{border-collapse:collapse;width:100%;background:var(--panel);border-radius:var(--r-m);overflow:hidden;box-shadow:var(--shadow);font-size:var(--fs-sm)}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--bg-2);font-family:var(--font-display)}
+.tbl-wrap{overflow-x:auto}
+ul.clean{list-style:none;padding:0;margin:0} ul.clean li{margin:.35em 0}
+.illus{width:100%;height:auto;display:block}
+.small{font-size:var(--fs-sm);color:var(--muted)}
+
+/* ---------- bottom bar ---------- */
+.botbar{position:fixed;inset:auto 0 0 0;height:var(--bot);display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--panel);border-top:1px solid var(--line);z-index:20}
+.navbtn{font:inherit;font-weight:700;min-width:96px;min-height:44px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.navbtn.next{background:var(--ink);color:#fff}
+.navbtn:disabled{opacity:.35;cursor:default}
+.progress{flex:1;height:8px;background:var(--bg-2);border-radius:var(--r-pill);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--wilmu),var(--accent));transition:width .4s var(--ease)}
+.counter{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink-2);min-width:64px;text-align:center}
+.autostatus{font-size:.85rem;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){.autostatus{display:none}.navbtn{min-width:72px}}
+
+/* ---------- drawers / dialogs ---------- */
+.drawer{position:fixed;top:var(--top);bottom:var(--bot);width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);z-index:30;display:flex;flex-direction:column;transition:transform .35s var(--ease)}
+.drawer.right{right:0;transform:translateX(105%)} .drawer.left{left:0;transform:translateX(-105%)}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:1.15rem;margin:0}
+.drawer .body{overflow-y:auto;padding:12px 16px;flex:1}
+.xbtn{font:inherit;border:0;background:var(--bg-2);border-radius:var(--r-pill);width:38px;height:38px;cursor:pointer;font-size:1.1rem}
+.toc a{display:flex;gap:10px;padding:8px 10px;border-radius:var(--r-s);color:var(--ink);text-decoration:none}
+.toc a:hover,.toc a[aria-current="true"]{background:var(--bg-2)}
+.toc a b{min-width:2ch;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc .sec{font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.08em;color:var(--accent);margin:12px 10px 4px}
+.gl-search{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);margin-bottom:10px}
+.gl dt{font-weight:700;margin-top:10px} .gl dd{margin:2px 0 0;color:var(--ink-2)}
+.notes-body{font-size:1rem}
+.notes-body .nt{white-space:pre-line}
+.notes-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.notes-next{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:.9rem}
+
+/* ---------- activities ---------- */
+.activity{margin-top:12px}
+.mcq{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:16px;box-shadow:var(--shadow);margin:12px 0}
+.mcq .q{font-weight:700;margin:0 0 10px}
+.mcq .opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;padding:10px 14px;border:2px solid var(--line);background:var(--panel-2);border-radius:var(--r-s);cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--accent-2)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:var(--r-s);display:none}
+.fb.show{display:block} .fb.ok{background:var(--ok-bg)} .fb.no{background:var(--bad-bg)}
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:var(--r-m);min-height:60px;background:var(--panel-2)}
+.chip{font:inherit;font-size:.95rem;padding:8px 12px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:grab;user-select:none}
+.chip[aria-pressed="true"]{background:var(--accent-2);color:#fff;border-color:var(--accent-2)}
+.chip.right{border-color:var(--ok);background:var(--ok-bg)} .chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.bins{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.bin{border:2px solid var(--line);border-radius:var(--r-m);padding:10px;min-height:120px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.bin h4{margin:0 0 6px;font-family:var(--font-display);font-size:1.02rem;display:flex;justify-content:space-between;gap:6px}
+.bin.over{border-color:var(--accent-2);background:var(--panel-2)}
+.bin .binbtn{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-pill);padding:2px 10px;cursor:pointer}
+.bin .chips{display:flex;flex-wrap:wrap;gap:6px}
+.orderer ol{padding:0;margin:0;list-style:none;display:grid;gap:8px;counter-reset:o}
+.orderer li{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r-s);padding:8px 10px;counter-increment:o}
+.orderer li::before{content:counter(o);font-weight:700;width:1.8em;height:1.8em;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;flex:none}
+.orderer li span{flex:1}
+.orderer li.right{border-color:var(--ok);background:var(--ok-bg)} .orderer li.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.mv{font:inherit;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-s);width:36px;height:36px;cursor:pointer}
+.flip{perspective:900px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;min-height:170px;display:block;width:100%}
+.flip .fi{position:relative;display:block;width:100%;height:100%;min-height:170px;transition:transform .6s var(--ease);transform-style:preserve-3d}
+.flip[aria-pressed="true"] .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r-m);padding:16px;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
+.flip .ff{background:var(--panel)} .flip .fbk{background:var(--ink);color:#fff;transform:rotateY(180deg)}
+.flip .ff b{font-family:var(--font-display);font-size:var(--fs-md)}
+.flip .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+.field{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.field label{font-weight:700}
+.field input,.field textarea,.field select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink)}
+.field textarea{min-height:84px;resize:vertical}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:3px;flex:none}
+.out{background:var(--panel);border:2px solid var(--wilmu);border-radius:var(--r-m);padding:16px;white-space:pre-wrap;font-size:.98rem}
+.score{font-weight:700;margin-top:8px}
+
+/* ---------- full screen / calm / print ---------- */
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  body{overflow:visible} .topbar,.botbar,.drawer{display:none}
+  .stage{position:static} .slide{position:static;opacity:1;visibility:visible;transform:none;page-break-after:always;overflow:visible}
+}
+</style>
+<style>
+/* ===== Shared walkthrough pieces for Weeks 4 to 7 (themes override colors and fonts) ===== */
+h1,h2,h3{font-family:var(--font-display)}
+.kicker{font-family:var(--font-display)}
+.done-badge{display:none;margin:12px 0 0;padding:8px 16px;border-radius:8px;background:var(--ok);color:#fff;font-family:var(--font-display);font-weight:700;width:max-content;max-width:100%}
+.done-badge.show{display:inline-block;animation:w-snap .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes w-snap{0%{transform:translateY(-30px) scale(.8);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:none}}
+@keyframes w-rise{from{opacity:0;transform:translateY(14px)}}
+.range{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.range input{flex:1;min-width:180px;accent-color:var(--accent)}
+.missing li{margin:6px 0}
+kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-size:.9em}
+.split>div{min-width:0}
+/* pass grid */
+.pass{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+.stamp{font:inherit;font-size:.93rem;font-weight:700;text-align:left;cursor:pointer;border:2px dashed var(--ink);background:var(--panel);color:var(--ink);border-radius:10px;padding:12px 10px;display:flex;gap:8px;align-items:center;min-height:56px}
+.stamp .dot{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:.85rem}
+.stamp.done{border-style:solid;border-color:var(--ok);background:var(--ok-bg);animation:w-snap .5s cubic-bezier(.3,1.6,.5,1)}
+.stamp.done .dot{background:var(--ok);color:#fff;border-color:var(--ok)}
+/* toggles */
+.toggle{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.toggle button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+/* hotspots */
+.hot{position:absolute;border:2px solid transparent;border-radius:6px;background:transparent;cursor:pointer;padding:0}
+.hot:hover,.hot:focus-visible{border-color:var(--accent-2);background:rgba(0,0,0,.04)}
+.hot.found{border-color:var(--bad);background:rgba(200,30,30,.08);animation:w-ring .5s}
+.hot.fine{border-color:var(--ok);border-style:dashed}
+@keyframes w-ring{0%{box-shadow:0 0 0 0 rgba(200,30,30,.6)}100%{box-shadow:0 0 0 14px rgba(200,30,30,0)}}
+.shake{animation:w-shake .4s}
+@keyframes w-shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.mock{border:1.5px solid var(--line);border-radius:8px;background:#fff;color:#1d1f24;padding:12px;font-size:.9rem}
+/* certificate */
+.cert{max-width:860px;margin:0 auto;background:var(--panel);border:3px solid var(--ink);border-radius:16px;box-shadow:0 10px 0 var(--ink);padding:26px clamp(16px,4vw,40px) 22px;text-align:center;position:relative;animation:w-snap .7s cubic-bezier(.3,1.5,.5,1) both}
+.cert .who{font-family:var(--font-display);font-weight:700;font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:4px 0;line-height:1.1}
+.cert .code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--ink);color:var(--panel);padding:4px 12px;border-radius:6px;display:inline-block;font-size:1.15rem}
+.cert-crew{position:relative;height:110px;max-width:860px;margin:0 auto -6px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-30px;width:14px;height:10px;border-radius:2px;animation:w-fall 3s linear forwards}
+@keyframes w-fall{to{transform:translateY(110vh) rotate(500deg)}}
+body.calm .shake,body.calm .done-badge.show,body.calm .stamp.done,body.calm .cert{animation:none}
+
+/* ===== Animated characters (original design), shared by the Week 4 to 7 walkthroughs ===== */
+.fg{position:absolute;bottom:0;width:72px;height:106px;pointer-events:none;z-index:3}
+.fg svg{width:100%;height:100%;overflow:visible;display:block}
+.fg.fx svg{transform:scaleX(-1)}
+.fg .leg,.fg .arm,.fg .head,.fg .fgb{transform-box:fill-box}
+.fg .leg{transform-origin:50% 0}
+.fg .arm{transform-origin:50% 6%}
+.fg .head{transform-origin:50% 100%}
+.fg .fgb{transform-origin:50% 100%;animation:fg-bob 2.4s ease-in-out infinite}
+.fg .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:fg-blink 4s infinite}
+.fg .carry,.fg .tool{display:none}
+.fg.carry .carry{display:inline}
+.fg.work .tool,.fg.point .tool{display:inline}
+.fg.walk .legL{animation:fg-stepA .5s ease-in-out infinite alternate}
+.fg.walk .legR{animation:fg-stepB .5s ease-in-out infinite alternate}
+.fg.walk .armL{animation:fg-stepB .5s ease-in-out infinite alternate}
+.fg.walk .armR{animation:fg-stepA .5s ease-in-out infinite alternate}
+.fg.walk .fgb{animation:fg-walkbob .25s ease-in-out infinite alternate}
+.fg.carry .armL{animation:none;transform:rotate(160deg)}
+.fg.carry .armR{animation:none;transform:rotate(-160deg)}
+.fg.work .armR{animation:fg-work .45s cubic-bezier(.5,0,.6,1) infinite alternate}
+.fg.work .head{animation:fg-nod .45s ease-in-out infinite alternate}
+.fg.cheer .armL{animation:fg-cheerL .35s ease-in-out infinite alternate}
+.fg.cheer .armR{animation:fg-cheerR .35s ease-in-out infinite alternate}
+.fg.cheer .fgb{animation:fg-jump .5s cubic-bezier(.3,0,.5,1) infinite alternate}
+.fg.wave .armR{animation:fg-wave .4s ease-in-out infinite alternate}
+.fg.point .armR{transform:rotate(-100deg)}
+.fg.think .armR{transform:rotate(-150deg)} .fg.think .head{animation:fg-tilt 1.6s ease-in-out infinite alternate}
+@keyframes fg-stepA{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes fg-stepB{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+@keyframes fg-walkbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes fg-bob{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes fg-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes fg-work{from{transform:rotate(-165deg)}to{transform:rotate(-40deg)}}
+@keyframes fg-nod{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes fg-tilt{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes fg-cheerL{from{transform:rotate(130deg)}to{transform:rotate(170deg)}}
+@keyframes fg-cheerR{from{transform:rotate(-130deg)}to{transform:rotate(-170deg)}}
+@keyframes fg-jump{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes fg-wave{from{transform:rotate(-150deg)}to{transform:rotate(-115deg)}}
+.fg-say{position:absolute;bottom:112px;transform:translateX(-30%);background:#fff;color:#1d1f24;border:2px solid #1d1f24;border-radius:14px;padding:4px 10px;font-family:var(--font-display);font-weight:700;font-size:.9rem;white-space:nowrap;box-shadow:3px 3px 0 #1d1f24;animation:fg-pop .35s cubic-bezier(.3,1.6,.5,1) both;z-index:6}
+.fg-say::after{content:"";position:absolute;left:24px;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid #1d1f24;border-bottom:2px solid #1d1f24;transform:rotate(45deg)}
+@keyframes fg-pop{from{transform:translateX(-30%) scale(.3);opacity:0}}
+.fg-lane{position:relative;height:175px;margin:26px 0 0;border-bottom:8px solid var(--lane-ground,#555);overflow:visible}
+.fg-lane .pile{position:absolute;bottom:0;width:90px}
+.fg-lane .pile > *{position:absolute;left:0}
+.fg-spark{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--spark,#ffd54a);animation:fg-spark .5s ease-out forwards;z-index:6}
+@keyframes fg-spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.fg-cheer{position:fixed;right:84px;bottom:calc(var(--bot) + 6px);width:120px;height:120px;z-index:30;pointer-events:none}
+.fg-cheer .fg{left:30px;width:66px;height:96px;animation:fg-popup 2.8s cubic-bezier(.3,1.4,.5,1) both}
+.fg-cheer .fg-say{bottom:104px;left:0}
+@keyframes fg-popup{0%{transform:translateY(140px)}15%,80%{transform:none}100%{transform:translateY(160px)}}
+/* progress meter: fills one segment per stop finished */
+.meter{position:fixed;right:14px;bottom:calc(var(--bot) + 12px);width:58px;z-index:15;display:flex;flex-direction:column-reverse;align-items:center;gap:5px;pointer-events:none}
+.meter .seg{width:44px;height:16px;border:2px dashed rgba(0,0,0,.35);border-radius:4px;background:rgba(255,255,255,.7)}
+.meter .seg.on{border:2px solid rgba(0,0,0,.25);background:var(--seg,var(--accent))}
+.meter .seg.on.new{animation:fg-segin .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fg-segin{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:none}}
+.meter .count{font-family:var(--font-display);font-weight:700;font-size:.8rem;background:#fff;color:#1d1f24;border:2px solid #1d1f24;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.meter .fg{position:relative;width:44px;height:64px;bottom:auto;left:auto}
+.meter .mlabel{font-size:.7rem;font-weight:700;background:#fff;color:#1d1f24;border-radius:6px;padding:1px 4px;text-align:center;line-height:1.1}
+@media (max-width:1280px){
+  .meter{left:0;right:0;bottom:var(--bot);width:auto;flex-direction:row;justify-content:center;gap:4px;padding:4px 8px;background:var(--panel);border-top:1px solid var(--line)}
+  .meter .seg{width:clamp(14px,5vw,40px);height:12px}
+  .meter .fg,.meter .mlabel{display:none}
+  .meter .count{order:99;font-size:.72rem;margin-left:6px}
+  .slide{padding-bottom:64px}
+  .fg-cheer{right:10px;bottom:calc(var(--bot) + 26px)}
+}
+body.calm .fg *,body.calm .fg-cheer .fg,body.calm .fg-say,body.calm .meter .seg.on.new{animation:none!important}
+@media (max-width:600px){.fg-lane{height:130px}.fg{width:54px;height:80px}.fg-say{font-size:.8rem;bottom:84px}}
+
+/* =========================================================
+   THEME: "Opening Night": velvet crimson, gold leaf, stage black, playbill cream
+   ========================================================= */
+:root{
+  --crimson:#8e1023; --crimson-2:#5c0a16; --gold:#c9971c; --gold-2:#f2d27a; --stage:#121014;
+  --bg:#f7f0e2; --bg-2:#ebe1cc; --ink:#1d1418; --ink-2:#3a2b30; --muted:#5e5055;
+  --panel:#fffdf8; --panel-2:#fbf6ea; --line:rgba(29,20,24,.18);
+  --accent:#8e1023; --accent-2:#5c0a16; --accent-3:#c9971c;
+  --ok:#2e6b34; --ok-bg:#e6f1e2; --bad:#a3121f; --bad-bg:#fbe4e2;
+  --font-display:"Abril Fatface",Georgia,"Times New Roman",serif;
+  --lane-ground:#6b4426;
+}
+body{background:var(--bg)}
+.slide:not(.stagetitle)::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 0,var(--crimson) 0 16px,transparent 16.5px) 0 0/40px 22px repeat-x,linear-gradient(var(--crimson) 0 6px,transparent 6px);filter:drop-shadow(0 3px 0 var(--gold))}
+h1,h2,h3{font-weight:400;letter-spacing:.01em}
+h2{color:var(--crimson);position:relative;display:inline-block;padding-bottom:.2em}
+h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-2),var(--gold));transform-origin:center;animation:t-gild .8s var(--ease) both}
+@keyframes t-gild{from{transform:scaleX(0)}}
+.kicker{color:var(--gold);color:#8a6510;letter-spacing:.1em;font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700}
+.card{border-radius:6px;border:1px solid var(--gold);box-shadow:0 0 0 4px var(--panel),0 0 0 5px var(--gold)}
+.btn{font-family:var(--font-display);border-radius:6px;background:var(--crimson);color:#fff;border:2px solid var(--gold);box-shadow:0 4px 0 var(--crimson-2)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--crimson-2)}
+.btn.ghost{background:var(--panel);color:var(--crimson)}
+.chip{border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--crimson);border-color:var(--crimson)}
+.bin{border-radius:8px;border:2px dashed var(--gold);background:var(--panel)}
+.mcq{border-radius:8px;border:1px solid var(--gold);box-shadow:0 0 0 4px var(--panel),0 0 0 5px var(--gold)}
+.callout{border-left-color:var(--gold);background:#fff6dc}
+.flip .ff{border:2px solid var(--gold);background:var(--crimson);color:#fff} .flip .ff .small{color:var(--gold-2)} .flip .fbk{background:var(--stage);color:#fff;border:2px solid var(--gold)}
+.flip .ff b{font-family:var(--font-display);font-weight:400;font-size:1.3rem}
+#adv .flip,#adv .flip .fi{min-height:200px}
+.done-badge{background:var(--crimson);color:var(--gold-2);border:2px solid var(--gold)}
+.stamp{border-radius:6px;border-color:var(--gold)} .stamp.done{border-color:var(--crimson);background:#fff6dc} .stamp.done .dot{background:var(--crimson);border-color:var(--crimson);color:var(--gold-2)}
+.meter .seg.on{background:radial-gradient(circle,#fff8d0 0 20%,var(--seg) 60%);border-color:var(--crimson-2)}
+
+/* title: the stage */
+.slide.stagetitle{background:var(--stage)}
+.theater{position:relative;height:250px;max-width:1040px;margin:0 auto;overflow:hidden;border-radius:6px}
+.theater .boards{position:absolute;left:0;right:0;bottom:0;height:50px;background:repeating-linear-gradient(90deg,#7a4e2b 0 60px,#6b4426 60px 62px);border-top:4px solid #3e2716}
+.theater .fg{bottom:40px;width:86px;height:126px;z-index:2}
+.spot{position:absolute;top:-20px;width:240px;height:300px;background:radial-gradient(ellipse at 50% 100%,rgba(255,240,180,.38),transparent 65%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);mix-blend-mode:screen;z-index:3;pointer-events:none;transform-origin:50% 0}
+.spot.s1{left:16%;animation:t-sweep 6s ease-in-out infinite alternate}
+.spot.s2{right:16%;animation:t-sweep 7s ease-in-out infinite alternate-reverse}
+@keyframes t-sweep{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.curtain{position:absolute;top:0;bottom:0;width:51%;z-index:4;background:repeating-linear-gradient(90deg,var(--crimson-2) 0 6px,var(--crimson) 6px 34px,#a8192e 34px 40px,var(--crimson) 40px 58px);box-shadow:inset 0 -30px 40px rgba(0,0,0,.35)}
+.curtain.left{left:0;animation:t-openL 2.4s .6s cubic-bezier(.6,0,.3,1) forwards;border-right:3px solid var(--gold)}
+.curtain.right{right:0;animation:t-openR 2.4s .6s cubic-bezier(.6,0,.3,1) forwards;border-left:3px solid var(--gold)}
+@keyframes t-openL{to{transform:translateX(-84%) scaleX(.9)}}
+@keyframes t-openR{to{transform:translateX(84%) scaleX(.9)}}
+.valance{position:absolute;left:0;right:0;top:0;height:30px;z-index:5;background:radial-gradient(circle at 50% 0,var(--crimson) 0 22px,transparent 22.5px) 0 0/52px 30px repeat-x,linear-gradient(var(--crimson) 0 8px,transparent 8px);filter:drop-shadow(0 3px 0 var(--gold))}
+.marquee{position:relative}
+.title-card{background:var(--panel);border:3px solid var(--gold);border-radius:10px;max-width:880px;margin:16px auto 0;padding:clamp(22px,3vw,36px);position:relative;z-index:2;box-shadow:0 0 0 6px var(--crimson),0 0 30px rgba(242,210,122,.35)}
+.title-card h1{font-size:clamp(2.4rem,1rem + 5vw,4.6rem);line-height:1;margin:0 0 .15em;color:var(--ink)}
+.title-card h1 span{color:var(--crimson)}
+.title-card .sub{font-size:var(--fs-lg);color:var(--crimson-2);margin:0 0 .5em;font-style:italic}
+.bulbs{position:absolute;inset:6px;pointer-events:none;border-radius:6px;background:radial-gradient(circle,var(--gold-2) 0 3px,transparent 3.5px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:8px;animation:t-chase 1s steps(2) infinite}
+@keyframes t-chase{50%{background-position:11px 0}}
+
+/* script */
+.script{background:#fffef9;border:1px solid #c8bfae;box-shadow:4px 4px 0 rgba(0,0,0,.12);padding:16px 18px;margin-top:10px;font-family:"Courier New",Courier,monospace;display:grid;gap:6px;max-width:780px}
+.script-head{margin:0 0 6px;font-weight:700;text-align:center;letter-spacing:.06em}
+.line{font:inherit;text-align:left;background:transparent;border:2px solid transparent;border-radius:4px;padding:6px 8px;color:var(--ink);cursor:pointer;position:relative;animation:t-type .5s steps(20) both;overflow:hidden}
+.line:hover{border-color:var(--gold)}
+@keyframes t-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.line.noted{border-color:var(--bad);background:var(--bad-bg);padding-right:110px}
+.line.noted::after{content:"NOTE";position:absolute;right:8px;top:50%;transform:translateY(-50%) rotate(-4deg);font-family:var(--font-display);background:var(--crimson);color:var(--gold-2);padding:1px 10px;border-radius:3px}
+.line.fine{border-color:var(--ok);background:var(--ok-bg)}
+
+/* reviews */
+.reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.review{background:var(--stage);color:#fff;border:2px solid var(--gold);border-radius:8px;padding:12px;animation:w-rise .5s both}
+.review .stars{color:var(--gold-2);letter-spacing:2px;font-size:1.1rem}
+.review b{font-family:var(--font-display);font-weight:400}
+
+/* certificate */
+.cert{border:3px solid var(--gold);box-shadow:0 0 0 6px var(--crimson),0 12px 0 6px var(--crimson-2);overflow:hidden}
+.cert .bulbs{inset:4px}
+.cert-crew .fg{bottom:0}
+body.calm h2::after,body.calm .spot,body.calm .bulbs,body.calm .line{animation:none!important}
+body.calm .curtain.left{animation:none;transform:translateX(-84%) scaleX(.9)} body.calm .curtain.right{animation:none;transform:translateX(84%) scaleX(.9)}
+@media (max-width:600px){.theater{height:200px}.theater .fg{width:60px;height:88px}.line.noted{padding-right:80px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the slide</a>
+<header class="topbar">
+  <span class="wordmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5Zm-6 8.2V15c0 1.9 2.7 3.5 6 3.5s6-1.6 6-3.5v-4.8l-6 3-6-3Z"/></svg><span>Wilmington University</span></span>
+  <div class="deck-title">Opening Night<small>Week 7 walkthrough</small></div>
+  <div class="tools">
+    <button class="tbtn" id="b-toc" aria-expanded="false" aria-controls="d-toc" title="Sections (M)">&#9776; <span class="lbl">Sections</span></button>
+    <button class="tbtn" id="b-gloss" aria-expanded="false" aria-controls="d-gloss" title="Key terms (G)">Aa <span class="lbl">Key terms</span></button>
+    <button class="tbtn" id="b-notes" aria-pressed="false" aria-expanded="false" aria-controls="d-notes" title="Presenter notes (P)">&#9998; <span class="lbl">Notes</span></button>
+    <button class="tbtn" id="b-auto" aria-pressed="false" title="Autoplay (A)">&#9654; <span class="lbl">Autoplay</span></button>
+    <button class="tbtn" id="b-calm" aria-pressed="false" title="Calm mode: less motion"><span class="lbl">Calm</span><span aria-hidden="true" class="ico-calm">~</span></button>
+    <button class="tbtn" id="b-fs" aria-pressed="false" title="Full screen (F)">&#x26F6; <span class="lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="stage" id="stage">
+<!-- ================= TITLE ================= -->
+<section class="slide stagetitle" data-title="Opening Night" data-section="Start" data-activity>
+  <div class="slide-inner">
+    <div class="theater" id="theater" aria-hidden="true">
+      <div class="spot s1"></div><div class="spot s2"></div>
+      <div class="boards"></div>
+      <div class="curtain left"></div><div class="curtain right"></div>
+      <div class="valance"></div>
+    </div>
+    <div class="marquee title-card">
+      <div class="bulbs" aria-hidden="true"></div>
+      <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 7 · Capstone</p>
+      <h1>Opening <span>Night</span></h1>
+      <p class="sub">Generate, verify, and refine a complete lesson with AI, and plan how you'll lead</p>
+      <p>Seven weeks of rehearsal, and tonight your lesson premieres. AI writes the first draft of the script, but you're the director: you verify every line, revise the show, and make the final calls. Your <b>revision log</b> is the rehearsal notes, the <b>rubric</b> is the critics' review, and your <b>advocacy plan</b> is the curtain speech.</p>
+      <p class="small" style="margin:0">Nothing here is graded. If a scene isn't working, you'll get a clue, then a hint if you miss again. Earn every round of applause for your Standing Ovation certificate. All lessons and students are fictional.</p>
+      <div class="field" style="margin-top:12px"><label for="stu-name">Director's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Raise the curtain &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p class="small" style="margin:8px 0 0">About 50 minutes. Your name and progress are saved only in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROGRAM ================= -->
+<section class="slide" data-title="Tonight's program" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Tonight's program</p>
+    <h2>Ten scenes to a standing ovation</h2>
+    <p class="lede">Finish each scene and the applause meter climbs. If a scene isn't working, you'll get a clue, then a hint. Finish all ten to unlock your certificate. Click a scene to jump to it.</p>
+    <div class="pass" id="passport"></div>
+  </div>
+</section>
+
+<!-- ================= 1. FIRST READ-THROUGH ================= -->
+<section class="slide" data-title="The first read-through" data-section="Act 1 · The premiere" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 1: The premiere</p>
+    <h2>The first read-through</h2>
+    <p class="lede">For the capstone, <b>you</b> must use AI to generate a complete first draft of the lesson you've built all course. (Your students don't have to use AI during it.) Generate the draft, then give director's notes: click each line that needs fixing. <b>Three</b> lines need notes.</p>
+    <div class="btnrow"><button class="btn" id="gen-draft">Generate the first draft</button></div>
+    <div class="script" id="script" hidden>
+      <p class="script-head">AI DRAFT · Grade 8 Science · The Water Cycle · 50-minute class</p>
+      <button class="line" data-l="obj">Objective: Students will understand the water cycle.</button>
+      <button class="line" data-l="ok1">Warm-up (5 min): Students describe where rain comes from in a quick-write.</button>
+      <button class="line" data-l="fact">Mini-lesson (15 min): Evaporation happens only when water boils at 100°C.</button>
+      <button class="line" data-l="ok2">Activity (20 min): In pairs, students build a water-cycle diagram and choose how to present it.</button>
+      <button class="line" data-l="time">Lab (25 min) and exit ticket (10 min).</button>
+    </div>
+    <div class="card" id="note-msg" aria-live="polite" style="padding:12px 14px;margin-top:10px" hidden><p style="margin:0">Click a line to give a note.</p></div>
+    <p class="score" id="note-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="draft">Scene complete: Read-through</p>
+  </div>
+</section>
+
+<!-- ================= 2. PACK THE SHOW ================= -->
+<section class="slide" data-title="Pack the show" data-section="Act 1 · The premiere" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 1: The premiere</p>
+    <h2>Pack the show for opening night</h2>
+    <p class="lede">Your final submission is a classroom-ready lesson package. Sort what goes in the trunk, and what the capstone doesn't require.</p>
+    <div class="sorter" id="sort-pack">
+      <div class="pool">
+        <button class="chip" data-bin="in" data-clue="Does every lesson need clear targets?" data-hint="Standards-aligned objectives are required.">Standards-aligned learning objectives</button>
+        <button class="chip" data-bin="in" data-clue="Does the show need a run sheet?" data-hint="A timed lesson sequence is required.">A timed lesson sequence</button>
+        <button class="chip" data-bin="in" data-clue="What will students see and use?" data-hint="Slides or instructional materials are required.">Slides or instructional materials</button>
+        <button class="chip" data-bin="in" data-clue="Do students get choice or voice?" data-hint="A student activity that builds agency is required.">A student activity that builds agency</button>
+        <button class="chip" data-bin="in" data-clue="Can every student access the lesson?" data-hint="Accessibility supports are required.">Accessibility supports</button>
+        <button class="chip" data-bin="in" data-clue="How will you know they learned?" data-hint="An assessment with an answer key or rubric is required.">An assessment with an answer key or rubric</button>
+        <button class="chip" data-bin="in" data-clue="How will reviewers see your process?" data-hint="The prompt-and-revision log is required.">A prompt-and-revision log</button>
+        <button class="chip" data-bin="in" data-clue="Do you explain your design choices?" data-hint="A short written or recorded walkthrough is required.">A short walkthrough explaining your design</button>
+        <button class="chip" data-bin="out" data-clue="Does the capstone require teaching it live?" data-hint="No live presentation is required.">A live presentation to the class</button>
+        <button class="chip" data-bin="out" data-clue="Do you have to try it with real students first?" data-hint="No classroom pilot is required.">A classroom pilot with real students</button>
+        <button class="chip" data-bin="out" data-clue="Must students use AI in the lesson?" data-hint="You must use AI to build it; students don't have to use AI.">A requirement that students use AI</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="in"><h4><span>In the lesson package</span></h4><div class="chips"></div></div><div class="bin" data-bin="out"><h4><span>Not required</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="pack">Scene complete: Show packed</p>
+  </div>
+</section>
+
+<!-- ================= 3. REHEARSAL NOTES ================= -->
+<section class="slide" data-title="Rehearsal notes: the revision log" data-section="Act 2 · Rehearsal" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 2: Rehearsal</p>
+    <h2>Rehearsal notes: the revision log</h2>
+    <p class="lede">Your prompt-and-revision log shows what you <b>kept</b>, <b>changed</b>, or <b>rejected</b> from AI, and <b>how you checked</b>. Sort each rehearsal note.</p>
+    <div class="sorter" id="sort-log">
+      <div class="pool">
+        <button class="chip" data-bin="kept" data-clue="Did the teacher use it as written?" data-hint="It matched the objective and was used as is: kept.">"AI's exit ticket matched my objective. I checked the key and used it as written."</button>
+        <button class="chip" data-bin="changed" data-clue="Was AI's version used, but fixed?" data-hint="The date was corrected after checking a source: changed.">"AI's timeline said 1914 for the Lusitania. I checked a museum source and corrected it to 1915."</button>
+        <button class="chip" data-bin="rejected" data-clue="Did any of AI's idea survive?" data-hint="It was cut entirely: rejected.">"AI suggested a role-play of a traumatic event. I cut it as inappropriate for my students."</button>
+        <button class="chip" data-bin="changed" data-clue="Was the AI version reworked?" data-hint="The reading was rewritten to a lower level: changed.">"AI's reading was grade 11. I asked for grade 7 and then edited it for accuracy."</button>
+        <button class="chip" data-bin="kept" data-clue="Did the teacher keep it after checking?" data-hint="Verified and kept as written.">"AI's vocabulary list was accurate when I checked it against the textbook. Kept."</button>
+        <button class="chip" data-bin="rejected" data-clue="Was it used at all?" data-hint="A fabricated source was thrown out: rejected.">"AI cited a study I couldn't find anywhere. I removed it and used our district's source."</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="kept"><h4><span>Kept</span></h4><div class="chips"></div></div><div class="bin" data-bin="changed"><h4><span>Changed</span></h4><div class="chips"></div></div><div class="bin" data-bin="rejected"><h4><span>Rejected</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="log">Scene complete: Rehearsal notes</p>
+  </div>
+</section>
+
+<!-- ================= 4. AGENCY AND ACCESS ================= -->
+<section class="slide" data-title="Give the cast a voice" data-section="Act 2 · Rehearsal" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 2: Rehearsal</p>
+    <h2>Give the cast a voice</h2>
+    <p class="lede">The best shows give every cast member a part they can play. Your lesson needs a student activity that builds <b>agency</b> (real choice and voice) and <b>accessibility supports</b> so every student can take part.</p>
+    <div class="grid g2">
+      <div class="mcq" id="mcq-agency" data-answer="c">
+        <p class="q">Which activity builds student agency?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Everyone does the same thing the same way. Where's the choice?">Everyone copies the teacher's notes from the board</button>
+          <button class="opt" data-k="b" data-fb="Students follow AI's steps exactly. Who's making decisions?">Students follow AI's step-by-step instructions exactly</button>
+          <button class="opt" data-k="c" data-fb="Students choose the question, the source, and how to show what they learned.">Students pick a local water question, choose sources, and decide how to present findings</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-access" data-answer="a">
+        <p class="q">Which is an accessibility support for the whole lesson?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Captions, readable slides, and more than one way to respond reach every student.">Captioned video, high-contrast slides with alt text, and a choice of written or spoken responses</button>
+          <button class="opt" data-k="b" data-fb="More text on each slide makes it harder to read. What opens access?">Putting all directions on one dense slide</button>
+          <button class="opt" data-k="c" data-fb="Waiting until a student struggles isn't planning for access. What's built in from the start?">Adding supports only if a student asks</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="voice">Scene complete: Every voice</p>
+  </div>
+</section>
+
+<!-- ================= 5. PREVIEW NIGHT ================= -->
+<section class="slide" data-title="Preview night: peer feedback" data-section="Act 2 · Rehearsal" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 2: Rehearsal</p>
+    <h2>Preview night: peer feedback</h2>
+    <p class="lede">Before opening night, a preview audience gives notes. You'll refine the lesson with <b>asynchronous peer feedback</b>; no live presentation or classroom pilot is required. Put the feedback cycle in order.</p>
+    <div class="orderer" id="ord-peer" data-explain="Read it all, name a strength, ask a question, suggest one revision, then the author revises and logs it.">
+      <ol>
+        <li data-pos="1" data-hint="You can't give notes on a show you haven't seen.">Read the peer's lesson package and walkthrough</li>
+        <li data-pos="2" data-hint="Start with what's working.">Name one strength tied to a rubric criterion</li>
+        <li data-pos="3" data-hint="Next, ask something you wondered about.">Ask one question about a design choice</li>
+        <li data-pos="4" data-hint="After the question, offer a concrete idea.">Suggest one specific revision</li>
+        <li data-pos="5" data-hint="The cycle ends with the author acting on the notes.">The author revises and records the change in the log</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="peer">Scene complete: Preview night</p>
+  </div>
+</section>
+
+<!-- ================= 6. CURTAIN SPEECH ================= -->
+<section class="slide" data-title="The curtain speech: your advocacy plan" data-section="Act 3 · The curtain speech" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 3: The curtain speech</p>
+    <h2>The curtain speech: your advocacy plan</h2>
+    <p class="lede">After the show, the director steps out to speak. Your <b>Responsible AI Implementation and Advocacy Plan</b> has four parts. Flip each one.</p>
+    <div class="grid g4" id="adv">
+      <button class="flip"><span class="fi"><span class="ff"><b>Family letter</b><span class="small">Flip</span></span><span class="fbk"><span>Plain language about how AI is used in your class and how student data is protected. If you translate it, a fluent speaker checks the translation.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><b>Protected collaboration</b><span class="small">Flip</span></span><span class="fbk"><span>Share lessons, prompts, and tool reviews with colleagues, without sharing student data.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><b>Policy recommendations</b><span class="small">Flip</span></span><span class="fbk"><span>Two or three specific, evidence-based recommendations for your school or district.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><b>Professional learning plan</b><span class="small">Flip</span></span><span class="fbk"><span>How you'll keep learning and help colleagues use AI responsibly, with dates and next steps.</span></span></span></button>
+    </div>
+    <div class="mcq" id="mcq-letter" data-answer="b" hidden>
+      <p class="q">You use AI to translate your family letter into Spanish. What next?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="AI translations can sound wrong or miss meaning. Who should check it?">Send it; AI translations are reliable</button>
+        <button class="opt" data-k="b" data-fb="A fluent speaker catches errors and tone that AI misses.">Have a fluent Spanish speaker check it before sending</button>
+        <button class="opt" data-k="c" data-fb="Families deserve the letter in their language. How can you make the translation trustworthy?">Send only the English version</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="speech">Scene complete: Curtain speech</p>
+  </div>
+</section>
+
+<!-- ================= 7. POLICY ================= -->
+<section class="slide" data-title="Recommendations for the house" data-section="Act 3 · The curtain speech" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 3: The curtain speech</p>
+    <h2>Recommendations for the house</h2>
+    <p class="lede">Strong policy recommendations are specific, protect students, and can actually be carried out. Sort each draft recommendation.</p>
+    <div class="sorter" id="sort-policy">
+      <div class="pool">
+        <button class="chip" data-bin="strong" data-clue="Is it specific and protective?" data-hint="A vetted tool list protects privacy and is actionable.">Maintain a list of approved AI tools that meet student-privacy requirements</button>
+        <button class="chip" data-bin="weak" data-clue="Is a blanket ban realistic or evidence-based?" data-hint="Banning AI everywhere isn't specific or workable.">Ban AI everywhere in the district</button>
+        <button class="chip" data-bin="strong" data-clue="Does it set a clear expectation?" data-hint="A shared disclosure format is specific and teachable.">Adopt one student AI-disclosure format for every course</button>
+        <button class="chip" data-bin="weak" data-clue="Who's responsible, and what happens?" data-hint="That's no policy at all.">Let each teacher figure it out alone</button>
+        <button class="chip" data-bin="strong" data-clue="Does it protect students without access?" data-hint="Sample output and school devices keep it fair.">Provide sample AI output or school devices for students without access</button>
+        <button class="chip" data-bin="weak" data-clue="Does it protect student data?" data-hint="Any free app with student data risks privacy.">Allow any free AI app, including with student data</button>
+        <button class="chip" data-bin="strong" data-clue="Does it keep decisions human?" data-hint="Saying detector scores aren't proof protects students.">State that AI-detector scores are never the sole evidence of misconduct</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="strong"><h4><span>Strong recommendation</span></h4><div class="chips"></div></div><div class="bin" data-bin="weak"><h4><span>Rewrite it</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="policy">Scene complete: Recommendations</p>
+  </div>
+</section>
+
+<!-- ================= 8. ENCORE ================= -->
+<section class="slide" data-title="The encore: keep learning" data-section="Act 3 · The curtain speech" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 3: The curtain speech</p>
+    <h2>The encore: keep learning</h2>
+    <p class="lede">AI tools change every term. Your professional learning plan is the encore: what you'll do next, with whom, and by when.</p>
+    <div class="grid g2">
+      <div class="mcq" id="mcq-pl" data-answer="b">
+        <p class="q">Which professional learning plan is strongest?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="It's a good intention, but what will you do, and when?">"I'll keep learning about AI."</button>
+          <button class="opt" data-k="b" data-fb="Specific action, colleagues, dates, and a way to check it worked.">"In spring, I'll lead three PLC sessions on student AI-disclosure rules, collect colleague feedback, and revise our template by May."</button>
+          <button class="opt" data-k="c" data-fb="One video is a start. What makes a plan specific and shared?">"I'll watch a video about AI sometime this year."</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-collab" data-answer="c">
+        <p class="q">A colleague wants your capstone lesson. What do you share?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Student work and grades are protected. What can you share safely?">The lesson plus your students' graded work</button>
+          <button class="opt" data-k="b" data-fb="Sharing is good! What can you share without risking student privacy?">Nothing; lessons should stay private</button>
+          <button class="opt" data-k="c" data-fb="That's protected collaboration: share the work, never the student data.">The lesson, your prompts, and your revision log, with no student data</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="encore">Scene complete: Encore</p>
+  </div>
+</section>
+
+<!-- ================= 9. CRITICS' REVIEW ================= -->
+<section class="slide" data-title="The critics' review: the capstone rubric" data-section="Act 4 · Reviews" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 4: The reviews</p>
+    <h2>The critics' review</h2>
+    <p class="lede">The critics judge the show, not how many lines the script doctor wrote. The capstone rubric grades the <b>finished lesson and your judgment</b>, not how much AI wrote. Sort each criterion.</p>
+    <div class="sorter" id="sort-rubric">
+      <div class="pool">
+        <button class="chip" data-bin="on" data-clue="Do objectives, activities, and assessment fit together?" data-hint="Alignment is on the rubric.">Alignment of objectives, activities, and assessment</button>
+        <button class="chip" data-bin="on" data-clue="Does the lesson make student thinking visible?" data-hint="Evidence of student thinking is on the rubric.">Evidence of student thinking</button>
+        <button class="chip" data-bin="on" data-clue="Does the log show checking and revising?" data-hint="Verification and revision are on the rubric.">Verification and revision of AI output</button>
+        <button class="chip" data-bin="on" data-clue="Is the lesson accessible and responsible?" data-hint="Accessibility and responsible AI use are on the rubric.">Accessibility and responsible AI use</button>
+        <button class="chip" data-bin="off" data-clue="Is the rubric about the share of AI writing?" data-hint="How much AI wrote isn't graded. Judgment is.">The percentage of the lesson AI wrote</button>
+        <button class="chip" data-bin="off" data-clue="Is the rubric about which tool you picked?" data-hint="Tool choice isn't a criterion.">Which AI company's tool you used</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="on"><h4><span>On the rubric</span></h4><div class="chips"></div></div><div class="bin" data-bin="off"><h4><span>Not graded</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <div class="reviews" id="reviews" hidden aria-live="polite"></div>
+    <p class="done-badge" data-badge="critics">Scene complete: Critics' review</p>
+  </div>
+</section>
+
+<!-- ================= 10. REVIEW ================= -->
+<section class="slide" data-title="Quick review" data-section="Finale" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Finale</p>
+    <h2>Final bow</h2>
+    <p class="lede">Not graded. If an answer isn't right, you'll see why and try again.</p>
+    <div class="grid g2" id="quiz" data-quizbox>
+      <div class="mcq" data-answer="a"><p class="q">1. In the capstone, who must use AI?</p><div class="opts"><button class="opt" data-k="a" data-fb="You build the lesson with AI; students don't have to use it.">The teacher, to generate the first draft</button><button class="opt" data-k="b" data-fb="Students don't have to use AI during the lesson.">The students, during the lesson</button><button class="opt" data-k="c" data-fb="The teacher must use AI for the first draft.">No one</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">2. A strong revision-log entry includes…</p><div class="opts"><button class="opt" data-k="a" data-fb="Which tool matters less than what you did with it.">only the tool's name</button><button class="opt" data-k="b" data-fb="Raw output isn't the log.">the full AI output</button><button class="opt" data-k="c" data-fb="What you kept, changed, or rejected, and how you checked.">what you kept, changed, or rejected, and how you checked</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">3. Peer feedback in the capstone is…</p><div class="opts"><button class="opt" data-k="a" data-fb="No live presentation is required.">a live presentation</button><button class="opt" data-k="b" data-fb="Peers review your package and you revise.">asynchronous, used to refine the lesson</button><button class="opt" data-k="c" data-fb="No classroom pilot is required.">a classroom pilot</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a"><p class="q">4. A translated family letter should be…</p><div class="opts"><button class="opt" data-k="a" data-fb="A fluent speaker catches what AI misses.">checked by a fluent speaker</button><button class="opt" data-k="b" data-fb="AI translations can contain errors.">sent straight from AI</button><button class="opt" data-k="c" data-fb="Families deserve their language.">English only</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">5. Protected collaboration means…</p><div class="opts"><button class="opt" data-k="a" data-fb="Sharing helps colleagues. What's protected?">keeping lessons to yourself</button><button class="opt" data-k="b" data-fb="Student data stays private.">sharing student work freely</button><button class="opt" data-k="c" data-fb="Share the work, never student data.">sharing lessons and prompts without student data</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">6. The capstone rubric grades…</p><div class="opts"><button class="opt" data-k="a" data-fb="The share of AI writing isn't graded.">how much AI wrote</button><button class="opt" data-k="b" data-fb="Alignment, student thinking, verification, accessibility, and responsible AI.">the finished lesson and the teacher's judgment</button><button class="opt" data-k="c" data-fb="Tool choice isn't graded.">which AI tool was used</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Scene complete: Final bow</p>
+  </div>
+</section>
+
+<!-- ================= CERTIFICATE ================= -->
+<section class="slide" data-title="Your Standing Ovation certificate" data-section="Finale">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Intermission</p>
+      <h2>A few scenes to go</h2>
+      <p>Finish these to bring the house to its feet:</p>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="cert" id="cert">
+        <div class="bulbs" aria-hidden="true"></div>
+        <p class="kicker" style="margin:0">Wilmington University · AI Literacy for Educators</p>
+        <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0;color:var(--crimson)">Standing Ovation</h1>
+        <p style="margin:0">This certifies that</p>
+        <div class="who" id="cert-name">Your name</div>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>Opening Night</b>, the Week 7 capstone walkthrough: generating a complete lesson with AI, verifying and revising it, documenting a prompt-and-revision log, using peer feedback, and planning responsible AI leadership and advocacy.</p>
+        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> scenes complete</b> · <span id="cert-date"></span></p>
+        <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
+        <p class="small" style="margin:4px 0 0">Completion code</p>
+      </div>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my certificate (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your certificate in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CAPSTONE ================= -->
+<section class="slide" data-title="Your capstone" data-section="Finale">
+  <div class="slide-inner">
+    <p class="kicker">Next: the capstone</p>
+    <h2>Opening night is yours</h2>
+    <div class="grid g3">
+      <div class="card" style="padding:14px"><h3>1 · The show</h3><p>Use AI to generate a complete first draft of your lesson, then verify, revise, and make the final decisions. Submit the full lesson package.</p></div>
+      <div class="card" style="padding:14px"><h3>2 · The notes</h3><p>Include your prompt-and-revision log and a short written or recorded walkthrough. Refine the lesson with asynchronous peer feedback.</p></div>
+      <div class="card" style="padding:14px"><h3>3 · The curtain speech</h3><p>Write your advocacy plan: a family letter, protected collaboration, two or three policy recommendations, and a professional learning plan.</p></div>
+    </div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="slide" data-title="Sources" data-section="Finale">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean" style="font-size:1rem">
+      <li>UNESCO (2024). <a href="https://www.unesco.org/en/articles/ai-competency-framework-teachers" target="_blank" rel="noopener">AI competency framework for teachers</a>.</li>
+      <li>ISTE. <a href="https://iste.org/standards/educators" target="_blank" rel="noopener">ISTE Standards for Educators</a>.</li>
+      <li>CAST (2024). <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">Universal Design for Learning Guidelines 3.0</a>.</li>
+      <li>U.S. Department of Education. <a href="https://studentprivacy.ed.gov/" target="_blank" rel="noopener">Protecting Student Privacy</a>.</li>
+    </ul>
+    <p class="small">All lessons, students, and AI drafts here are fictional. Characters are original designs.</p>
+  </div>
+</section>
+
+</main>
+<nav class="botbar" aria-label="Slide navigation">
+  <button class="navbtn" id="prev">&larr; Back</button>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  <span class="autostatus" id="autostatus" aria-live="off"></span>
+  <span class="counter" id="count">1 / 1</span>
+  <button class="navbtn next" id="next">Next &rarr;</button>
+</nav>
+<aside class="drawer left" id="d-toc" aria-label="Sections" aria-hidden="true">
+  <header><h2>Sections</h2><button class="xbtn" data-close="toc" aria-label="Close sections">&times;</button></header>
+  <div class="body"><nav class="toc" id="toc"></nav></div>
+</aside>
+<aside class="drawer right" id="d-gloss" aria-label="Key terms" aria-hidden="true">
+  <header><h2>Key terms</h2><button class="xbtn" data-close="gloss" aria-label="Close key terms">&times;</button></header>
+  <div class="body"><label class="sr-only" for="gl-q">Search key terms</label><input class="gl-search" id="gl-q" type="search" placeholder="Search terms"><dl class="gl" id="gl"></dl></div>
+</aside>
+<aside class="drawer right" id="d-notes" aria-label="Presenter notes" aria-hidden="true">
+  <header><h2>Presenter notes</h2><button class="xbtn" data-close="notes" aria-label="Close presenter notes">&times;</button></header>
+  <div class="body notes-body">
+    <div class="notes-meta"><span id="notes-slide"></span><span><span id="notes-timer">Elapsed 0:00</span> <button class="binbtn" id="notes-reset" type="button">Reset</button></span></div>
+    <div class="nt" id="notes-text"></div>
+    <div class="notes-next" id="notes-next"></div>
+  </div>
+</aside>
+<div class="sr-only" id="live" aria-live="polite"></div>
+<script>
+/* ===== Editable content for the Week 7 walkthrough: Opening Night ===== */
+window.DECK = {
+  id: "wu-ai-w7-walkthrough",
+  dwell: 30,
+  glossary: [
+    ["Capstone lesson package", "The final submission: objectives, a timed sequence, slides or materials, a student-agency activity, accessibility supports, an assessment with a key or rubric, a prompt-and-revision log, and a short walkthrough."],
+    ["First draft", "The complete lesson AI generates from your prompts. You verify it, revise it, and make the final decisions."],
+    ["Prompt-and-revision log", "A short record of your prompts and what you kept, changed, or rejected from AI, and how you checked it."],
+    ["Measurable objective", "A learning target that names what students will do in a way you can observe, such as explain, compare, or model, rather than understand."],
+    ["Timed lesson sequence", "The run sheet of the lesson: each part with its minutes, adding up to the class period."],
+    ["Student agency", "Real choice and voice for students: picking questions, sources, or how to show what they learned."],
+    ["Accessibility supports", "Supports built into the lesson so every student can take part, such as captions, readable slides, and more than one way to respond."],
+    ["Walkthrough", "A short written or recorded explanation of why you designed the lesson this way and how you'll know students learned."],
+    ["Asynchronous peer feedback", "Colleagues review your lesson package on their own time and leave notes you use to revise."],
+    ["Advocacy plan", "The Responsible AI Implementation and Advocacy Plan: a family letter, protected collaboration, policy recommendations, and a professional learning plan."],
+    ["Protected collaboration", "Sharing lessons, prompts, and tool reviews with colleagues without sharing student data."],
+    ["Capstone rubric", "Grades alignment, evidence of student thinking, verification and revision, and accessibility and responsible AI: the finished lesson and your judgment, not how much AI wrote."]
+  ]
+};
+
+window.WALK = {
+  id: "wu-ai-w7-walkthrough", code: "W7", week: "Week 7", unit: "scenes",
+  certTitle: "Your Standing Ovation certificate",
+  stamps: [
+    ["draft", "Read-through"], ["pack", "Pack the show"], ["log", "Rehearsal notes"], ["voice", "Every voice"],
+    ["peer", "Preview night"], ["speech", "Curtain speech"], ["policy", "Recommendations"], ["encore", "Encore"],
+    ["critics", "Critics' review"], ["quiz", "Final bow"]
+  ],
+  req: {
+    draft: ["flag:notes"],
+    pack: ["sort:sort-pack"],
+    log: ["sort:sort-log"],
+    voice: ["mcq:mcq-agency", "mcq:mcq-access"],
+    peer: ["ord:ord-peer"],
+    speech: ["flag:adv", "mcq:mcq-letter"],
+    policy: ["sort:sort-policy"],
+    encore: ["mcq:mcq-pl", "mcq:mcq-collab"],
+    critics: ["sort:sort-rubric"],
+    quiz: ["quiz:quiz"]
+  },
+  cheer: ["Bravo!", "Encore!", "Brilliant!", "Curtain call!", "What a scene!", "Standing room only!", "Five stars!"],
+  allDone: "Standing ovation!",
+  meterColors: ["#c9971c", "#8e1023"],
+  meterLabel: "Applause",
+  meterLook: 1,
+  confetti: ["#8e1023", "#c9971c", "#f2d27a", "#ffffff", "#5c0a16"],
+  cert: { bg: "#121014", card: "#fffdf8", ink: "#1d1418", frame: "#c9971c", accent: "#8e1023", accent2: "#8a6510", muted: "#5e5055",
+    title: "Standing Ovation", font: '"Abril Fatface"',
+    line: "completed Opening Night, the Week 7 capstone walkthrough: generating a complete lesson with AI, verifying and revising it, keeping a prompt-and-revision log, using peer feedback, and planning responsible AI leadership and advocacy." },
+  drawCert: function(x, W, H){
+    x.strokeStyle = "#8e1023"; x.lineWidth = 10; x.strokeRect(112, 112, W-224, H-224);
+    x.fillStyle = "#f2d27a";
+    for(var i=130; i<W-120; i+=34){ [126, H-126].forEach(function(y){ x.beginPath(); x.arc(i, y, 6, 0, Math.PI*2); x.fill(); }); }
+    for(var j=160; j<H-140; j+=34){ [126, W-126].forEach(function(xx){ x.beginPath(); x.arc(xx, j, 6, 0, Math.PI*2); x.fill(); }); }
+  }
+};
+
+/* animated cast (original characters) */
+window.FIG = {
+  looks: [["#8e1023","#1d1418","#1d1418","#c9971c"],["#1d1418","#3a2b30","#8e1023","#c9971c"],["#c9971c","#1d1418","#1d1418","#8e1023"],["#2f4f7f","#1d1418","#8e1023","#c9971c"],["#5c0a16","#1d1418","#c9971c","#c9971c"],["#3e6b48","#1d1418","#1d1418","#8e1023"]],
+  hats: ["top", "beret", "hair", "bun", "top", "hair"],
+  outfit: "suit",
+  tool: '<rect x="45" y="58" width="14" height="18" rx="1.5" fill="#fffdf8" stroke="#1d1418" stroke-width="1.2"/><rect x="47" y="62" width="10" height="1.4" fill="#1d1418"/><rect x="47" y="66" width="10" height="1.4" fill="#1d1418"/><rect x="47" y="70" width="7" height="1.4" fill="#1d1418"/>',
+  carry: function(c){ return '<path d="M30 -20 L34 -10 L45 -10 L36 -4 L40 7 L30 0 L20 7 L24 -4 L15 -10 L26 -10 Z" fill="'+c+'" stroke="#5c0a16" stroke-width="1.5"/>'; },
+  pile: function(c, i){ return '<span style="display:block;width:30px;height:16px;margin-left:'+((i%3)*22)+'px;border-radius:50% 50% 40% 40%;background:'+(i%2 ? '#8e1023' : '#c2185b')+';box-shadow:0 6px 0 -2px #2e6b34"></span>'; },
+  pileStep: 9, pileMax: 8,
+  pileColors: ["#c9971c", "#f2d27a"],
+  lines: {
+    "Tonight's program": ["Places, everyone!", "Ten scenes tonight!", "Break a leg!"],
+    "The first read-through": ["From the top!", "Check every line.", "AI drafts, you direct."],
+    "Pack the show": ["Don't forget the log!", "Pack the rubric.", "No pilot needed!"],
+    "Rehearsal notes: the revision log": ["Kept, changed, rejected!", "How did you check it?", "Notes make the show."],
+    "Give the cast a voice": ["Everyone gets a part!", "Choice and voice!", "Captions on!"],
+    "Preview night: peer feedback": ["Notes from the preview!", "One strength, one idea.", "Revise and log it."],
+    "The curtain speech: your advocacy plan": ["Speech time!", "Families first.", "Check that translation."],
+    "Recommendations for the house": ["Be specific!", "Protect student data.", "Make it doable."],
+    "The encore: keep learning": ["Encore! Encore!", "Dates and next steps.", "Share, never student data."],
+    "The critics' review: the capstone rubric": ["Five stars for judgment!", "Not how much AI wrote.", "Alignment matters."],
+    "Quick review": ["Final bow!", "Take it home!", "Curtain call!"],
+    "Your capstone": ["Opening night is yours!", "Break a leg!", "Bravo, director!"]
+  }
+};
+
+/* content for the interactive stops */
+window.W7 = {
+  lines: {
+    obj: [1, "<b>Note: make the objective measurable.</b> \"Understand\" can't be observed. Try \"Students will model how water moves through evaporation, condensation, and precipitation.\""],
+    ok1: [0, "This line works: a quick, low-stakes warm-up that connects to students' own experience."],
+    fact: [1, "<b>Note: fix the science.</b> Evaporation happens at any temperature, not only at boiling. AI states errors confidently. Check every fact."],
+    ok2: [0, "This line works: pairs build a model and choose how to present it, which builds student agency."],
+    time: [1, "<b>Note: check the timing.</b> 5 + 15 + 20 + 25 + 10 = 75 minutes in a 50-minute class. Cut or move the lab."]
+  },
+  reviews: [
+    ["The Daily Lesson", "★★★★★", "Objectives, activities, and the exit ticket fit together like a well-rehearsed cast."],
+    ["Classroom Critic", "★★★★★", "The revision log shows real judgment: facts checked, timing fixed, one scene cut."],
+    ["The Access Review", "★★★★★", "Captions, readable slides, and choices for every student. Nobody left in the wings."]
+  ]
+};
+
+</script>
+<script>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Needs: window.DECK = { id, glossary:[[term,def],...], dwell:25 }
+   Slides: <section class="slide" data-title="..." data-section="..." data-dwell="30" data-activity>
+           with an optional <aside class="notes">presenter notes</aside>
+   Activities (data driven, keyboard + click + drag):
+     .mcq[data-answer]  > .opts > button.opt[data-k][data-fb]
+     .sorter            > .pool > button.chip[data-bin]   + .bins > .bin[data-bin]
+     .orderer           > ol > li[data-pos]
+     button.flip        > .fi > .ff + .fbk
+   ========================================================= */
+(function(){
+  "use strict";
+  var D = window.DECK || {};
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var store = {
+    get:function(k){ try{ return localStorage.getItem(D.id+":"+k); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem(D.id+":"+k,v); }catch(e){} }
+  };
+  var slides = $$(".slide");
+  var N = slides.length, cur = 0;
+  var live = $("#live");
+  function say(t){ if(live){ live.textContent = ""; setTimeout(function(){ live.textContent = t; }, 30); } }
+
+  /* ---------- navigation ---------- */
+  function go(i, opts){
+    opts = opts || {};
+    i = Math.max(0, Math.min(N-1, i));
+    slides.forEach(function(s, k){
+      s.classList.toggle("active", k===i);
+      s.classList.toggle("prev", k<i);
+      s.setAttribute("aria-hidden", k===i ? "false" : "true");
+      if(k!==i) s.setAttribute("inert",""); else s.removeAttribute("inert");
+    });
+    cur = i;
+    $("#prev").disabled = i===0;
+    $("#next").disabled = i===N-1;
+    $("#count").textContent = (i+1) + " / " + N;
+    $("#bar").style.width = ((i+1)/N*100) + "%";
+    $$("#toc a").forEach(function(a){ a.setAttribute("aria-current", +a.dataset.i===i ? "true" : "false"); });
+    if(!opts.noHash){ try{ history.replaceState(null, "", "#s"+(i+1)); }catch(e){ location.hash = "s"+(i+1); } }
+    var s = slides[i]; s.scrollTop = 0;
+    var h = $("h1,h2", s);
+    if(h && !opts.noFocus){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+    say("Slide " + (i+1) + " of " + N + ": " + (s.dataset.title || ""));
+    renderNotes();
+    autoArm();
+    document.dispatchEvent(new CustomEvent("deck:slide", {detail:{index:i, slide:s}}));
+  }
+  function next(){ if(cur<N-1) go(cur+1); }
+  function prev(){ if(cur>0) go(cur-1); }
+  $("#prev").addEventListener("click", function(){ userAct(); prev(); });
+  $("#next").addEventListener("click", function(){ userAct(); next(); });
+  $$("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ go(+b.dataset.goto-1); }); });
+  $$("[data-next]").forEach(function(b){ b.addEventListener("click", next); });
+
+  document.addEventListener("keydown", function(e){
+    var t = e.target, tag = (t.tagName||"").toLowerCase();
+    var typing = tag==="input" || tag==="textarea" || tag==="select" || t.isContentEditable;
+    if(e.key==="Escape"){ closeDrawers(); return; }
+    if(typing || e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key;
+    if(k==="ArrowRight" || k==="PageDown"){ e.preventDefault(); userAct(); next(); }
+    else if(k==="ArrowLeft" || k==="PageUp"){ e.preventDefault(); userAct(); prev(); }
+    else if(k==="Home"){ e.preventDefault(); go(0); }
+    else if(k==="End"){ e.preventDefault(); go(N-1); }
+    else if(k==="Enter" && /^h[12]$/i.test(tag)){ e.preventDefault(); next(); }
+    else if(k==="f" || k==="F"){ toggleFs(); }
+    else if(k==="p" || k==="P"){ toggleDrawer("notes"); }
+    else if(k==="a" || k==="A"){ toggleAuto(); }
+    else if(k==="g" || k==="G"){ toggleDrawer("gloss"); }
+    else if(k==="m" || k==="M"){ toggleDrawer("toc"); }
+  });
+
+  // swipe
+  var sx = null, sy = null;
+  $("#stage").addEventListener("touchstart", function(e){ var p = e.touches[0]; sx = p.clientX; sy = p.clientY; }, {passive:true});
+  $("#stage").addEventListener("touchend", function(e){
+    if(sx===null) return;
+    var p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*1.6 && !e.target.closest(".sorter,.orderer,input,textarea")){ userAct(); dx<0 ? next() : prev(); }
+    sx = null;
+  }, {passive:true});
+
+  /* ---------- drawers: sections, glossary, presenter notes ---------- */
+  var drawers = { toc:$("#d-toc"), gloss:$("#d-gloss"), notes:$("#d-notes") };
+  var dbtn = { toc:$("#b-toc"), gloss:$("#b-gloss"), notes:$("#b-notes") };
+  function closeDrawers(except){
+    Object.keys(drawers).forEach(function(k){
+      if(k===except) return;
+      drawers[k].classList.remove("open"); dbtn[k].setAttribute("aria-expanded","false");
+      drawers[k].setAttribute("aria-hidden","true");
+    });
+  }
+  function toggleDrawer(k){
+    var open = !drawers[k].classList.contains("open");
+    closeDrawers(k);
+    drawers[k].classList.toggle("open", open);
+    drawers[k].setAttribute("aria-hidden", open ? "false" : "true");
+    dbtn[k].setAttribute("aria-expanded", open ? "true" : "false");
+    if(k==="notes") dbtn.notes.setAttribute("aria-pressed", open ? "true" : "false");
+    if(open){ var f = $("input,a,button.xbtn", drawers[k]); if(f) f.focus(); }
+    else dbtn[k].focus();
+  }
+  Object.keys(dbtn).forEach(function(k){ dbtn[k].addEventListener("click", function(){ toggleDrawer(k); }); });
+  $$(".drawer .xbtn").forEach(function(b){ b.addEventListener("click", function(){ toggleDrawer(b.dataset.close); }); });
+
+  // table of contents
+  var toc = $("#toc"), lastSec = null, html = "";
+  slides.forEach(function(s, i){
+    var sec = s.dataset.section;
+    if(sec && sec!==lastSec){ html += '<div class="sec">'+sec+'</div>'; lastSec = sec; }
+    html += '<a href="#s'+(i+1)+'" data-i="'+i+'"><b>'+(i+1)+'</b><span>'+(s.dataset.title||("Slide "+(i+1)))+'</span></a>';
+  });
+  toc.innerHTML = html;
+  toc.addEventListener("click", function(e){
+    var a = e.target.closest("a"); if(!a) return;
+    e.preventDefault(); go(+a.dataset.i); toggleDrawer("toc");
+  });
+
+  // glossary
+  var gl = (D.glossary||[]).slice().sort(function(a,b){ return a[0].localeCompare(b[0]); });
+  function renderGloss(q){
+    q = (q||"").trim().toLowerCase();
+    var rows = gl.filter(function(g){ return !q || (g[0]+" "+g[1]).toLowerCase().indexOf(q) > -1; });
+    $("#gl").innerHTML = rows.length ? rows.map(function(g){ return "<dt>"+g[0]+"</dt><dd>"+g[1]+"</dd>"; }).join("") : "<dd>No matching terms.</dd>";
+  }
+  renderGloss("");
+  $("#gl-q").addEventListener("input", function(){ renderGloss(this.value); });
+
+  // presenter notes + timer
+  var t0 = Date.now();
+  function fmt(ms){ var s = Math.floor(ms/1000); return Math.floor(s/60) + ":" + ("0"+(s%60)).slice(-2); }
+  function renderNotes(){
+    var s = slides[cur], n = $("aside.notes", s);
+    $("#notes-text").textContent = n ? n.textContent.trim().replace(/[ \t]+/g," ") : "No notes for this slide.";
+    $("#notes-slide").textContent = "Slide " + (cur+1) + " of " + N;
+    var nx = slides[cur+1];
+    $("#notes-next").textContent = nx ? "Next: " + (nx.dataset.title||"") : "Last slide.";
+  }
+  setInterval(function(){ $("#notes-timer").textContent = "Elapsed " + fmt(Date.now()-t0); }, 1000);
+  $("#notes-reset").addEventListener("click", function(){ t0 = Date.now(); });
+
+  /* ---------- autoplay ---------- */
+  var auto = false, autoT = null, autoEnd = 0, tick = null;
+  function autoArm(){
+    clearTimeout(autoT); clearInterval(tick);
+    var st = $("#autostatus");
+    if(!auto){ st.textContent = ""; return; }
+    var s = slides[cur];
+    if(cur===N-1){ st.textContent = "Autoplay finished"; setAuto(false); return; }
+    if(s.hasAttribute("data-activity")){ st.textContent = "Autoplay paused: try the activity, then press Next"; return; }
+    var dwell = (+s.dataset.dwell || D.dwell || 25) * 1000;
+    autoEnd = Date.now() + dwell;
+    tick = setInterval(function(){ st.textContent = "Next slide in " + Math.max(0, Math.ceil((autoEnd-Date.now())/1000)) + "s"; }, 250);
+    autoT = setTimeout(function(){ go(cur+1, {noFocus:true}); }, dwell);
+  }
+  function setAuto(on){
+    auto = on;
+    var b = $("#b-auto"); b.setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", b).textContent = on ? "Autoplay on" : "Autoplay";
+    if(!on){ clearTimeout(autoT); clearInterval(tick); }
+  }
+  function toggleAuto(){ setAuto(!auto); autoArm(); say(auto ? "Autoplay on" : "Autoplay off"); }
+  function userAct(){ /* manual navigation restarts the countdown on the next slide */ }
+  $("#b-auto").addEventListener("click", toggleAuto);
+  $("#stage").addEventListener("pointerdown", function(e){
+    if(auto && e.target.closest("button,input,textarea,select,.chip")){ /* interacting pauses autoplay */ setAuto(false); $("#autostatus").textContent = "Autoplay stopped while you work"; }
+  });
+
+  /* ---------- full screen ---------- */
+  var fsEl = document.documentElement;
+  var canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  function isFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFs(){
+    if(!canFs) return;
+    if(isFs()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else { (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); }
+  }
+  function fsChanged(){
+    var on = isFs();
+    document.body.classList.toggle("fs", on);
+    $("#b-fs").setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", $("#b-fs")).textContent = on ? "Exit full screen" : "Full screen";
+  }
+  if(canFs){
+    $("#b-fs").addEventListener("click", toggleFs);
+    $$("[data-fs]").forEach(function(b){ b.addEventListener("click", toggleFs); });
+    document.addEventListener("fullscreenchange", fsChanged);
+    document.addEventListener("webkitfullscreenchange", fsChanged);
+  } else {
+    $("#b-fs").hidden = true; $$("[data-fs]").forEach(function(b){ b.hidden = true; });
+  }
+
+  /* ---------- calm mode ---------- */
+  function setCalm(on){
+    document.body.classList.toggle("calm", on);
+    $("#b-calm").setAttribute("aria-pressed", on ? "true" : "false");
+    store.set("calm", on ? "1" : "0");
+  }
+  var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setCalm(store.get("calm")==="1" || (store.get("calm")===null && rm));
+  $("#b-calm").addEventListener("click", function(){ setCalm(!document.body.classList.contains("calm")); });
+
+  /* ---------- activities ---------- */
+  // multiple choice
+  $$(".mcq").forEach(function(q){
+    var fb = $(".fb", q);
+    $$(".opt", q).forEach(function(o){
+      o.addEventListener("click", function(){
+        var right = o.dataset.k === q.dataset.answer;
+        $$(".opt", q).forEach(function(x){ x.classList.remove("right","wrong"); x.removeAttribute("aria-describedby"); });
+        o.classList.add(right ? "right" : "wrong");
+        fb.className = "fb show " + (right ? "ok" : "no");
+        fb.innerHTML = (right ? "<b>Yes!</b> " : "<b>Not quite.</b> ") + (o.dataset.fb || "") + (right ? "" : " <b>Try another answer.</b>");
+        q.dataset.done = right ? "1" : "0";
+        document.dispatchEvent(new CustomEvent("deck:mcq", {detail:{q:q}}));
+      });
+    });
+  });
+
+  // sorter: pick a chip (click / Enter), then pick a bin; or drag
+  $$(".sorter").forEach(function(S){
+    var pool = $(".pool", S), picked = null;
+    function pick(c){
+      if(picked) picked.setAttribute("aria-pressed","false");
+      picked = (picked===c) ? null : c;
+      if(picked) picked.setAttribute("aria-pressed","true");
+      $(".sorter-status", S).textContent = picked ? "Selected: " + picked.textContent + ". Now choose a box." : "";
+    }
+    function place(c, bin){
+      c.classList.remove("right","wrong");
+      (bin ? $(".chips", bin) : pool).appendChild(c);
+      c.setAttribute("aria-pressed","false"); picked = null;
+      $(".sorter-status", S).textContent = bin ? c.textContent + " placed in " + $("h4 span", bin).textContent + "." : "";
+    }
+    $$(".chip", S).forEach(function(c){
+      c.setAttribute("aria-pressed","false"); c.draggable = true;
+      c.addEventListener("click", function(e){ e.stopPropagation(); pick(c); });
+      c.addEventListener("dragstart", function(e){ picked = c; try{ e.dataTransfer.setData("text/plain","x"); }catch(_){} });
+    });
+    $$(".bin", S).forEach(function(b){
+      var bb = document.createElement("button");
+      bb.className = "binbtn"; bb.type = "button"; bb.textContent = "Place here";
+      bb.setAttribute("aria-label", "Place selected card in " + $("h4 span", b).textContent);
+      $("h4", b).appendChild(bb);
+      bb.addEventListener("click", function(){ if(picked) place(picked, b); });
+      b.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, b); });
+      b.addEventListener("dragover", function(e){ e.preventDefault(); b.classList.add("over"); });
+      b.addEventListener("dragleave", function(){ b.classList.remove("over"); });
+      b.addEventListener("drop", function(e){ e.preventDefault(); b.classList.remove("over"); if(picked) place(picked, b); });
+    });
+    pool.addEventListener("dragover", function(e){ e.preventDefault(); });
+    pool.addEventListener("drop", function(e){ e.preventDefault(); if(picked) place(picked, null); });
+    pool.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, null); });
+    var check = $("[data-sort-check]", S), show = $("[data-sort-show]", S), reset = $("[data-sort-reset]", S), out = $(".score", S);
+    if(check) check.addEventListener("click", function(){
+      // coaching, not scoring: correct cards turn green; misplaced cards go back to the pile, outlined in red, with a hint
+      var ok = 0, all = $$(".chip", S).length, wrong = [];
+      $$(".chip", S).forEach(function(c){ c.classList.remove("wrong"); });
+      $$(".bin", S).forEach(function(b){ $$(".chip", b).forEach(function(c){
+        if(c.dataset.bin===b.dataset.bin){ c.classList.add("right"); ok++; }
+        else { c.classList.remove("right"); c.classList.add("wrong"); pool.appendChild(c); c._miss = (c._miss||0) + 1; wrong.push([c, $("h4 span", b).textContent]); }
+      }); });
+      var left = all - ok, esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); };
+      if(left===0){ out.textContent = "All sorted. Nice work!" + (S.dataset.explain ? " " + S.dataset.explain : ""); }
+      else if(wrong.length){
+        out.innerHTML = "<b>Not quite yet.</b> " + (ok ? ok + " " + (ok===1 ? "card is" : "cards are") + " right (green). " : "") +
+          (wrong.length===1 ? "This card went" : "These cards went") + " back to the pile, outlined in red:<ul style=\"margin:6px 0 0;padding-left:20px\">" +
+          wrong.map(function(w){
+            var c = w[0], tip = c._miss>=2 ? "<b>Hint:</b> " + esc(c.dataset.hint || "Reread the card and try a different box.") : "<b>Clue:</b> " + esc(c.dataset.clue || "Reread the card's key words and think about which box fits.");
+            return "<li><b>" + esc(c.textContent) + "</b> doesn't go in <i>" + esc(w[1]) + "</i>. " + tip + "</li>"; }).join("") +
+          "</ul>Think it through, move " + (wrong.length===1 ? "it" : "them") + ", and press Check again.";
+      }
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+      if(left && !wrong.length) out.textContent = "Everything you've placed so far is right. Place the " + left + " remaining " + (left===1 ? "card" : "cards") + ", then press Check.";
+      document.dispatchEvent(new CustomEvent("deck:sort", {detail:{el:S, ok:ok, all:all}}));
+    });
+    if(show) show.addEventListener("click", function(){
+      $$(".chip", S).forEach(function(c){ var b = $('.bin[data-bin="'+c.dataset.bin+'"]', S); if(b){ $(".chips", b).appendChild(c); c.classList.add("right"); c.classList.remove("wrong"); } });
+      out.textContent = "Answers shown." + (S.dataset.explain ? " " + S.dataset.explain : "");
+    });
+    if(reset) reset.addEventListener("click", function(){ $$(".chip", S).forEach(function(c){ c.classList.remove("right","wrong"); pool.appendChild(c); }); out.textContent = ""; });
+  });
+
+  // orderer: shuffled list with up/down buttons
+  $$(".orderer").forEach(function(O){
+    var ol = $("ol", O), items = $$("li", ol);
+    items.forEach(function(li){
+      var t = li.innerHTML; li.innerHTML = "<span>"+t+"</span>";
+      var up = document.createElement("button"), dn = document.createElement("button");
+      up.className = dn.className = "mv"; up.type = dn.type = "button";
+      up.textContent = "↑"; dn.textContent = "↓";
+      up.setAttribute("aria-label","Move up: " + li.textContent); dn.setAttribute("aria-label","Move down: " + li.textContent);
+      up.addEventListener("click", function(){ var p = li.previousElementSibling; if(p){ ol.insertBefore(li, p); up.focus(); } });
+      dn.addEventListener("click", function(){ var n = li.nextElementSibling; if(n){ ol.insertBefore(n, li); dn.focus(); } });
+      li.appendChild(up); li.appendChild(dn);
+    });
+    // deterministic shuffle so it never starts solved
+    var arr = items.slice(); arr.push(arr.shift()); arr.reverse(); arr.forEach(function(li){ ol.appendChild(li); });
+    var out = $(".score", O);
+    $("[data-order-check]", O).addEventListener("click", function(){
+      var ok = 0; $$("li", ol).forEach(function(li, i){ var r = +li.dataset.pos===i+1; li.classList.toggle("right", r); li.classList.toggle("wrong", !r); if(r) ok++; });
+      if(ok===items.length) out.textContent = "That's the right order. Nice work!" + (O.dataset.explain ? " " + O.dataset.explain : "");
+      else {
+        // hint for the first step that is out of place: the step that belongs in that spot
+        var lis = $$("li", ol), firstBad = -1;
+        for(var k=0;k<lis.length;k++){ if(+lis[k].dataset.pos!==k+1){ firstBad = k; break; } }
+        var need = items.filter(function(li){ return +li.dataset.pos===firstBad+1; })[0];
+        out.innerHTML = "<b>Not quite yet.</b> Green steps are in the right spot; red ones need to move. Look at spot " + (firstBad+1) + ". <b>Hint:</b> " +
+          (need && need.dataset.hint ? need.dataset.hint.replace(/[&<>]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]; }) : "Ask yourself what has to happen first.") + " Move a step there and press Check again.";
+      }
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+      document.dispatchEvent(new CustomEvent("deck:order", {detail:{el:O, ok:ok, all:items.length}}));
+    });
+    var oshow = $("[data-order-show]", O);
+    if(oshow) oshow.addEventListener("click", function(){
+      items.slice().sort(function(a,b){ return a.dataset.pos-b.dataset.pos; }).forEach(function(li){ ol.appendChild(li); li.classList.add("right"); li.classList.remove("wrong"); });
+      out.textContent = "Correct order shown." + (O.dataset.explain ? " " + O.dataset.explain : "");
+    });
+  });
+
+  // flip cards
+  $$("button.flip").forEach(function(f){
+    f.setAttribute("aria-pressed","false");
+    f.addEventListener("click", function(){ f.setAttribute("aria-pressed", f.getAttribute("aria-pressed")==="true" ? "false" : "true"); });
+  });
+
+  // copy & download helpers for generated text
+  window.DeckKit = {
+    go:go, next:next,
+    copy:function(text, btn){
+      function done(){ if(btn){ var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = o; }, 1600); } }
+      if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(done, fallback); } else fallback();
+      function fallback(){ var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){} document.body.removeChild(ta); }
+    },
+    download:function(name, text){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], {type:"text/plain"}));
+      a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    },
+    esc:function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  };
+
+  /* ---------- start ---------- */
+  var m = /^#s(\d+)$/.exec(location.hash);
+  go(m ? (+m[1]-1) : 0, {noFocus:true, noHash:!m});
+  window.addEventListener("hashchange", function(){ var m2 = /^#s(\d+)$/.exec(location.hash); if(m2 && +m2[1]-1!==cur) go(+m2[1]-1); });
+})();
+</script>
+<script>
+/* ===== Animated characters (original design) and job-site lanes, shared by the Week 4 to 7 walkthroughs =====
+   Theme settings come from window.FIG (set in each week's data.js):
+   looks: [[shirt, pants, hat, item], ...]   hats: ["cap","hard","visor","top","beret","hair","none"]
+   outfit: "overalls" | "jersey" | "suit" | "vest" (hi-vis, color FIG.vest) | "plain"
+   tool:  SVG drawn in the right hand (hand is at 48.5,66)      carry: function(color) -> SVG above the head (y -20..-2)
+   pile:  function(color, i) -> HTML for one stacked item       pileStep: px per stacked item    pileMax: items before reset
+   buff: true | function(lookIndex) -> true for big lifters (Week 5)
+   lines: { "Slide title": ["tip", ...] }                        cheer: ["Nice!", ...]
+*/
+(function(){
+  "use strict";
+  var F = window.FIG || {};
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var calm = function(){ return document.body.classList.contains("calm"); };
+  var SKIN = ["#f6d2ae","#e0a477","#c98b5e","#8d5a3b","#f2c49b","#6b4428"];
+  var HAIR = ["#2b1d14","#5a3a22","#1d1f24","#8a5a2b","#3b2a20","#c2884f"];
+  var LOOKS = F.looks || [["#d7261e","#1565c0","#f5c000","#2e8b3e"]];
+  var HATS = F.hats || ["cap"];
+  var n = 0;
+
+  function hatSvg(kind, col, hair){
+    switch(kind){
+      case "hard": return '<path d="M12 15 Q12 0 30 0 Q48 0 48 15 Z" fill="'+col+'"/><rect x="8" y="13" width="44" height="5" rx="2.5" fill="'+col+'"/><rect x="28" y="1" width="4" height="12" rx="2" fill="rgba(255,255,255,.45)"/>';
+      case "cap": return '<path d="M13 18 Q13 3 30 3 Q47 3 47 18 Z" fill="'+col+'"/><rect x="38" y="14" width="22" height="5" rx="2.5" fill="'+col+'"/><circle cx="30" cy="4" r="2" fill="rgba(0,0,0,.25)"/>';
+      case "visor": return '<path d="M14 20 Q14 7 30 7 Q46 7 46 20 Q40 13 30 13 Q20 13 14 20 Z" fill="'+hair+'"/><rect x="13" y="13" width="34" height="5" rx="2.5" fill="'+col+'"/><rect x="36" y="14" width="20" height="4" rx="2" fill="'+col+'"/>';
+      case "top": return '<rect x="18" y="-13" width="24" height="24" rx="2" fill="'+col+'"/><rect x="18" y="5" width="24" height="4" fill="rgba(255,255,255,.35)"/><rect x="10" y="9" width="40" height="5" rx="2.5" fill="'+col+'"/>';
+      case "beret": return '<path d="M14 20 Q14 8 30 8 Q46 8 46 20 Z" fill="'+hair+'"/><ellipse cx="28" cy="10" rx="19" ry="6.5" fill="'+col+'"/><circle cx="27" cy="3.5" r="2" fill="'+col+'"/>';
+      case "hair": return '<path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/>';
+      case "bun": return '<path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/><circle cx="30" cy="3" r="7" fill="'+hair+'"/>';
+      default: return "";
+    }
+  }
+  function outfitSvg(kind, sh, pa){
+    if(kind==="overalls") return '<rect x="18" y="51" width="24" height="18" rx="4" fill="'+pa+'"/><rect x="20" y="44" width="3" height="9" fill="'+pa+'"/><rect x="37" y="44" width="3" height="9" fill="'+pa+'"/><circle cx="21.5" cy="54" r="1.7" fill="#ffd54a"/><circle cx="38.5" cy="54" r="1.7" fill="#ffd54a"/>';
+    if(kind==="jersey") return '<rect x="15" y="40" width="30" height="5" rx="2" fill="rgba(255,255,255,.35)"/><text x="30" y="62" text-anchor="middle" font-size="13" font-weight="700" font-family="Arial,sans-serif" fill="rgba(255,255,255,.85)">'+(1+n*7%40)+'</text>';
+    if(kind==="vest") return '<path d="M15 42 L24 42 L30 56 L36 42 L45 42 L45 66 Q45 70 41 70 L19 70 Q15 70 15 66 Z" fill="'+(F.vest||"#ff8f00")+'"/><rect x="15" y="57" width="30" height="3.4" fill="#e0e0e0"/><rect x="18" y="44" width="3" height="26" fill="#e0e0e0"/><rect x="39" y="44" width="3" height="26" fill="#e0e0e0"/>';
+    if(kind==="suit") return '<path d="M26 40 L30 50 L34 40 Z" fill="#fff"/><path d="M29 44 L31 44 L32 60 L30 63 L28 60 Z" fill="'+pa+'"/>';
+    return "";
+  }
+  /* "buff" body for big lifters (FIG.buff or make({buff:true})): tank top, shorts, lifting belt; right hand at 52,66 */
+  function svgBuff(look, skin, hair, hat){
+    var sh = look[0], pa = look[1], ha = look[2], it = look[3];
+    var leg = function(x, c){ return '<g class="leg '+c+'"><rect x="'+x+'" y="64" width="15" height="16" rx="4" fill="'+pa+'"/><rect x="'+(x+1.5)+'" y="77" width="12" height="16" rx="5" fill="'+skin+'"/><rect x="'+(x-3)+'" y="89" width="18" height="8" rx="3.5" fill="#2b2f36"/></g>'; };
+    var arm = function(c, x, bx){ return '<g class="arm '+c+'"><circle cx="'+(x+6)+'" cy="44" r="7.5" fill="'+skin+'"/><rect x="'+x+'" y="42" width="12" height="23" rx="6" fill="'+skin+'"/><ellipse cx="'+bx+'" cy="52" rx="7.5" ry="6" fill="'+skin+'"/><path d="M'+(bx-4)+' 54 Q'+bx+' 57 '+(bx+4)+' 54" stroke="rgba(0,0,0,.18)" stroke-width="1.4" fill="none"/><circle cx="'+(x+6)+'" cy="66" r="5.5" fill="'+skin+'"/></g>'; };
+    return '<svg viewBox="-12 -20 84 124" aria-hidden="true"><g class="fgb">' + leg(14, "legL") + leg(31, "legR") +
+      arm("armL", 2, 6) +
+      '<rect x="22" y="33" width="16" height="10" fill="'+skin+'"/>' +
+      '<path d="M7 42 Q30 33 53 42 L47 70 L13 70 Z" fill="'+skin+'"/>' +
+      '<path d="M15 41 L22 41 Q30 50 38 41 L45 41 L44 70 L16 70 Z" fill="'+sh+'"/>' +
+      '<path d="M20 50 Q25 54 30 50 Q35 54 40 50" stroke="rgba(0,0,0,.2)" stroke-width="1.6" fill="none"/>' +
+      '<rect x="14" y="62" width="32" height="8" rx="2" fill="#3e2723"/><rect x="26" y="62.5" width="8" height="7" rx="1.5" fill="#ffd54a"/>' +
+      '<g class="arm armR"><g class="tool">'+(F.tool || "")+'</g>' + arm("", 46, 54).replace('<g class="arm ">', "").replace(/<\/g>$/, "") + '</g>' +
+      '<g class="head"><rect x="14" y="11" width="32" height="28" rx="11" fill="'+skin+'"/>' +
+        '<g class="eyes"><ellipse cx="24" cy="25" rx="2.6" ry="3.2" fill="#1d1f24"/><ellipse cx="36" cy="25" rx="2.6" ry="3.2" fill="#1d1f24"/><circle cx="25" cy="23.6" r=".9" fill="#fff"/><circle cx="37" cy="23.6" r=".9" fill="#fff"/></g>' +
+        '<path d="M19.5 19.5 L27 21.5 M40.5 19.5 L33 21.5" stroke="#1d1f24" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M23 31 Q30 37 37 31 Z" fill="#fff" stroke="#1d1f24" stroke-width="1.8" stroke-linejoin="round"/>' +
+        hatSvg(hat, ha, hair) + '</g>' +
+      '<g class="carry">' + (F.carry ? F.carry(it) : '<rect x="8" y="-17" width="44" height="14" rx="3" fill="'+it+'"/>') + '</g>' +
+      '</g></svg>';
+  }
+  function svg(look, skin, hair, hat, buff){
+    if(buff) return svgBuff(look, skin, hair, hat);
+    var sh = look[0], pa = look[1], ha = look[2], it = look[3];
+    return '<svg viewBox="-12 -20 84 124" aria-hidden="true"><g class="fgb">' +
+      '<g class="leg legL"><rect x="19" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="15" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
+      '<g class="leg legR"><rect x="31" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="30" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
+      '<g class="arm armL"><rect x="7" y="42" width="9" height="23" rx="4.5" fill="'+sh+'"/><circle cx="11.5" cy="66" r="5" fill="'+skin+'"/></g>' +
+      '<rect x="15" y="40" width="30" height="30" rx="8" fill="'+sh+'"/>' + outfitSvg(F.outfit || "plain", sh, pa) +
+      '<g class="arm armR"><g class="tool">'+(F.tool || '<rect x="47" y="60" width="3.2" height="17" rx="1.2" fill="#8a5a2b"/><rect x="42" y="74" width="13" height="7" rx="2" fill="#9aa3ad"/>')+'</g><rect x="44" y="42" width="9" height="23" rx="4.5" fill="'+sh+'"/><circle cx="48.5" cy="66" r="5" fill="'+skin+'"/></g>' +
+      '<g class="head"><rect x="14" y="11" width="32" height="30" rx="11" fill="'+skin+'"/>' +
+        '<g class="eyes"><ellipse cx="24" cy="25" rx="2.6" ry="3.4" fill="#1d1f24"/><ellipse cx="36" cy="25" rx="2.6" ry="3.4" fill="#1d1f24"/><circle cx="25" cy="23.6" r=".9" fill="#fff"/><circle cx="37" cy="23.6" r=".9" fill="#fff"/></g>' +
+        '<path d="M23.5 31.5 Q30 37.5 36.5 31.5" stroke="#1d1f24" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="19" cy="31" rx="3" ry="2" fill="rgba(230,90,90,.3)"/><ellipse cx="41" cy="31" rx="3" ry="2" fill="rgba(230,90,90,.3)"/>' + hatSvg(hat, ha, hair) + '</g>' +
+      '<g class="carry">' + (F.carry ? F.carry(it) : '<rect x="8" y="-17" width="44" height="14" rx="3" fill="'+it+'"/>') + '</g>' +
+      '</g></svg>';
+  }
+  function make(opts){
+    opts = opts || {};
+    var i = opts.look!=null ? opts.look : n;
+    var look = LOOKS[i % LOOKS.length], skin = SKIN[(opts.skin!=null ? opts.skin : i*2+1) % SKIN.length], hair = HAIR[i % HAIR.length];
+    var hat = opts.hat || HATS[i % HATS.length]; n++;
+    var el = document.createElement("div");
+    el.className = "fg " + (opts.pose || "idle") + (opts.flip ? " fx" : "");
+    el.innerHTML = svg(look, skin, hair, hat, opts.buff!=null ? opts.buff : (typeof F.buff === "function" ? F.buff(i) : F.buff));
+    el._item = look[3];
+    if(opts.left!=null) el.style.left = opts.left;
+    if(opts.bottom!=null) el.style.bottom = opts.bottom;
+    if(opts.parent) opts.parent.appendChild(el);
+    return el;
+  }
+  function pose(el, p, flip){ el.className = "fg " + p + (flip ? " fx" : ""); }
+  function say(parent, el, text, ms){
+    $$(".fg-say", parent).forEach(function(s){ parent.removeChild(s); });
+    var b = document.createElement("div"); b.className = "fg-say"; b.textContent = text;
+    b.style.left = (el.offsetLeft + 10) + "px";
+    parent.appendChild(b);
+    setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, ms || 2600);
+  }
+  function sparks(parent, x, y){
+    if(calm()) return;
+    for(var i=0;i<6;i++){ var s = document.createElement("i"); s.className = "fg-spark"; s.style.left = x + "px"; s.style.bottom = y + "px";
+      s.style.setProperty("--dx", (Math.random()*40-20) + "px"); s.style.setProperty("--dy", (-Math.random()*30-6) + "px");
+      parent.appendChild(s); setTimeout(function(s){ return function(){ if(s.parentNode) s.parentNode.removeChild(s); }; }(s), 600); }
+  }
+
+  /* ---------- a job-site lane at the bottom of each slide listed in FIG.lines ---------- */
+  var LINES = F.lines || {}, step = F.pileStep || 22, max = F.pileMax || 5;
+  var sites = [];
+  $$(".slide").forEach(function(sl, idx){
+    var t = sl.dataset.title; if(!LINES[t]) return;
+    var lane = document.createElement("div"); lane.className = "fg-lane"; lane.setAttribute("aria-hidden", "true");
+    $(".slide-inner", sl).appendChild(lane);
+    sites.push({slide:sl, lane:lane, lines:LINES[t], mirror:idx % 2 === 1, look:idx});
+  });
+  function addItem(s, col, instant){
+    if(s.count >= max){
+      $$(".pile > *", s.lane).forEach(function(b, i){ if(!calm() && b.animate) b.animate([{transform:"none", opacity:1}, {transform:"translate("+((i%2?1:-1)*60)+"px,30px) rotate("+((i%2?1:-1)*70)+"deg)", opacity:0}], {duration:600, delay:i*40, fill:"forwards"}); });
+      setTimeout(function(){ s.pile.innerHTML = ""; }, 900); s.count = 0;
+      return;
+    }
+    s.pile.insertAdjacentHTML("beforeend", F.pile ? F.pile(col, s.count) : '<span style="display:block;width:84px;height:20px;border-radius:4px;background:'+col+'"></span>');
+    var b = s.pile.lastElementChild; b.style.bottom = (s.count*step) + "px"; s.count++;
+    if(!instant && !calm() && b.animate) b.animate([{transform:"translateY(-60px)", opacity:0}, {transform:"translateY(4px)", opacity:1, offset:.7}, {transform:"none", opacity:1}], {duration:450, easing:"ease-out"});
+  }
+  function build(s){
+    var L = s.lane; L.innerHTML = "";
+    var W = L.clientWidth || 800, x = s.mirror ? Math.round(W*0.18) : Math.round(W*0.72);
+    s.pile = document.createElement("div"); s.pile.className = "pile"; s.pile.style.left = x + "px"; L.appendChild(s.pile); s.count = 0;
+    var cols = F.pileColors || ["#d7261e","#1565c0","#f5c000","#2e8b3e","#f07d16"];
+    for(var i=0;i<2;i++) addItem(s, cols[(s.look+i)%cols.length], true);
+    s.walker = make({look:s.look, parent:L, pose:"idle"});
+    s.worker = make({look:s.look+3, parent:L, pose:"work", flip:s.mirror});
+    s.worker.style.left = (s.mirror ? x + 96 : x - 74) + "px";
+    s.home = s.mirror ? W - 80 : 10;
+    s.drop = s.mirror ? x + 150 : x - 140;
+    s.walker.style.left = s.home + "px";
+    s.watcher = make({look:s.look+1, parent:L, pose:"wave", flip:s.mirror});
+    s.watcher.style.left = (s.mirror ? Math.round(W*0.55) : Math.round(W*0.4)) + "px";
+  }
+  var running = null, timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function stop(){ timers.forEach(clearTimeout); timers = []; if(running && running.walker && running.walker.getAnimations) running.walker.getAnimations().forEach(function(a){ a.cancel(); }); running = null; }
+  function cycle(s){
+    if(running !== s) return;
+    var w = s.walker, from = s.home, to = s.drop, dur = Math.max(1600, Math.abs(to-from)*5);
+    pose(w, "walk carry", s.mirror);
+    var a = w.animate([{left:from+"px"}, {left:to+"px"}], {duration:dur, easing:"linear", fill:"forwards"});
+    a.onfinish = function(){
+      if(running !== s) return;
+      pose(w, "idle", s.mirror);
+      addItem(s, w._item);
+      sparks(s.lane, s.pile.offsetLeft + 40, s.count*step);
+      if(Math.random() < .6) say(s.lane, Math.random() < .5 ? w : s.watcher, s.lines[Math.floor(Math.random()*s.lines.length)]);
+      pose(s.watcher, "cheer", s.mirror); later(function(){ pose(s.watcher, "wave", s.mirror); }, 1400);
+      later(function(){
+        if(running !== s) return;
+        pose(w, "walk", !s.mirror);
+        var b2 = w.animate([{left:to+"px"}, {left:from+"px"}], {duration:dur*0.8, easing:"linear", fill:"forwards"});
+        b2.onfinish = function(){ later(function(){ cycle(s); }, 500); };
+      }, 700);
+    };
+  }
+  function startFor(slide){
+    stop();
+    var s = sites.filter(function(x){ return x.slide===slide; })[0]; if(!s) return;
+    build(s);
+    if(calm() || !s.walker.animate){ pose(s.walker, "carry", s.mirror); return; }
+    running = s;
+    later(function(){ say(s.lane, s.watcher, s.lines[0]); }, 600);
+    later(function(){ cycle(s); }, 900);
+  }
+  document.addEventListener("deck:slide", function(e){ startFor(e.detail.slide); });
+  var act = $(".slide.active"); if(act) setTimeout(function(){ startFor(act); }, 100);
+  window.addEventListener("resize", function(){ var a = $(".slide.active"); if(a) startFor(a); });
+
+  window.Figures = {
+    make: make, pose: pose, say: say, sparks: sparks,
+    cheer: function(text){
+      if(calm()) return;
+      var old = $(".fg-cheer"); if(old) old.parentNode.removeChild(old);
+      var box = document.createElement("div"); box.className = "fg-cheer"; box.setAttribute("aria-hidden", "true");
+      document.body.appendChild(box);
+      make({parent:box, pose:"cheer carry"});
+      var b = document.createElement("div"); b.className = "fg-say"; b.textContent = text; box.appendChild(b);
+      setTimeout(function(){ if(box.parentNode) box.parentNode.removeChild(box); }, 2900);
+    }
+  };
+})();
+
+</script>
+<script>
+/* ===== Shared walkthrough logic for Weeks 4 to 7: stops, progress meter, name, certificate =====
+   Settings come from window.WALK (set in each week's data.js):
+   id, code ("W4"), week ("Week 4"), unit ("parts"), stamps [[id, label], ...],
+   certTitle (slide title of the certificate slide), req {stampId: ["mcq:id","sort:id","ord:id","quiz:id","flag:name"]},
+   cheer ["Nice!", ...], meterColors [...], meterLabel "Tune-up", drawCert(x, W, H, info) to decorate the PNG,
+   cert {bg, ink, accent, accent2, title, line, font}, confetti [...colors]
+*/
+(function(){
+  "use strict";
+  var C = window.WALK, K = window.DeckKit, ID = window.DECK.id;
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var esc = K.esc;
+  var store = {
+    get:function(k, d){ try{ var v = localStorage.getItem(ID+":"+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+    set:function(k, v){ try{ localStorage.setItem(ID+":"+k, JSON.stringify(v)); }catch(e){} }
+  };
+  var calm = function(){ return document.body.classList.contains("calm"); };
+
+  var stopN = 0;
+  $$(".kicker").forEach(function(k){ if(/^Stop X/.test(k.textContent)){ stopN++; k.textContent = k.textContent.replace("Stop X", "Stop " + stopN); } });
+
+  /* ---------- stops and the meter ---------- */
+  var done = store.get("done", {});
+  function stamp(id){
+    if(done[id]) return;
+    done[id] = Date.now(); store.set("done", done);
+    render(true);
+    if(window.Figures){ var left = C.stamps.filter(function(s){ return !done[s[0]]; }).length; var ch = C.cheer || ["Nice work!"]; window.Figures.cheer(left ? ch[Math.floor(Math.random()*ch.length)] : (C.allDone || "All done!")); }
+  }
+  var meter = document.createElement("div"); meter.className = "meter"; meter.setAttribute("role", "img"); document.body.appendChild(meter);
+  function renderMeter(n, fresh){
+    meter.setAttribute("aria-label", "Progress: " + n + " of " + C.stamps.length + " " + (C.unit || "stops"));
+    var cols = C.meterColors || ["var(--accent)"], h = "";
+    for(var i=0;i<C.stamps.length;i++){ var on = i < n; h += '<span class="seg' + (on ? ' on' : '') + (on && fresh && i===n-1 ? ' new' : '') + '"' + (on ? ' style="--seg:' + cols[i % cols.length] + '"' : '') + '></span>'; }
+    if(C.meterLabel) h += '<span class="mlabel">' + esc(C.meterLabel) + '</span>';
+    h += '<span class="count">' + n + '/' + C.stamps.length + '</span>';
+    meter.innerHTML = h;
+    if(window.Figures){ var f = window.Figures.make({look:C.meterLook || 0, parent:meter, pose: (fresh || n>=C.stamps.length) ? "cheer" : "wave"}); meter.insertBefore(f, meter.querySelector(".count")); if(fresh && n<C.stamps.length) setTimeout(function(){ window.Figures.pose(f, "wave"); }, 1600); }
+  }
+  function render(fresh){
+    var n = 0;
+    $("#passport").innerHTML = C.stamps.map(function(s, i){
+      if(!s[2]){ var bd = document.querySelector('[data-badge="'+s[0]+'"]'); s[2] = bd ? $$(".slide").indexOf(bd.closest(".slide")) + 1 : 1; }
+      var d = !!done[s[0]]; if(d) n++;
+      return '<button class="stamp'+(d?' done':'')+'" data-goto-slide="'+s[2]+'"><span class="dot">'+(d?'✓':(i+1))+'</span><span>'+esc(s[1])+'<span class="sr-only">'+(d?' (done)':' (not done yet)')+'</span></span></button>';
+    }).join("");
+    $$("[data-badge]").forEach(function(b){ b.classList.toggle("show", !!done[b.dataset.badge]); });
+    var t = $(".deck-title small"); if(t) t.textContent = C.week + " walkthrough · " + n + " of " + C.stamps.length + " " + (C.unit || "stops");
+    renderMeter(n, fresh);
+    renderCert(fresh);
+  }
+  document.addEventListener("click", function(e){ var b = e.target.closest("[data-goto-slide]"); if(b) K.go(+b.dataset.gotoSlide - 1); });
+
+  /* ---------- requirements: a stop is earned when all its pieces are done ---------- */
+  var met = {}, req = C.req || {};
+  function mark(key){ met[key] = 1; Object.keys(req).forEach(function(id){ if(!done[id] && req[id].every(function(k){ return met[k]; })) stamp(id); }); }
+  document.addEventListener("deck:mcq", function(e){
+    var q = e.detail.q;
+    if(q.id && q.dataset.done==="1") mark("mcq:" + q.id);
+    var box = q.closest("[data-quizbox]");
+    if(box){
+      var all = $$(".mcq", box), saved = store.get("quiz:" + box.id, {});
+      if(q.dataset.done==="1") saved[all.indexOf(q)] = 1; store.set("quiz:" + box.id, saved);
+      var r = Object.keys(saved).length, out = $(".quiz-score", box.parentNode);
+      if(out) out.textContent = r>=all.length ? "All " + all.length + " reviewed. You're ready for the lab!" : r + " of " + all.length + " questions finished.";
+      if(r>=all.length) mark("quiz:" + box.id);
+    }
+  });
+  document.addEventListener("deck:sort", function(e){ if(e.detail.ok===e.detail.all) mark("sort:" + e.detail.el.id); });
+  document.addEventListener("deck:order", function(e){ if(e.detail.ok===e.detail.all) mark("ord:" + e.detail.el.id); });
+
+  /* ---------- name ---------- */
+  var nameIn = $("#stu-name"), fixIn = $("#cert-fix");
+  nameIn.value = store.get("name", "");
+  function setName(v){ v = v.trim().slice(0,60); store.set("name", v); if(nameIn.value.trim()!==v) nameIn.value = v; if(fixIn.value.trim()!==v) fixIn.value = v; renderCert(); }
+  nameIn.addEventListener("input", function(){ setName(nameIn.value); });
+  fixIn.addEventListener("input", function(){ setName(fixIn.value); });
+  $("#start-btn").addEventListener("click", function(){
+    if(!nameIn.value.trim()){ nameIn.focus(); nameIn.setAttribute("aria-invalid","true"); nameIn.placeholder = "Please type your name first"; return; }
+    nameIn.removeAttribute("aria-invalid"); K.next();
+  });
+
+  /* ---------- certificate ---------- */
+  function code(){
+    var s = (store.get("name","")||"").toLowerCase().replace(/\s+/g," ").trim() + "|" + (store.get("finished","")||"");
+    var h = 5381; for(var i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0;
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
+    return C.code + "-" + out.slice(0,4) + "-" + out.slice(4);
+  }
+  function renderCert(fresh){
+    var all = C.stamps.every(function(s){ return done[s[0]]; });
+    $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
+    if(!all){
+      $("#missing").innerHTML = C.stamps.filter(function(s){ return !done[s[0]]; }).map(function(s){ return '<li><button class="btn ghost" data-goto-slide="'+s[2]+'">'+esc(s[1])+' &rarr;</button></li>'; }).join("");
+      return;
+    }
+    if(!store.get("finished","")){
+      var d = new Date();
+      store.set("finished", d.toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"}) + " at " + d.toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"}));
+      if(fresh) confetti();
+    }
+    if(window.Figures && !$(".cert-crew")){
+      var cc = document.createElement("div"); cc.className = "cert-crew"; cc.setAttribute("aria-hidden","true"); $("#cert").parentNode.insertBefore(cc, $("#cert"));
+      [["12%",0,"cheer"],["40%",2,"cheer carry"],["70%",4,"cheer"]].forEach(function(f){ window.Figures.make({look:f[1], parent:cc, pose:f[2], left:f[0]}); });
+    }
+    var nm = store.get("name","");
+    $("#cert-name").textContent = nm || "Add your name below";
+    $("#cert-date").textContent = store.get("finished","");
+    $("#cert-code").textContent = code();
+    $("#cert-count").textContent = C.stamps.length;
+    if(!fixIn.value) fixIn.value = nm;
+  }
+  function confetti(){
+    if(calm()) return;
+    var c = document.createElement("div"); c.className = "confetti"; c.setAttribute("aria-hidden","true");
+    var cols = C.confetti || ["#d7261e","#1565c0","#f5c000"], h = "";
+    for(var i=0;i<70;i++) h += '<i style="left:'+(Math.random()*100)+'%;background:'+cols[i%cols.length]+';animation-delay:'+(Math.random()*1.2)+'s;animation-duration:'+(2+Math.random()*1.6)+'s"></i>';
+    c.innerHTML = h; document.body.appendChild(c); setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 5000);
+  }
+  document.addEventListener("deck:slide", function(e){ if(e.detail.slide.dataset.title===C.certTitle) renderCert(false); });
+
+  function drawCertificate(){
+    var W2 = 1600, H2 = 1100, c = document.createElement("canvas"); c.width = W2; c.height = H2;
+    var x = c.getContext("2d"), T = C.cert, INK = T.ink;
+    var disp = T.font + ', Georgia, "Times New Roman", serif', sans = '"Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif';
+    x.fillStyle = T.bg; x.fillRect(0, 0, W2, H2);
+    function rr(px, py, w, h, r){ x.beginPath(); if(x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); }
+    x.fillStyle = T.card || "#fff"; x.strokeStyle = T.frame || INK; x.lineWidth = 6; rr(90, 90, W2-180, H2-180, 24); x.fill(); x.stroke();
+    if(C.drawCert) C.drawCert(x, W2, H2);
+    function line(t, y, font, color, maxW){ x.font = font; x.fillStyle = color || INK; x.textAlign = "center";
+      var words = String(t).split(" "), cur = "", lines = [];
+      words.forEach(function(w){ var test = cur ? cur + " " + w : w; if(x.measureText(test).width > (maxW || W2-360) && cur){ lines.push(cur); cur = w; } else cur = test; });
+      lines.push(cur); lines.forEach(function(l, i){ x.fillText(l, W2/2, y + i*Math.round(parseInt(font.match(/(\d+)px/)[1], 10)*1.3)); });
+      return lines.length; }
+    line("WILMINGTON UNIVERSITY · AI LITERACY FOR EDUCATORS", 200, "bold 28px " + sans, T.accent2);
+    line(T.title, 300, "700 84px " + disp, T.accent);
+    line("This certifies that", 370, "32px " + sans);
+    line(store.get("name", "") || "Name not entered", 465, "700 76px " + disp);
+    x.fillStyle = "rgba(0,0,0,.2)"; x.fillRect(W2/2-420, 495, 840, 4);
+    line(T.line, 560, "30px " + sans, INK, W2-440);
+    line("All " + C.stamps.length + " " + (C.unit || "stops") + " complete · " + store.get("finished", ""), 720, "bold 32px " + sans);
+    var code2 = code();
+    x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;
+    x.fillStyle = INK; rr(W2/2 - cw/2, 765, cw, 76, 10); x.fill();
+    x.fillStyle = T.card || "#fff"; x.textAlign = "center"; x.fillText(code2, W2/2, 820);
+    line("Completion code", 882, "26px " + sans, T.muted || "#5a616c");
+    return c;
+  }
+  $("#cert-dl").addEventListener("click", function(){
+    var msg = $("#cert-dl-msg");
+    if(!store.get("name", "")){ msg.textContent = "Add your name in the box below first."; fixIn.focus(); return; }
+    var fname = C.week.replace(/\s+/g, "") + "-certificate-" + (store.get("name","").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "student") + ".png";
+    var c = drawCertificate();
+    function fallback(){ var w = window.open(); if(w){ w.document.write('<title>' + esc(C.week) + ' certificate</title><p style="font-family:sans-serif">Right-click or long-press the image and choose Save image.</p><img style="max-width:100%" src="' + c.toDataURL("image/png") + '">'); msg.textContent = "Opened in a new tab: save the image from there."; } else msg.textContent = "Your browser blocked the download. Take a screenshot instead."; }
+    try{
+      c.toBlob(function(blob){
+        if(!blob){ fallback(); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1500);
+        msg.textContent = "Saved as " + fname + ". Check your Downloads folder, then upload it in Canvas.";
+      }, "image/png");
+    }catch(e){ fallback(); }
+  });
+
+  $("#restart-all").addEventListener("click", function(){
+    var b = this;
+    if(b.dataset.armed){ var keys = []; for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k && k.indexOf(ID+":")===0) keys.push(k); } keys.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} }); location.hash = "#s1"; location.reload(); }
+    else { b.dataset.armed = "1"; b.textContent = "Press again to erase your progress and start over"; setTimeout(function(){ delete b.dataset.armed; b.textContent = "Start the walkthrough over (clears this browser's progress)"; }, 5000); }
+  });
+
+  window.Walk = { stamp: stamp, flag: function(name){ mark("flag:" + name); }, store: store, calm: calm, done: function(id){ return !!done[id]; } };
+  render(false);
+})();
+
+</script>
+<script>
+/* ===== Week 7 interactive stops: Opening Night ===== */
+(function(){
+  "use strict";
+  var D = window.W7, Wk = window.Walk, F = window.Figures;
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var calm = Wk.calm;
+
+  /* ---------- title: curtains open, the cast takes the stage and bows ---------- */
+  var stage = $("#theater");
+  if(stage && F){
+    var cast = [
+      F.make({look:0, parent:stage, pose:"idle", left:"26%"}),
+      F.make({look:1, parent:stage, pose:"idle", left:"40%"}),
+      F.make({look:2, parent:stage, pose:"idle", left:"54%"}),
+      F.make({look:3, parent:stage, pose:"idle", left:"68%"})
+    ];
+    var bows = ["cheer", "wave", "cheer carry", "wave"];
+    var lines = ["Opening night!", "Places, everyone!", "Break a leg!", "Bravo!"];
+    var k = 0;
+    var loop = function(){
+      if(!calm()){
+        cast.forEach(function(c, i){ F.pose(c, (i + k) % 2 ? bows[i] : "idle", i > 1); });
+        F.say(stage, cast[k % 4], lines[k % 4], 1800);
+      }
+      k++; setTimeout(loop, 2200);
+    };
+    setTimeout(loop, 2600);
+  }
+
+  /* ---------- 1. the first read-through ---------- */
+  var gen = $("#gen-draft"), script = $("#script"), notes = {}, need = Object.keys(D.lines).filter(function(k){ return D.lines[k][0]; }).length;
+  function showScript(instant){
+    script.hidden = false; $("#note-msg").hidden = false;
+    $$(".line", script).forEach(function(l, i){ l.style.animationDelay = instant || calm() ? "0s" : (i*0.45) + "s"; });
+    gen.textContent = "Draft generated"; gen.disabled = true;
+  }
+  if(gen){
+    gen.addEventListener("click", function(){ showScript(false); });
+    $$(".line", script).forEach(function(l){
+      l.addEventListener("click", function(){
+        var d = D.lines[l.dataset.l];
+        l.classList.add(d[0] ? "noted" : "fine");
+        if(d[0]) notes[l.dataset.l] = 1; else { l.classList.remove("shake"); void l.offsetWidth; l.classList.add("shake"); }
+        var n = Object.keys(notes).length;
+        $("#note-msg").innerHTML = '<p style="margin:0">' + d[1] + '</p>';
+        $("#note-score").textContent = n + " of " + need + " notes given." + (n===need ? " That's directing: AI drafted, you verified and revised." : "");
+        if(n===need) Wk.flag("notes");
+      });
+    });
+    if(Wk.done("draft")){ showScript(true); $$(".line", script).forEach(function(l){ l.classList.add(D.lines[l.dataset.l][0] ? "noted" : "fine"); }); }
+  }
+
+  /* ---------- 6. advocacy plan flips ---------- */
+  var seen = {};
+  $$("#adv .flip").forEach(function(f, i){
+    f.addEventListener("click", function(){ seen[i] = 1; if(Object.keys(seen).length===4){ $("#mcq-letter").hidden = false; Wk.flag("adv"); } });
+  });
+  if(Wk.done("speech")) $("#mcq-letter").hidden = false;
+
+  /* ---------- 9. the critics' reviews come in ---------- */
+  function showReviews(){
+    var box = $("#reviews"); if(!box || !box.hidden) return;
+    box.hidden = false;
+    box.innerHTML = D.reviews.map(function(r, i){ return '<div class="review" style="animation-delay:' + (i*0.35) + 's"><div class="stars" aria-label="Five stars">' + r[1] + '</div><b>' + r[0] + '</b><p style="margin:4px 0 0">"' + r[2] + '"</p></div>'; }).join("");
+  }
+  document.addEventListener("deck:sort", function(e){ if(e.detail.el.id === "sort-rubric" && e.detail.ok === e.detail.all) showReviews(); });
+  if(Wk.done("critics")) showReviews();
+})();
+
+</script>
+</body>
+</html>

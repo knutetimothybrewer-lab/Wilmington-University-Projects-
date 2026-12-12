@@ -1,0 +1,335 @@
+<!-- ================= TITLE ================= -->
+<section class="slide stagetitle" data-title="Opening Night" data-section="Start" data-activity>
+  <div class="slide-inner">
+    <div class="theater" id="theater" aria-hidden="true">
+      <div class="spot s1"></div><div class="spot s2"></div>
+      <div class="boards"></div>
+      <div class="curtain left"></div><div class="curtain right"></div>
+      <div class="valance"></div>
+    </div>
+    <div class="marquee title-card">
+      <div class="bulbs" aria-hidden="true"></div>
+      <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 7 · Capstone</p>
+      <h1>Opening <span>Night</span></h1>
+      <p class="sub">Generate, verify, and refine a complete lesson with AI, and plan how you'll lead</p>
+      <p>Seven weeks of rehearsal, and tonight your lesson premieres. AI writes the first draft of the script, but you're the director: you verify every line, revise the show, and make the final calls. Your <b>revision log</b> is the rehearsal notes, the <b>rubric</b> is the critics' review, and your <b>advocacy plan</b> is the curtain speech.</p>
+      <p class="small" style="margin:0">Nothing here is graded. If a scene isn't working, you'll get a clue, then a hint if you miss again. Earn every round of applause for your Standing Ovation certificate. All lessons and students are fictional.</p>
+      <div class="field" style="margin-top:12px"><label for="stu-name">Director's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Raise the curtain &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p class="small" style="margin:8px 0 0">About 50 minutes. Your name and progress are saved only in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROGRAM ================= -->
+<section class="slide" data-title="Tonight's program" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Tonight's program</p>
+    <h2>Ten scenes to a standing ovation</h2>
+    <p class="lede">Finish each scene and the applause meter climbs. If a scene isn't working, you'll get a clue, then a hint. Finish all ten to unlock your certificate. Click a scene to jump to it.</p>
+    <div class="pass" id="passport"></div>
+  </div>
+</section>
+
+<!-- ================= 1. FIRST READ-THROUGH ================= -->
+<section class="slide" data-title="The first read-through" data-section="Act 1 · The premiere" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 1: The premiere</p>
+    <h2>The first read-through</h2>
+    <p class="lede">For the capstone, <b>you</b> must use AI to generate a complete first draft of the lesson you've built all course. (Your students don't have to use AI during it.) Generate the draft, then give director's notes: click each line that needs fixing. <b>Three</b> lines need notes.</p>
+    <div class="btnrow"><button class="btn" id="gen-draft">Generate the first draft</button></div>
+    <div class="script" id="script" hidden>
+      <p class="script-head">AI DRAFT · Grade 8 Science · The Water Cycle · 50-minute class</p>
+      <button class="line" data-l="obj">Objective: Students will understand the water cycle.</button>
+      <button class="line" data-l="ok1">Warm-up (5 min): Students describe where rain comes from in a quick-write.</button>
+      <button class="line" data-l="fact">Mini-lesson (15 min): Evaporation happens only when water boils at 100°C.</button>
+      <button class="line" data-l="ok2">Activity (20 min): In pairs, students build a water-cycle diagram and choose how to present it.</button>
+      <button class="line" data-l="time">Lab (25 min) and exit ticket (10 min).</button>
+    </div>
+    <div class="card" id="note-msg" aria-live="polite" style="padding:12px 14px;margin-top:10px" hidden><p style="margin:0">Click a line to give a note.</p></div>
+    <p class="score" id="note-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="draft">Scene complete: Read-through</p>
+  </div>
+</section>
+
+<!-- ================= 2. PACK THE SHOW ================= -->
+<section class="slide" data-title="Pack the show" data-section="Act 1 · The premiere" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 1: The premiere</p>
+    <h2>Pack the show for opening night</h2>
+    <p class="lede">Your final submission is a classroom-ready lesson package. Sort what goes in the trunk, and what the capstone doesn't require.</p>
+    <div class="sorter" id="sort-pack">
+      <div class="pool">
+        <button class="chip" data-bin="in" data-clue="Does every lesson need clear targets?" data-hint="Standards-aligned objectives are required.">Standards-aligned learning objectives</button>
+        <button class="chip" data-bin="in" data-clue="Does the show need a run sheet?" data-hint="A timed lesson sequence is required.">A timed lesson sequence</button>
+        <button class="chip" data-bin="in" data-clue="What will students see and use?" data-hint="Slides or instructional materials are required.">Slides or instructional materials</button>
+        <button class="chip" data-bin="in" data-clue="Do students get choice or voice?" data-hint="A student activity that builds agency is required.">A student activity that builds agency</button>
+        <button class="chip" data-bin="in" data-clue="Can every student access the lesson?" data-hint="Accessibility supports are required.">Accessibility supports</button>
+        <button class="chip" data-bin="in" data-clue="How will you know they learned?" data-hint="An assessment with an answer key or rubric is required.">An assessment with an answer key or rubric</button>
+        <button class="chip" data-bin="in" data-clue="How will reviewers see your process?" data-hint="The prompt-and-revision log is required.">A prompt-and-revision log</button>
+        <button class="chip" data-bin="in" data-clue="Do you explain your design choices?" data-hint="A short written or recorded walkthrough is required.">A short walkthrough explaining your design</button>
+        <button class="chip" data-bin="out" data-clue="Does the capstone require teaching it live?" data-hint="No live presentation is required.">A live presentation to the class</button>
+        <button class="chip" data-bin="out" data-clue="Do you have to try it with real students first?" data-hint="No classroom pilot is required.">A classroom pilot with real students</button>
+        <button class="chip" data-bin="out" data-clue="Must students use AI in the lesson?" data-hint="You must use AI to build it; students don't have to use AI.">A requirement that students use AI</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="in"><h4><span>In the lesson package</span></h4><div class="chips"></div></div><div class="bin" data-bin="out"><h4><span>Not required</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="pack">Scene complete: Show packed</p>
+  </div>
+</section>
+
+<!-- ================= 3. REHEARSAL NOTES ================= -->
+<section class="slide" data-title="Rehearsal notes: the revision log" data-section="Act 2 · Rehearsal" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 2: Rehearsal</p>
+    <h2>Rehearsal notes: the revision log</h2>
+    <p class="lede">Your prompt-and-revision log shows what you <b>kept</b>, <b>changed</b>, or <b>rejected</b> from AI, and <b>how you checked</b>. Sort each rehearsal note.</p>
+    <div class="sorter" id="sort-log">
+      <div class="pool">
+        <button class="chip" data-bin="kept" data-clue="Did the teacher use it as written?" data-hint="It matched the objective and was used as is: kept.">"AI's exit ticket matched my objective. I checked the key and used it as written."</button>
+        <button class="chip" data-bin="changed" data-clue="Was AI's version used, but fixed?" data-hint="The date was corrected after checking a source: changed.">"AI's timeline said 1914 for the Lusitania. I checked a museum source and corrected it to 1915."</button>
+        <button class="chip" data-bin="rejected" data-clue="Did any of AI's idea survive?" data-hint="It was cut entirely: rejected.">"AI suggested a role-play of a traumatic event. I cut it as inappropriate for my students."</button>
+        <button class="chip" data-bin="changed" data-clue="Was the AI version reworked?" data-hint="The reading was rewritten to a lower level: changed.">"AI's reading was grade 11. I asked for grade 7 and then edited it for accuracy."</button>
+        <button class="chip" data-bin="kept" data-clue="Did the teacher keep it after checking?" data-hint="Verified and kept as written.">"AI's vocabulary list was accurate when I checked it against the textbook. Kept."</button>
+        <button class="chip" data-bin="rejected" data-clue="Was it used at all?" data-hint="A fabricated source was thrown out: rejected.">"AI cited a study I couldn't find anywhere. I removed it and used our district's source."</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="kept"><h4><span>Kept</span></h4><div class="chips"></div></div><div class="bin" data-bin="changed"><h4><span>Changed</span></h4><div class="chips"></div></div><div class="bin" data-bin="rejected"><h4><span>Rejected</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="log">Scene complete: Rehearsal notes</p>
+  </div>
+</section>
+
+<!-- ================= 4. AGENCY AND ACCESS ================= -->
+<section class="slide" data-title="Give the cast a voice" data-section="Act 2 · Rehearsal" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 2: Rehearsal</p>
+    <h2>Give the cast a voice</h2>
+    <p class="lede">The best shows give every cast member a part they can play. Your lesson needs a student activity that builds <b>agency</b> (real choice and voice) and <b>accessibility supports</b> so every student can take part.</p>
+    <div class="grid g2">
+      <div class="mcq" id="mcq-agency" data-answer="c">
+        <p class="q">Which activity builds student agency?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Everyone does the same thing the same way. Where's the choice?">Everyone copies the teacher's notes from the board</button>
+          <button class="opt" data-k="b" data-fb="Students follow AI's steps exactly. Who's making decisions?">Students follow AI's step-by-step instructions exactly</button>
+          <button class="opt" data-k="c" data-fb="Students choose the question, the source, and how to show what they learned.">Students pick a local water question, choose sources, and decide how to present findings</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-access" data-answer="a">
+        <p class="q">Which is an accessibility support for the whole lesson?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Captions, readable slides, and more than one way to respond reach every student.">Captioned video, high-contrast slides with alt text, and a choice of written or spoken responses</button>
+          <button class="opt" data-k="b" data-fb="More text on each slide makes it harder to read. What opens access?">Putting all directions on one dense slide</button>
+          <button class="opt" data-k="c" data-fb="Waiting until a student struggles isn't planning for access. What's built in from the start?">Adding supports only if a student asks</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="voice">Scene complete: Every voice</p>
+  </div>
+</section>
+
+<!-- ================= 5. PREVIEW NIGHT ================= -->
+<section class="slide" data-title="Preview night: peer feedback" data-section="Act 2 · Rehearsal" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 2: Rehearsal</p>
+    <h2>Preview night: peer feedback</h2>
+    <p class="lede">Before opening night, a preview audience gives notes. You'll refine the lesson with <b>asynchronous peer feedback</b>; no live presentation or classroom pilot is required. Put the feedback cycle in order.</p>
+    <div class="orderer" id="ord-peer" data-explain="Read it all, name a strength, ask a question, suggest one revision, then the author revises and logs it.">
+      <ol>
+        <li data-pos="1" data-hint="You can't give notes on a show you haven't seen.">Read the peer's lesson package and walkthrough</li>
+        <li data-pos="2" data-hint="Start with what's working.">Name one strength tied to a rubric criterion</li>
+        <li data-pos="3" data-hint="Next, ask something you wondered about.">Ask one question about a design choice</li>
+        <li data-pos="4" data-hint="After the question, offer a concrete idea.">Suggest one specific revision</li>
+        <li data-pos="5" data-hint="The cycle ends with the author acting on the notes.">The author revises and records the change in the log</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="peer">Scene complete: Preview night</p>
+  </div>
+</section>
+
+<!-- ================= 6. CURTAIN SPEECH ================= -->
+<section class="slide" data-title="The curtain speech: your advocacy plan" data-section="Act 3 · The curtain speech" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 3: The curtain speech</p>
+    <h2>The curtain speech: your advocacy plan</h2>
+    <p class="lede">After the show, the director steps out to speak. Your <b>Responsible AI Implementation and Advocacy Plan</b> has four parts. Flip each one.</p>
+    <div class="grid g4" id="adv">
+      <button class="flip"><span class="fi"><span class="ff"><b>Family letter</b><span class="small">Flip</span></span><span class="fbk"><span>Plain language about how AI is used in your class and how student data is protected. If you translate it, a fluent speaker checks the translation.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><b>Protected collaboration</b><span class="small">Flip</span></span><span class="fbk"><span>Share lessons, prompts, and tool reviews with colleagues, without sharing student data.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><b>Policy recommendations</b><span class="small">Flip</span></span><span class="fbk"><span>Two or three specific, evidence-based recommendations for your school or district.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><b>Professional learning plan</b><span class="small">Flip</span></span><span class="fbk"><span>How you'll keep learning and help colleagues use AI responsibly, with dates and next steps.</span></span></span></button>
+    </div>
+    <div class="mcq" id="mcq-letter" data-answer="b" hidden>
+      <p class="q">You use AI to translate your family letter into Spanish. What next?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="AI translations can sound wrong or miss meaning. Who should check it?">Send it; AI translations are reliable</button>
+        <button class="opt" data-k="b" data-fb="A fluent speaker catches errors and tone that AI misses.">Have a fluent Spanish speaker check it before sending</button>
+        <button class="opt" data-k="c" data-fb="Families deserve the letter in their language. How can you make the translation trustworthy?">Send only the English version</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="speech">Scene complete: Curtain speech</p>
+  </div>
+</section>
+
+<!-- ================= 7. POLICY ================= -->
+<section class="slide" data-title="Recommendations for the house" data-section="Act 3 · The curtain speech" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 3: The curtain speech</p>
+    <h2>Recommendations for the house</h2>
+    <p class="lede">Strong policy recommendations are specific, protect students, and can actually be carried out. Sort each draft recommendation.</p>
+    <div class="sorter" id="sort-policy">
+      <div class="pool">
+        <button class="chip" data-bin="strong" data-clue="Is it specific and protective?" data-hint="A vetted tool list protects privacy and is actionable.">Maintain a list of approved AI tools that meet student-privacy requirements</button>
+        <button class="chip" data-bin="weak" data-clue="Is a blanket ban realistic or evidence-based?" data-hint="Banning AI everywhere isn't specific or workable.">Ban AI everywhere in the district</button>
+        <button class="chip" data-bin="strong" data-clue="Does it set a clear expectation?" data-hint="A shared disclosure format is specific and teachable.">Adopt one student AI-disclosure format for every course</button>
+        <button class="chip" data-bin="weak" data-clue="Who's responsible, and what happens?" data-hint="That's no policy at all.">Let each teacher figure it out alone</button>
+        <button class="chip" data-bin="strong" data-clue="Does it protect students without access?" data-hint="Sample output and school devices keep it fair.">Provide sample AI output or school devices for students without access</button>
+        <button class="chip" data-bin="weak" data-clue="Does it protect student data?" data-hint="Any free app with student data risks privacy.">Allow any free AI app, including with student data</button>
+        <button class="chip" data-bin="strong" data-clue="Does it keep decisions human?" data-hint="Saying detector scores aren't proof protects students.">State that AI-detector scores are never the sole evidence of misconduct</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="strong"><h4><span>Strong recommendation</span></h4><div class="chips"></div></div><div class="bin" data-bin="weak"><h4><span>Rewrite it</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="policy">Scene complete: Recommendations</p>
+  </div>
+</section>
+
+<!-- ================= 8. ENCORE ================= -->
+<section class="slide" data-title="The encore: keep learning" data-section="Act 3 · The curtain speech" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 3: The curtain speech</p>
+    <h2>The encore: keep learning</h2>
+    <p class="lede">AI tools change every term. Your professional learning plan is the encore: what you'll do next, with whom, and by when.</p>
+    <div class="grid g2">
+      <div class="mcq" id="mcq-pl" data-answer="b">
+        <p class="q">Which professional learning plan is strongest?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="It's a good intention, but what will you do, and when?">"I'll keep learning about AI."</button>
+          <button class="opt" data-k="b" data-fb="Specific action, colleagues, dates, and a way to check it worked.">"In spring, I'll lead three PLC sessions on student AI-disclosure rules, collect colleague feedback, and revise our template by May."</button>
+          <button class="opt" data-k="c" data-fb="One video is a start. What makes a plan specific and shared?">"I'll watch a video about AI sometime this year."</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-collab" data-answer="c">
+        <p class="q">A colleague wants your capstone lesson. What do you share?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Student work and grades are protected. What can you share safely?">The lesson plus your students' graded work</button>
+          <button class="opt" data-k="b" data-fb="Sharing is good! What can you share without risking student privacy?">Nothing; lessons should stay private</button>
+          <button class="opt" data-k="c" data-fb="That's protected collaboration: share the work, never the student data.">The lesson, your prompts, and your revision log, with no student data</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="encore">Scene complete: Encore</p>
+  </div>
+</section>
+
+<!-- ================= 9. CRITICS' REVIEW ================= -->
+<section class="slide" data-title="The critics' review: the capstone rubric" data-section="Act 4 · Reviews" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Act 4: The reviews</p>
+    <h2>The critics' review</h2>
+    <p class="lede">The critics judge the show, not how many lines the script doctor wrote. The capstone rubric grades the <b>finished lesson and your judgment</b>, not how much AI wrote. Sort each criterion.</p>
+    <div class="sorter" id="sort-rubric">
+      <div class="pool">
+        <button class="chip" data-bin="on" data-clue="Do objectives, activities, and assessment fit together?" data-hint="Alignment is on the rubric.">Alignment of objectives, activities, and assessment</button>
+        <button class="chip" data-bin="on" data-clue="Does the lesson make student thinking visible?" data-hint="Evidence of student thinking is on the rubric.">Evidence of student thinking</button>
+        <button class="chip" data-bin="on" data-clue="Does the log show checking and revising?" data-hint="Verification and revision are on the rubric.">Verification and revision of AI output</button>
+        <button class="chip" data-bin="on" data-clue="Is the lesson accessible and responsible?" data-hint="Accessibility and responsible AI use are on the rubric.">Accessibility and responsible AI use</button>
+        <button class="chip" data-bin="off" data-clue="Is the rubric about the share of AI writing?" data-hint="How much AI wrote isn't graded. Judgment is.">The percentage of the lesson AI wrote</button>
+        <button class="chip" data-bin="off" data-clue="Is the rubric about which tool you picked?" data-hint="Tool choice isn't a criterion.">Which AI company's tool you used</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="on"><h4><span>On the rubric</span></h4><div class="chips"></div></div><div class="bin" data-bin="off"><h4><span>Not graded</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <div class="reviews" id="reviews" hidden aria-live="polite"></div>
+    <p class="done-badge" data-badge="critics">Scene complete: Critics' review</p>
+  </div>
+</section>
+
+<!-- ================= 10. REVIEW ================= -->
+<section class="slide" data-title="Quick review" data-section="Finale" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Finale</p>
+    <h2>Final bow</h2>
+    <p class="lede">Not graded. If an answer isn't right, you'll see why and try again.</p>
+    <div class="grid g2" id="quiz" data-quizbox>
+      <div class="mcq" data-answer="a"><p class="q">1. In the capstone, who must use AI?</p><div class="opts"><button class="opt" data-k="a" data-fb="You build the lesson with AI; students don't have to use it.">The teacher, to generate the first draft</button><button class="opt" data-k="b" data-fb="Students don't have to use AI during the lesson.">The students, during the lesson</button><button class="opt" data-k="c" data-fb="The teacher must use AI for the first draft.">No one</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">2. A strong revision-log entry includes…</p><div class="opts"><button class="opt" data-k="a" data-fb="Which tool matters less than what you did with it.">only the tool's name</button><button class="opt" data-k="b" data-fb="Raw output isn't the log.">the full AI output</button><button class="opt" data-k="c" data-fb="What you kept, changed, or rejected, and how you checked.">what you kept, changed, or rejected, and how you checked</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">3. Peer feedback in the capstone is…</p><div class="opts"><button class="opt" data-k="a" data-fb="No live presentation is required.">a live presentation</button><button class="opt" data-k="b" data-fb="Peers review your package and you revise.">asynchronous, used to refine the lesson</button><button class="opt" data-k="c" data-fb="No classroom pilot is required.">a classroom pilot</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a"><p class="q">4. A translated family letter should be…</p><div class="opts"><button class="opt" data-k="a" data-fb="A fluent speaker catches what AI misses.">checked by a fluent speaker</button><button class="opt" data-k="b" data-fb="AI translations can contain errors.">sent straight from AI</button><button class="opt" data-k="c" data-fb="Families deserve their language.">English only</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">5. Protected collaboration means…</p><div class="opts"><button class="opt" data-k="a" data-fb="Sharing helps colleagues. What's protected?">keeping lessons to yourself</button><button class="opt" data-k="b" data-fb="Student data stays private.">sharing student work freely</button><button class="opt" data-k="c" data-fb="Share the work, never student data.">sharing lessons and prompts without student data</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">6. The capstone rubric grades…</p><div class="opts"><button class="opt" data-k="a" data-fb="The share of AI writing isn't graded.">how much AI wrote</button><button class="opt" data-k="b" data-fb="Alignment, student thinking, verification, accessibility, and responsible AI.">the finished lesson and the teacher's judgment</button><button class="opt" data-k="c" data-fb="Tool choice isn't graded.">which AI tool was used</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Scene complete: Final bow</p>
+  </div>
+</section>
+
+<!-- ================= CERTIFICATE ================= -->
+<section class="slide" data-title="Your Standing Ovation certificate" data-section="Finale">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Intermission</p>
+      <h2>A few scenes to go</h2>
+      <p>Finish these to bring the house to its feet:</p>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="cert" id="cert">
+        <div class="bulbs" aria-hidden="true"></div>
+        <p class="kicker" style="margin:0">Wilmington University · AI Literacy for Educators</p>
+        <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0;color:var(--crimson)">Standing Ovation</h1>
+        <p style="margin:0">This certifies that</p>
+        <div class="who" id="cert-name">Your name</div>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>Opening Night</b>, the Week 7 capstone walkthrough: generating a complete lesson with AI, verifying and revising it, documenting a prompt-and-revision log, using peer feedback, and planning responsible AI leadership and advocacy.</p>
+        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> scenes complete</b> · <span id="cert-date"></span></p>
+        <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
+        <p class="small" style="margin:4px 0 0">Completion code</p>
+      </div>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my certificate (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your certificate in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CAPSTONE ================= -->
+<section class="slide" data-title="Your capstone" data-section="Finale">
+  <div class="slide-inner">
+    <p class="kicker">Next: the capstone</p>
+    <h2>Opening night is yours</h2>
+    <div class="grid g3">
+      <div class="card" style="padding:14px"><h3>1 · The show</h3><p>Use AI to generate a complete first draft of your lesson, then verify, revise, and make the final decisions. Submit the full lesson package.</p></div>
+      <div class="card" style="padding:14px"><h3>2 · The notes</h3><p>Include your prompt-and-revision log and a short written or recorded walkthrough. Refine the lesson with asynchronous peer feedback.</p></div>
+      <div class="card" style="padding:14px"><h3>3 · The curtain speech</h3><p>Write your advocacy plan: a family letter, protected collaboration, two or three policy recommendations, and a professional learning plan.</p></div>
+    </div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="slide" data-title="Sources" data-section="Finale">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean" style="font-size:1rem">
+      <li>UNESCO (2024). <a href="https://www.unesco.org/en/articles/ai-competency-framework-teachers" target="_blank" rel="noopener">AI competency framework for teachers</a>.</li>
+      <li>ISTE. <a href="https://iste.org/standards/educators" target="_blank" rel="noopener">ISTE Standards for Educators</a>.</li>
+      <li>CAST (2024). <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">Universal Design for Learning Guidelines 3.0</a>.</li>
+      <li>U.S. Department of Education. <a href="https://studentprivacy.ed.gov/" target="_blank" rel="noopener">Protecting Student Privacy</a>.</li>
+    </ul>
+    <p class="small">All lessons, students, and AI drafts here are fictional. Characters are original designs.</p>
+  </div>
+</section>

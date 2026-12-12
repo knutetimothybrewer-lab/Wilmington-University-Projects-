@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  THE SWOLE ACADEMY: Week 5 student walkthrough, "AI Literacy for Educators" (Wilmington University)
+  Theme: an over-the-top, funny gym. AI is the spotter; the Juice-O-Meter 9000 detector is sometimes wrong; the coach decides. Original characters only.
+  Built from src.html with tools/deck-kit/build.py. Edit the sources, then rebuild index.html.
+  One self-contained file: inline CSS and JS, no tracking. Progress and name are saved only in this browser.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Swole Academy · Week 5 · AI Literacy for Educators</title>
+<meta name="description" content="Week 5 interactive walkthrough: AI-suggested grades and feedback, study buddies, AI detectors, assessment alignment and quality checks, progress monitoring, and measurable IEP goals.">
+<meta name="theme-color" content="#e0218a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bungee&display=swap">
+<!--KIT:CSS-->
+<style>
+<!--INCLUDE:../tools/deck-kit/walk.css-->
+<!--INCLUDE:../tools/deck-kit/figures.css-->
+/* =========================================================
+   THEME: "The Swole Academy": rubber-floor black, neon lime, hot pink, chalk white, iron gray
+   ========================================================= */
+:root{
+  --pink:#d81b7a; --lime:#b6f000; --rubber:#16181d; --iron:#5f6872; --chalk:#f6f5f0;
+  --bg:#f3f2ec; --bg-2:#e6e4dc; --ink:#16181d; --ink-2:#2f343b; --muted:#555c66;
+  --panel:#ffffff; --panel-2:#fafaf6; --line:rgba(22,24,29,.18);
+  --accent:#d81b7a; --accent-2:#16181d; --accent-3:#b6f000;
+  --ok:#2e7d32; --ok-bg:#e6f4e4; --bad:#b71c1c; --bad-bg:#fde5e3;
+  --font-display:"Bungee","Arial Black","Segoe UI",sans-serif;
+  --lane-ground:#16181d;
+}
+body{background:var(--bg);background-image:radial-gradient(rgba(0,0,0,.05) 1.2px,transparent 1.4px);background-size:18px 18px}
+h1,h2,h3{font-weight:400;letter-spacing:.01em}
+h2{display:inline;background:linear-gradient(transparent 58%,var(--lime) 58% 92%,transparent 92%);padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.slide-inner > h2{display:inline-block;margin-bottom:.4em;animation:x-flex .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes x-flex{from{transform:scale(.85) skewX(-6deg);opacity:0}}
+.kicker{color:var(--pink);letter-spacing:.06em}
+.card{border-radius:14px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.btn{font-family:var(--font-display);font-weight:400;border-radius:999px;background:var(--pink);color:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{border-radius:999px;border-width:2px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--lime)}
+.bin{border-radius:14px;border:3px dashed var(--ink);background:#fff}
+.mcq{border-radius:14px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.callout{border-left-color:var(--pink);background:#fff0f7}
+.flip .ff{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)} .flip .fbk{background:var(--ink);color:var(--lime)}
+#goalparts .flip,#goalparts .flip .fi{min-height:104px}
+.done-badge{background:var(--ink);color:var(--lime);border:3px solid var(--lime);box-shadow:0 4px 0 var(--pink)}
+.stamp{border-radius:999px} .stamp.done{border-color:var(--ink);background:#f4ffd6} .stamp.done .dot{background:var(--ink);border-color:var(--ink);color:var(--lime)}
+mark{background:transparent;padding:0}
+.essay mark.m1.on{background:#d9f7a0} .essay mark.m2.on{background:#ffd0e6} .essay mark.m3.on{background:#d9f7a0}
+
+/* title: the gym */
+.slide.gymtitle{background:var(--rubber);background-image:repeating-linear-gradient(90deg,transparent 0 120px,rgba(255,255,255,.03) 120px 122px)}
+.gym-stage{position:relative;height:240px;max-width:1000px;margin:0 auto;border-bottom:10px solid #2a2e35}
+.banner{position:absolute;left:50%;top:0;transform:translateX(-50%) rotate(-2deg);background:var(--lime);color:var(--ink);font-family:var(--font-display);padding:4px 16px;border:3px solid #000;white-space:nowrap;font-size:clamp(.7rem,.5rem + .8vw,1.1rem);animation:x-swing 3s ease-in-out infinite alternate}
+@keyframes x-swing{to{transform:translateX(-50%) rotate(2deg)}}
+.gym-stage .fg{width:96px;height:140px}
+.gym-stage .fg.big{width:150px;height:218px}
+.gym-stage .fg.big.press .fgb{animation:x-press 1.4s ease-in-out infinite}
+@keyframes x-press{0%,100%{transform:translateY(0)}45%{transform:translateY(10px) scaleY(.93)}60%{transform:translateY(-6px)}}
+.gym-stage .fg.big.press .carry{animation:x-wobble .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes x-wobble{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.title-card{background:#fff;border:3px solid #000;border-radius:18px;box-shadow:0 10px 0 var(--pink);max-width:880px;margin:18px auto 0;padding:clamp(16px,3vw,30px);position:relative;z-index:2;color:var(--ink)}
+.title-card h1{font-size:clamp(2rem,1rem + 4.4vw,4rem);line-height:1;margin:0 0 .15em}
+.title-card h1 span{color:var(--pink)}
+.title-card .sub{font-family:var(--font-display);font-size:var(--fs-lg);color:var(--ink-2);margin:0 0 .5em}
+
+/* detector arch */
+.arch{position:absolute;bottom:0;width:150px;height:200px;border:12px solid var(--iron);border-bottom:0;border-radius:16px 16px 0 0;z-index:4;pointer-events:none}
+.arch .disp{position:absolute;left:50%;top:-58px;transform:translateX(-50%);background:#000;color:var(--lime);border:3px solid var(--iron);border-radius:8px;padding:2px 10px;text-align:center;font-family:var(--font-display);min-width:150px}
+.arch .disp b{display:block;font-size:1.5rem;font-weight:400;line-height:1.1}
+.arch .disp small{display:block;font-size:.55rem;letter-spacing:.06em;color:#9aa3ad}
+.arch.alarm .disp{color:#ff4d4d;animation:x-blink .3s steps(2) infinite}
+.arch.clear .disp{color:var(--lime)}
+@keyframes x-blink{50%{background:#5a0000}}
+.arch .beam{position:absolute;left:0;right:0;height:6px;background:rgba(182,240,0,.8);box-shadow:0 0 14px var(--lime);top:0;opacity:0}
+.arch.scanning .beam{animation:x-beam .5s ease-in-out 4 alternate}
+@keyframes x-beam{from{top:0;opacity:1}to{top:calc(100% - 6px);opacity:1}}
+#title-arch{right:4%}
+.scan-bay{position:relative;height:250px;border-radius:14px;background:linear-gradient(#262a31 0 82%,#16181d 82%);border:3px solid var(--ink);overflow:hidden}
+.scan-bay .arch{left:50%;margin-left:-75px;height:150px}
+.scan-bay .arch .disp{top:-48px}
+.scan-bay .fg{width:84px;height:122px;bottom:12px}
+.scan-bay .tag{position:absolute;bottom:96px;z-index:5;background:#fff;color:var(--ink);border:2px solid #000;border-radius:8px;padding:1px 8px;font-weight:700;font-size:.8rem;white-space:nowrap}
+.scan-bay .prop{position:absolute;bottom:12px;font-size:2rem;transition:transform .4s}
+.squish{animation:x-squish .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes x-squish{30%{transform:scale(1.4,.4)}60%{transform:scale(.85,1.2)}}
+.truth{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.truth .big{font-size:2.4rem}
+
+/* study buddy */
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:8px 0}
+.set{font:inherit;text-align:left;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.set[aria-pressed="true"]{background:var(--ink);color:var(--lime);transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.chat[hidden]{display:none}
+.chat{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:12px;margin-top:10px;display:grid;gap:8px}
+.bubble{max-width:80%;padding:8px 12px;border-radius:14px;animation:w-rise .4s both}
+.bubble.stu{justify-self:end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.bubble.bot{justify-self:start;background:#f4ffd6;border:2px solid var(--ink);border-bottom-left-radius:4px}
+.bubble.bot b{color:var(--pink)}
+
+/* foam plates quiz */
+.quizmock{display:grid;gap:8px}
+.qi{font:inherit;text-align:left;display:flex;gap:12px;align-items:center;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer}
+.qi .plate{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#ddd 0 18%,#222 19% 62%,#444 63%);transition:transform .3s}
+.qi.foam{border-color:var(--bad);background:var(--bad-bg)}
+.qi.foam .plate{background:radial-gradient(circle,#fff 0 18%,#ffb3d5 19% 62%,#ff8cc2 63%);animation:x-squish .9s cubic-bezier(.3,1.6,.5,1)}
+.qi.real{border-color:var(--ok);background:var(--ok-bg)}
+.qi .tiny{color:#c8c8c8;font-size:.75em}
+
+/* stat board */
+.statboard{background:var(--rubber);border:3px solid #000;border-radius:14px;padding:10px;box-shadow:5px 5px 0 var(--pink)}
+.statboard{max-width:760px;overflow-x:auto}
+.statboard svg{width:100%;min-width:560px;height:auto;display:block}
+.statboard .pt{transform-box:fill-box;transform-origin:50% 50%;animation:x-pop .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes x-pop{from{transform:scale(0)}}
+.statboard .ln{stroke-dasharray:900;stroke-dashoffset:900;animation:x-draw 2.2s ease-out forwards}
+@keyframes x-draw{to{stroke-dashoffset:0}}
+
+/* certificate */
+.cert{border-color:#000;box-shadow:0 10px 0 var(--pink)}
+.cert-bar{height:18px;margin:0 auto 12px;max-width:520px;border-radius:9px;background:linear-gradient(90deg,var(--ink) 0 9%,var(--pink) 9% 13%,#8d96a0 13% 87%,var(--pink) 87% 91%,var(--ink) 91%)}
+body.calm .slide-inner > h2,body.calm .banner,body.calm .gym-stage .fg .fgb,body.calm .gym-stage .fg .carry,body.calm .statboard .ln,body.calm .statboard .pt{animation:none!important}
+body.calm .statboard .ln{stroke-dashoffset:0}
+@media (max-width:600px){.banner{display:none}.gym-stage{height:190px}.gym-stage .fg{width:66px;height:96px}.gym-stage .fg.big{width:104px;height:150px}#title-arch{width:100px;height:140px}.arch .disp{min-width:110px}.arch .disp b{font-size:1.1rem}.scan-bay .fg{width:60px;height:88px}}
+</style>
+</head>
+<body>
+<!--KIT:TOPBAR title="The Swole Academy" sub="Week 5 walkthrough"-->
+<main class="stage" id="stage">
+<!--INCLUDE:slides.html-->
+</main>
+<!--KIT:CHROME-->
+<script>
+<!--INCLUDE:data.js-->
+</script>
+<!--KIT:JS-->
+<script>
+<!--INCLUDE:../tools/deck-kit/figures.js-->
+</script>
+<script>
+<!--INCLUDE:../tools/deck-kit/walk.js-->
+</script>
+<script>
+<!--INCLUDE:app.js-->
+</script>
+</body>
+</html>
