@@ -33,7 +33,22 @@
     }).join("");
     $$("[data-badge]").forEach(function(b){ b.classList.toggle("show", !!done[b.dataset.badge]); });
     var t = $(".deck-title small"); if(t) t.textContent = "Week 3 walkthrough · " + n + " of " + W.stamps.length + " bricks";
+    renderTower(n, fresh);
     renderCert(fresh);
+  }
+  var tower = document.createElement("div"); tower.className = "tower"; tower.setAttribute("role", "img"); document.body.appendChild(tower);
+  var towerCols = ["#d7261e","#1565c0","#f5c000","#2e8b3e","#f07d16"], towerShown = -1;
+  function renderTower(n, fresh){
+    tower.setAttribute("aria-label", "Progress tower: " + n + " of " + W.stamps.length + " bricks");
+    var h = '<span class="base"></span>';
+    for(var i=0;i<W.stamps.length;i++){
+      var on = i < n;
+      h += '<span class="slot' + (on ? ' on brick' : '') + (on && fresh && i===n-1 ? ' new' : '') + '"' + (on ? ' style="--c:' + towerCols[i%5] + '"' : '') + '></span>';
+    }
+    h += '<span class="count">' + n + '/' + W.stamps.length + '</span>';
+    tower.innerHTML = h;
+    if(window.Brickies){ var f = window.Brickies.make({look:2, parent:tower, pose: n>=W.stamps.length ? "cheer" : (fresh ? "cheer" : "wave")}); tower.insertBefore(f, tower.querySelector(".count")); if(fresh && n<W.stamps.length) setTimeout(function(){ window.Brickies.pose(f, "wave"); }, 1600); }
+    towerShown = n;
   }
   document.addEventListener("click", function(e){ var b = e.target.closest("[data-goto-slide]"); if(b) K.go(+b.dataset.gotoSlide - 1); });
 
