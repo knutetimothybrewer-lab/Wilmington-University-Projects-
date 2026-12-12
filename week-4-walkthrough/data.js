@@ -47,11 +47,11 @@ window.WALK = {
   },
   cheer: ["Torqued!", "Dialed in!", "Shop approved!", "Clean build!", "Full throttle!", "Signed off!", "Smooth ride!"],
   allDone: "Keys are yours!",
-  meterColors: ["#c62828", "#0d47a1", "#ffc107", "#2e7d32", "#ef6c00", "#6a1b9a"],
+  meterColors: ["#b45cff", "#3ff2e6", "#ff4fd8", "#ffc107", "#5b8cff"],
   meterLabel: "Gauge",
   meterLook: 0,
-  confetti: ["#c62828", "#0d47a1", "#ffc107", "#111", "#fff", "#b0bec5"],
-  cert: { bg: "#263238", card: "#ffffff", ink: "#1b1f23", frame: "#1b1f23", accent: "#c62828", accent2: "#0d47a1", muted: "#56606b",
+  confetti: ["#b45cff", "#3ff2e6", "#ff4fd8", "#ffc107", "#ffffff"],
+  cert: { bg: "#15121f", card: "#ffffff", ink: "#1b1f23", frame: "#2a2140", accent: "#7d2fd0", accent2: "#0b7f86", muted: "#56606b",
     title: "Master Mechanic", font: '"Russo One"',
     line: "completed The Custom Garage, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, accommodations vs. modifications, UDL, auditing AI tools for access, and assistive technology." },
   drawCert: function(x, W, H){
@@ -63,8 +63,9 @@ window.WALK = {
 
 /* animated mechanics */
 window.FIG = {
-  looks: [["#c62828","#263238","#0d47a1","#1b1f23"],["#0d47a1","#37474f","#ffc107","#1b1f23"],["#ffc107","#263238","#c62828","#1b1f23"],["#2e7d32","#455a64","#ffc107","#1b1f23"],["#ef6c00","#263238","#0d47a1","#1b1f23"],["#6a1b9a","#37474f","#c62828","#1b1f23"]],
-  hats: ["cap", "hair", "cap", "bun", "visor", "hair"],
+  looks: [["#2f5e4e","#2f5e4e","#ff7a1a","#1b1f23"],["#3a3f5c","#3a3f5c","#b45cff","#1b1f23"],["#6b5a45","#4a4038","#3ff2e6","#1b1f23"],["#8a8f98","#4a4f5a","#ff4fd8","#1b1f23"],["#2a4f7a","#2a4f7a","#ffc107","#1b1f23"],["#5a2f6e","#3a3f5c","#3ff2e6","#1b1f23"]],
+  hats: ["hair", "pony", "bun", "cap", "hair", "pony"],
+  beard: function(i){ return i % 4 === 0; },
   outfit: "overalls",
   tool: '<g transform="rotate(20 48.5 66)"><rect x="46.8" y="62" width="3.6" height="20" rx="1.4" fill="#b0bec5"/><path d="M43.5 80 h10 v5 a5 5 0 0 1 -10 0 Z" fill="#90a4ae"/><rect x="46.8" y="81" width="3.6" height="5" fill="#455a64"/></g>',
   carry: function(c){ return '<circle cx="30" cy="-10" r="12" fill="'+c+'"/><circle cx="30" cy="-10" r="6" fill="#90a4ae"/><circle cx="30" cy="-10" r="2.4" fill="#455a64"/>'; },

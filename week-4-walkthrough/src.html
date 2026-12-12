@@ -119,6 +119,60 @@ h2::after{content:"";position:absolute;left:0;bottom:0;height:8px;width:100%;bac
 .cert-flag{height:16px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/16px 16px;border-radius:4px;margin:0 0 12px}
 .cert{border-color:var(--ink)}
 @media (max-width:600px){.showroom{height:120px}.showroom .veh:first-child svg{width:170px!important;height:auto}.showroom .veh:nth-child(2) svg{width:140px!important;height:auto}.showroom .fg:not(:nth-of-type(4)){display:none}.cert-car{display:none}}
+/* ---------- night-time neon garage (Knute's reference look) ---------- */
+:root{--red:#7d2fd0;--blue:#0b7f86;--accent:#7d2fd0;--accent-2:#0b7f86;--neon:#b45cff;--teal:#3ff2e6;--pinkn:#ff4fd8;--lane-ground:#2a2140}
+body{background:#15121f}
+.nightshop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.nightshop > svg{position:absolute;inset:0;width:100%;height:100%}
+.stage{z-index:1}
+.nightshop .rain{animation:n-rain .5s linear infinite}
+@keyframes n-rain{from{transform:translate(0,-60px)}to{transform:translate(-14px,0)}}
+.nightshop .lampglow{animation:n-flick 5s steps(1) infinite}
+@keyframes n-flick{0%,100%{opacity:.9}47%{opacity:.55}48%{opacity:.95}72%{opacity:.75}}
+.nightshop .neonstrip{animation:n-pulse 2.6s ease-in-out infinite alternate}
+@keyframes n-pulse{from{opacity:.65}to{opacity:1}}
+.nightshop .reflect{animation:n-ripple 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes n-ripple{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.08) skewX(-3deg)}}
+.holo{position:absolute;border:2px solid rgba(63,242,230,.85);border-radius:10px;background:linear-gradient(160deg,rgba(63,242,230,.18),rgba(40,120,200,.12));box-shadow:0 0 18px rgba(63,242,230,.55),inset 0 0 22px rgba(63,242,230,.2);color:#9ffcf4;font:600 11px/1.2 ui-monospace,Consolas,monospace;padding:8px;overflow:hidden;animation:n-float 5s ease-in-out infinite alternate}
+.holo svg{display:block;width:100%;height:auto}
+.holo::after{content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,rgba(159,252,244,.25),transparent);animation:n-scan 2.8s linear infinite}
+@keyframes n-float{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-14px) rotate(1deg)}}
+@keyframes n-scan{from{top:-30%}to{top:100%}}
+.weld{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6c8;box-shadow:0 0 6px 2px #ffb347;animation:n-weld .7s ease-out forwards}
+@keyframes n-weld{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.slide:not(.garage) .slide-inner{background:rgba(250,248,255,.99);border:2px solid #2a2140;border-radius:16px;padding:clamp(16px,2.6vw,34px);box-shadow:0 0 0 3px rgba(180,92,255,.55),0 0 34px rgba(63,242,230,.35);position:relative;z-index:1}
+.slide.garage{background:transparent}
+.door{background:repeating-linear-gradient(#3b3550 0 34px,#2a2540 34px 38px)}
+.btn{background:var(--red);box-shadow:0 5px 0 #4a1784,0 0 16px rgba(180,92,255,.55)}
+.btn:active{box-shadow:0 2px 0 #4a1784}
+.title-card{box-shadow:0 0 0 3px rgba(180,92,255,.6),0 0 40px rgba(63,242,230,.45);border-color:#2a2140}
+.title-card h1 span{color:var(--red);text-shadow:0 0 18px rgba(180,92,255,.45)}
+.veh{isolation:isolate}
+.veh::after{content:"";position:absolute;left:10%;right:10%;bottom:-6px;height:16px;border-radius:50%;background:var(--neon);filter:blur(9px);z-index:-1;animation:n-glow 1.8s ease-in-out infinite alternate}
+@keyframes n-glow{from{opacity:.55}to{opacity:1}}
+.track{background:#1d1830}
+.track::before{background:repeating-linear-gradient(90deg,#3ff2e6 0 30px,transparent 30px 60px);box-shadow:0 0 8px #3ff2e6}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue)}
+.flip .fbk{background:#2a2140;color:#fff}
+.done-badge{color:var(--teal);border-color:var(--teal);box-shadow:0 4px 0 var(--teal)}
+.stamp.done .dot{background:var(--red);border-color:var(--red)}
+.fg-lane{border-bottom-color:#2a2140;box-shadow:0 8px 14px -6px rgba(180,92,255,.7)}
+/* friendly robot helpers */
+.robot{position:absolute;bottom:0;width:64px;height:96px;pointer-events:none;z-index:3}
+.robot svg{width:100%;height:100%;overflow:visible;display:block}
+.robot.fx svg{transform:scaleX(-1)}
+.robot .rb{transform-box:fill-box;transform-origin:50% 100%;animation:r-bob 1.6s ease-in-out infinite}
+.robot .reyes{transform-box:fill-box;transform-origin:50% 50%;animation:fg-blink 3.6s infinite}
+.robot .rarm{transform-box:fill-box;transform-origin:50% 8%;animation:r-arm .9s ease-in-out infinite alternate}
+.robot .rarm2{transform-box:fill-box;transform-origin:50% 8%;transform:rotate(-70deg)}
+.robot .ant{animation:n-pulse .8s ease-in-out infinite alternate}
+.robot .tab{animation:n-pulse 1.2s ease-in-out infinite alternate}
+.robot .whl{transform-box:fill-box;transform-origin:50% 50%;animation:g-spin 1.4s linear infinite}
+.robot .rsay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#1a1626;color:#9ffcf4;border:2px solid #3ff2e6;border-radius:10px;padding:3px 8px;font-size:.72rem;font-weight:700;white-space:nowrap;box-shadow:0 0 10px rgba(63,242,230,.5);animation:w-rise .4s both}
+@keyframes r-bob{0%,100%{transform:none}50%{transform:translateY(-3px)}}
+@keyframes r-arm{from{transform:rotate(-20deg)}to{transform:rotate(-75deg)}}
+body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *,body.calm .veh::after{animation:none!important}
+@media (max-width:600px){.holo{display:none}.showroom .robot:not(.keep){display:none}.showroom .robot.keep{left:auto!important;right:36%}}
 </style>
 </head>
 <body>

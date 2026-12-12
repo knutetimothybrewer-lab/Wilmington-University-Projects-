@@ -395,6 +395,60 @@ h2::after{content:"";position:absolute;left:0;bottom:0;height:8px;width:100%;bac
 .cert-flag{height:16px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/16px 16px;border-radius:4px;margin:0 0 12px}
 .cert{border-color:var(--ink)}
 @media (max-width:600px){.showroom{height:120px}.showroom .veh:first-child svg{width:170px!important;height:auto}.showroom .veh:nth-child(2) svg{width:140px!important;height:auto}.showroom .fg:not(:nth-of-type(4)){display:none}.cert-car{display:none}}
+/* ---------- night-time neon garage (Knute's reference look) ---------- */
+:root{--red:#7d2fd0;--blue:#0b7f86;--accent:#7d2fd0;--accent-2:#0b7f86;--neon:#b45cff;--teal:#3ff2e6;--pinkn:#ff4fd8;--lane-ground:#2a2140}
+body{background:#15121f}
+.nightshop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.nightshop > svg{position:absolute;inset:0;width:100%;height:100%}
+.stage{z-index:1}
+.nightshop .rain{animation:n-rain .5s linear infinite}
+@keyframes n-rain{from{transform:translate(0,-60px)}to{transform:translate(-14px,0)}}
+.nightshop .lampglow{animation:n-flick 5s steps(1) infinite}
+@keyframes n-flick{0%,100%{opacity:.9}47%{opacity:.55}48%{opacity:.95}72%{opacity:.75}}
+.nightshop .neonstrip{animation:n-pulse 2.6s ease-in-out infinite alternate}
+@keyframes n-pulse{from{opacity:.65}to{opacity:1}}
+.nightshop .reflect{animation:n-ripple 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes n-ripple{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.08) skewX(-3deg)}}
+.holo{position:absolute;border:2px solid rgba(63,242,230,.85);border-radius:10px;background:linear-gradient(160deg,rgba(63,242,230,.18),rgba(40,120,200,.12));box-shadow:0 0 18px rgba(63,242,230,.55),inset 0 0 22px rgba(63,242,230,.2);color:#9ffcf4;font:600 11px/1.2 ui-monospace,Consolas,monospace;padding:8px;overflow:hidden;animation:n-float 5s ease-in-out infinite alternate}
+.holo svg{display:block;width:100%;height:auto}
+.holo::after{content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,rgba(159,252,244,.25),transparent);animation:n-scan 2.8s linear infinite}
+@keyframes n-float{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-14px) rotate(1deg)}}
+@keyframes n-scan{from{top:-30%}to{top:100%}}
+.weld{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6c8;box-shadow:0 0 6px 2px #ffb347;animation:n-weld .7s ease-out forwards}
+@keyframes n-weld{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.slide:not(.garage) .slide-inner{background:rgba(250,248,255,.99);border:2px solid #2a2140;border-radius:16px;padding:clamp(16px,2.6vw,34px);box-shadow:0 0 0 3px rgba(180,92,255,.55),0 0 34px rgba(63,242,230,.35);position:relative;z-index:1}
+.slide.garage{background:transparent}
+.door{background:repeating-linear-gradient(#3b3550 0 34px,#2a2540 34px 38px)}
+.btn{background:var(--red);box-shadow:0 5px 0 #4a1784,0 0 16px rgba(180,92,255,.55)}
+.btn:active{box-shadow:0 2px 0 #4a1784}
+.title-card{box-shadow:0 0 0 3px rgba(180,92,255,.6),0 0 40px rgba(63,242,230,.45);border-color:#2a2140}
+.title-card h1 span{color:var(--red);text-shadow:0 0 18px rgba(180,92,255,.45)}
+.veh{isolation:isolate}
+.veh::after{content:"";position:absolute;left:10%;right:10%;bottom:-6px;height:16px;border-radius:50%;background:var(--neon);filter:blur(9px);z-index:-1;animation:n-glow 1.8s ease-in-out infinite alternate}
+@keyframes n-glow{from{opacity:.55}to{opacity:1}}
+.track{background:#1d1830}
+.track::before{background:repeating-linear-gradient(90deg,#3ff2e6 0 30px,transparent 30px 60px);box-shadow:0 0 8px #3ff2e6}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue)}
+.flip .fbk{background:#2a2140;color:#fff}
+.done-badge{color:var(--teal);border-color:var(--teal);box-shadow:0 4px 0 var(--teal)}
+.stamp.done .dot{background:var(--red);border-color:var(--red)}
+.fg-lane{border-bottom-color:#2a2140;box-shadow:0 8px 14px -6px rgba(180,92,255,.7)}
+/* friendly robot helpers */
+.robot{position:absolute;bottom:0;width:64px;height:96px;pointer-events:none;z-index:3}
+.robot svg{width:100%;height:100%;overflow:visible;display:block}
+.robot.fx svg{transform:scaleX(-1)}
+.robot .rb{transform-box:fill-box;transform-origin:50% 100%;animation:r-bob 1.6s ease-in-out infinite}
+.robot .reyes{transform-box:fill-box;transform-origin:50% 50%;animation:fg-blink 3.6s infinite}
+.robot .rarm{transform-box:fill-box;transform-origin:50% 8%;animation:r-arm .9s ease-in-out infinite alternate}
+.robot .rarm2{transform-box:fill-box;transform-origin:50% 8%;transform:rotate(-70deg)}
+.robot .ant{animation:n-pulse .8s ease-in-out infinite alternate}
+.robot .tab{animation:n-pulse 1.2s ease-in-out infinite alternate}
+.robot .whl{transform-box:fill-box;transform-origin:50% 50%;animation:g-spin 1.4s linear infinite}
+.robot .rsay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#1a1626;color:#9ffcf4;border:2px solid #3ff2e6;border-radius:10px;padding:3px 8px;font-size:.72rem;font-weight:700;white-space:nowrap;box-shadow:0 0 10px rgba(63,242,230,.5);animation:w-rise .4s both}
+@keyframes r-bob{0%,100%{transform:none}50%{transform:translateY(-3px)}}
+@keyframes r-arm{from{transform:rotate(-20deg)}to{transform:rotate(-75deg)}}
+body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *,body.calm .veh::after{animation:none!important}
+@media (max-width:600px){.holo{display:none}.showroom .robot:not(.keep){display:none}.showroom .robot.keep{left:auto!important;right:36%}}
 </style>
 </head>
 <body>
@@ -872,11 +926,11 @@ window.WALK = {
   },
   cheer: ["Torqued!", "Dialed in!", "Shop approved!", "Clean build!", "Full throttle!", "Signed off!", "Smooth ride!"],
   allDone: "Keys are yours!",
-  meterColors: ["#c62828", "#0d47a1", "#ffc107", "#2e7d32", "#ef6c00", "#6a1b9a"],
+  meterColors: ["#b45cff", "#3ff2e6", "#ff4fd8", "#ffc107", "#5b8cff"],
   meterLabel: "Gauge",
   meterLook: 0,
-  confetti: ["#c62828", "#0d47a1", "#ffc107", "#111", "#fff", "#b0bec5"],
-  cert: { bg: "#263238", card: "#ffffff", ink: "#1b1f23", frame: "#1b1f23", accent: "#c62828", accent2: "#0d47a1", muted: "#56606b",
+  confetti: ["#b45cff", "#3ff2e6", "#ff4fd8", "#ffc107", "#ffffff"],
+  cert: { bg: "#15121f", card: "#ffffff", ink: "#1b1f23", frame: "#2a2140", accent: "#7d2fd0", accent2: "#0b7f86", muted: "#56606b",
     title: "Master Mechanic", font: '"Russo One"',
     line: "completed The Custom Garage, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, accommodations vs. modifications, UDL, auditing AI tools for access, and assistive technology." },
   drawCert: function(x, W, H){
@@ -888,8 +942,9 @@ window.WALK = {
 
 /* animated mechanics */
 window.FIG = {
-  looks: [["#c62828","#263238","#0d47a1","#1b1f23"],["#0d47a1","#37474f","#ffc107","#1b1f23"],["#ffc107","#263238","#c62828","#1b1f23"],["#2e7d32","#455a64","#ffc107","#1b1f23"],["#ef6c00","#263238","#0d47a1","#1b1f23"],["#6a1b9a","#37474f","#c62828","#1b1f23"]],
-  hats: ["cap", "hair", "cap", "bun", "visor", "hair"],
+  looks: [["#2f5e4e","#2f5e4e","#ff7a1a","#1b1f23"],["#3a3f5c","#3a3f5c","#b45cff","#1b1f23"],["#6b5a45","#4a4038","#3ff2e6","#1b1f23"],["#8a8f98","#4a4f5a","#ff4fd8","#1b1f23"],["#2a4f7a","#2a4f7a","#ffc107","#1b1f23"],["#5a2f6e","#3a3f5c","#3ff2e6","#1b1f23"]],
+  hats: ["hair", "pony", "bun", "cap", "hair", "pony"],
+  beard: function(i){ return i % 4 === 0; },
   outfit: "overalls",
   tool: '<g transform="rotate(20 48.5 66)"><rect x="46.8" y="62" width="3.6" height="20" rx="1.4" fill="#b0bec5"/><path d="M43.5 80 h10 v5 a5 5 0 0 1 -10 0 Z" fill="#90a4ae"/><rect x="46.8" y="81" width="3.6" height="5" fill="#455a64"/></g>',
   carry: function(c){ return '<circle cx="30" cy="-10" r="12" fill="'+c+'"/><circle cx="30" cy="-10" r="6" fill="#90a4ae"/><circle cx="30" cy="-10" r="2.4" fill="#455a64"/>'; },
@@ -1311,7 +1366,8 @@ window.W4 = {
    outfit: "overalls" | "jersey" | "suit" | "vest" (hi-vis, color FIG.vest) | "plain"
    tool:  SVG drawn in the right hand (hand is at 48.5,66)      carry: function(color) -> SVG above the head (y -20..-2)
    pile:  function(color, i) -> HTML for one stacked item       pileStep: px per stacked item    pileMax: items before reset
-   buff: true | function(lookIndex) -> true for big lifters (Week 5)
+   buff: true | function(lookIndex) -> true for big lifters (Week 5)      beard: function(lookIndex) -> true for a beard (buff figures)
+   hats also: "pony" (ponytail)
    lines: { "Slide title": ["tip", ...] }                        cheer: ["Nice!", ...]
 */
 (function(){
@@ -1334,6 +1390,7 @@ window.W4 = {
       case "top": return '<rect x="18" y="-13" width="24" height="24" rx="2" fill="'+col+'"/><rect x="18" y="5" width="24" height="4" fill="rgba(255,255,255,.35)"/><rect x="10" y="9" width="40" height="5" rx="2.5" fill="'+col+'"/>';
       case "beret": return '<path d="M14 20 Q14 8 30 8 Q46 8 46 20 Z" fill="'+hair+'"/><ellipse cx="28" cy="10" rx="19" ry="6.5" fill="'+col+'"/><circle cx="27" cy="3.5" r="2" fill="'+col+'"/>';
       case "hair": return '<path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/>';
+      case "pony": return '<path d="M44 12 Q60 14 58 34 Q56 44 50 46 Q54 34 46 20 Z" fill="'+hair+'"/><path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/><rect x="43" y="12" width="6" height="5" rx="2" fill="'+col+'"/>';
       case "bun": return '<path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/><circle cx="30" cy="3" r="7" fill="'+hair+'"/>';
       default: return "";
     }
@@ -1346,7 +1403,7 @@ window.W4 = {
     return "";
   }
   /* "buff" body for big lifters (FIG.buff or make({buff:true})): tank top, shorts, lifting belt; right hand at 52,66 */
-  function svgBuff(look, skin, hair, hat){
+  function svgBuff(look, skin, hair, hat, beard){
     var sh = look[0], pa = look[1], ha = look[2], it = look[3];
     var leg = function(x, c){ return '<g class="leg '+c+'"><rect x="'+x+'" y="64" width="15" height="16" rx="4" fill="'+pa+'"/><rect x="'+(x+1.5)+'" y="77" width="12" height="16" rx="5" fill="'+skin+'"/><rect x="'+(x-3)+'" y="89" width="18" height="8" rx="3.5" fill="#2b2f36"/></g>'; };
     var arm = function(c, x, bx){ return '<g class="arm '+c+'"><circle cx="'+(x+6)+'" cy="44" r="7.5" fill="'+skin+'"/><rect x="'+x+'" y="42" width="12" height="23" rx="6" fill="'+skin+'"/><ellipse cx="'+bx+'" cy="52" rx="7.5" ry="6" fill="'+skin+'"/><path d="M'+(bx-4)+' 54 Q'+bx+' 57 '+(bx+4)+' 54" stroke="rgba(0,0,0,.18)" stroke-width="1.4" fill="none"/><circle cx="'+(x+6)+'" cy="66" r="5.5" fill="'+skin+'"/></g>'; };
@@ -1360,14 +1417,17 @@ window.W4 = {
       '<g class="arm armR"><g class="tool">'+(F.tool || "")+'</g>' + arm("", 46, 54).replace('<g class="arm ">', "").replace(/<\/g>$/, "") + '</g>' +
       '<g class="head"><rect x="14" y="11" width="32" height="28" rx="11" fill="'+skin+'"/>' +
         '<g class="eyes"><ellipse cx="24" cy="25" rx="2.6" ry="3.2" fill="#1d1f24"/><ellipse cx="36" cy="25" rx="2.6" ry="3.2" fill="#1d1f24"/><circle cx="25" cy="23.6" r=".9" fill="#fff"/><circle cx="37" cy="23.6" r=".9" fill="#fff"/></g>' +
-        '<path d="M19.5 19.5 L27 21.5 M40.5 19.5 L33 21.5" stroke="#1d1f24" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M23 31 Q30 37 37 31 Z" fill="#fff" stroke="#1d1f24" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M19.5 19 Q23.5 16 27.5 18.5 M32.5 18.5 Q36.5 16 40.5 19" stroke="#1d1f24" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        (beard ? '<path d="M14 26 Q14 42 30 43 Q46 42 46 26 Q44 34 38 34 L22 34 Q16 34 14 26 Z" fill="'+hair+'"/>' : '') +
+        '<path d="M21.5 29.5 Q30 29 38.5 29.5 Q37.5 39.5 30 39.5 Q22.5 39.5 21.5 29.5 Z" fill="#5a1a1a" stroke="#1d1f24" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M22.6 30 Q30 29.6 37.4 30 L37 32.2 Q30 31.8 23 32.2 Z" fill="#fff"/><ellipse cx="30" cy="37" rx="4.5" ry="2.2" fill="#e57373"/>' +
+        '<ellipse cx="18.5" cy="29.5" rx="3" ry="2" fill="rgba(230,90,90,.35)"/><ellipse cx="41.5" cy="29.5" rx="3" ry="2" fill="rgba(230,90,90,.35)"/>' +
         hatSvg(hat, ha, hair) + '</g>' +
       '<g class="carry">' + (F.carry ? F.carry(it) : '<rect x="8" y="-17" width="44" height="14" rx="3" fill="'+it+'"/>') + '</g>' +
       '</g></svg>';
   }
-  function svg(look, skin, hair, hat, buff){
-    if(buff) return svgBuff(look, skin, hair, hat);
+  function svg(look, skin, hair, hat, buff, beard){
+    if(buff) return svgBuff(look, skin, hair, hat, beard);
     var sh = look[0], pa = look[1], ha = look[2], it = look[3];
     return '<svg viewBox="-12 -20 84 124" aria-hidden="true"><g class="fgb">' +
       '<g class="leg legL"><rect x="19" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="15" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
@@ -1389,7 +1449,7 @@ window.W4 = {
     var hat = opts.hat || HATS[i % HATS.length]; n++;
     var el = document.createElement("div");
     el.className = "fg " + (opts.pose || "idle") + (opts.flip ? " fx" : "");
-    el.innerHTML = svg(look, skin, hair, hat, opts.buff!=null ? opts.buff : (typeof F.buff === "function" ? F.buff(i) : F.buff));
+    el.innerHTML = svg(look, skin, hair, hat, opts.buff!=null ? opts.buff : (typeof F.buff === "function" ? F.buff(i) : F.buff), opts.beard!=null ? opts.beard : (typeof F.beard === "function" ? F.beard(i) : false));
     el._item = look[3];
     if(opts.left!=null) el.style.left = opts.left;
     if(opts.bottom!=null) el.style.bottom = opts.bottom;
@@ -1714,14 +1774,110 @@ window.W4 = {
       wheel(54, 124, 30) + wheel(204, 124, 30) + '</svg>';
   }
 
+
+  /* ---------- friendly robot helpers (original design): AI assists, the mechanic decides ---------- */
+  function robotSVG(o){
+    var arm2 = o.tool === "tab"
+      ? '<g class="rarm2"><rect x="44" y="42" width="7" height="20" rx="3.5" fill="#e9dcc0" stroke="#2a2140" stroke-width="1.5"/><g class="tab"><rect x="40" y="58" width="22" height="15" rx="3" fill="rgba(63,242,230,.35)" stroke="#3ff2e6" stroke-width="1.5"/><path d="M43 69 L48 64 L52 67 L58 61" stroke="#9ffcf4" stroke-width="1.5" fill="none"/></g></g>'
+      : '<g class="rarm"><rect x="44" y="42" width="7" height="20" rx="3.5" fill="#e9dcc0" stroke="#2a2140" stroke-width="1.5"/>' + (o.tool === "lamp" ? '<rect x="43" y="60" width="9" height="13" rx="3" fill="#ffd27a" stroke="#6b4a2a" stroke-width="1.5"/><circle cx="47.5" cy="66" r="9" fill="rgba(255,210,122,.35)"/>' : '<rect x="45" y="60" width="5" height="10" rx="2" fill="#9aa0b4"/>') + '</g>';
+    var base = o.wheels
+      ? '<rect x="12" y="74" width="36" height="10" rx="4" fill="#c9b994" stroke="#2a2140" stroke-width="1.5"/><g class="whl"><circle cx="18" cy="88" r="7" fill="#1a1626"/><circle cx="18" cy="88" r="3" fill="#ffc107"/></g><g class="whl"><circle cx="42" cy="88" r="7" fill="#1a1626"/><circle cx="42" cy="88" r="3" fill="#ffc107"/></g>'
+      : '<rect x="18" y="72" width="9" height="20" rx="3" fill="#e9dcc0" stroke="#2a2140" stroke-width="1.5"/><rect x="33" y="72" width="9" height="20" rx="3" fill="#e9dcc0" stroke="#2a2140" stroke-width="1.5"/><rect x="15" y="89" width="14" height="6" rx="2" fill="#2a2140"/><rect x="31" y="89" width="14" height="6" rx="2" fill="#2a2140"/>';
+    return '<svg viewBox="0 0 60 96" aria-hidden="true"><g class="rb">' + base +
+      '<rect x="9" y="42" width="7" height="20" rx="3.5" fill="#e9dcc0" stroke="#2a2140" stroke-width="1.5"/>' +
+      '<rect x="14" y="40" width="32" height="34" rx="7" fill="#e9dcc0" stroke="#2a2140" stroke-width="2"/><rect x="22" y="48" width="16" height="8" rx="2" fill="#2a2140"/><circle cx="26" cy="52" r="2" fill="#3ff2e6"/><circle cx="33" cy="52" r="2" fill="#ffc107"/>' +
+      '<rect x="20" y="64" width="20" height="3" rx="1.5" fill="#c9b994"/><rect x="26" y="34" width="8" height="7" fill="#9aa0b4"/>' +
+      '<line x1="30" y1="4" x2="30" y2="10" stroke="#2a2140" stroke-width="2"/><circle class="ant" cx="30" cy="4" r="3.2" fill="#3ff2e6"/>' +
+      '<rect x="8" y="9" width="44" height="27" rx="8" fill="#e9dcc0" stroke="#2a2140" stroke-width="2"/><rect x="12" y="13" width="36" height="19" rx="5" fill="#1a1626"/>' +
+      '<g class="reyes"><path d="M17 23 Q21 17 25 23" stroke="#ffc861" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M35 23 Q39 17 43 23" stroke="#ffc861" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>' +
+      '<path d="M23 26 Q30 31 37 26" stroke="#ffc861" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      arm2 + '</g></svg>';
+  }
+  function robot(parent, o){
+    var r = document.createElement("div"); r.className = "robot" + (o.flip ? " fx" : "") + (o.keep ? " keep" : ""); r.setAttribute("aria-hidden", "true");
+    r.innerHTML = robotSVG(o); if(o.left) r.style.left = o.left;
+    parent.appendChild(r);
+    if(o.say && !calm()){ setTimeout(function(){ var b = document.createElement("span"); b.className = "rsay"; b.textContent = o.say; r.appendChild(b); setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, 3400); }, o.delay || 2600); }
+    return r;
+  }
+  var ROBOT_LINES = ["Scan done. Your call, boss.", "I found three options. You pick.", "Suggestion ready. Check it against the plan.", "I can draft it. You know the driver.", "Beep! Need a human to sign off."];
+  function laneRobot(slide){
+    var lane = slide && slide.querySelector(".fg-lane"); if(!lane || lane.querySelector(".robot")) return;
+    var W = lane.clientWidth || 800, idx = $$(".slide").indexOf(slide), mirror = idx % 2 === 1;
+    var r = robot(lane, {left:(mirror ? Math.round(W*0.68) : Math.round(W*0.28)) + "px", flip:!mirror, wheels:idx % 3 === 0, tool:idx % 2 ? "tab" : "lamp", say:ROBOT_LINES[idx % ROBOT_LINES.length], delay:3200});
+  }
+  document.addEventListener("deck:slide", function(e){ var s = e.detail.slide; setTimeout(function(){ laneRobot(s); }, 160); });
+  window.addEventListener("resize", function(){ setTimeout(function(){ laneRobot($(".slide.active")); }, 200); });
+  setTimeout(function(){ laneRobot($(".slide.active")); }, 300);
+
+  /* ---------- the neon night shop behind every slide ---------- */
+  (function(){
+    var bld = '', cols = ["#ff4fd8", "#3ff2e6", "#b45cff", "#ffb347"];
+    [[70,330,70,330],[150,260,60,400],[220,380,80,280],[310,230,55,430],[370,300,90,360],[470,350,60,310]].forEach(function(b, i){
+      bld += '<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+(660-b[1])+'" fill="#120d24"/>';
+      for(var y = b[1]+14; y < 640; y += 26) for(var x = b[0]+8; x < b[0]+b[2]-8; x += 16) if((x*7+y*3+i) % 5 < 2) bld += '<rect x="'+x+'" y="'+y+'" width="8" height="12" fill="'+cols[(x+y+i)%4]+'" opacity=".85"/>';
+    });
+    bld += '<rect x="160" y="300" width="18" height="70" fill="#ff4fd8"/><rect x="380" y="330" width="16" height="56" fill="#3ff2e6"/>';
+    bld += '<path d="M60 520 Q300 470 540 530" stroke="#2a1f45" stroke-width="22" fill="none"/><path d="M60 512 Q300 462 540 522" stroke="#ff4fd8" stroke-width="3" fill="none" opacity=".9"/>';
+    var tools = ''; for(var t = 0; t < 9; t++){ var tx = 940 + t*30; tools += '<rect x="'+tx+'" y="'+(300 + (t%3)*6)+'" width="6" height="'+(60 + (t%4)*14)+'" rx="3" fill="#9aa0b4"/><circle cx="'+(tx+3)+'" cy="'+(300 + (t%3)*6)+'" r="8" fill="none" stroke="#9aa0b4" stroke-width="5"/>'; }
+    var tires = ''; for(var k = 0; k < 4; k++){ tires += '<ellipse cx="660" cy="'+(220 + k*70)+'" rx="56" ry="26" fill="#1a1626" stroke="#2e2840" stroke-width="10"/>'; }
+    var svg = '<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs>'
+      + '<linearGradient id="nwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2238"/><stop offset="1" stop-color="#1a1526"/></linearGradient>'
+      + '<linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1440"/><stop offset="1" stop-color="#4a1f6e"/></linearGradient>'
+      + '<linearGradient id="nfloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2438"/><stop offset="1" stop-color="#14111d"/></linearGradient>'
+      + '<linearGradient id="rp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b45cff" stop-opacity=".6"/><stop offset="1" stop-color="#b45cff" stop-opacity="0"/></linearGradient>'
+      + '<linearGradient id="rt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ff2e6" stop-opacity=".5"/><stop offset="1" stop-color="#3ff2e6" stop-opacity="0"/></linearGradient>'
+      + '<linearGradient id="ra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347" stop-opacity=".5"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient>'
+      + '<pattern id="rainp" width="40" height="60" patternUnits="userSpaceOnUse"><line x1="30" y1="0" x2="24" y2="22" stroke="rgba(200,220,255,.55)" stroke-width="1.6"/><line x1="10" y1="30" x2="4" y2="52" stroke="rgba(200,220,255,.4)" stroke-width="1.2"/></pattern>'
+      + '<clipPath id="doorclip"><rect x="60" y="150" width="480" height="510"/></clipPath>'
+      + '<filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter></defs>'
+      + '<rect width="1600" height="900" fill="url(#nwall)"/>'
+      + '<g stroke="rgba(255,255,255,.05)" stroke-width="2">' + [120,240,360,480,600].map(function(y){ return '<line x1="0" x2="1600" y1="'+y+'" y2="'+y+'"/>'; }).join('') + '</g>'
+      + '<g clip-path="url(#doorclip)"><rect x="60" y="150" width="480" height="510" fill="url(#nsky)"/>' + bld + '<rect class="rain" x="0" y="90" width="600" height="640" fill="url(#rainp)"/></g>'
+      + '<rect x="50" y="60" width="500" height="96" fill="#3b3550"/><g stroke="#2a2540" stroke-width="4">' + [76,96,116,136].map(function(y){ return '<line x1="50" x2="550" y1="'+y+'" y2="'+y+'"/>'; }).join('') + '</g>'
+      + '<rect x="40" y="56" width="14" height="610" fill="#3b3550"/><rect x="546" y="56" width="14" height="610" fill="#3b3550"/>'
+      + '<rect x="590" y="160" width="150" height="320" fill="#211b30"/>' + tires
+      + '<g class="neonstrip"><rect x="590" y="186" width="150" height="5" fill="#b45cff"/><rect x="590" y="256" width="150" height="5" fill="#b45cff"/><rect x="590" y="326" width="150" height="5" fill="#b45cff"/><rect x="590" y="396" width="150" height="5" fill="#b45cff"/>'
+      + '<rect x="590" y="180" width="150" height="230" fill="#b45cff" opacity=".12" filter="url(#blur8)"/></g>'
+      + '<rect x="910" y="270" width="300" height="170" rx="6" fill="#2a2438"/>' + tools
+      + '<rect x="900" y="480" width="330" height="18" fill="#3a3346"/><rect x="930" y="498" width="10" height="160" fill="#3a3346"/><rect x="1190" y="498" width="10" height="160" fill="#3a3346"/>'
+      + '<circle cx="1110" cy="110" r="48" fill="none" stroke="#e6b422" stroke-width="16"/><circle cx="1110" cy="110" r="22" fill="none" stroke="#c8372a" stroke-width="10"/><path d="M1110 158 Q1080 300 1130 380" stroke="#1a1626" stroke-width="6" fill="none"/>'
+      + '<rect x="1370" y="60" width="44" height="640" fill="#2443b5"/><rect x="1370" y="420" width="44" height="18" fill="#ffc107"/><rect x="1300" y="560" width="300" height="20" fill="#ffc107"/>'
+      + '<rect x="1530" y="60" width="44" height="640" fill="#2443b5"/>'
+      + '<g class="lampglow"><polygon points="770,40 850,40 880,80 740,80" fill="#3a3346"/><ellipse cx="810" cy="96" rx="130" ry="40" fill="#ffb347" opacity=".35" filter="url(#blur8)"/><rect x="752" y="78" width="116" height="6" fill="#ffe2a8"/></g>'
+      + '<g class="lampglow" style="animation-delay:-2.3s"><polygon points="1250,40 1330,40 1360,80 1220,80" fill="#3a3346"/><ellipse cx="1290" cy="96" rx="130" ry="40" fill="#ffb347" opacity=".35" filter="url(#blur8)"/><rect x="1232" y="78" width="116" height="6" fill="#ffe2a8"/></g>'
+      + '<rect x="0" y="660" width="1600" height="240" fill="url(#nfloor)"/>'
+      + '<g class="reflect"><rect x="70" y="662" width="460" height="200" fill="url(#rp)" filter="url(#blur8)"/><rect x="160" y="662" width="30" height="230" fill="url(#rp)"/><rect x="380" y="662" width="24" height="230" fill="url(#rt)"/><rect x="600" y="662" width="140" height="160" fill="url(#rp)" filter="url(#blur8)"/><rect x="760" y="662" width="110" height="200" fill="url(#ra)" filter="url(#blur8)"/><rect x="1240" y="662" width="110" height="200" fill="url(#ra)" filter="url(#blur8)"/><rect x="1370" y="662" width="44" height="220" fill="#2443b5" opacity=".35" filter="url(#blur8)"/></g>'
+      + '<path d="M0 760 L1600 700" stroke="#e6b422" stroke-width="7" opacity=".75"/><path d="M700 900 L1600 790" stroke="#e6b422" stroke-width="7" opacity=".6"/>'
+      + '<rect x="1000" y="800" width="420" height="16" fill="#0e0c14"/><g stroke="#2b2438" stroke-width="3">' + [1020,1050,1080,1110,1140,1170,1200,1230,1260,1290,1320,1350,1380,1410].map(function(x){ return '<line x1="'+x+'" x2="'+x+'" y1="800" y2="816"/>'; }).join('') + '</g>'
+      + '</svg>';
+    var n = document.createElement("div"); n.className = "nightshop"; n.setAttribute("aria-hidden", "true"); n.innerHTML = svg;
+    var carWire = '<svg viewBox="0 0 160 70"><path d="M8 50 Q10 38 30 35 L62 26 Q80 14 104 16 Q126 18 142 32 L154 38 Q158 44 156 50 Z" fill="none" stroke="#9ffcf4" stroke-width="1.6"/><circle cx="42" cy="52" r="10" fill="none" stroke="#9ffcf4" stroke-width="1.6"/><circle cx="128" cy="52" r="10" fill="none" stroke="#9ffcf4" stroke-width="1.6"/><path d="M10 66 L40 60 L60 64 L84 56 L110 62 L150 54" fill="none" stroke="#ff4fd8" stroke-width="1.6"/></svg>';
+    var gauge = '<svg viewBox="0 0 90 70"><circle cx="45" cy="36" r="26" fill="none" stroke="rgba(159,252,244,.35)" stroke-width="6"/><path d="M45 10 A26 26 0 1 1 20 44" fill="none" stroke="#3ff2e6" stroke-width="6"/><circle cx="45" cy="36" r="9" fill="none" stroke="#9ffcf4" stroke-width="2"/></svg>';
+    n.insertAdjacentHTML("beforeend", '<div class="holo" style="left:36%;top:9%;width:200px">ACCESS CHECK<br>' + carWire + '</div><div class="holo" style="left:58%;top:14%;width:104px;animation-delay:-2s">FIT<br>' + gauge + '</div><div class="holo" style="right:3%;top:44%;width:120px;animation-delay:-3.4s">PLAN MATCH<br>' + gauge + '</div>');
+    document.body.insertBefore(n, document.body.firstChild);
+    // welding sparks at the tool bench
+    setInterval(function(){
+      if(calm() || document.hidden) return;
+      var bx = n.clientWidth * 0.66, by = n.clientHeight * 0.53;
+      for(var i = 0; i < 10; i++){
+        var s = document.createElement("i"); s.className = "weld"; s.style.left = bx + "px"; s.style.top = by + "px";
+        s.style.setProperty("--dx", (Math.random()*80-40) + "px"); s.style.setProperty("--dy", (Math.random()*50-10) + "px");
+        n.appendChild(s); setTimeout(function(s){ return function(){ if(s.parentNode) s.parentNode.removeChild(s); }; }(s), 750);
+      }
+    }, 1300);
+  })();
+
   /* ---------- title showroom ---------- */
   var room = $("#showroom");
   if(room){
-    room.innerHTML = '<div class="veh drive-in-l" style="left:2%">' + supercar("#c62828") + '</div><div class="veh drive-in-r" style="right:2%">' + truck("#0d47a1") + '</div>';
+    room.innerHTML = '<div class="veh drive-in-l" style="left:2%">' + supercar("#4b2a7a") + '</div><div class="veh drive-in-r" style="right:2%">' + truck("#1f3a8a") + '</div>';
     if(F){
-      F.make({look:1, parent:room, pose:"wave", left:"41%"});
-      F.make({look:2, parent:room, pose:"work", left:"30%", flip:true});
-      F.make({look:3, parent:room, pose:"cheer", left:"55%"});
+      F.make({look:0, parent:room, pose:"work", left:"27%", flip:true, beard:true});
+      robot(room, {left:"35%", flip:true, tool:"lamp"});
+      F.make({look:1, parent:room, pose:"wave", left:"45%"});
+      robot(room, {left:"54%", wheels:true, tool:"tab", keep:true, say:"Diagnostics ready. You make the call!"});
+      F.make({look:3, parent:room, pose:"cheer", left:"62%"});
     }
     setTimeout(function(){ $$(".veh", room).forEach(function(v){ v.classList.add("parked"); }); }, calm() ? 0 : 3600);
   }
@@ -1730,7 +1886,7 @@ window.W4 = {
   var track = $("#track"), flag = $("#flag"), note = $("#track-note"), tried = {};
   if(track){
     var car = document.createElement("div"); car.className = "veh parked"; car.style.left = "2%"; car.style.transition = "left 1.6s cubic-bezier(.4,0,.3,1)"; car.style.zIndex = "2";
-    car.innerHTML = supercar("#c62828", 150); track.appendChild(car);
+    car.innerHTML = supercar("#4b2a7a", 150); track.appendChild(car);
     var driver = F ? F.make({look:4, parent:track, pose:"idle", left:"0px"}) : null;
     if(driver){ driver.style.bottom = "38px"; driver.style.width = "40px"; driver.style.height = "58px"; driver.style.left = "calc(2% + 62px)"; driver.style.transition = "left 1.6s cubic-bezier(.4,0,.3,1)"; driver.style.zIndex = "1"; }
     $("span", flag).textContent = "Finish: the learning goal";
