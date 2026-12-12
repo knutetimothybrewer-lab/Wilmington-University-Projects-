@@ -1,0 +1,1828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  THE SWOLE ACADEMY: Week 5 student walkthrough, "AI Literacy for Educators" (Wilmington University)
+  Theme: an over-the-top, funny gym. AI is the spotter; the Juice-O-Meter 9000 detector is sometimes wrong; the coach decides. Original characters only.
+  Built from src.html with tools/deck-kit/build.py. Edit the sources, then rebuild index.html.
+  One self-contained file: inline CSS and JS, no tracking. Progress and name are saved only in this browser.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Swole Academy · Week 5 · AI Literacy for Educators</title>
+<meta name="description" content="Week 5 interactive walkthrough: AI-suggested grades and feedback, study buddies, AI detectors, assessment alignment and quality checks, progress monitoring, and measurable IEP goals.">
+<meta name="theme-color" content="#e0218a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bungee&display=swap">
+<style>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Theme files set the colour and font variables below.
+   ========================================================= */
+:root{
+  --wilmu:#00693C; --wilmu-2:#0B8A52;
+  --bg:#fbf6ec; --bg-2:#f3ead8; --ink:#1f2430; --ink-2:#3d4455; --muted:#5d6475;
+  --panel:#ffffff; --panel-2:#fffaf0; --line:rgba(31,36,48,.18);
+  --accent:#d9572b; --accent-2:#2a6fdb; --accent-3:#e8b931;
+  --ok:#1d7a46; --ok-bg:#e3f4ea; --bad:#a3261c; --bad-bg:#fbe7e4; --warn-bg:#fff3d6;
+  --on-accent:#fff;
+  --font-display:"Fraunces","Georgia","Times New Roman",serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI","Roboto","Helvetica Neue",Arial,system-ui,sans-serif;
+  --r-s:8px; --r-m:14px; --r-l:22px; --r-pill:999px;
+  --shadow:0 10px 30px rgba(31,36,48,.14);
+  --fs-sm:.95rem;
+  --fs-base:clamp(1.02rem,.96rem + .3vw,1.18rem);
+  --fs-md:clamp(1.1rem,1rem + .45vw,1.35rem);
+  --fs-lg:clamp(1.3rem,1.1rem + .9vw,1.8rem);
+  --fs-xl:clamp(1.65rem,1.2rem + 1.9vw,2.7rem);
+  --fs-hero:clamp(2.2rem,1rem + 5.4vw,5rem);
+  --top:58px; --bot:64px;
+  --ease:cubic-bezier(.22,.8,.28,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:var(--fs-base);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2)}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px;border-radius:4px}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--ink);color:#fff;padding:8px 14px;border-radius:var(--r-s)}
+.skip:focus{top:8px}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--top);display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff;background:var(--wilmu);padding:6px 12px;border-radius:var(--r-pill);font-size:.9rem;white-space:nowrap;text-decoration:none}
+.wordmark svg{width:18px;height:18px}
+.deck-title{font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.deck-title small{font-family:var(--font-body);font-weight:400;color:var(--muted);margin-left:6px}
+.tools{display:flex;gap:6px;flex-wrap:nowrap}
+.tbtn{font:inherit;font-size:.88rem;font-weight:700;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:var(--r-pill);padding:6px 12px;cursor:pointer;white-space:nowrap;min-height:38px}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ico-calm{display:none}
+@media (max-width:900px){.tbtn .lbl{display:none}.ico-calm{display:inline}.deck-title small{display:none}}
+@media (max-width:560px){.deck-title{display:none}.wordmark span{display:none}}
+
+/* ---------- stage & slides ---------- */
+.stage{position:fixed;inset:var(--top) 0 var(--bot) 0;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(18px,3.5vw,48px) clamp(16px,5vw,72px) 40px;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .45s var(--ease),transform .45s var(--ease),visibility 0s linear .45s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.slide.prev{transform:translateX(-24px)}
+.slide-inner{max-width:1180px;margin:0 auto}
+.slide aside.notes{display:none}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0 0 .5em;color:var(--ink)}
+h1{font-size:var(--fs-hero)} h2{font-size:var(--fs-xl)} h3{font-size:var(--fs-lg)}
+.kicker{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem;color:var(--accent);margin:0 0 .4em}
+.lede{font-size:var(--fs-md);color:var(--ink-2);max-width:62ch}
+p{max-width:72ch}
+.grid{display:grid;gap:clamp(12px,2vw,22px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(16px,3vw,40px);align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:clamp(14px,2vw,22px);box-shadow:var(--shadow)}
+.card h3{font-size:var(--fs-md);margin-bottom:.35em}
+.card p{margin:.3em 0}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:var(--r-pill);background:var(--bg-2);color:var(--ink-2);margin:0 4px 4px 0}
+.callout{border-left:6px solid var(--accent);background:var(--panel-2);padding:12px 16px;border-radius:0 var(--r-s) var(--r-s) 0;margin:14px 0;max-width:80ch}
+.callout.ok{border-color:var(--ok)} .callout.warn{border-color:var(--accent-3)}
+.btn{font:inherit;font-weight:700;border:0;background:var(--accent);color:var(--on-accent);border-radius:var(--r-pill);padding:10px 20px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+table.tbl{border-collapse:collapse;width:100%;background:var(--panel);border-radius:var(--r-m);overflow:hidden;box-shadow:var(--shadow);font-size:var(--fs-sm)}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--bg-2);font-family:var(--font-display)}
+.tbl-wrap{overflow-x:auto}
+ul.clean{list-style:none;padding:0;margin:0} ul.clean li{margin:.35em 0}
+.illus{width:100%;height:auto;display:block}
+.small{font-size:var(--fs-sm);color:var(--muted)}
+
+/* ---------- bottom bar ---------- */
+.botbar{position:fixed;inset:auto 0 0 0;height:var(--bot);display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--panel);border-top:1px solid var(--line);z-index:20}
+.navbtn{font:inherit;font-weight:700;min-width:96px;min-height:44px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.navbtn.next{background:var(--ink);color:#fff}
+.navbtn:disabled{opacity:.35;cursor:default}
+.progress{flex:1;height:8px;background:var(--bg-2);border-radius:var(--r-pill);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--wilmu),var(--accent));transition:width .4s var(--ease)}
+.counter{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink-2);min-width:64px;text-align:center}
+.autostatus{font-size:.85rem;color:var(--muted);white-space:nowrap}
+@media (max-width:560px){.autostatus{display:none}.navbtn{min-width:72px}}
+
+/* ---------- drawers / dialogs ---------- */
+.drawer{position:fixed;top:var(--top);bottom:var(--bot);width:min(420px,92vw);background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);z-index:30;display:flex;flex-direction:column;transition:transform .35s var(--ease)}
+.drawer.right{right:0;transform:translateX(105%)} .drawer.left{left:0;transform:translateX(-105%)}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:1.15rem;margin:0}
+.drawer .body{overflow-y:auto;padding:12px 16px;flex:1}
+.xbtn{font:inherit;border:0;background:var(--bg-2);border-radius:var(--r-pill);width:38px;height:38px;cursor:pointer;font-size:1.1rem}
+.toc a{display:flex;gap:10px;padding:8px 10px;border-radius:var(--r-s);color:var(--ink);text-decoration:none}
+.toc a:hover,.toc a[aria-current="true"]{background:var(--bg-2)}
+.toc a b{min-width:2ch;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc .sec{font-weight:700;text-transform:uppercase;font-size:.75rem;letter-spacing:.08em;color:var(--accent);margin:12px 10px 4px}
+.gl-search{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);margin-bottom:10px}
+.gl dt{font-weight:700;margin-top:10px} .gl dd{margin:2px 0 0;color:var(--ink-2)}
+.notes-body{font-size:1rem}
+.notes-body .nt{white-space:pre-line}
+.notes-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.notes-next{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:.9rem}
+
+/* ---------- activities ---------- */
+.activity{margin-top:12px}
+.mcq{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);padding:16px;box-shadow:var(--shadow);margin:12px 0}
+.mcq .q{font-weight:700;margin:0 0 10px}
+.mcq .opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;padding:10px 14px;border:2px solid var(--line);background:var(--panel-2);border-radius:var(--r-s);cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--accent-2)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:var(--r-s);display:none}
+.fb.show{display:block} .fb.ok{background:var(--ok-bg)} .fb.no{background:var(--bad-bg)}
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:2px dashed var(--line);border-radius:var(--r-m);min-height:60px;background:var(--panel-2)}
+.chip{font:inherit;font-size:.95rem;padding:8px 12px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:grab;user-select:none}
+.chip[aria-pressed="true"]{background:var(--accent-2);color:#fff;border-color:var(--accent-2)}
+.chip.right{border-color:var(--ok);background:var(--ok-bg)} .chip.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.bins{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.bin{border:2px solid var(--line);border-radius:var(--r-m);padding:10px;min-height:120px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.bin h4{margin:0 0 6px;font-family:var(--font-display);font-size:1.02rem;display:flex;justify-content:space-between;gap:6px}
+.bin.over{border-color:var(--accent-2);background:var(--panel-2)}
+.bin .binbtn{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-pill);padding:2px 10px;cursor:pointer}
+.bin .chips{display:flex;flex-wrap:wrap;gap:6px}
+.orderer ol{padding:0;margin:0;list-style:none;display:grid;gap:8px;counter-reset:o}
+.orderer li{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r-s);padding:8px 10px;counter-increment:o}
+.orderer li::before{content:counter(o);font-weight:700;width:1.8em;height:1.8em;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;flex:none}
+.orderer li span{flex:1}
+.orderer li.right{border-color:var(--ok);background:var(--ok-bg)} .orderer li.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.mv{font:inherit;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r-s);width:36px;height:36px;cursor:pointer}
+.flip{perspective:900px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;min-height:170px;display:block;width:100%}
+.flip .fi{position:relative;display:block;width:100%;height:100%;min-height:170px;transition:transform .6s var(--ease);transform-style:preserve-3d}
+.flip[aria-pressed="true"] .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r-m);padding:16px;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
+.flip .ff{background:var(--panel)} .flip .fbk{background:var(--ink);color:#fff;transform:rotateY(180deg)}
+.flip .ff b{font-family:var(--font-display);font-size:var(--fs-md)}
+.flip .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+.field{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.field label{font-weight:700}
+.field input,.field textarea,.field select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);color:var(--ink)}
+.field textarea{min-height:84px;resize:vertical}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:3px;flex:none}
+.out{background:var(--panel);border:2px solid var(--wilmu);border-radius:var(--r-m);padding:16px;white-space:pre-wrap;font-size:.98rem}
+.score{font-weight:700;margin-top:8px}
+
+/* ---------- full screen / calm / print ---------- */
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  body{overflow:visible} .topbar,.botbar,.drawer{display:none}
+  .stage{position:static} .slide{position:static;opacity:1;visibility:visible;transform:none;page-break-after:always;overflow:visible}
+}
+</style>
+<style>
+/* ===== Shared walkthrough pieces for Weeks 4 to 7 (themes override colors and fonts) ===== */
+h1,h2,h3{font-family:var(--font-display)}
+.kicker{font-family:var(--font-display)}
+.done-badge{display:none;margin:12px 0 0;padding:8px 16px;border-radius:8px;background:var(--ok);color:#fff;font-family:var(--font-display);font-weight:700;width:max-content;max-width:100%}
+.done-badge.show{display:inline-block;animation:w-snap .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes w-snap{0%{transform:translateY(-30px) scale(.8);opacity:0}60%{transform:translateY(4px);opacity:1}100%{transform:none}}
+@keyframes w-rise{from{opacity:0;transform:translateY(14px)}}
+.range{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.range input{flex:1;min-width:180px;accent-color:var(--accent)}
+.missing li{margin:6px 0}
+kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-size:.9em}
+.split>div{min-width:0}
+/* pass grid */
+.pass{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+.stamp{font:inherit;font-size:.93rem;font-weight:700;text-align:left;cursor:pointer;border:2px dashed var(--ink);background:var(--panel);color:var(--ink);border-radius:10px;padding:12px 10px;display:flex;gap:8px;align-items:center;min-height:56px}
+.stamp .dot{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:.85rem}
+.stamp.done{border-style:solid;border-color:var(--ok);background:var(--ok-bg);animation:w-snap .5s cubic-bezier(.3,1.6,.5,1)}
+.stamp.done .dot{background:var(--ok);color:#fff;border-color:var(--ok)}
+/* toggles */
+.toggle{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.toggle button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+/* hotspots */
+.hot{position:absolute;border:2px solid transparent;border-radius:6px;background:transparent;cursor:pointer;padding:0}
+.hot:hover,.hot:focus-visible{border-color:var(--accent-2);background:rgba(0,0,0,.04)}
+.hot.found{border-color:var(--bad);background:rgba(200,30,30,.08);animation:w-ring .5s}
+.hot.fine{border-color:var(--ok);border-style:dashed}
+@keyframes w-ring{0%{box-shadow:0 0 0 0 rgba(200,30,30,.6)}100%{box-shadow:0 0 0 14px rgba(200,30,30,0)}}
+.shake{animation:w-shake .4s}
+@keyframes w-shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.mock{border:1.5px solid var(--line);border-radius:8px;background:#fff;color:#1d1f24;padding:12px;font-size:.9rem}
+/* certificate */
+.cert{max-width:860px;margin:0 auto;background:var(--panel);border:3px solid var(--ink);border-radius:16px;box-shadow:0 10px 0 var(--ink);padding:26px clamp(16px,4vw,40px) 22px;text-align:center;position:relative;animation:w-snap .7s cubic-bezier(.3,1.5,.5,1) both}
+.cert .who{font-family:var(--font-display);font-weight:700;font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:4px 0;line-height:1.1}
+.cert .code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--ink);color:var(--panel);padding:4px 12px;border-radius:6px;display:inline-block;font-size:1.15rem}
+.cert-crew{position:relative;height:110px;max-width:860px;margin:0 auto -6px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-30px;width:14px;height:10px;border-radius:2px;animation:w-fall 3s linear forwards}
+@keyframes w-fall{to{transform:translateY(110vh) rotate(500deg)}}
+body.calm .shake,body.calm .done-badge.show,body.calm .stamp.done,body.calm .cert{animation:none}
+
+/* ===== Animated characters (original design), shared by the Week 4 to 7 walkthroughs ===== */
+.fg{position:absolute;bottom:0;width:72px;height:106px;pointer-events:none;z-index:3}
+.fg svg{width:100%;height:100%;overflow:visible;display:block}
+.fg.fx svg{transform:scaleX(-1)}
+.fg .leg,.fg .arm,.fg .head,.fg .fgb{transform-box:fill-box}
+.fg .leg{transform-origin:50% 0}
+.fg .arm{transform-origin:50% 6%}
+.fg .head{transform-origin:50% 100%}
+.fg .fgb{transform-origin:50% 100%;animation:fg-bob 2.4s ease-in-out infinite}
+.fg .eyes{transform-box:fill-box;transform-origin:50% 50%;animation:fg-blink 4s infinite}
+.fg .carry,.fg .tool{display:none}
+.fg.carry .carry{display:inline}
+.fg.work .tool,.fg.point .tool{display:inline}
+.fg.walk .legL{animation:fg-stepA .5s ease-in-out infinite alternate}
+.fg.walk .legR{animation:fg-stepB .5s ease-in-out infinite alternate}
+.fg.walk .armL{animation:fg-stepB .5s ease-in-out infinite alternate}
+.fg.walk .armR{animation:fg-stepA .5s ease-in-out infinite alternate}
+.fg.walk .fgb{animation:fg-walkbob .25s ease-in-out infinite alternate}
+.fg.carry .armL{animation:none;transform:rotate(160deg)}
+.fg.carry .armR{animation:none;transform:rotate(-160deg)}
+.fg.work .armR{animation:fg-work .45s cubic-bezier(.5,0,.6,1) infinite alternate}
+.fg.work .head{animation:fg-nod .45s ease-in-out infinite alternate}
+.fg.cheer .armL{animation:fg-cheerL .35s ease-in-out infinite alternate}
+.fg.cheer .armR{animation:fg-cheerR .35s ease-in-out infinite alternate}
+.fg.cheer .fgb{animation:fg-jump .5s cubic-bezier(.3,0,.5,1) infinite alternate}
+.fg.wave .armR{animation:fg-wave .4s ease-in-out infinite alternate}
+.fg.point .armR{transform:rotate(-100deg)}
+.fg.think .armR{transform:rotate(-150deg)} .fg.think .head{animation:fg-tilt 1.6s ease-in-out infinite alternate}
+@keyframes fg-stepA{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes fg-stepB{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+@keyframes fg-walkbob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes fg-bob{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes fg-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes fg-work{from{transform:rotate(-165deg)}to{transform:rotate(-40deg)}}
+@keyframes fg-nod{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes fg-tilt{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes fg-cheerL{from{transform:rotate(130deg)}to{transform:rotate(170deg)}}
+@keyframes fg-cheerR{from{transform:rotate(-130deg)}to{transform:rotate(-170deg)}}
+@keyframes fg-jump{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes fg-wave{from{transform:rotate(-150deg)}to{transform:rotate(-115deg)}}
+.fg-say{position:absolute;bottom:112px;transform:translateX(-30%);background:#fff;color:#1d1f24;border:2px solid #1d1f24;border-radius:14px;padding:4px 10px;font-family:var(--font-display);font-weight:700;font-size:.9rem;white-space:nowrap;box-shadow:3px 3px 0 #1d1f24;animation:fg-pop .35s cubic-bezier(.3,1.6,.5,1) both;z-index:6}
+.fg-say::after{content:"";position:absolute;left:24px;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid #1d1f24;border-bottom:2px solid #1d1f24;transform:rotate(45deg)}
+@keyframes fg-pop{from{transform:translateX(-30%) scale(.3);opacity:0}}
+.fg-lane{position:relative;height:175px;margin:26px 0 0;border-bottom:8px solid var(--lane-ground,#555);overflow:visible}
+.fg-lane .pile{position:absolute;bottom:0;width:90px}
+.fg-lane .pile > *{position:absolute;left:0}
+.fg-spark{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--spark,#ffd54a);animation:fg-spark .5s ease-out forwards;z-index:6}
+@keyframes fg-spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.fg-cheer{position:fixed;right:84px;bottom:calc(var(--bot) + 6px);width:120px;height:120px;z-index:30;pointer-events:none}
+.fg-cheer .fg{left:30px;width:66px;height:96px;animation:fg-popup 2.8s cubic-bezier(.3,1.4,.5,1) both}
+.fg-cheer .fg-say{bottom:104px;left:0}
+@keyframes fg-popup{0%{transform:translateY(140px)}15%,80%{transform:none}100%{transform:translateY(160px)}}
+/* progress meter: fills one segment per stop finished */
+.meter{position:fixed;right:14px;bottom:calc(var(--bot) + 12px);width:58px;z-index:15;display:flex;flex-direction:column-reverse;align-items:center;gap:5px;pointer-events:none}
+.meter .seg{width:44px;height:16px;border:2px dashed rgba(0,0,0,.35);border-radius:4px;background:rgba(255,255,255,.7)}
+.meter .seg.on{border:2px solid rgba(0,0,0,.25);background:var(--seg,var(--accent))}
+.meter .seg.on.new{animation:fg-segin .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fg-segin{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:none}}
+.meter .count{font-family:var(--font-display);font-weight:700;font-size:.8rem;background:#fff;color:#1d1f24;border:2px solid #1d1f24;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.meter .fg{position:relative;width:44px;height:64px;bottom:auto;left:auto}
+.meter .mlabel{font-size:.7rem;font-weight:700;background:#fff;color:#1d1f24;border-radius:6px;padding:1px 4px;text-align:center;line-height:1.1}
+@media (max-width:1280px){
+  .meter{left:0;right:0;bottom:var(--bot);width:auto;flex-direction:row;justify-content:center;gap:4px;padding:4px 8px;background:var(--panel);border-top:1px solid var(--line)}
+  .meter .seg{width:clamp(14px,5vw,40px);height:12px}
+  .meter .fg,.meter .mlabel{display:none}
+  .meter .count{order:99;font-size:.72rem;margin-left:6px}
+  .slide{padding-bottom:64px}
+  .fg-cheer{right:10px;bottom:calc(var(--bot) + 26px)}
+}
+body.calm .fg *,body.calm .fg-cheer .fg,body.calm .fg-say,body.calm .meter .seg.on.new{animation:none!important}
+@media (max-width:600px){.fg-lane{height:130px}.fg{width:54px;height:80px}.fg-say{font-size:.8rem;bottom:84px}}
+
+/* =========================================================
+   THEME: "The Swole Academy": rubber-floor black, neon lime, hot pink, chalk white, iron gray
+   ========================================================= */
+:root{
+  --pink:#d81b7a; --lime:#b6f000; --rubber:#16181d; --iron:#5f6872; --chalk:#f6f5f0;
+  --bg:#f3f2ec; --bg-2:#e6e4dc; --ink:#16181d; --ink-2:#2f343b; --muted:#555c66;
+  --panel:#ffffff; --panel-2:#fafaf6; --line:rgba(22,24,29,.18);
+  --accent:#d81b7a; --accent-2:#16181d; --accent-3:#b6f000;
+  --ok:#2e7d32; --ok-bg:#e6f4e4; --bad:#b71c1c; --bad-bg:#fde5e3;
+  --font-display:"Bungee","Arial Black","Segoe UI",sans-serif;
+  --lane-ground:#16181d;
+}
+body{background:var(--bg);background-image:radial-gradient(rgba(0,0,0,.05) 1.2px,transparent 1.4px);background-size:18px 18px}
+h1,h2,h3{font-weight:400;letter-spacing:.01em}
+h2{display:inline;background:linear-gradient(transparent 58%,var(--lime) 58% 92%,transparent 92%);padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.slide-inner > h2{display:inline-block;margin-bottom:.4em;animation:x-flex .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes x-flex{from{transform:scale(.85) skewX(-6deg);opacity:0}}
+.kicker{color:var(--pink);letter-spacing:.06em}
+.card{border-radius:14px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.btn{font-family:var(--font-display);font-weight:400;border-radius:999px;background:var(--pink);color:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{border-radius:999px;border-width:2px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--lime)}
+.bin{border-radius:14px;border:3px dashed var(--ink);background:#fff}
+.mcq{border-radius:14px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.callout{border-left-color:var(--pink);background:#fff0f7}
+.flip .ff{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)} .flip .fbk{background:var(--ink);color:var(--lime)}
+#goalparts .flip,#goalparts .flip .fi{min-height:104px}
+.done-badge{background:var(--ink);color:var(--lime);border:3px solid var(--lime);box-shadow:0 4px 0 var(--pink)}
+.stamp{border-radius:999px} .stamp.done{border-color:var(--ink);background:#f4ffd6} .stamp.done .dot{background:var(--ink);border-color:var(--ink);color:var(--lime)}
+mark{background:transparent;padding:0}
+.essay mark.m1.on{background:#d9f7a0} .essay mark.m2.on{background:#ffd0e6} .essay mark.m3.on{background:#d9f7a0}
+
+/* title: the gym */
+.slide.gymtitle{background:var(--rubber);background-image:repeating-linear-gradient(90deg,transparent 0 120px,rgba(255,255,255,.03) 120px 122px)}
+.gym-stage{position:relative;height:240px;max-width:1000px;margin:0 auto;border-bottom:10px solid #2a2e35}
+.banner{position:absolute;left:50%;top:0;transform:translateX(-50%) rotate(-2deg);background:var(--lime);color:var(--ink);font-family:var(--font-display);padding:4px 16px;border:3px solid #000;white-space:nowrap;font-size:clamp(.7rem,.5rem + .8vw,1.1rem);animation:x-swing 3s ease-in-out infinite alternate}
+@keyframes x-swing{to{transform:translateX(-50%) rotate(2deg)}}
+.gym-stage .fg{width:96px;height:140px}
+.gym-stage .fg.big{width:150px;height:218px}
+.gym-stage .fg.big.press .fgb{animation:x-press 1.4s ease-in-out infinite}
+@keyframes x-press{0%,100%{transform:translateY(0)}45%{transform:translateY(10px) scaleY(.93)}60%{transform:translateY(-6px)}}
+.gym-stage .fg.big.press .carry{animation:x-wobble .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes x-wobble{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.title-card{background:#fff;border:3px solid #000;border-radius:18px;box-shadow:0 10px 0 var(--pink);max-width:880px;margin:18px auto 0;padding:clamp(16px,3vw,30px);position:relative;z-index:2;color:var(--ink)}
+.title-card h1{font-size:clamp(2rem,1rem + 4.4vw,4rem);line-height:1;margin:0 0 .15em}
+.title-card h1 span{color:var(--pink)}
+.title-card .sub{font-family:var(--font-display);font-size:var(--fs-lg);color:var(--ink-2);margin:0 0 .5em}
+
+/* detector arch */
+.arch{position:absolute;bottom:0;width:150px;height:200px;border:12px solid var(--iron);border-bottom:0;border-radius:16px 16px 0 0;z-index:4;pointer-events:none}
+.arch .disp{position:absolute;left:50%;top:-58px;transform:translateX(-50%);background:#000;color:var(--lime);border:3px solid var(--iron);border-radius:8px;padding:2px 10px;text-align:center;font-family:var(--font-display);min-width:150px}
+.arch .disp b{display:block;font-size:1.5rem;font-weight:400;line-height:1.1}
+.arch .disp small{display:block;font-size:.55rem;letter-spacing:.06em;color:#9aa3ad}
+.arch.alarm .disp{color:#ff4d4d;animation:x-blink .3s steps(2) infinite}
+.arch.clear .disp{color:var(--lime)}
+@keyframes x-blink{50%{background:#5a0000}}
+.arch .beam{position:absolute;left:0;right:0;height:6px;background:rgba(182,240,0,.8);box-shadow:0 0 14px var(--lime);top:0;opacity:0}
+.arch.scanning .beam{animation:x-beam .5s ease-in-out 4 alternate}
+@keyframes x-beam{from{top:0;opacity:1}to{top:calc(100% - 6px);opacity:1}}
+#title-arch{right:4%}
+.scan-bay{position:relative;height:250px;border-radius:14px;background:linear-gradient(#262a31 0 82%,#16181d 82%);border:3px solid var(--ink);overflow:hidden}
+.scan-bay .arch{left:50%;margin-left:-75px;height:150px}
+.scan-bay .arch .disp{top:-48px}
+.scan-bay .fg{width:84px;height:122px;bottom:12px}
+.scan-bay .tag{position:absolute;bottom:96px;z-index:5;background:#fff;color:var(--ink);border:2px solid #000;border-radius:8px;padding:1px 8px;font-weight:700;font-size:.8rem;white-space:nowrap}
+.scan-bay .prop{position:absolute;bottom:12px;font-size:2rem;transition:transform .4s}
+.squish{animation:x-squish .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes x-squish{30%{transform:scale(1.4,.4)}60%{transform:scale(.85,1.2)}}
+.truth{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.truth .big{font-size:2.4rem}
+
+/* study buddy */
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:8px 0}
+.set{font:inherit;text-align:left;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.set[aria-pressed="true"]{background:var(--ink);color:var(--lime);transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.chat[hidden]{display:none}
+.chat{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:12px;margin-top:10px;display:grid;gap:8px}
+.bubble{max-width:80%;padding:8px 12px;border-radius:14px;animation:w-rise .4s both}
+.bubble.stu{justify-self:end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.bubble.bot{justify-self:start;background:#f4ffd6;border:2px solid var(--ink);border-bottom-left-radius:4px}
+.bubble.bot b{color:var(--pink)}
+
+/* foam plates quiz */
+.quizmock{display:grid;gap:8px}
+.qi{font:inherit;text-align:left;display:flex;gap:12px;align-items:center;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer}
+.qi .plate{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#ddd 0 18%,#222 19% 62%,#444 63%);transition:transform .3s}
+.qi.foam{border-color:var(--bad);background:var(--bad-bg)}
+.qi.foam .plate{background:radial-gradient(circle,#fff 0 18%,#ffb3d5 19% 62%,#ff8cc2 63%);animation:x-squish .9s cubic-bezier(.3,1.6,.5,1)}
+.qi.real{border-color:var(--ok);background:var(--ok-bg)}
+.qi .tiny{color:#c8c8c8;font-size:.75em}
+
+/* stat board */
+.statboard{background:var(--rubber);border:3px solid #000;border-radius:14px;padding:10px;box-shadow:5px 5px 0 var(--pink)}
+.statboard{max-width:760px;overflow-x:auto}
+.statboard svg{width:100%;min-width:560px;height:auto;display:block}
+.statboard .pt{transform-box:fill-box;transform-origin:50% 50%;animation:x-pop .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes x-pop{from{transform:scale(0)}}
+.statboard .ln{stroke-dasharray:900;stroke-dashoffset:900;animation:x-draw 2.2s ease-out forwards}
+@keyframes x-draw{to{stroke-dashoffset:0}}
+
+/* certificate */
+.cert{border-color:#000;box-shadow:0 10px 0 var(--pink)}
+.cert-bar{height:18px;margin:0 auto 12px;max-width:520px;border-radius:9px;background:linear-gradient(90deg,var(--ink) 0 9%,var(--pink) 9% 13%,#8d96a0 13% 87%,var(--pink) 87% 91%,var(--ink) 91%)}
+body.calm .slide-inner > h2,body.calm .banner,body.calm .gym-stage .fg .fgb,body.calm .gym-stage .fg .carry,body.calm .statboard .ln,body.calm .statboard .pt{animation:none!important}
+body.calm .statboard .ln{stroke-dashoffset:0}
+@media (max-width:600px){.banner{display:none}.gym-stage{height:190px}.gym-stage .fg{width:66px;height:96px}.gym-stage .fg.big{width:104px;height:150px}#title-arch{width:100px;height:140px}.arch .disp{min-width:110px}.arch .disp b{font-size:1.1rem}.scan-bay .fg{width:60px;height:88px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the slide</a>
+<header class="topbar">
+  <span class="wordmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5Zm-6 8.2V15c0 1.9 2.7 3.5 6 3.5s6-1.6 6-3.5v-4.8l-6 3-6-3Z"/></svg><span>Wilmington University</span></span>
+  <div class="deck-title">The Swole Academy<small>Week 5 walkthrough</small></div>
+  <div class="tools">
+    <button class="tbtn" id="b-toc" aria-expanded="false" aria-controls="d-toc" title="Sections (M)">&#9776; <span class="lbl">Sections</span></button>
+    <button class="tbtn" id="b-gloss" aria-expanded="false" aria-controls="d-gloss" title="Key terms (G)">Aa <span class="lbl">Key terms</span></button>
+    <button class="tbtn" id="b-notes" aria-pressed="false" aria-expanded="false" aria-controls="d-notes" title="Presenter notes (P)">&#9998; <span class="lbl">Notes</span></button>
+    <button class="tbtn" id="b-auto" aria-pressed="false" title="Autoplay (A)">&#9654; <span class="lbl">Autoplay</span></button>
+    <button class="tbtn" id="b-calm" aria-pressed="false" title="Calm mode: less motion"><span class="lbl">Calm</span><span aria-hidden="true" class="ico-calm">~</span></button>
+    <button class="tbtn" id="b-fs" aria-pressed="false" title="Full screen (F)">&#x26F6; <span class="lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="stage" id="stage">
+<!-- ================= TITLE ================= -->
+<section class="slide gymtitle" data-title="The Swole Academy" data-section="Start" data-activity>
+  <div class="slide-inner">
+    <div class="gym-stage" id="gym-stage" aria-hidden="true">
+      <div class="banner">THE SWOLE ACADEMY · NO SHORTCUTS · NO FOAM PLATES</div>
+      <div class="arch" id="title-arch"><div class="disp"><b>--%</b><small>JUICE-O-METER 9000</small></div><div class="beam"></div></div>
+    </div>
+    <div class="title-card">
+      <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 5</p>
+      <h1>The Swole <span>Academy</span></h1>
+      <p class="sub">AI for feedback, grading, study buddies, progress monitoring, and detectors</p>
+      <p>Welcome to the most intense gym in the universe. The coach (that's you) uses AI as a spotter: it drafts feedback, suggests scores, runs practice drills, and crunches the stat board. And yes, the gym bought a <b>Juice-O-Meter 9000</b> that "detects" lifters sneaking cartoon Super Juice or foam plates. Spoiler: it's not as smart as the sales brochure says. A human coach still makes every call.</p>
+      <p class="small" style="margin:0">Nothing here is graded. Miss a rep and you'll get a clue, then a hint if you miss again. Fill the plate rack to earn your Head Coach certificate. All lifters, students, and data are fictional.</p>
+      <div class="field" style="margin-top:12px"><label for="stu-name">Coach's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Hit the gym &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKOUT CARD ================= -->
+<section class="slide" data-title="Today's workout" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Today's workout</p>
+    <h2>Eleven sets. No skipping.</h2>
+    <p class="lede">Finish each set and a plate goes on your rack. Miss a rep and you get a clue, then a hint. Finish every set to unlock your Head Coach certificate. Click a set to jump to it.</p>
+    <div class="pass" id="passport"></div>
+  </div>
+</section>
+
+<!-- ================= 1. AI GRADING ================= -->
+<section class="slide" data-title="Spot the AI's scores" data-section="1 · Feedback and grading" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Feedback and grading</p>
+    <h2>Spot the AI's scores</h2>
+    <p class="lede">AI is your spotter, not the head coach. It suggested rubric scores for a fictional student's paragraph. Check each score against the evidence in the work, then keep it or override it.</p>
+    <div class="split" style="align-items:start">
+      <div class="card essay" style="padding:14px">
+        <p class="small" style="margin:0 0 6px"><b>Student work (fictional), Grade 7</b>: "Should our school have a longer lunch?"</p>
+        <p style="margin:0">Our school should have a longer lunch. <mark class="m1">Right now we only get 22 minutes, and the line takes 10 of them.</mark> <mark class="m2">Everyone knows a longer lunch is better.</mark> <mark class="m3">If we had more time, students could eat and still have time to rest, so they'd focus better in the afternoon.</mark></p>
+      </div>
+      <div class="grid" style="gap:10px">
+        <div class="mcq" id="mcq-g1" data-answer="a"><p class="q">Claim · AI suggests <b>4/4</b>: "Clear, arguable claim."</p><div class="opts"><button class="opt" data-k="a" data-fb="The first sentence states a clear, arguable position. The evidence supports the AI's score.">Keep the 4</button><button class="opt" data-k="b" data-fb="Read the first sentence again. Is the position clear and arguable?">Override it</button></div><div class="fb"></div></div>
+        <div class="mcq" id="mcq-g2" data-answer="b"><p class="q">Evidence · AI suggests <b>4/4</b>: "Strong, specific evidence."</p><div class="opts"><button class="opt" data-k="a" data-fb="Look for the evidence. There's one fact (22 minutes, 10 in line) and one &quot;everyone knows.&quot; Is that strong?">Keep the 4</button><button class="opt" data-k="b" data-fb="Right. One specific fact plus &quot;everyone knows&quot; isn't strong evidence. A 2 fits better, and your feedback can say why.">Override it</button></div><div class="fb"></div></div>
+        <div class="mcq" id="mcq-g3" data-answer="a"><p class="q">Reasoning · AI suggests <b>3/4</b>: "Explains how more time helps focus."</p><div class="opts"><button class="opt" data-k="a" data-fb="The last sentence links time to rest and focus. A 3 matches the evidence.">Keep the 3</button><button class="opt" data-k="b" data-fb="Find the sentence that explains why. Does it connect the claim to a result?">Override it</button></div><div class="fb"></div></div>
+      </div>
+    </div>
+    <div class="callout">AI suggests; you decide. Check every suggested score against what the student actually wrote. The final grade is always the teacher's call.</div>
+    <p class="done-badge" data-badge="grade">Set complete: AI scores spotted</p>
+  </div>
+</section>
+
+<!-- ================= 2. COACH TALK ================= -->
+<section class="slide" data-title="Coach talk: useful feedback" data-section="1 · Feedback and grading" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Feedback and grading</p>
+    <h2>Coach talk: pump it up or skip it?</h2>
+    <p class="lede">AI can draft a lot of feedback fast. Useful feedback is specific, tied to the rubric, and gives a next step. Sort each AI-drafted comment.</p>
+    <div class="sorter" id="sort-fb">
+      <div class="pool">
+        <button class="chip" data-bin="good" data-clue="Does it point to a rubric row and say what to do next?" data-hint="It names the row (evidence) and gives a clear next step. Useful.">"Your evidence row: add one statistic or quote that supports your claim."</button>
+        <button class="chip" data-bin="junk" data-clue="Could a student act on this?" data-hint="Praise with no detail doesn't tell the student what to do. Skip it.">"Great job! Keep it up!"</button>
+        <button class="chip" data-bin="good" data-clue="Is this specific to this student's work?" data-hint="It quotes the work and explains why the line is weak. Useful.">"'Everyone knows' isn't evidence. What fact could prove lunch is too short?"</button>
+        <button class="chip" data-bin="junk" data-clue="Is this accurate about the work?" data-hint="The paragraph has no spelling problems. AI feedback can be wrong, so check it.">"Watch your spelling throughout." (There are no spelling errors.)</button>
+        <button class="chip" data-bin="good" data-clue="Does it connect to the reasoning row with a next step?" data-hint="It names a strength and a next step for reasoning. Useful.">"Your reasoning links time to focus. Next, explain why rest helps focus."</button>
+        <button class="chip" data-bin="junk" data-clue="Does it tell the student what to fix?" data-hint="&quot;Needs work&quot; with no detail can't be acted on. Skip it.">"Evidence needs work."</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="good"><h4><span>Useful: send it (after you check it)</span></h4><div class="chips"></div></div><div class="bin" data-bin="junk"><h4><span>Skip it or rewrite it</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="feedback">Set complete: Coach talk</p>
+  </div>
+</section>
+
+<!-- ================= 3. STUDY BUDDY ================= -->
+<section class="slide" data-title="Build a training partner" data-section="2 · Study buddies" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Study buddies</p>
+    <h2>Build a training partner</h2>
+    <p class="lede">A good AI study buddy is like a training partner who spots you but never lifts the bar for you. Pick the <b>three</b> settings that make a study buddy help students learn.</p>
+    <div class="settings" role="group" aria-label="Study buddy settings">
+      <button class="set" data-set="mat" aria-pressed="false">Use only the teacher-approved materials I upload</button>
+      <button class="set" data-set="ans" aria-pressed="false">Give the full answer right away so students save time</button>
+      <button class="set" data-set="one" aria-pressed="false">Ask one question at a time and wait for the student</button>
+      <button class="set" data-set="web" aria-pressed="false">Pull answers from anywhere on the internet</button>
+      <button class="set" data-set="hint" aria-pressed="false">Give a hint before ever giving an answer</button>
+      <button class="set" data-set="ten" aria-pressed="false">Ask ten questions at once to cover more</button>
+    </div>
+    <div class="btnrow"><button class="btn" id="buddy-check">Test my training partner</button></div>
+    <div class="card" id="buddy-msg" aria-live="polite" style="padding:10px 14px"><p style="margin:0">Pick three settings, then test.</p></div>
+    <div class="chat" id="chat" hidden aria-live="polite"></div>
+    <div class="mcq" id="mcq-buddy" data-answer="c" hidden>
+      <p class="q">A student types "just tell me the answer." Which study-buddy reply follows your settings?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="That lifts the bar for the student. What should come before an answer?">"Sure! The answer is chloroplasts."</button>
+        <button class="opt" data-k="b" data-fb="Five questions at once is a lot. How many should it ask?">"Let's review! 1) What is a chloroplast? 2) What is glucose? 3)…"</button>
+        <button class="opt" data-k="c" data-fb="One question, a hint first, from your materials. That's a training partner.">"Let's get there together. Hint: look at page 2 of our notes. Which part of the leaf cell captures light?"</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="buddy">Set complete: Training partner</p>
+  </div>
+</section>
+
+<!-- ================= 4. DETECTOR ================= -->
+<section class="slide" data-title="The Juice-O-Meter 9000" data-section="3 · Detectors" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Detectors</p>
+    <h2>The Juice-O-Meter 9000</h2>
+    <p class="lede">The gym's new detector claims it can catch lifters using cartoon <b>Super Juice</b> or fake <b>foam plates</b>. Scan each lifter, then check the real evidence.</p>
+    <div class="scan-bay" id="scan-bay" aria-hidden="true">
+      <div class="arch" id="scan-arch"><div class="disp"><b>--%</b><small>JUICE-O-METER 9000</small></div><div class="beam"></div></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="scan-next">Scan the first lifter</button><button class="btn ghost" id="scan-truth" disabled>Check the real evidence</button></div>
+    <div class="card" id="scan-msg" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Four lifters are waiting in line.</p></div>
+    <div id="scan-after" hidden>
+      <div class="callout"><b>AI-writing detectors work the same way.</b> They can miss AI-written work and flag human writing. In a 2023 Stanford study, seven detectors labeled more than half of essays by non-native English writers as AI-written. Turnitin's own guidance says its AI score shouldn't be the only basis for action against a student. <b>A detector score is not proof.</b></div>
+      <div class="mcq" id="mcq-detect" data-answer="b">
+        <p class="q">A detector reports a student's essay is "92% AI-generated." What is that score?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="Remember Tank: 97% and completely honest. Can a score alone prove anything?">Proof of cheating</button>
+          <button class="opt" data-k="b" data-fb="It's a signal to look closer and gather real evidence. A human makes the call.">One signal that tells you to look closer, not proof</button>
+          <button class="opt" data-k="c" data-fb="Scores can be wrong both ways, but they can still prompt a closer look. What's the fair way to use one?">Meaningless, so ignore it completely</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="detect">Set complete: Detector</p>
+  </div>
+  <aside class="notes">Liang et al. (2023), Patterns: seven GPT detectors misclassified an average of 61% of TOEFL essays by non-native English writers as AI-generated. Stop: scan and check all four lifters, then answer.</aside>
+</section>
+
+<!-- ================= 5. FAIR PLAY ================= -->
+<section class="slide" data-title="Fair play: respond to a flag" data-section="3 · Detectors" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Detectors</p>
+    <h2>Fair play: respond to a flag</h2>
+    <p class="lede">A detector flagged a student's essay. Put the fair response in order, from first step to last.</p>
+    <div class="orderer" id="ord-fair" data-explain="Treat the score as one signal, gather evidence, talk with the student, follow your policy, and decide on the evidence.">
+      <ol>
+        <li data-pos="1" data-hint="Before anything else, remember what the score is and isn't.">Treat the score as one signal, not proof, and don't accuse anyone yet</li>
+        <li data-pos="2" data-hint="Look at real evidence before talking to the student.">Compare with the student's earlier work, drafts, and version history</li>
+        <li data-pos="3" data-hint="After looking at evidence, hear from the student.">Talk with the student about how they wrote it</li>
+        <li data-pos="4" data-hint="Your school's process guides the next step.">Follow your institution's academic integrity policy</li>
+        <li data-pos="5" data-hint="The decision comes last, based on everything you gathered.">Make a decision based on the evidence, not the score</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="fair">Set complete: Fair play</p>
+  </div>
+</section>
+
+<!-- ================= 6. ALIGNMENT ================= -->
+<section class="slide" data-title="Train for the goal" data-section="4 · Better assessments" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Better assessments</p>
+    <h2>Train for the goal</h2>
+    <p class="lede">Bicep curls won't help your deadlift. An assessment item has to measure the <b>objective</b>. AI wrote several items. Pick the one that matches each objective.</p>
+    <div class="grid g2">
+      <div class="mcq" id="mcq-a1" data-answer="c">
+        <p class="q">Objective: "Students will <b>explain</b> how plants turn light energy into chemical energy."</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="That checks recall of one word. Does it ask students to explain?">"Photosynthesis happens in the ____."</button>
+          <button class="opt" data-k="b" data-fb="True or false can't show an explanation. Which item asks students to explain?">"True or false: plants need sunlight."</button>
+          <button class="opt" data-k="c" data-fb="It asks students to explain the energy change, which is what the objective says.">"In 3 to 4 sentences, explain how a leaf turns sunlight into stored energy."</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-a2" data-answer="a">
+        <p class="q">Objective: "Students will <b>compare</b> two characters' motivations using text evidence."</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="It asks for a comparison with evidence from the text. That matches.">"How are Maya's and Leo's reasons for leaving alike and different? Cite one line for each."</button>
+          <button class="opt" data-k="b" data-fb="That's recall about one character. Where's the comparison?">"What is Maya's last name?"</button>
+          <button class="opt" data-k="c" data-fb="Opinion with no evidence and no comparison. What does the objective ask for?">"Which character do you like better?"</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="align">Set complete: Train for the goal</p>
+  </div>
+</section>
+
+<!-- ================= 7. FOAM PLATES ================= -->
+<section class="slide" data-title="Find the foam plates" data-section="4 · Better assessments" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Better assessments</p>
+    <h2>Find the foam plates</h2>
+    <p class="lede">Some AI-generated test items look heavy but are really foam: they don't measure learning fairly. Check this quiz for <b>accessibility, bias, validity, and reliability</b>. Click each item. Four are foam.</p>
+    <p class="small" style="margin:0 0 6px"><b>Objective:</b> Students will solve two-step equations.</p>
+    <div class="quizmock" id="quizmock">
+      <button class="qi" data-qi="ok"><span class="plate"></span><span><b>1.</b> Solve: 3x + 4 = 19</span></button>
+      <button class="qi" data-qi="bias"><span class="plate"></span><span><b>2.</b> On your family's ski trip, lift tickets cost $85 each plus a $15 parking fee. You spent $355. How many tickets did you buy?</span></button>
+      <button class="qi" data-qi="valid"><span class="plate"></span><span><b>3.</b> Who invented algebra?</span></button>
+      <button class="qi" data-qi="access"><span class="plate"></span><span><b>4.</b> Use the graph to solve the equation. <span class="tiny">[image, no description, light gray on white]</span></span></button>
+      <button class="qi" data-qi="rel"><span class="plate"></span><span><b>5.</b> Solve 2x + 6 = 14. Key: x = 3 <span class="small">(The AI's key is wrong.)</span></span></button>
+    </div>
+    <div class="card" id="foam-msg" aria-live="polite" style="padding:12px 14px;margin-top:10px"><p style="margin:0">Click an item to test its weight.</p></div>
+    <p class="score" id="foam-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="check">Set complete: Foam plates found</p>
+  </div>
+</section>
+
+<!-- ================= 8. STAT BOARD ================= -->
+<section class="slide" data-title="The stat board" data-section="5 · Progress monitoring" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Progress monitoring</p>
+    <h2>The stat board</h2>
+    <p class="lede">This is <b>synthetic</b> progress-monitoring data for a fictional student, Sam: words read correctly per minute on weekly probes, with the IEP goal's aim line. Never put real student data in an AI tool that isn't approved. Use synthetic or de-identified data.</p>
+    <div class="statboard"><svg id="chart" viewBox="0 0 640 260" role="img" aria-label="Line chart of Sam's weekly reading fluency. Week 1: 42 words per minute. Week 10: 60. The aim line goes from 42 to about 57 by week 10, toward a goal of 90 by week 30."></svg></div>
+    <p class="lede" style="margin-top:10px">AI summarized the chart. Sort each claim: does the data support it?</p>
+    <div class="sorter" id="sort-data">
+      <div class="pool">
+        <button class="chip" data-bin="yes" data-clue="Check week 1 and week 10." data-hint="42 to 60 is a gain of 18. The data supports it.">"Sam gained about 18 words per minute in 10 weeks."</button>
+        <button class="chip" data-bin="yes" data-clue="Compare the dots to the aim line." data-hint="Sam's recent scores are at or just above the aim line. Supported.">"Sam is currently on track toward the goal."</button>
+        <button class="chip" data-bin="no" data-clue="Who decides about services, and has the goal been met?" data-hint="The goal is 90; Sam is at 60. And services are the IEP team's decision.">"Sam no longer needs reading services."</button>
+        <button class="chip" data-bin="no" data-clue="What skill does this chart measure?" data-hint="The probes measure fluency only, not comprehension. Not supported.">"Sam's reading comprehension has improved."</button>
+        <button class="chip" data-bin="no" data-clue="Can a chart like this show cause?" data-hint="Growth could come from many things. This data can't prove cause.">"The intervention caused all of Sam's growth."</button>
+        <button class="chip" data-bin="yes" data-clue="Look at weeks 2, 3, 5, 6, and 9." data-hint="Scores dip a point or two some weeks. Supported.">"Scores go up and down a little from week to week."</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="yes"><h4><span>The data supports it</span></h4><div class="chips"></div></div><div class="bin" data-bin="no"><h4><span>Not supported (or not AI's call)</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="data">Set complete: Stat board</p>
+  </div>
+</section>
+
+<!-- ================= 9. IEP GOALS ================= -->
+<section class="slide" data-title="Set a real PR: measurable goals" data-section="5 · Progress monitoring" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Progress monitoring</p>
+    <h2>Set a real PR: measurable goals</h2>
+    <p class="lede">"Get huge" isn't a goal. "Deadlift 300 pounds for 3 reps by June" is. A measurable IEP goal names the <b>timeframe</b>, the <b>condition</b>, the <b>behavior</b>, and the <b>criterion</b>. AI can draft goals; you check them, and the IEP team decides.</p>
+    <div class="grid g4" id="goalparts">
+      <button class="flip"><span class="fi"><span class="ff"><b>Timeframe</b><span class="small">Flip</span></span><span class="fbk">When: "By May 2027"</span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><b>Condition</b><span class="small">Flip</span></span><span class="fbk">Given what: "given a grade 3 passage"</span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><b>Behavior</b><span class="small">Flip</span></span><span class="fbk">Does what: "Sam will read aloud"</span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><b>Criterion</b><span class="small">Flip</span></span><span class="fbk">How well: "90 words correct per minute on 3 of 4 weekly probes"</span></span></button>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="mcq" id="mcq-goal1" data-answer="b">
+        <p class="q">Which AI-drafted goal is measurable?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="&quot;Get better&quot; can't be measured. What's missing?">"Sam will get better at reading this year."</button>
+          <button class="opt" data-k="b" data-fb="It has a timeframe, condition, behavior, and criterion you can measure.">"By May 2027, given a grade 3 passage, Sam will read aloud 90 words correct per minute on 3 of 4 weekly probes."</button>
+          <button class="opt" data-k="c" data-fb="&quot;Enjoy&quot; isn't something a probe can measure. Which goal can you count?">"Sam will enjoy reading and read more books."</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-goal2" data-answer="c">
+        <p class="q">AI drafted: "By May 2027, Sam will read grade 3 passages fluently." What's missing?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="&quot;By May 2027&quot; is there. What part tells you how well?">The timeframe</button>
+          <button class="opt" data-k="b" data-fb="&quot;Grade 3 passages&quot; gives the condition. What part tells you how well?">The condition</button>
+          <button class="opt" data-k="c" data-fb="&quot;Fluently&quot; isn't a number. Add a criterion, like 90 words correct per minute on 3 of 4 probes.">The criterion: how well, in numbers</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="goal">Set complete: Measurable goals</p>
+  </div>
+</section>
+
+<!-- ================= 10. JUDGES ================= -->
+<section class="slide" data-title="The judges' table" data-section="5 · Progress monitoring" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Human judgment</p>
+    <h2>The judges' table</h2>
+    <p class="lede">At a competition, machines can weigh the bar, but human judges make the call. AI can draft and summarize. The teacher and the IEP team decide <b>grades, misconduct, eligibility, and placement</b>. Sort each job.</p>
+    <div class="sorter" id="sort-judge">
+      <div class="pool">
+        <button class="chip" data-bin="ai" data-clue="Is this a draft you'll review?" data-hint="Drafting feedback is a good AI job, checked by you.">Draft feedback comments on a rubric</button>
+        <button class="chip" data-bin="human" data-clue="Is this a final decision about a student?" data-hint="The final grade is the teacher's decision.">Assign the final grade on the report card</button>
+        <button class="chip" data-bin="ai" data-clue="Is this summarizing data for you to interpret?" data-hint="Summarizing synthetic or de-identified data is fine. You decide what it means.">Summarize patterns in de-identified quiz data</button>
+        <button class="chip" data-bin="human" data-clue="Is this deciding whether a student broke a rule?" data-hint="Misconduct findings need human judgment and evidence.">Decide whether a student cheated</button>
+        <button class="chip" data-bin="human" data-clue="Who decides eligibility for services?" data-hint="Eligibility for special education is the IEP team's decision.">Decide if a student is eligible for special education</button>
+        <button class="chip" data-bin="ai" data-clue="Is this a draft the IEP team will review?" data-hint="AI can draft goal language. The team decides.">Draft goal language for the IEP team to review</button>
+        <button class="chip" data-bin="human" data-clue="Who decides where a student learns?" data-hint="Placement is the IEP team's decision.">Choose a student's placement</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="ai"><h4><span>AI can draft it (you check)</span></h4><div class="chips"></div></div><div class="bin" data-bin="human"><h4><span>Teacher or IEP team decides</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="judge">Set complete: Judges' table</p>
+  </div>
+</section>
+
+<!-- ================= 11. REVIEW ================= -->
+<section class="slide" data-title="Quick review" data-section="6 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Review</p>
+    <h2>Final set</h2>
+    <p class="lede">Not graded. If an answer isn't right, you'll see why and try again.</p>
+    <div class="grid g2" id="quiz" data-quizbox>
+      <div class="mcq" data-answer="c"><p class="q">1. AI suggests a rubric score. You…</p><div class="opts"><button class="opt" data-k="a" data-fb="AI scores can be wrong. What should you check first?">accept it to save time</button><button class="opt" data-k="b" data-fb="AI suggestions can help. What's the balanced approach?">never use AI suggestions</button><button class="opt" data-k="c" data-fb="Check it against the evidence; the teacher decides.">check it against the student's work and decide</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a"><p class="q">2. A good study buddy…</p><div class="opts"><button class="opt" data-k="a" data-fb="Approved materials, one question, hints first.">uses approved materials, asks one question at a time, and hints before answers</button><button class="opt" data-k="b" data-fb="That does the thinking for the student.">gives full answers quickly</button><button class="opt" data-k="c" data-fb="Unvetted sources can be wrong.">searches the whole internet</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">3. AI-writing detectors…</p><div class="opts"><button class="opt" data-k="a" data-fb="Remember the Juice-O-Meter. Are they always right?">are accurate enough to prove cheating</button><button class="opt" data-k="b" data-fb="They can miss AI work and flag human writing, especially from non-native English writers.">can miss AI-written work and flag human writing</button><button class="opt" data-k="c" data-fb="Bias research shows otherwise.">treat all writers equally</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">4. A valid test item…</p><div class="opts"><button class="opt" data-k="a" data-fb="Hard isn't the same as valid.">is as hard as possible</button><button class="opt" data-k="b" data-fb="Length doesn't make it valid.">is long</button><button class="opt" data-k="c" data-fb="It measures what the objective says.">measures the objective it's aligned to</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a"><p class="q">5. For progress monitoring with AI, use…</p><div class="opts"><button class="opt" data-k="a" data-fb="Protect privacy and keep the decisions human.">synthetic or de-identified data, and decide what it supports yourself</button><button class="opt" data-k="b" data-fb="Real student data in an unapproved tool is a privacy risk.">real student records in any AI tool</button><button class="opt" data-k="c" data-fb="AI summaries can overstate what data shows.">AI's conclusions as final</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">6. A measurable IEP goal includes…</p><div class="opts"><button class="opt" data-k="a" data-fb="&quot;Improve&quot; can't be measured.">a general wish to improve</button><button class="opt" data-k="b" data-fb="All four parts make it measurable.">a timeframe, condition, behavior, and criterion</button><button class="opt" data-k="c" data-fb="Placement is a separate team decision.">the student's placement</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Set complete: Final set</p>
+  </div>
+</section>
+
+<!-- ================= CERTIFICATE ================= -->
+<section class="slide" data-title="Your Head Coach certificate" data-section="6 · Finish">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Rest between sets</p>
+      <h2>A few sets to go</h2>
+      <p>Finish these to fill your rack:</p>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="cert" id="cert">
+        <div class="cert-bar" aria-hidden="true"></div>
+        <p class="kicker" style="margin:0">Wilmington University · AI Literacy for Educators</p>
+        <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0;color:var(--pink)">Head Coach</h1>
+        <p style="margin:0">This certifies that</p>
+        <div class="who" id="cert-name">Your name</div>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>The Swole Academy</b>, the Week 5 walkthrough: checking AI-suggested grades and feedback, designing a study buddy, responding fairly to detector reports, aligning and checking assessments, and reading progress-monitoring data with human judgment.</p>
+        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> sets complete</b> · <span id="cert-date"></span></p>
+        <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
+        <p class="small" style="margin:4px 0 0">Completion code</p>
+      </div>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my certificate (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your certificate in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="slide" data-title="This week's lab" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: the Week 5 lab</p>
+    <h2>Coach's lab</h2>
+    <div class="grid g3">
+      <div class="card" style="padding:14px"><h3>1 · Assess</h3><p>Create or refine an assessment for your lesson. Align each item to a measurable objective and check it for accessibility, bias, validity, and reliability.</p></div>
+      <div class="card" style="padding:14px"><h3>2 · Audit and test</h3><p>Audit AI-suggested grades and feedback on fictional student work. Test a study-buddy prompt with your lesson materials.</p></div>
+      <div class="card" style="padding:14px"><h3>3 · Judge fairly</h3><p>Explain how you'd respond to a detector flag in a short case. Interpret a synthetic progress-monitoring data set and critique an AI-drafted IEP goal.</p></div>
+    </div>
+    <div class="callout">Use fictional work and synthetic data only. Never upload real student work or records to an unapproved tool.</div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="slide" data-title="Sources" data-section="6 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean" style="font-size:1rem">
+      <li>Liang, W., Yuksekgonul, M., Mao, Y., Wu, E., &amp; Zou, J. (2023). <a href="https://doi.org/10.1016/j.patter.2023.100779" target="_blank" rel="noopener">GPT detectors are biased against non-native English writers</a>. <i>Patterns, 4</i>(7).</li>
+      <li>Turnitin. <a href="https://help.turnitin.com/ai-writing-detection.htm" target="_blank" rel="noopener">AI writing detection: instructor guidance</a>.</li>
+      <li>National Center on Intensive Intervention. <a href="https://intensiveintervention.org/" target="_blank" rel="noopener">Progress monitoring and data-based individualization</a>.</li>
+      <li>U.S. Department of Education. <a href="https://sites.ed.gov/idea/" target="_blank" rel="noopener">Individuals with Disabilities Education Act (IDEA)</a>.</li>
+    </ul>
+    <p class="small">All lifters, students, work samples, and data here are fictional or synthetic. Super Juice and foam plates are cartoon stand-ins. Recheck detector guidance each term.</p>
+  </div>
+</section>
+
+</main>
+<nav class="botbar" aria-label="Slide navigation">
+  <button class="navbtn" id="prev">&larr; Back</button>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  <span class="autostatus" id="autostatus" aria-live="off"></span>
+  <span class="counter" id="count">1 / 1</span>
+  <button class="navbtn next" id="next">Next &rarr;</button>
+</nav>
+<aside class="drawer left" id="d-toc" aria-label="Sections" aria-hidden="true">
+  <header><h2>Sections</h2><button class="xbtn" data-close="toc" aria-label="Close sections">&times;</button></header>
+  <div class="body"><nav class="toc" id="toc"></nav></div>
+</aside>
+<aside class="drawer right" id="d-gloss" aria-label="Key terms" aria-hidden="true">
+  <header><h2>Key terms</h2><button class="xbtn" data-close="gloss" aria-label="Close key terms">&times;</button></header>
+  <div class="body"><label class="sr-only" for="gl-q">Search key terms</label><input class="gl-search" id="gl-q" type="search" placeholder="Search terms"><dl class="gl" id="gl"></dl></div>
+</aside>
+<aside class="drawer right" id="d-notes" aria-label="Presenter notes" aria-hidden="true">
+  <header><h2>Presenter notes</h2><button class="xbtn" data-close="notes" aria-label="Close presenter notes">&times;</button></header>
+  <div class="body notes-body">
+    <div class="notes-meta"><span id="notes-slide"></span><span><span id="notes-timer">Elapsed 0:00</span> <button class="binbtn" id="notes-reset" type="button">Reset</button></span></div>
+    <div class="nt" id="notes-text"></div>
+    <div class="notes-next" id="notes-next"></div>
+  </div>
+</aside>
+<div class="sr-only" id="live" aria-live="polite"></div>
+<script>
+/* ===== Editable content for the Week 5 walkthrough: The Swole Academy ===== */
+window.DECK = {
+  id: "wu-ai-w5-walkthrough",
+  dwell: 30,
+  glossary: [
+    ["Rubric-aligned feedback", "Comments tied to specific rubric rows that tell a student what's working and what to do next."],
+    ["Suggested score", "A score an AI tool proposes. The teacher checks it against the student's work and makes the final decision."],
+    ["Study buddy", "An AI tutor set up by the teacher: it uses approved materials, asks one question at a time, and gives hints before answers."],
+    ["AI-writing detector", "A tool that estimates whether text was written by AI. It can miss AI-written work and flag human writing, so a score is never proof."],
+    ["False positive", "When a detector flags honest work as AI-written."],
+    ["False negative", "When a detector misses work that really was AI-written."],
+    ["Detector bias", "When a detector flags some groups more often, such as non-native English writers."],
+    ["Measurable objective", "A learning goal that names what students will do in a way you can observe, such as explain, compare, or solve."],
+    ["Alignment", "When an assessment item measures exactly what its objective says."],
+    ["Validity", "Whether an assessment measures what it's supposed to measure."],
+    ["Reliability", "Whether an assessment gives consistent, accurate results. A wrong answer key or an ambiguous item hurts reliability."],
+    ["Assessment bias", "When an item favors students with certain backgrounds or experiences that aren't part of the skill being tested."],
+    ["Synthetic data", "Made-up data that looks realistic, used for practice without risking anyone's privacy."],
+    ["De-identified data", "Data with names and other identifying details removed."],
+    ["Progress monitoring", "Frequent, brief checks of a skill, graphed over time to see whether a student is on track toward a goal."],
+    ["Aim line", "A line on a progress chart from the starting score to the goal, showing the expected rate of growth."],
+    ["Measurable IEP goal", "A goal with a timeframe, condition, behavior, and criterion, so progress can be measured."],
+    ["Eligibility and placement", "Decisions about whether a student qualifies for special education and where they're served. The IEP team makes them, never AI."]
+  ]
+};
+
+window.WALK = {
+  id: "wu-ai-w5-walkthrough", code: "W5", week: "Week 5", unit: "sets",
+  certTitle: "Your Head Coach certificate",
+  stamps: [
+    ["grade", "AI scores"], ["feedback", "Coach talk"], ["buddy", "Training partner"], ["detect", "Juice-O-Meter"],
+    ["fair", "Fair play"], ["align", "Train for the goal"], ["check", "Foam plates"], ["data", "Stat board"],
+    ["goal", "Measurable goals"], ["judge", "Judges' table"], ["quiz", "Final set"]
+  ],
+  req: {
+    grade: ["mcq:mcq-g1", "mcq:mcq-g2", "mcq:mcq-g3"],
+    feedback: ["sort:sort-fb"],
+    buddy: ["flag:buddy", "mcq:mcq-buddy"],
+    detect: ["flag:scan", "mcq:mcq-detect"],
+    fair: ["ord:ord-fair"],
+    align: ["mcq:mcq-a1", "mcq:mcq-a2"],
+    check: ["flag:foam"],
+    data: ["sort:sort-data"],
+    goal: ["mcq:mcq-goal1", "mcq:mcq-goal2"],
+    judge: ["sort:sort-judge"],
+    quiz: ["quiz:quiz"]
+  },
+  cheer: ["YEAH BUDDY!", "New PR!", "Gains!", "Beast mode!", "Spotted!", "Feel the burn!", "Chalk it up!", "Do you even rubric?"],
+  allDone: "CHAMPION!",
+  meterColors: ["#d81b7a", "#16181d", "#b6f000", "#1565c0", "#d81b7a", "#16181d"],
+  meterLabel: "Plates",
+  meterLook: 1,
+  confetti: ["#d81b7a", "#b6f000", "#16181d", "#ffffff", "#8d96a0"],
+  cert: { bg: "#16181d", card: "#ffffff", ink: "#16181d", frame: "#16181d", accent: "#d81b7a", accent2: "#16181d", muted: "#555c66",
+    title: "Head Coach", font: '"Bungee"',
+    line: "completed The Swole Academy, the Week 5 walkthrough: checking AI-suggested grades and feedback, study buddies, responding fairly to detector reports, assessment quality, and progress monitoring with human judgment." },
+  drawCert: function(x, W, H){
+    function bar(y){
+      x.fillStyle = "#8d96a0"; x.fillRect(W/2-360, y-5, 720, 10);
+      [[-340,"#16181d",70],[-300,"#d81b7a",54],[300,"#d81b7a",54],[340,"#16181d",70]].forEach(function(p){ x.fillStyle = p[1]; var w = 26, h = p[2]; x.beginPath(); if(x.roundRect) x.roundRect(W/2+p[0]-w/2, y-h/2, w, h, 6); else x.rect(W/2+p[0]-w/2, y-h/2, w, h); x.fill(); });
+    }
+    bar(140); bar(H-140);
+    x.fillStyle = "#b6f000"; x.fillRect(90, 90, 18, H-180); x.fillRect(W-108, 90, 18, H-180);
+  }
+};
+
+/* animated lifters (original characters) */
+window.FIG = {
+  looks: [["#d81b7a","#16181d","#16181d","#d81b7a"],["#16181d","#d81b7a","#b6f000","#16181d"],["#b6f000","#16181d","#d81b7a","#1565c0"],["#1565c0","#16181d","#b6f000","#d81b7a"],["#ff7043","#16181d","#16181d","#16181d"],["#7e57c2","#16181d","#b6f000","#d81b7a"]],
+  hats: ["hair", "visor", "bun", "cap", "none", "hair"],
+  outfit: "plain",
+  buff: function(i){ return i % 5 !== 4; },
+  tool: '<rect x="44" y="64.5" width="17" height="3.4" rx="1.4" fill="#8d96a0"/><rect x="40.5" y="58" width="6" height="16" rx="2" fill="#16181d"/><rect x="58.5" y="58" width="6" height="16" rx="2" fill="#16181d"/>',
+  carry: function(c){ return '<path d="M-14 -6 Q30 1 74 -6" stroke="#8d96a0" stroke-width="3.5" fill="none"/><rect x="-16" y="-20" width="9" height="28" rx="2.5" fill="'+c+'"/><rect x="-7" y="-15" width="6" height="18" rx="2" fill="#16181d"/><rect x="61" y="-15" width="6" height="18" rx="2" fill="#16181d"/><rect x="67" y="-20" width="9" height="28" rx="2.5" fill="'+c+'"/>'; },
+  pile: function(c, i){ return '<span style="display:block;width:'+(82-i*6)+'px;margin-left:'+(i*3)+'px;height:14px;border-radius:5px;background:'+c+';box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)"></span>'; },
+  pileStep: 14, pileMax: 7,
+  pileColors: ["#16181d", "#d81b7a", "#16181d", "#b6f000"],
+  lines: {
+    "Today's workout": ["Never skip feedback day!", "Eleven sets, let's go!", "Chalk up, coach!"],
+    "Spot the AI's scores": ["I spot, you decide!", "Check the evidence!", "Form check!"],
+    "Coach talk: useful feedback": ["Specific or skip it!", "Give 'em a next step!", "\"Good job\" isn't coaching."],
+    "Build a training partner": ["Hints before answers, bro.", "One rep at a time!", "I won't lift it for you."],
+    "The Juice-O-Meter 9000": ["Is that thing even right?", "Score isn't proof!", "BEEP BEEP BEEP"],
+    "Fair play: respond to a flag": ["Evidence first!", "Talk before you judge.", "Fair play, always."],
+    "Train for the goal": ["Train what you test!", "Curls won't fix your deadlift.", "Match the objective!"],
+    "Find the foam plates": ["Squeeze test!", "Foam alert!", "Heavy means valid!"],
+    "The stat board": ["Read the chart, not the hype.", "Synthetic data only!", "Trend line, baby!"],
+    "Set a real PR: measurable goals": ["Numbers, not vibes!", "By when? How well?", "Set a real PR!"],
+    "The judges' table": ["Humans make the call.", "AI weighs, judges judge.", "Team decides!"],
+    "Quick review": ["Last set!", "Push it!", "You got this!"],
+    "This week's lab": ["Fictional work only!", "Coach's lab time!", "Spot your own work!"]
+  }
+};
+
+/* content for the interactive stops */
+window.W5 = {
+  lifters: [
+    { name: "Tank Thunderson", look: 0, score: 97, prop: "📒", verdict: "Honest lifter. The detector was wrong.",
+      text: "The scanner screamed at 97%. The evidence: Tank's training log shows two years of steady progress, and his coach saw every lift. He's just strong. That's a <b>false positive</b>." },
+    { name: "Vinnie Veins", look: 1, score: 4, prop: "🧽", verdict: "Foam plates! The detector missed it.",
+      text: "The scanner said 4%, all clear. The evidence: give his plates a squeeze... they're <b>foam</b>. The detector missed it completely. That's a <b>false negative</b>." },
+    { name: "Rosa Ramirez", look: 2, score: 91, prop: "🌎", verdict: "Honest lifter. The detector was biased.",
+      text: "Flagged at 91%. The evidence: Rosa learned to lift at a gym in another country, so her technique looks different from what the scanner was trained on. Honest lifter, <b>biased detector</b>." },
+    { name: "Max Gainz", look: 3, score: 95, prop: "🥤", verdict: "Super Juice, confirmed by evidence.",
+      text: "Flagged at 95%, and this time Max really was sneaking Super Juice. But you only know because you checked: the empty shaker in his bag, and he admitted it when you talked. <b>The evidence decided it, not the score.</b>" }
+  ],
+  foam: {
+    ok: [0, "Solid iron. It measures the objective (solve a two-step equation), it's clear, and it has one right answer."],
+    bias: [1, "Foam: <b>bias</b>. The math is fine, but a family ski trip assumes experiences not every student has. Use a context any student knows."],
+    valid: [1, "Foam: <b>validity</b>. Who invented algebra is a history fact. It doesn't measure solving two-step equations."],
+    access: [1, "Foam: <b>accessibility</b>. The graph has no description and low contrast, so some students can't use it at all."],
+    rel: [1, "Foam: <b>reliability</b>. 2x + 6 = 14 gives x = 4, not 3. A wrong key gives wrong scores. Always work every answer."]
+  },
+  buddy: { good: ["mat", "one", "hint"],
+    clue: "Not quite. Think like a training partner: whose materials, how many questions at once, and what comes before an answer?",
+    hint: "Hint: a study buddy should use your approved materials, ask one question at a time, and give hints before answers.",
+    chat: [["stu", "Just tell me the answer to number 3."],
+      ["bot", "Let's lift it together! <b>One question:</b> in our class notes, what part of a leaf cell captures sunlight?"],
+      ["stu", "Idk. The nucleus?"],
+      ["bot", "Good try. <b>Hint:</b> look at page 2 of the notes. It's green and its name starts with \"chloro.\""],
+      ["stu", "Chloroplast!"],
+      ["bot", "Yes! That's a PR. Ready for the next question?"]] },
+  /* synthetic progress-monitoring data: words correct per minute */
+  wcpm: [42, 45, 44, 49, 51, 50, 55, 57, 56, 60], goal: 90, goalWeek: 30
+};
+
+</script>
+<script>
+/* =========================================================
+   DECK KIT ENGINE (shared by the outline-aligned pieces)
+   Needs: window.DECK = { id, glossary:[[term,def],...], dwell:25 }
+   Slides: <section class="slide" data-title="..." data-section="..." data-dwell="30" data-activity>
+           with an optional <aside class="notes">presenter notes</aside>
+   Activities (data driven, keyboard + click + drag):
+     .mcq[data-answer]  > .opts > button.opt[data-k][data-fb]
+     .sorter            > .pool > button.chip[data-bin]   + .bins > .bin[data-bin]
+     .orderer           > ol > li[data-pos]
+     button.flip        > .fi > .ff + .fbk
+   ========================================================= */
+(function(){
+  "use strict";
+  var D = window.DECK || {};
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var store = {
+    get:function(k){ try{ return localStorage.getItem(D.id+":"+k); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem(D.id+":"+k,v); }catch(e){} }
+  };
+  var slides = $$(".slide");
+  var N = slides.length, cur = 0;
+  var live = $("#live");
+  function say(t){ if(live){ live.textContent = ""; setTimeout(function(){ live.textContent = t; }, 30); } }
+
+  /* ---------- navigation ---------- */
+  function go(i, opts){
+    opts = opts || {};
+    i = Math.max(0, Math.min(N-1, i));
+    slides.forEach(function(s, k){
+      s.classList.toggle("active", k===i);
+      s.classList.toggle("prev", k<i);
+      s.setAttribute("aria-hidden", k===i ? "false" : "true");
+      if(k!==i) s.setAttribute("inert",""); else s.removeAttribute("inert");
+    });
+    cur = i;
+    $("#prev").disabled = i===0;
+    $("#next").disabled = i===N-1;
+    $("#count").textContent = (i+1) + " / " + N;
+    $("#bar").style.width = ((i+1)/N*100) + "%";
+    $$("#toc a").forEach(function(a){ a.setAttribute("aria-current", +a.dataset.i===i ? "true" : "false"); });
+    if(!opts.noHash){ try{ history.replaceState(null, "", "#s"+(i+1)); }catch(e){ location.hash = "s"+(i+1); } }
+    var s = slides[i]; s.scrollTop = 0;
+    var h = $("h1,h2", s);
+    if(h && !opts.noFocus){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+    say("Slide " + (i+1) + " of " + N + ": " + (s.dataset.title || ""));
+    renderNotes();
+    autoArm();
+    document.dispatchEvent(new CustomEvent("deck:slide", {detail:{index:i, slide:s}}));
+  }
+  function next(){ if(cur<N-1) go(cur+1); }
+  function prev(){ if(cur>0) go(cur-1); }
+  $("#prev").addEventListener("click", function(){ userAct(); prev(); });
+  $("#next").addEventListener("click", function(){ userAct(); next(); });
+  $$("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ go(+b.dataset.goto-1); }); });
+  $$("[data-next]").forEach(function(b){ b.addEventListener("click", next); });
+
+  document.addEventListener("keydown", function(e){
+    var t = e.target, tag = (t.tagName||"").toLowerCase();
+    var typing = tag==="input" || tag==="textarea" || tag==="select" || t.isContentEditable;
+    if(e.key==="Escape"){ closeDrawers(); return; }
+    if(typing || e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key;
+    if(k==="ArrowRight" || k==="PageDown"){ e.preventDefault(); userAct(); next(); }
+    else if(k==="ArrowLeft" || k==="PageUp"){ e.preventDefault(); userAct(); prev(); }
+    else if(k==="Home"){ e.preventDefault(); go(0); }
+    else if(k==="End"){ e.preventDefault(); go(N-1); }
+    else if(k==="Enter" && /^h[12]$/i.test(tag)){ e.preventDefault(); next(); }
+    else if(k==="f" || k==="F"){ toggleFs(); }
+    else if(k==="p" || k==="P"){ toggleDrawer("notes"); }
+    else if(k==="a" || k==="A"){ toggleAuto(); }
+    else if(k==="g" || k==="G"){ toggleDrawer("gloss"); }
+    else if(k==="m" || k==="M"){ toggleDrawer("toc"); }
+  });
+
+  // swipe
+  var sx = null, sy = null;
+  $("#stage").addEventListener("touchstart", function(e){ var p = e.touches[0]; sx = p.clientX; sy = p.clientY; }, {passive:true});
+  $("#stage").addEventListener("touchend", function(e){
+    if(sx===null) return;
+    var p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*1.6 && !e.target.closest(".sorter,.orderer,input,textarea")){ userAct(); dx<0 ? next() : prev(); }
+    sx = null;
+  }, {passive:true});
+
+  /* ---------- drawers: sections, glossary, presenter notes ---------- */
+  var drawers = { toc:$("#d-toc"), gloss:$("#d-gloss"), notes:$("#d-notes") };
+  var dbtn = { toc:$("#b-toc"), gloss:$("#b-gloss"), notes:$("#b-notes") };
+  function closeDrawers(except){
+    Object.keys(drawers).forEach(function(k){
+      if(k===except) return;
+      drawers[k].classList.remove("open"); dbtn[k].setAttribute("aria-expanded","false");
+      drawers[k].setAttribute("aria-hidden","true");
+    });
+  }
+  function toggleDrawer(k){
+    var open = !drawers[k].classList.contains("open");
+    closeDrawers(k);
+    drawers[k].classList.toggle("open", open);
+    drawers[k].setAttribute("aria-hidden", open ? "false" : "true");
+    dbtn[k].setAttribute("aria-expanded", open ? "true" : "false");
+    if(k==="notes") dbtn.notes.setAttribute("aria-pressed", open ? "true" : "false");
+    if(open){ var f = $("input,a,button.xbtn", drawers[k]); if(f) f.focus(); }
+    else dbtn[k].focus();
+  }
+  Object.keys(dbtn).forEach(function(k){ dbtn[k].addEventListener("click", function(){ toggleDrawer(k); }); });
+  $$(".drawer .xbtn").forEach(function(b){ b.addEventListener("click", function(){ toggleDrawer(b.dataset.close); }); });
+
+  // table of contents
+  var toc = $("#toc"), lastSec = null, html = "";
+  slides.forEach(function(s, i){
+    var sec = s.dataset.section;
+    if(sec && sec!==lastSec){ html += '<div class="sec">'+sec+'</div>'; lastSec = sec; }
+    html += '<a href="#s'+(i+1)+'" data-i="'+i+'"><b>'+(i+1)+'</b><span>'+(s.dataset.title||("Slide "+(i+1)))+'</span></a>';
+  });
+  toc.innerHTML = html;
+  toc.addEventListener("click", function(e){
+    var a = e.target.closest("a"); if(!a) return;
+    e.preventDefault(); go(+a.dataset.i); toggleDrawer("toc");
+  });
+
+  // glossary
+  var gl = (D.glossary||[]).slice().sort(function(a,b){ return a[0].localeCompare(b[0]); });
+  function renderGloss(q){
+    q = (q||"").trim().toLowerCase();
+    var rows = gl.filter(function(g){ return !q || (g[0]+" "+g[1]).toLowerCase().indexOf(q) > -1; });
+    $("#gl").innerHTML = rows.length ? rows.map(function(g){ return "<dt>"+g[0]+"</dt><dd>"+g[1]+"</dd>"; }).join("") : "<dd>No matching terms.</dd>";
+  }
+  renderGloss("");
+  $("#gl-q").addEventListener("input", function(){ renderGloss(this.value); });
+
+  // presenter notes + timer
+  var t0 = Date.now();
+  function fmt(ms){ var s = Math.floor(ms/1000); return Math.floor(s/60) + ":" + ("0"+(s%60)).slice(-2); }
+  function renderNotes(){
+    var s = slides[cur], n = $("aside.notes", s);
+    $("#notes-text").textContent = n ? n.textContent.trim().replace(/[ \t]+/g," ") : "No notes for this slide.";
+    $("#notes-slide").textContent = "Slide " + (cur+1) + " of " + N;
+    var nx = slides[cur+1];
+    $("#notes-next").textContent = nx ? "Next: " + (nx.dataset.title||"") : "Last slide.";
+  }
+  setInterval(function(){ $("#notes-timer").textContent = "Elapsed " + fmt(Date.now()-t0); }, 1000);
+  $("#notes-reset").addEventListener("click", function(){ t0 = Date.now(); });
+
+  /* ---------- autoplay ---------- */
+  var auto = false, autoT = null, autoEnd = 0, tick = null;
+  function autoArm(){
+    clearTimeout(autoT); clearInterval(tick);
+    var st = $("#autostatus");
+    if(!auto){ st.textContent = ""; return; }
+    var s = slides[cur];
+    if(cur===N-1){ st.textContent = "Autoplay finished"; setAuto(false); return; }
+    if(s.hasAttribute("data-activity")){ st.textContent = "Autoplay paused: try the activity, then press Next"; return; }
+    var dwell = (+s.dataset.dwell || D.dwell || 25) * 1000;
+    autoEnd = Date.now() + dwell;
+    tick = setInterval(function(){ st.textContent = "Next slide in " + Math.max(0, Math.ceil((autoEnd-Date.now())/1000)) + "s"; }, 250);
+    autoT = setTimeout(function(){ go(cur+1, {noFocus:true}); }, dwell);
+  }
+  function setAuto(on){
+    auto = on;
+    var b = $("#b-auto"); b.setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", b).textContent = on ? "Autoplay on" : "Autoplay";
+    if(!on){ clearTimeout(autoT); clearInterval(tick); }
+  }
+  function toggleAuto(){ setAuto(!auto); autoArm(); say(auto ? "Autoplay on" : "Autoplay off"); }
+  function userAct(){ /* manual navigation restarts the countdown on the next slide */ }
+  $("#b-auto").addEventListener("click", toggleAuto);
+  $("#stage").addEventListener("pointerdown", function(e){
+    if(auto && e.target.closest("button,input,textarea,select,.chip")){ /* interacting pauses autoplay */ setAuto(false); $("#autostatus").textContent = "Autoplay stopped while you work"; }
+  });
+
+  /* ---------- full screen ---------- */
+  var fsEl = document.documentElement;
+  var canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  function isFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFs(){
+    if(!canFs) return;
+    if(isFs()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else { (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); }
+  }
+  function fsChanged(){
+    var on = isFs();
+    document.body.classList.toggle("fs", on);
+    $("#b-fs").setAttribute("aria-pressed", on ? "true" : "false");
+    $(".lbl", $("#b-fs")).textContent = on ? "Exit full screen" : "Full screen";
+  }
+  if(canFs){
+    $("#b-fs").addEventListener("click", toggleFs);
+    $$("[data-fs]").forEach(function(b){ b.addEventListener("click", toggleFs); });
+    document.addEventListener("fullscreenchange", fsChanged);
+    document.addEventListener("webkitfullscreenchange", fsChanged);
+  } else {
+    $("#b-fs").hidden = true; $$("[data-fs]").forEach(function(b){ b.hidden = true; });
+  }
+
+  /* ---------- calm mode ---------- */
+  function setCalm(on){
+    document.body.classList.toggle("calm", on);
+    $("#b-calm").setAttribute("aria-pressed", on ? "true" : "false");
+    store.set("calm", on ? "1" : "0");
+  }
+  var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setCalm(store.get("calm")==="1" || (store.get("calm")===null && rm));
+  $("#b-calm").addEventListener("click", function(){ setCalm(!document.body.classList.contains("calm")); });
+
+  /* ---------- activities ---------- */
+  // multiple choice
+  $$(".mcq").forEach(function(q){
+    var fb = $(".fb", q);
+    $$(".opt", q).forEach(function(o){
+      o.addEventListener("click", function(){
+        var right = o.dataset.k === q.dataset.answer;
+        $$(".opt", q).forEach(function(x){ x.classList.remove("right","wrong"); x.removeAttribute("aria-describedby"); });
+        o.classList.add(right ? "right" : "wrong");
+        fb.className = "fb show " + (right ? "ok" : "no");
+        fb.innerHTML = (right ? "<b>Yes!</b> " : "<b>Not quite.</b> ") + (o.dataset.fb || "") + (right ? "" : " <b>Try another answer.</b>");
+        q.dataset.done = right ? "1" : "0";
+        document.dispatchEvent(new CustomEvent("deck:mcq", {detail:{q:q}}));
+      });
+    });
+  });
+
+  // sorter: pick a chip (click / Enter), then pick a bin; or drag
+  $$(".sorter").forEach(function(S){
+    var pool = $(".pool", S), picked = null;
+    function pick(c){
+      if(picked) picked.setAttribute("aria-pressed","false");
+      picked = (picked===c) ? null : c;
+      if(picked) picked.setAttribute("aria-pressed","true");
+      $(".sorter-status", S).textContent = picked ? "Selected: " + picked.textContent + ". Now choose a box." : "";
+    }
+    function place(c, bin){
+      c.classList.remove("right","wrong");
+      (bin ? $(".chips", bin) : pool).appendChild(c);
+      c.setAttribute("aria-pressed","false"); picked = null;
+      $(".sorter-status", S).textContent = bin ? c.textContent + " placed in " + $("h4 span", bin).textContent + "." : "";
+    }
+    $$(".chip", S).forEach(function(c){
+      c.setAttribute("aria-pressed","false"); c.draggable = true;
+      c.addEventListener("click", function(e){ e.stopPropagation(); pick(c); });
+      c.addEventListener("dragstart", function(e){ picked = c; try{ e.dataTransfer.setData("text/plain","x"); }catch(_){} });
+    });
+    $$(".bin", S).forEach(function(b){
+      var bb = document.createElement("button");
+      bb.className = "binbtn"; bb.type = "button"; bb.textContent = "Place here";
+      bb.setAttribute("aria-label", "Place selected card in " + $("h4 span", b).textContent);
+      $("h4", b).appendChild(bb);
+      bb.addEventListener("click", function(){ if(picked) place(picked, b); });
+      b.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, b); });
+      b.addEventListener("dragover", function(e){ e.preventDefault(); b.classList.add("over"); });
+      b.addEventListener("dragleave", function(){ b.classList.remove("over"); });
+      b.addEventListener("drop", function(e){ e.preventDefault(); b.classList.remove("over"); if(picked) place(picked, b); });
+    });
+    pool.addEventListener("dragover", function(e){ e.preventDefault(); });
+    pool.addEventListener("drop", function(e){ e.preventDefault(); if(picked) place(picked, null); });
+    pool.addEventListener("click", function(e){ if(picked && !e.target.closest(".chip")) place(picked, null); });
+    var check = $("[data-sort-check]", S), show = $("[data-sort-show]", S), reset = $("[data-sort-reset]", S), out = $(".score", S);
+    if(check) check.addEventListener("click", function(){
+      // coaching, not scoring: correct cards turn green; misplaced cards go back to the pile, outlined in red, with a hint
+      var ok = 0, all = $$(".chip", S).length, wrong = [];
+      $$(".chip", S).forEach(function(c){ c.classList.remove("wrong"); });
+      $$(".bin", S).forEach(function(b){ $$(".chip", b).forEach(function(c){
+        if(c.dataset.bin===b.dataset.bin){ c.classList.add("right"); ok++; }
+        else { c.classList.remove("right"); c.classList.add("wrong"); pool.appendChild(c); c._miss = (c._miss||0) + 1; wrong.push([c, $("h4 span", b).textContent]); }
+      }); });
+      var left = all - ok, esc = function(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); };
+      if(left===0){ out.textContent = "All sorted. Nice work!" + (S.dataset.explain ? " " + S.dataset.explain : ""); }
+      else if(wrong.length){
+        out.innerHTML = "<b>Not quite yet.</b> " + (ok ? ok + " " + (ok===1 ? "card is" : "cards are") + " right (green). " : "") +
+          (wrong.length===1 ? "This card went" : "These cards went") + " back to the pile, outlined in red:<ul style=\"margin:6px 0 0;padding-left:20px\">" +
+          wrong.map(function(w){
+            var c = w[0], tip = c._miss>=2 ? "<b>Hint:</b> " + esc(c.dataset.hint || "Reread the card and try a different box.") : "<b>Clue:</b> " + esc(c.dataset.clue || "Reread the card's key words and think about which box fits.");
+            return "<li><b>" + esc(c.textContent) + "</b> doesn't go in <i>" + esc(w[1]) + "</i>. " + tip + "</li>"; }).join("") +
+          "</ul>Think it through, move " + (wrong.length===1 ? "it" : "them") + ", and press Check again.";
+      }
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+      if(left && !wrong.length) out.textContent = "Everything you've placed so far is right. Place the " + left + " remaining " + (left===1 ? "card" : "cards") + ", then press Check.";
+      document.dispatchEvent(new CustomEvent("deck:sort", {detail:{el:S, ok:ok, all:all}}));
+    });
+    if(show) show.addEventListener("click", function(){
+      $$(".chip", S).forEach(function(c){ var b = $('.bin[data-bin="'+c.dataset.bin+'"]', S); if(b){ $(".chips", b).appendChild(c); c.classList.add("right"); c.classList.remove("wrong"); } });
+      out.textContent = "Answers shown." + (S.dataset.explain ? " " + S.dataset.explain : "");
+    });
+    if(reset) reset.addEventListener("click", function(){ $$(".chip", S).forEach(function(c){ c.classList.remove("right","wrong"); pool.appendChild(c); }); out.textContent = ""; });
+  });
+
+  // orderer: shuffled list with up/down buttons
+  $$(".orderer").forEach(function(O){
+    var ol = $("ol", O), items = $$("li", ol);
+    items.forEach(function(li){
+      var t = li.innerHTML; li.innerHTML = "<span>"+t+"</span>";
+      var up = document.createElement("button"), dn = document.createElement("button");
+      up.className = dn.className = "mv"; up.type = dn.type = "button";
+      up.textContent = "↑"; dn.textContent = "↓";
+      up.setAttribute("aria-label","Move up: " + li.textContent); dn.setAttribute("aria-label","Move down: " + li.textContent);
+      up.addEventListener("click", function(){ var p = li.previousElementSibling; if(p){ ol.insertBefore(li, p); up.focus(); } });
+      dn.addEventListener("click", function(){ var n = li.nextElementSibling; if(n){ ol.insertBefore(n, li); dn.focus(); } });
+      li.appendChild(up); li.appendChild(dn);
+    });
+    // deterministic shuffle so it never starts solved
+    var arr = items.slice(); arr.push(arr.shift()); arr.reverse(); arr.forEach(function(li){ ol.appendChild(li); });
+    var out = $(".score", O);
+    $("[data-order-check]", O).addEventListener("click", function(){
+      var ok = 0; $$("li", ol).forEach(function(li, i){ var r = +li.dataset.pos===i+1; li.classList.toggle("right", r); li.classList.toggle("wrong", !r); if(r) ok++; });
+      if(ok===items.length) out.textContent = "That's the right order. Nice work!" + (O.dataset.explain ? " " + O.dataset.explain : "");
+      else {
+        // hint for the first step that is out of place: the step that belongs in that spot
+        var lis = $$("li", ol), firstBad = -1;
+        for(var k=0;k<lis.length;k++){ if(+lis[k].dataset.pos!==k+1){ firstBad = k; break; } }
+        var need = items.filter(function(li){ return +li.dataset.pos===firstBad+1; })[0];
+        out.innerHTML = "<b>Not quite yet.</b> Green steps are in the right spot; red ones need to move. Look at spot " + (firstBad+1) + ". <b>Hint:</b> " +
+          (need && need.dataset.hint ? need.dataset.hint.replace(/[&<>]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]; }) : "Ask yourself what has to happen first.") + " Move a step there and press Check again.";
+      }
+      setTimeout(function(){ out.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 50);
+      document.dispatchEvent(new CustomEvent("deck:order", {detail:{el:O, ok:ok, all:items.length}}));
+    });
+    var oshow = $("[data-order-show]", O);
+    if(oshow) oshow.addEventListener("click", function(){
+      items.slice().sort(function(a,b){ return a.dataset.pos-b.dataset.pos; }).forEach(function(li){ ol.appendChild(li); li.classList.add("right"); li.classList.remove("wrong"); });
+      out.textContent = "Correct order shown." + (O.dataset.explain ? " " + O.dataset.explain : "");
+    });
+  });
+
+  // flip cards
+  $$("button.flip").forEach(function(f){
+    f.setAttribute("aria-pressed","false");
+    f.addEventListener("click", function(){ f.setAttribute("aria-pressed", f.getAttribute("aria-pressed")==="true" ? "false" : "true"); });
+  });
+
+  // copy & download helpers for generated text
+  window.DeckKit = {
+    go:go, next:next,
+    copy:function(text, btn){
+      function done(){ if(btn){ var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = o; }, 1600); } }
+      if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(done, fallback); } else fallback();
+      function fallback(){ var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){} document.body.removeChild(ta); }
+    },
+    download:function(name, text){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], {type:"text/plain"}));
+      a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    },
+    esc:function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  };
+
+  /* ---------- start ---------- */
+  var m = /^#s(\d+)$/.exec(location.hash);
+  go(m ? (+m[1]-1) : 0, {noFocus:true, noHash:!m});
+  window.addEventListener("hashchange", function(){ var m2 = /^#s(\d+)$/.exec(location.hash); if(m2 && +m2[1]-1!==cur) go(+m2[1]-1); });
+})();
+</script>
+<script>
+/* ===== Animated characters (original design) and job-site lanes, shared by the Week 4 to 7 walkthroughs =====
+   Theme settings come from window.FIG (set in each week's data.js):
+   looks: [[shirt, pants, hat, item], ...]   hats: ["cap","hard","visor","top","beret","hair","none"]
+   outfit: "overalls" | "jersey" | "suit" | "plain"
+   tool:  SVG drawn in the right hand (hand is at 48.5,66)      carry: function(color) -> SVG above the head (y -20..-2)
+   pile:  function(color, i) -> HTML for one stacked item       pileStep: px per stacked item    pileMax: items before reset
+   buff: true | function(lookIndex) -> true for big lifters (Week 5)
+   lines: { "Slide title": ["tip", ...] }                        cheer: ["Nice!", ...]
+*/
+(function(){
+  "use strict";
+  var F = window.FIG || {};
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var calm = function(){ return document.body.classList.contains("calm"); };
+  var SKIN = ["#f6d2ae","#e0a477","#c98b5e","#8d5a3b","#f2c49b","#6b4428"];
+  var HAIR = ["#2b1d14","#5a3a22","#1d1f24","#8a5a2b","#3b2a20","#c2884f"];
+  var LOOKS = F.looks || [["#d7261e","#1565c0","#f5c000","#2e8b3e"]];
+  var HATS = F.hats || ["cap"];
+  var n = 0;
+
+  function hatSvg(kind, col, hair){
+    switch(kind){
+      case "hard": return '<path d="M12 15 Q12 0 30 0 Q48 0 48 15 Z" fill="'+col+'"/><rect x="8" y="13" width="44" height="5" rx="2.5" fill="'+col+'"/><rect x="28" y="1" width="4" height="12" rx="2" fill="rgba(255,255,255,.45)"/>';
+      case "cap": return '<path d="M13 18 Q13 3 30 3 Q47 3 47 18 Z" fill="'+col+'"/><rect x="38" y="14" width="22" height="5" rx="2.5" fill="'+col+'"/><circle cx="30" cy="4" r="2" fill="rgba(0,0,0,.25)"/>';
+      case "visor": return '<path d="M14 20 Q14 7 30 7 Q46 7 46 20 Q40 13 30 13 Q20 13 14 20 Z" fill="'+hair+'"/><rect x="13" y="13" width="34" height="5" rx="2.5" fill="'+col+'"/><rect x="36" y="14" width="20" height="4" rx="2" fill="'+col+'"/>';
+      case "top": return '<rect x="18" y="-13" width="24" height="24" rx="2" fill="'+col+'"/><rect x="18" y="5" width="24" height="4" fill="rgba(255,255,255,.35)"/><rect x="10" y="9" width="40" height="5" rx="2.5" fill="'+col+'"/>';
+      case "beret": return '<path d="M14 20 Q14 8 30 8 Q46 8 46 20 Z" fill="'+hair+'"/><ellipse cx="28" cy="10" rx="19" ry="6.5" fill="'+col+'"/><circle cx="27" cy="3.5" r="2" fill="'+col+'"/>';
+      case "hair": return '<path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/>';
+      case "bun": return '<path d="M13 24 Q12 6 30 6 Q48 6 47 24 Q44 14 30 13 Q18 13 13 24 Z" fill="'+hair+'"/><circle cx="30" cy="3" r="7" fill="'+hair+'"/>';
+      default: return "";
+    }
+  }
+  function outfitSvg(kind, sh, pa){
+    if(kind==="overalls") return '<rect x="18" y="51" width="24" height="18" rx="4" fill="'+pa+'"/><rect x="20" y="44" width="3" height="9" fill="'+pa+'"/><rect x="37" y="44" width="3" height="9" fill="'+pa+'"/><circle cx="21.5" cy="54" r="1.7" fill="#ffd54a"/><circle cx="38.5" cy="54" r="1.7" fill="#ffd54a"/>';
+    if(kind==="jersey") return '<rect x="15" y="40" width="30" height="5" rx="2" fill="rgba(255,255,255,.35)"/><text x="30" y="62" text-anchor="middle" font-size="13" font-weight="700" font-family="Arial,sans-serif" fill="rgba(255,255,255,.85)">'+(1+n*7%40)+'</text>';
+    if(kind==="suit") return '<path d="M26 40 L30 50 L34 40 Z" fill="#fff"/><path d="M29 44 L31 44 L32 60 L30 63 L28 60 Z" fill="'+pa+'"/>';
+    return "";
+  }
+  /* "buff" body for big lifters (FIG.buff or make({buff:true})): tank top, shorts, lifting belt; right hand at 52,66 */
+  function svgBuff(look, skin, hair, hat){
+    var sh = look[0], pa = look[1], ha = look[2], it = look[3];
+    var leg = function(x, c){ return '<g class="leg '+c+'"><rect x="'+x+'" y="64" width="15" height="16" rx="4" fill="'+pa+'"/><rect x="'+(x+1.5)+'" y="77" width="12" height="16" rx="5" fill="'+skin+'"/><rect x="'+(x-3)+'" y="89" width="18" height="8" rx="3.5" fill="#2b2f36"/></g>'; };
+    var arm = function(c, x, bx){ return '<g class="arm '+c+'"><circle cx="'+(x+6)+'" cy="44" r="7.5" fill="'+skin+'"/><rect x="'+x+'" y="42" width="12" height="23" rx="6" fill="'+skin+'"/><ellipse cx="'+bx+'" cy="52" rx="7.5" ry="6" fill="'+skin+'"/><path d="M'+(bx-4)+' 54 Q'+bx+' 57 '+(bx+4)+' 54" stroke="rgba(0,0,0,.18)" stroke-width="1.4" fill="none"/><circle cx="'+(x+6)+'" cy="66" r="5.5" fill="'+skin+'"/></g>'; };
+    return '<svg viewBox="-12 -20 84 124" aria-hidden="true"><g class="fgb">' + leg(14, "legL") + leg(31, "legR") +
+      arm("armL", 2, 6) +
+      '<rect x="22" y="33" width="16" height="10" fill="'+skin+'"/>' +
+      '<path d="M7 42 Q30 33 53 42 L47 70 L13 70 Z" fill="'+skin+'"/>' +
+      '<path d="M15 41 L22 41 Q30 50 38 41 L45 41 L44 70 L16 70 Z" fill="'+sh+'"/>' +
+      '<path d="M20 50 Q25 54 30 50 Q35 54 40 50" stroke="rgba(0,0,0,.2)" stroke-width="1.6" fill="none"/>' +
+      '<rect x="14" y="62" width="32" height="8" rx="2" fill="#3e2723"/><rect x="26" y="62.5" width="8" height="7" rx="1.5" fill="#ffd54a"/>' +
+      '<g class="arm armR"><g class="tool">'+(F.tool || "")+'</g>' + arm("", 46, 54).replace('<g class="arm ">', "").replace(/<\/g>$/, "") + '</g>' +
+      '<g class="head"><rect x="14" y="11" width="32" height="28" rx="11" fill="'+skin+'"/>' +
+        '<g class="eyes"><ellipse cx="24" cy="25" rx="2.6" ry="3.2" fill="#1d1f24"/><ellipse cx="36" cy="25" rx="2.6" ry="3.2" fill="#1d1f24"/><circle cx="25" cy="23.6" r=".9" fill="#fff"/><circle cx="37" cy="23.6" r=".9" fill="#fff"/></g>' +
+        '<path d="M19.5 19.5 L27 21.5 M40.5 19.5 L33 21.5" stroke="#1d1f24" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M23 31 Q30 37 37 31 Z" fill="#fff" stroke="#1d1f24" stroke-width="1.8" stroke-linejoin="round"/>' +
+        hatSvg(hat, ha, hair) + '</g>' +
+      '<g class="carry">' + (F.carry ? F.carry(it) : '<rect x="8" y="-17" width="44" height="14" rx="3" fill="'+it+'"/>') + '</g>' +
+      '</g></svg>';
+  }
+  function svg(look, skin, hair, hat, buff){
+    if(buff) return svgBuff(look, skin, hair, hat);
+    var sh = look[0], pa = look[1], ha = look[2], it = look[3];
+    return '<svg viewBox="-12 -20 84 124" aria-hidden="true"><g class="fgb">' +
+      '<g class="leg legL"><rect x="19" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="15" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
+      '<g class="leg legR"><rect x="31" y="66" width="10" height="27" rx="4" fill="'+pa+'"/><rect x="30" y="89" width="15" height="8" rx="3.5" fill="#2b2f36"/></g>' +
+      '<g class="arm armL"><rect x="7" y="42" width="9" height="23" rx="4.5" fill="'+sh+'"/><circle cx="11.5" cy="66" r="5" fill="'+skin+'"/></g>' +
+      '<rect x="15" y="40" width="30" height="30" rx="8" fill="'+sh+'"/>' + outfitSvg(F.outfit || "plain", sh, pa) +
+      '<g class="arm armR"><g class="tool">'+(F.tool || '<rect x="47" y="60" width="3.2" height="17" rx="1.2" fill="#8a5a2b"/><rect x="42" y="74" width="13" height="7" rx="2" fill="#9aa3ad"/>')+'</g><rect x="44" y="42" width="9" height="23" rx="4.5" fill="'+sh+'"/><circle cx="48.5" cy="66" r="5" fill="'+skin+'"/></g>' +
+      '<g class="head"><rect x="14" y="11" width="32" height="30" rx="11" fill="'+skin+'"/>' +
+        '<g class="eyes"><ellipse cx="24" cy="25" rx="2.6" ry="3.4" fill="#1d1f24"/><ellipse cx="36" cy="25" rx="2.6" ry="3.4" fill="#1d1f24"/><circle cx="25" cy="23.6" r=".9" fill="#fff"/><circle cx="37" cy="23.6" r=".9" fill="#fff"/></g>' +
+        '<path d="M23.5 31.5 Q30 37.5 36.5 31.5" stroke="#1d1f24" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="19" cy="31" rx="3" ry="2" fill="rgba(230,90,90,.3)"/><ellipse cx="41" cy="31" rx="3" ry="2" fill="rgba(230,90,90,.3)"/>' + hatSvg(hat, ha, hair) + '</g>' +
+      '<g class="carry">' + (F.carry ? F.carry(it) : '<rect x="8" y="-17" width="44" height="14" rx="3" fill="'+it+'"/>') + '</g>' +
+      '</g></svg>';
+  }
+  function make(opts){
+    opts = opts || {};
+    var i = opts.look!=null ? opts.look : n;
+    var look = LOOKS[i % LOOKS.length], skin = SKIN[(opts.skin!=null ? opts.skin : i*2+1) % SKIN.length], hair = HAIR[i % HAIR.length];
+    var hat = opts.hat || HATS[i % HATS.length]; n++;
+    var el = document.createElement("div");
+    el.className = "fg " + (opts.pose || "idle") + (opts.flip ? " fx" : "");
+    el.innerHTML = svg(look, skin, hair, hat, opts.buff!=null ? opts.buff : (typeof F.buff === "function" ? F.buff(i) : F.buff));
+    el._item = look[3];
+    if(opts.left!=null) el.style.left = opts.left;
+    if(opts.bottom!=null) el.style.bottom = opts.bottom;
+    if(opts.parent) opts.parent.appendChild(el);
+    return el;
+  }
+  function pose(el, p, flip){ el.className = "fg " + p + (flip ? " fx" : ""); }
+  function say(parent, el, text, ms){
+    $$(".fg-say", parent).forEach(function(s){ parent.removeChild(s); });
+    var b = document.createElement("div"); b.className = "fg-say"; b.textContent = text;
+    b.style.left = (el.offsetLeft + 10) + "px";
+    parent.appendChild(b);
+    setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, ms || 2600);
+  }
+  function sparks(parent, x, y){
+    if(calm()) return;
+    for(var i=0;i<6;i++){ var s = document.createElement("i"); s.className = "fg-spark"; s.style.left = x + "px"; s.style.bottom = y + "px";
+      s.style.setProperty("--dx", (Math.random()*40-20) + "px"); s.style.setProperty("--dy", (-Math.random()*30-6) + "px");
+      parent.appendChild(s); setTimeout(function(s){ return function(){ if(s.parentNode) s.parentNode.removeChild(s); }; }(s), 600); }
+  }
+
+  /* ---------- a job-site lane at the bottom of each slide listed in FIG.lines ---------- */
+  var LINES = F.lines || {}, step = F.pileStep || 22, max = F.pileMax || 5;
+  var sites = [];
+  $$(".slide").forEach(function(sl, idx){
+    var t = sl.dataset.title; if(!LINES[t]) return;
+    var lane = document.createElement("div"); lane.className = "fg-lane"; lane.setAttribute("aria-hidden", "true");
+    $(".slide-inner", sl).appendChild(lane);
+    sites.push({slide:sl, lane:lane, lines:LINES[t], mirror:idx % 2 === 1, look:idx});
+  });
+  function addItem(s, col, instant){
+    if(s.count >= max){
+      $$(".pile > *", s.lane).forEach(function(b, i){ if(!calm() && b.animate) b.animate([{transform:"none", opacity:1}, {transform:"translate("+((i%2?1:-1)*60)+"px,30px) rotate("+((i%2?1:-1)*70)+"deg)", opacity:0}], {duration:600, delay:i*40, fill:"forwards"}); });
+      setTimeout(function(){ s.pile.innerHTML = ""; }, 900); s.count = 0;
+      return;
+    }
+    s.pile.insertAdjacentHTML("beforeend", F.pile ? F.pile(col, s.count) : '<span style="display:block;width:84px;height:20px;border-radius:4px;background:'+col+'"></span>');
+    var b = s.pile.lastElementChild; b.style.bottom = (s.count*step) + "px"; s.count++;
+    if(!instant && !calm() && b.animate) b.animate([{transform:"translateY(-60px)", opacity:0}, {transform:"translateY(4px)", opacity:1, offset:.7}, {transform:"none", opacity:1}], {duration:450, easing:"ease-out"});
+  }
+  function build(s){
+    var L = s.lane; L.innerHTML = "";
+    var W = L.clientWidth || 800, x = s.mirror ? Math.round(W*0.18) : Math.round(W*0.72);
+    s.pile = document.createElement("div"); s.pile.className = "pile"; s.pile.style.left = x + "px"; L.appendChild(s.pile); s.count = 0;
+    var cols = F.pileColors || ["#d7261e","#1565c0","#f5c000","#2e8b3e","#f07d16"];
+    for(var i=0;i<2;i++) addItem(s, cols[(s.look+i)%cols.length], true);
+    s.walker = make({look:s.look, parent:L, pose:"idle"});
+    s.worker = make({look:s.look+3, parent:L, pose:"work", flip:s.mirror});
+    s.worker.style.left = (s.mirror ? x + 96 : x - 74) + "px";
+    s.home = s.mirror ? W - 80 : 10;
+    s.drop = s.mirror ? x + 150 : x - 140;
+    s.walker.style.left = s.home + "px";
+    s.watcher = make({look:s.look+1, parent:L, pose:"wave", flip:s.mirror});
+    s.watcher.style.left = (s.mirror ? Math.round(W*0.55) : Math.round(W*0.4)) + "px";
+  }
+  var running = null, timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+  function stop(){ timers.forEach(clearTimeout); timers = []; if(running && running.walker && running.walker.getAnimations) running.walker.getAnimations().forEach(function(a){ a.cancel(); }); running = null; }
+  function cycle(s){
+    if(running !== s) return;
+    var w = s.walker, from = s.home, to = s.drop, dur = Math.max(1600, Math.abs(to-from)*5);
+    pose(w, "walk carry", s.mirror);
+    var a = w.animate([{left:from+"px"}, {left:to+"px"}], {duration:dur, easing:"linear", fill:"forwards"});
+    a.onfinish = function(){
+      if(running !== s) return;
+      pose(w, "idle", s.mirror);
+      addItem(s, w._item);
+      sparks(s.lane, s.pile.offsetLeft + 40, s.count*step);
+      if(Math.random() < .6) say(s.lane, Math.random() < .5 ? w : s.watcher, s.lines[Math.floor(Math.random()*s.lines.length)]);
+      pose(s.watcher, "cheer", s.mirror); later(function(){ pose(s.watcher, "wave", s.mirror); }, 1400);
+      later(function(){
+        if(running !== s) return;
+        pose(w, "walk", !s.mirror);
+        var b2 = w.animate([{left:to+"px"}, {left:from+"px"}], {duration:dur*0.8, easing:"linear", fill:"forwards"});
+        b2.onfinish = function(){ later(function(){ cycle(s); }, 500); };
+      }, 700);
+    };
+  }
+  function startFor(slide){
+    stop();
+    var s = sites.filter(function(x){ return x.slide===slide; })[0]; if(!s) return;
+    build(s);
+    if(calm() || !s.walker.animate){ pose(s.walker, "carry", s.mirror); return; }
+    running = s;
+    later(function(){ say(s.lane, s.watcher, s.lines[0]); }, 600);
+    later(function(){ cycle(s); }, 900);
+  }
+  document.addEventListener("deck:slide", function(e){ startFor(e.detail.slide); });
+  var act = $(".slide.active"); if(act) setTimeout(function(){ startFor(act); }, 100);
+  window.addEventListener("resize", function(){ var a = $(".slide.active"); if(a) startFor(a); });
+
+  window.Figures = {
+    make: make, pose: pose, say: say, sparks: sparks,
+    cheer: function(text){
+      if(calm()) return;
+      var old = $(".fg-cheer"); if(old) old.parentNode.removeChild(old);
+      var box = document.createElement("div"); box.className = "fg-cheer"; box.setAttribute("aria-hidden", "true");
+      document.body.appendChild(box);
+      make({parent:box, pose:"cheer carry"});
+      var b = document.createElement("div"); b.className = "fg-say"; b.textContent = text; box.appendChild(b);
+      setTimeout(function(){ if(box.parentNode) box.parentNode.removeChild(box); }, 2900);
+    }
+  };
+})();
+
+</script>
+<script>
+/* ===== Shared walkthrough logic for Weeks 4 to 7: stops, progress meter, name, certificate =====
+   Settings come from window.WALK (set in each week's data.js):
+   id, code ("W4"), week ("Week 4"), unit ("parts"), stamps [[id, label], ...],
+   certTitle (slide title of the certificate slide), req {stampId: ["mcq:id","sort:id","ord:id","quiz:id","flag:name"]},
+   cheer ["Nice!", ...], meterColors [...], meterLabel "Tune-up", drawCert(x, W, H, info) to decorate the PNG,
+   cert {bg, ink, accent, accent2, title, line, font}, confetti [...colors]
+*/
+(function(){
+  "use strict";
+  var C = window.WALK, K = window.DeckKit, ID = window.DECK.id;
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var esc = K.esc;
+  var store = {
+    get:function(k, d){ try{ var v = localStorage.getItem(ID+":"+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+    set:function(k, v){ try{ localStorage.setItem(ID+":"+k, JSON.stringify(v)); }catch(e){} }
+  };
+  var calm = function(){ return document.body.classList.contains("calm"); };
+
+  var stopN = 0;
+  $$(".kicker").forEach(function(k){ if(/^Stop X/.test(k.textContent)){ stopN++; k.textContent = k.textContent.replace("Stop X", "Stop " + stopN); } });
+
+  /* ---------- stops and the meter ---------- */
+  var done = store.get("done", {});
+  function stamp(id){
+    if(done[id]) return;
+    done[id] = Date.now(); store.set("done", done);
+    render(true);
+    if(window.Figures){ var left = C.stamps.filter(function(s){ return !done[s[0]]; }).length; var ch = C.cheer || ["Nice work!"]; window.Figures.cheer(left ? ch[Math.floor(Math.random()*ch.length)] : (C.allDone || "All done!")); }
+  }
+  var meter = document.createElement("div"); meter.className = "meter"; meter.setAttribute("role", "img"); document.body.appendChild(meter);
+  function renderMeter(n, fresh){
+    meter.setAttribute("aria-label", "Progress: " + n + " of " + C.stamps.length + " " + (C.unit || "stops"));
+    var cols = C.meterColors || ["var(--accent)"], h = "";
+    for(var i=0;i<C.stamps.length;i++){ var on = i < n; h += '<span class="seg' + (on ? ' on' : '') + (on && fresh && i===n-1 ? ' new' : '') + '"' + (on ? ' style="--seg:' + cols[i % cols.length] + '"' : '') + '></span>'; }
+    if(C.meterLabel) h += '<span class="mlabel">' + esc(C.meterLabel) + '</span>';
+    h += '<span class="count">' + n + '/' + C.stamps.length + '</span>';
+    meter.innerHTML = h;
+    if(window.Figures){ var f = window.Figures.make({look:C.meterLook || 0, parent:meter, pose: (fresh || n>=C.stamps.length) ? "cheer" : "wave"}); meter.insertBefore(f, meter.querySelector(".count")); if(fresh && n<C.stamps.length) setTimeout(function(){ window.Figures.pose(f, "wave"); }, 1600); }
+  }
+  function render(fresh){
+    var n = 0;
+    $("#passport").innerHTML = C.stamps.map(function(s, i){
+      if(!s[2]){ var bd = document.querySelector('[data-badge="'+s[0]+'"]'); s[2] = bd ? $$(".slide").indexOf(bd.closest(".slide")) + 1 : 1; }
+      var d = !!done[s[0]]; if(d) n++;
+      return '<button class="stamp'+(d?' done':'')+'" data-goto-slide="'+s[2]+'"><span class="dot">'+(d?'✓':(i+1))+'</span><span>'+esc(s[1])+'<span class="sr-only">'+(d?' (done)':' (not done yet)')+'</span></span></button>';
+    }).join("");
+    $$("[data-badge]").forEach(function(b){ b.classList.toggle("show", !!done[b.dataset.badge]); });
+    var t = $(".deck-title small"); if(t) t.textContent = C.week + " walkthrough · " + n + " of " + C.stamps.length + " " + (C.unit || "stops");
+    renderMeter(n, fresh);
+    renderCert(fresh);
+  }
+  document.addEventListener("click", function(e){ var b = e.target.closest("[data-goto-slide]"); if(b) K.go(+b.dataset.gotoSlide - 1); });
+
+  /* ---------- requirements: a stop is earned when all its pieces are done ---------- */
+  var met = {}, req = C.req || {};
+  function mark(key){ met[key] = 1; Object.keys(req).forEach(function(id){ if(!done[id] && req[id].every(function(k){ return met[k]; })) stamp(id); }); }
+  document.addEventListener("deck:mcq", function(e){
+    var q = e.detail.q;
+    if(q.id && q.dataset.done==="1") mark("mcq:" + q.id);
+    var box = q.closest("[data-quizbox]");
+    if(box){
+      var all = $$(".mcq", box), saved = store.get("quiz:" + box.id, {});
+      if(q.dataset.done==="1") saved[all.indexOf(q)] = 1; store.set("quiz:" + box.id, saved);
+      var r = Object.keys(saved).length, out = $(".quiz-score", box.parentNode);
+      if(out) out.textContent = r>=all.length ? "All " + all.length + " reviewed. You're ready for the lab!" : r + " of " + all.length + " questions finished.";
+      if(r>=all.length) mark("quiz:" + box.id);
+    }
+  });
+  document.addEventListener("deck:sort", function(e){ if(e.detail.ok===e.detail.all) mark("sort:" + e.detail.el.id); });
+  document.addEventListener("deck:order", function(e){ if(e.detail.ok===e.detail.all) mark("ord:" + e.detail.el.id); });
+
+  /* ---------- name ---------- */
+  var nameIn = $("#stu-name"), fixIn = $("#cert-fix");
+  nameIn.value = store.get("name", "");
+  function setName(v){ v = v.trim().slice(0,60); store.set("name", v); if(nameIn.value.trim()!==v) nameIn.value = v; if(fixIn.value.trim()!==v) fixIn.value = v; renderCert(); }
+  nameIn.addEventListener("input", function(){ setName(nameIn.value); });
+  fixIn.addEventListener("input", function(){ setName(fixIn.value); });
+  $("#start-btn").addEventListener("click", function(){
+    if(!nameIn.value.trim()){ nameIn.focus(); nameIn.setAttribute("aria-invalid","true"); nameIn.placeholder = "Please type your name first"; return; }
+    nameIn.removeAttribute("aria-invalid"); K.next();
+  });
+
+  /* ---------- certificate ---------- */
+  function code(){
+    var s = (store.get("name","")||"").toLowerCase().replace(/\s+/g," ").trim() + "|" + (store.get("finished","")||"");
+    var h = 5381; for(var i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i)) >>> 0;
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
+    return C.code + "-" + out.slice(0,4) + "-" + out.slice(4);
+  }
+  function renderCert(fresh){
+    var all = C.stamps.every(function(s){ return done[s[0]]; });
+    $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
+    if(!all){
+      $("#missing").innerHTML = C.stamps.filter(function(s){ return !done[s[0]]; }).map(function(s){ return '<li><button class="btn ghost" data-goto-slide="'+s[2]+'">'+esc(s[1])+' &rarr;</button></li>'; }).join("");
+      return;
+    }
+    if(!store.get("finished","")){
+      var d = new Date();
+      store.set("finished", d.toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"}) + " at " + d.toLocaleTimeString(undefined, {hour:"numeric", minute:"2-digit"}));
+      if(fresh) confetti();
+    }
+    if(window.Figures && !$(".cert-crew")){
+      var cc = document.createElement("div"); cc.className = "cert-crew"; cc.setAttribute("aria-hidden","true"); $("#cert").parentNode.insertBefore(cc, $("#cert"));
+      [["12%",0,"cheer"],["40%",2,"cheer carry"],["70%",4,"cheer"]].forEach(function(f){ window.Figures.make({look:f[1], parent:cc, pose:f[2], left:f[0]}); });
+    }
+    var nm = store.get("name","");
+    $("#cert-name").textContent = nm || "Add your name below";
+    $("#cert-date").textContent = store.get("finished","");
+    $("#cert-code").textContent = code();
+    $("#cert-count").textContent = C.stamps.length;
+    if(!fixIn.value) fixIn.value = nm;
+  }
+  function confetti(){
+    if(calm()) return;
+    var c = document.createElement("div"); c.className = "confetti"; c.setAttribute("aria-hidden","true");
+    var cols = C.confetti || ["#d7261e","#1565c0","#f5c000"], h = "";
+    for(var i=0;i<70;i++) h += '<i style="left:'+(Math.random()*100)+'%;background:'+cols[i%cols.length]+';animation-delay:'+(Math.random()*1.2)+'s;animation-duration:'+(2+Math.random()*1.6)+'s"></i>';
+    c.innerHTML = h; document.body.appendChild(c); setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 5000);
+  }
+  document.addEventListener("deck:slide", function(e){ if(e.detail.slide.dataset.title===C.certTitle) renderCert(false); });
+
+  function drawCertificate(){
+    var W2 = 1600, H2 = 1100, c = document.createElement("canvas"); c.width = W2; c.height = H2;
+    var x = c.getContext("2d"), T = C.cert, INK = T.ink;
+    var disp = T.font + ', Georgia, "Times New Roman", serif', sans = '"Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif';
+    x.fillStyle = T.bg; x.fillRect(0, 0, W2, H2);
+    function rr(px, py, w, h, r){ x.beginPath(); if(x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); }
+    x.fillStyle = T.card || "#fff"; x.strokeStyle = T.frame || INK; x.lineWidth = 6; rr(90, 90, W2-180, H2-180, 24); x.fill(); x.stroke();
+    if(C.drawCert) C.drawCert(x, W2, H2);
+    function line(t, y, font, color, maxW){ x.font = font; x.fillStyle = color || INK; x.textAlign = "center";
+      var words = String(t).split(" "), cur = "", lines = [];
+      words.forEach(function(w){ var test = cur ? cur + " " + w : w; if(x.measureText(test).width > (maxW || W2-360) && cur){ lines.push(cur); cur = w; } else cur = test; });
+      lines.push(cur); lines.forEach(function(l, i){ x.fillText(l, W2/2, y + i*Math.round(parseInt(font.match(/(\d+)px/)[1], 10)*1.3)); });
+      return lines.length; }
+    line("WILMINGTON UNIVERSITY · AI LITERACY FOR EDUCATORS", 200, "bold 28px " + sans, T.accent2);
+    line(T.title, 300, "700 84px " + disp, T.accent);
+    line("This certifies that", 370, "32px " + sans);
+    line(store.get("name", "") || "Name not entered", 465, "700 76px " + disp);
+    x.fillStyle = "rgba(0,0,0,.2)"; x.fillRect(W2/2-420, 495, 840, 4);
+    line(T.line, 560, "30px " + sans, INK, W2-440);
+    line("All " + C.stamps.length + " " + (C.unit || "stops") + " complete · " + store.get("finished", ""), 720, "bold 32px " + sans);
+    var code2 = code();
+    x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;
+    x.fillStyle = INK; rr(W2/2 - cw/2, 765, cw, 76, 10); x.fill();
+    x.fillStyle = T.card || "#fff"; x.textAlign = "center"; x.fillText(code2, W2/2, 820);
+    line("Completion code", 882, "26px " + sans, T.muted || "#5a616c");
+    return c;
+  }
+  $("#cert-dl").addEventListener("click", function(){
+    var msg = $("#cert-dl-msg");
+    if(!store.get("name", "")){ msg.textContent = "Add your name in the box below first."; fixIn.focus(); return; }
+    var fname = C.week.replace(/\s+/g, "") + "-certificate-" + (store.get("name","").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "student") + ".png";
+    var c = drawCertificate();
+    function fallback(){ var w = window.open(); if(w){ w.document.write('<title>' + esc(C.week) + ' certificate</title><p style="font-family:sans-serif">Right-click or long-press the image and choose Save image.</p><img style="max-width:100%" src="' + c.toDataURL("image/png") + '">'); msg.textContent = "Opened in a new tab: save the image from there."; } else msg.textContent = "Your browser blocked the download. Take a screenshot instead."; }
+    try{
+      c.toBlob(function(blob){
+        if(!blob){ fallback(); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1500);
+        msg.textContent = "Saved as " + fname + ". Check your Downloads folder, then upload it in Canvas.";
+      }, "image/png");
+    }catch(e){ fallback(); }
+  });
+
+  $("#restart-all").addEventListener("click", function(){
+    var b = this;
+    if(b.dataset.armed){ var keys = []; for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k && k.indexOf(ID+":")===0) keys.push(k); } keys.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} }); location.hash = "#s1"; location.reload(); }
+    else { b.dataset.armed = "1"; b.textContent = "Press again to erase your progress and start over"; setTimeout(function(){ delete b.dataset.armed; b.textContent = "Start the walkthrough over (clears this browser's progress)"; }, 5000); }
+  });
+
+  window.Walk = { stamp: stamp, flag: function(name){ mark("flag:" + name); }, store: store, calm: calm, done: function(id){ return !!done[id]; } };
+  render(false);
+})();
+
+</script>
+<script>
+/* ===== Week 5 interactive stops: The Swole Academy ===== */
+(function(){
+  "use strict";
+  var D = window.W5, Wk = window.Walk, F = window.Figures;
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var calm = Wk.calm;
+  var activeSlide = function(){ return $(".slide.active"); };
+
+  /* ---------- the detector arch (shared by the title and Stop 4) ---------- */
+  function scan(arch, score, done){
+    var disp = $(".disp b", arch);
+    arch.classList.remove("alarm", "clear");
+    if(calm()){ disp.textContent = score + "%"; arch.classList.add(score >= 50 ? "alarm" : "clear"); if(done) done(); return; }
+    arch.classList.remove("scanning"); void arch.offsetWidth; arch.classList.add("scanning");
+    var t0 = performance.now(), dur = 1900;
+    (function tick(t){
+      var k = Math.min(1, (t - t0) / dur), v = Math.round((k < .8 ? Math.random()*100 : score));
+      disp.textContent = (k >= 1 ? score : v) + "%";
+      if(k < 1) requestAnimationFrame(tick);
+      else { arch.classList.remove("scanning"); arch.classList.add(score >= 50 ? "alarm" : "clear"); if(done) done(); }
+    })(t0);
+  }
+
+  /* ---------- title: presser, curler, and a line of lifters walking through the scanner ---------- */
+  var stage = $("#gym-stage"), tArch = $("#title-arch"), titleTimer = null;
+  if(stage && F){
+    var big = F.make({look:0, parent:stage, pose:"carry", left:"6%", buff:true}); big.classList.add("big", "press");
+    F.make({look:2, parent:stage, pose:"work", left:"30%", buff:true});
+    F.make({look:4, parent:stage, pose:"wave", left:"44%", flip:true});
+    var walkers = 0;
+    var parade = function(){
+      if(!activeSlide() || !activeSlide().classList.contains("gymtitle") || calm()){ titleTimer = setTimeout(parade, 1500); return; }
+      var W = stage.clientWidth, archX = tArch.offsetLeft + tArch.offsetWidth/2 - 48;
+      var w = F.make({look:(walkers++)+1, parent:stage, pose:"walk", buff:true}); w.style.zIndex = 3;
+      var a = w.animate([{left:(W*0.52)+"px"}, {left:archX+"px"}], {duration:1800, fill:"forwards"});
+      a.onfinish = function(){
+        F.pose(w, "idle");
+        var sc = [97, 3, 88, 12, 76][walkers % 5];
+        scan(tArch, sc, function(){
+          F.pose(w, sc >= 50 ? "think" : "cheer");
+          if(sc >= 50) F.say(stage, w, ["I'm natural, bro!", "It's just protein!", "Run it again!"][walkers % 3], 1800);
+          setTimeout(function(){
+            F.pose(w, "walk");
+            var b = w.animate([{left:archX+"px"}, {left:(W+40)+"px"}], {duration:1500, fill:"forwards"});
+            b.onfinish = function(){ if(w.parentNode) w.parentNode.removeChild(w); titleTimer = setTimeout(parade, 400); };
+          }, 1700);
+        });
+      };
+    };
+    titleTimer = setTimeout(parade, 1200);
+  }
+
+  /* ---------- 1. grading: highlight the evidence as each row is checked ---------- */
+  document.addEventListener("deck:mcq", function(e){
+    var q = e.detail.q, m = {"mcq-g1":"m1", "mcq-g2":"m2", "mcq-g3":"m3"}[q.id];
+    if(m && q.dataset.done==="1"){ var mk = $(".essay ." + m); if(mk) mk.classList.add("on"); }
+  });
+  if(Wk.done("grade")) $$(".essay mark").forEach(function(m){ m.classList.add("on"); });
+
+  /* ---------- 3. study buddy ---------- */
+  var tries = 0;
+  $$(".set").forEach(function(b){ b.addEventListener("click", function(){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true" ? "false" : "true"); }); });
+  function playChat(instant){
+    var chat = $("#chat"); chat.hidden = false; chat.innerHTML = "";
+    D.buddy.chat.forEach(function(m, i){
+      var add = function(){ var d = document.createElement("div"); d.className = "bubble " + m[0]; d.innerHTML = m[1]; chat.appendChild(d); if(i===D.buddy.chat.length-1) $("#mcq-buddy").hidden = false; };
+      if(instant || calm()) add(); else setTimeout(add, i*900);
+    });
+  }
+  var bc = $("#buddy-check");
+  if(bc){
+    bc.addEventListener("click", function(){
+      var on = $$(".set").filter(function(b){ return b.getAttribute("aria-pressed")==="true"; }).map(function(b){ return b.dataset.set; }).sort();
+      var ok = on.join() === D.buddy.good.slice().sort().join();
+      var msg = $("#buddy-msg");
+      if(ok){ msg.innerHTML = '<p style="margin:0"><b>Strong partner!</b> Approved materials, one question at a time, and hints before answers. Watch it work:</p>'; playChat(false); Wk.flag("buddy"); }
+      else { tries++; msg.innerHTML = '<p style="margin:0">' + (tries > 1 ? D.buddy.hint : D.buddy.clue) + '</p>'; msg.classList.remove("shake"); void msg.offsetWidth; msg.classList.add("shake"); }
+    });
+    if(Wk.done("buddy")){ $$(".set").forEach(function(b){ b.setAttribute("aria-pressed", D.buddy.good.indexOf(b.dataset.set) >= 0 ? "true" : "false"); }); playChat(true); }
+  }
+
+  /* ---------- 4. the Juice-O-Meter ---------- */
+  var bay = $("#scan-bay"), sArch = $("#scan-arch"), next = $("#scan-next"), truthBtn = $("#scan-truth"), sMsg = $("#scan-msg");
+  var li = -1, cur = null, busy = false;
+  function finishScan(){ $("#scan-after").hidden = false; next.disabled = true; next.textContent = "All four lifters checked"; truthBtn.disabled = true; }
+  if(bay){
+    next.addEventListener("click", function(){
+      if(busy || li >= D.lifters.length - 1) return;
+      busy = true; next.disabled = true; li++;
+      var L = D.lifters[li], W = bay.clientWidth, cx = sArch.offsetLeft + sArch.offsetWidth/2 - 42;
+      var old = cur;
+      if(old){ F.pose(old.fig, "walk"); var o = old; o.fig.animate([{left:o.fig.style.left}, {left:(W+60)+"px"}], {duration:calm()?1:1300, fill:"forwards"}).onfinish = function(){ [o.fig, o.tag, o.prop].forEach(function(n){ if(n && n.parentNode) n.parentNode.removeChild(n); }); }; }
+      var fig = F.make({look:L.look, parent:bay, pose:"walk", buff:true});
+      var tag = document.createElement("div"); tag.className = "tag"; tag.textContent = L.name; tag.style.left = "-200px"; bay.appendChild(tag);
+      cur = {fig:fig, tag:tag};
+      sMsg.innerHTML = '<p style="margin:0"><b>' + L.name + '</b> steps into the scanner…</p>';
+      $(".disp b", sArch).textContent = "--%"; sArch.classList.remove("alarm", "clear");
+      var a = fig.animate([{left:"-90px"}, {left:cx+"px"}], {duration:calm()?1:1800, fill:"forwards"});
+      a.onfinish = function(){
+        fig.style.left = cx + "px"; F.pose(fig, "idle"); tag.style.left = Math.min(cx + 128, W - 150) + "px";
+        scan(sArch, L.score, function(){
+          var flagged = L.score >= 50;
+          F.pose(fig, flagged ? "think" : "cheer");
+          sMsg.innerHTML = '<p style="margin:0"><b>' + L.name + ': ' + L.score + '% ' + (flagged ? 'FLAGGED for Super Juice or foam plates!' : 'All clear.') + '</b> The scanner sounds sure. Is it right? Check the real evidence.</p>';
+          truthBtn.disabled = false; busy = false;
+        });
+      };
+    });
+    truthBtn.addEventListener("click", function(){
+      if(!cur || truthBtn.disabled) return;
+      var L = D.lifters[li];
+      var p = document.createElement("div"); p.className = "prop squish"; p.textContent = L.prop; p.style.left = (cur.fig.offsetLeft - 46) + "px"; bay.appendChild(p); cur.prop = p;
+      F.pose(cur.fig, L.score >= 50 && li !== 3 ? "cheer" : "think");
+      if(F) F.sparks(bay, cur.fig.offsetLeft + 40, 90);
+      sMsg.innerHTML = '<div class="truth"><span class="big" aria-hidden="true">' + L.prop + '</span><p style="margin:0"><b>' + L.verdict + '</b> ' + L.text + '</p></div>';
+      truthBtn.disabled = true;
+      if(li >= D.lifters.length - 1){ Wk.flag("scan"); finishScan(); }
+      else { next.disabled = false; next.textContent = "Scan the next lifter"; }
+    });
+    if(Wk.done("detect")){ finishScan(); sMsg.innerHTML = '<p style="margin:0">You scanned all four lifters: one honest lifter flagged, one cheater missed, one honest lifter flagged by a biased scanner, and one cheater confirmed by evidence, not the score.</p>'; }
+  }
+
+  /* ---------- 7. foam plates ---------- */
+  var foamFound = {}, foamNeed = Object.keys(D.foam).filter(function(k){ return D.foam[k][0]; }).length;
+  $$(".qi").forEach(function(q){
+    q.addEventListener("click", function(){
+      var k = q.dataset.qi, f = D.foam[k];
+      q.classList.add(f[0] ? "foam" : "real");
+      if(f[0]) foamFound[k] = 1;
+      var n = Object.keys(foamFound).length;
+      $("#foam-msg").innerHTML = '<p style="margin:0">' + f[1] + '</p>';
+      $("#foam-score").textContent = n + " of " + foamNeed + " foam plates found." + (n===foamNeed ? " Rack inspected!" : "");
+      if(n===foamNeed) Wk.flag("foam");
+    });
+  });
+  if(Wk.done("check")) $$(".qi").forEach(function(q){ q.classList.add(D.foam[q.dataset.qi][0] ? "foam" : "real"); });
+
+  /* ---------- 8. stat board chart (synthetic data) ---------- */
+  function drawChart(){
+    var svg = $("#chart"); if(!svg) return;
+    var X = function(w){ return 56 + (w-1)*(560/11); }, Y = function(v){ return 36 + (100-v)*(188/70); };
+    var d = D.wcpm, aim = function(w){ return d[0] + (D.goal - d[0])*(w-1)/(D.goalWeek-1); };
+    var h = "";
+    [40,60,80,100].forEach(function(v){ h += '<line x1="56" x2="620" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(255,255,255,.12)"/><text x="46" y="'+(Y(v)+4)+'" fill="#c9ced6" font-size="12" text-anchor="end">'+v+'</text>'; });
+    for(var w=1; w<=12; w++) h += '<text x="'+X(w)+'" y="246" fill="#c9ced6" font-size="11" text-anchor="middle">'+w+'</text>';
+    h += '<text x="338" y="260" fill="#c9ced6" font-size="11" text-anchor="middle">Week</text>';
+    h += '<text x="14" y="128" fill="#c9ced6" font-size="11" text-anchor="middle" transform="rotate(-90 14 128)">Words correct per minute</text>';
+    h += '<line class="ln" x1="'+X(1)+'" y1="'+Y(d[0])+'" x2="'+X(12)+'" y2="'+Y(aim(12))+'" stroke="#b6f000" stroke-width="3" stroke-dasharray="8 6" style="stroke-dasharray:8 6;animation:none"/>';
+    h += '<text x="'+X(12)+'" y="'+(Y(aim(12))+22)+'" fill="#b6f000" font-size="12" text-anchor="end">Aim line to the goal: 90 by week 30</text>';
+    h += '<polyline class="ln" points="'+d.map(function(v,i){ return X(i+1)+','+Y(v); }).join(" ")+'" fill="none" stroke="#ff5fa8" stroke-width="4" stroke-linejoin="round"/>';
+    d.forEach(function(v,i){ h += '<circle class="pt" cx="'+X(i+1)+'" cy="'+Y(v)+'" r="6" fill="#16181d" stroke="#ff5fa8" stroke-width="3" style="animation-delay:'+(i*0.2)+'s"><title>Week '+(i+1)+': '+v+'</title></circle>'; });
+    h += '<text x="'+(X(10)+10)+'" y="'+(Y(60)+4)+'" fill="#fff" font-size="12">60</text><text x="'+(X(1)+10)+'" y="'+(Y(42)+18)+'" fill="#fff" font-size="12">42</text>';
+    h += '<text x="56" y="18" fill="#fff" font-size="13" font-weight="700">Sam (fictional) · synthetic data</text>';
+    svg.innerHTML = h;
+  }
+  document.addEventListener("deck:slide", function(e){ if(e.detail.slide.dataset.title === "The stat board") drawChart(); });
+  drawChart();
+})();
+
+</script>
+</body>
+</html>
