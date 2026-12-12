@@ -1,0 +1,371 @@
+<!-- ================= TITLE ================= -->
+<section class="slide yard" data-title="The Build Yard" data-section="Start" data-activity>
+  <div class="slide-inner">
+    <div class="yard-wall" id="yard-wall" aria-hidden="true"></div>
+    <div class="title-card">
+      <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 3</p>
+      <h1>The Build <span>Yard</span></h1>
+      <p class="sub">Creating classroom materials across AI models</p>
+      <p>Welcome to the yard. Your teaching brief is the instruction booklet, and each AI model is a builder crew. Give two crews the same brief and you'll get two different builds. This week you'll see what AI can build for your classroom (worksheets and answer keys, slide decks, HTML activities, and project briefs), compare builds from different crews, and inspect each one before it goes to students.</p>
+      <p class="small" style="margin:0">Nothing here is graded. If a piece doesn't fit, you'll get a clue, then a hint if you miss again. Snap every brick onto your build plate to unlock your Master Builder certificate.</p>
+      <div class="field" style="margin-top:12px"><label for="stu-name">Builder's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Open the yard &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
+    </div>
+  </div>
+  <aside class="notes">Week 3 opens with bricks dropping into a wall. Students type their name for the certificate.</aside>
+</section>
+
+<!-- ================= BUILD PLATE ================= -->
+<section class="slide" data-title="Your build plate" data-section="Start">
+  <div class="slide-inner">
+    <p class="kicker">Your build plate</p>
+    <h2>Snap on every brick</h2>
+    <p class="lede">Each stop has something to build, sort, or inspect. Finish it and a brick snaps onto your plate. When the plate is full, your Master Builder certificate unlocks. Download it and submit it in Canvas. Click any spot to jump to that stop.</p>
+    <div class="plate" id="passport"></div>
+  </div>
+</section>
+
+<!-- ================= 1. KITS ================= -->
+<section class="slide" data-title="What AI can build for your class" data-section="1 · What AI can build" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · What AI can build</p>
+    <h2>Four kits in the yard</h2>
+    <p class="lede">AI tools can draft many kinds of classroom materials. Open each kit and watch the crew build it.</p>
+    <div class="kits" role="group" aria-label="Material kits">
+      <button class="kit" data-kit="ws" aria-pressed="false"><span class="box brick b-red" aria-hidden="true"></span><span><b>Worksheet + answer key</b></span></button>
+      <button class="kit" data-kit="ppt" aria-pressed="false"><span class="box brick b-blue" aria-hidden="true"></span><span><b>Slide deck</b></span></button>
+      <button class="kit" data-kit="html" aria-pressed="false"><span class="box brick b-yellow" aria-hidden="true"></span><span><b>HTML activity</b></span></button>
+      <button class="kit" data-kit="brief" aria-pressed="false"><span class="box brick b-green" aria-hidden="true"></span><span><b>Project brief</b></span></button>
+    </div>
+    <div class="buildzone" id="kit-zone" aria-live="polite"><div class="rain" aria-hidden="true"></div><div id="kit-out"><p class="small" style="margin:0">Pick a kit to start building.</p></div></div>
+    <p class="done-badge" data-badge="kits">Brick added: Four kits</p>
+  </div>
+  <aside class="notes">Each kit shows a sample build, what AI does well, and what the teacher must check. Brick: open all four kits.</aside>
+</section>
+
+<!-- ================= 2. CREWS ================= -->
+<section class="slide" data-title="Same brief, different crews" data-section="2 · Comparing models" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Comparing models</p>
+    <h2>Same brief, different crews</h2>
+    <p class="lede">Three crews get the identical instruction booklet. Press <b>Build</b> and watch what each crew makes.</p>
+    <div class="blueprint" id="crew-brief">BRIEF: Make a 10-question worksheet on area and perimeter of rectangles for 4th graders, with an answer key.</div>
+    <div class="btnrow"><button class="btn" id="crew-go">Build!</button></div>
+    <div class="crews" id="crews"></div>
+    <div class="callout">In real life, your crews are AI models: ChatGPT (from OpenAI), Claude (from Anthropic), and Gemini (from Google), or different models from the same company. These three crews are made up, and their builds are written for teaching. Real models change with every update, so you'll compare real ones in this week's lab.</div>
+    <div class="mcq" id="mcq-crews" data-answer="c" hidden>
+      <p class="q">Why did three crews build three different worksheets from the same brief?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="The brief was identical for all three. What's different about the builders themselves?">One crew got a different brief</button>
+        <button class="opt" data-k="b" data-fb="Each build had strengths and gaps; no crew was simply broken. Think about how models are made and tuned.">Two of the crews are broken</button>
+        <button class="opt" data-k="c" data-fb="Models differ in training data, tuning, default style, and tools, and every response has some randomness. Even the same crew can build differently twice.">Models are trained and tuned differently, and each response varies</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="crews">Brick added: Different crews</p>
+  </div>
+  <aside class="notes">Crew outputs are illustrative. Brick: build, then answer the question.</aside>
+</section>
+
+<!-- ================= 3. BLUEPRINT ================= -->
+<section class="slide" data-title="Change the blueprint" data-section="2 · Comparing models" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Comparing models</p>
+    <h2>Change the blueprint, change the build</h2>
+    <p class="lede">Crews aren't the only thing that changes a build. Your brief does too. Keep the same crew and change one line of the blueprint at a time. Try all three changes.</p>
+    <div class="split" style="align-items:start">
+      <div>
+        <div class="blueprint" id="bp-text" aria-live="polite"></div>
+        <div class="toggle" role="group" aria-label="Blueprint changes">
+          <button data-bp="grade" aria-pressed="false">Grade 4 → Grade 7</button>
+          <button data-bp="key" aria-pressed="false">+ Answer key</button>
+          <button data-bp="page" aria-pressed="false">+ Fits one printed page</button>
+        </div>
+        <div class="card" id="bp-note" aria-live="polite" style="padding:12px 14px"></div>
+      </div>
+      <div class="mock" id="bp-out"></div>
+    </div>
+    <p class="done-badge" data-badge="blueprint">Brick added: Blueprint changes</p>
+  </div>
+  <aside class="notes">Same model, different prompt: grade level, an answer key, and a page limit each reshape the build. Brick: try all three changes.</aside>
+</section>
+
+<!-- ================= 4. COMPARE ================= -->
+<section class="slide" data-title="Compare two builds" data-section="2 · Comparing models" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Comparing models</p>
+    <h2>Inspect two builds side by side</h2>
+    <p class="lede">Here are Crew Red's and Crew Blue's worksheets from the brief. Sort each inspection note under the crew whose build is stronger on it.</p>
+    <div class="grid g2" style="margin-bottom:12px">
+      <div class="mock"><h4>Crew Red</h4><ol><li>Find the area: 6 cm × 4 cm</li><li>Find the perimeter: 6 cm × 4 cm</li><li>…10 problems in all, numbers only</li></ol><div class="key">Answer key: every answer checks out · 1 page</div></div>
+      <div class="mock"><h4>Crew Blue</h4><ol><li>Maya is fencing a 9 ft by 5 ft garden. How much fence does she need? (picture of the garden)</li><li>…8 word problems, each with a drawing</li></ol><div class="key">Answer key: 1 error · 3 pages</div></div>
+    </div>
+    <div class="sorter" id="sort-compare">
+      <div class="pool">
+        <button class="chip" data-bin="red" data-clue="Look at the answer key line under each build." data-hint="Crew Blue's key has an error; Crew Red's checks out.">Every answer in the key is correct</button>
+        <button class="chip" data-bin="blue" data-clue="Which build ties the math to a situation students know?" data-hint="Crew Blue's garden and fence problems connect to real life.">Problems connect to real-life situations</button>
+        <button class="chip" data-bin="red" data-clue="The brief asked for 10 questions. Count them." data-hint="Crew Red made 10; Crew Blue made only 8.">Matches the number of problems in the brief</button>
+        <button class="chip" data-bin="blue" data-clue="Which build includes pictures?" data-hint="Crew Blue drew each shape; Crew Red is numbers only.">Includes a drawing for each problem</button>
+        <button class="chip" data-bin="red" data-clue="Check the page count." data-hint="Crew Red fits on 1 page; Crew Blue needs 3.">Easiest to print and hand out</button>
+        <button class="chip" data-bin="blue" data-clue="Which build asks students to decide what to calculate, not just calculate?" data-hint="Word problems make students choose area or perimeter, so they show deeper understanding.">Better shows whether students can apply the idea</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="red"><h4><span>Crew Red stronger</span></h4><div class="chips"></div></div><div class="bin" data-bin="blue"><h4><span>Crew Blue stronger</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="compare">Brick added: Compare builds</p>
+  </div>
+  <aside class="notes">Takeaway: neither build wins on everything. Pick the stronger base for your goal, then polish (for example, Crew Blue's problems with a fixed key, trimmed to fit). Brick: sort all six notes.</aside>
+</section>
+
+<!-- ================= 5. ANSWER KEY ================= -->
+<section class="slide" data-title="Check the answer key" data-section="3 · Worksheets and slides" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Worksheets and slides</p>
+    <h2>Check the answer key</h2>
+    <p class="lede">An AI-made answer key looks finished, but <b>two answers are wrong</b>. Work each problem yourself, then flag the wrong answers. A wrong key teaches students the wrong thing.</p>
+    <div class="ws" id="keycheck"></div>
+    <p class="score" id="key-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="key">Brick added: Answer key check</p>
+  </div>
+  <aside class="notes">Area = length × width; perimeter = add all four sides. Brick: flag both wrong answers.</aside>
+</section>
+
+<!-- ================= 6. SLIDE TEXT VS FILE ================= -->
+<section class="slide" data-title="Slide text or a real PowerPoint?" data-section="3 · Worksheets and slides" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Worksheets and slides</p>
+    <h2>Slide text or a real PowerPoint?</h2>
+    <p class="lede">Asking AI for "a slide deck" can get you two very different things: <b>draft slide content</b> typed in the chat, which you still have to build into slides, or an <b>exported PowerPoint file</b> you can open and present. Some tools can make files; others only write text. Sort each piece.</p>
+    <div class="sorter" id="sort-slides">
+      <div class="pool">
+        <button class="chip" data-bin="draft" data-clue="Is this something you could open in PowerPoint?" data-hint="An outline typed in the chat is draft content, not a file.">A bulleted outline typed in the chat</button>
+        <button class="chip" data-bin="file" data-clue="Look at the file extension." data-hint="A .pptx file opens in PowerPoint, Keynote, or Google Slides.">A download ending in .pptx</button>
+        <button class="chip" data-bin="draft" data-clue="Do PowerPoint slides use ### symbols?" data-hint="### is formatting in a chat reply; you'd still have to make the slides.">"### Slide 3: Photosynthesis" headings in the reply</button>
+        <button class="chip" data-bin="file" data-clue="Where does the title text live?" data-hint="Text inside real title and body boxes means it's an actual slide file.">Titles sit in real title boxes you can click and edit</button>
+        <button class="chip" data-bin="draft" data-clue="Where do these notes live right now?" data-hint="Notes written under bullets in the chat still need to be copied into the deck.">Speaker notes written under each slide's bullets in the chat</button>
+        <button class="chip" data-bin="file" data-clue="What shows up when you open the file?" data-hint="Notes that already appear in the Notes pane mean the file is built.">Speaker notes already in the Notes pane</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="draft"><h4><span>Draft slide content</span></h4><div class="chips"></div></div><div class="bin" data-bin="file"><h4><span>Usable PowerPoint file</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="slidesort">Brick added: Text vs. file</p>
+  </div>
+</section>
+
+<!-- ================= 7. OPEN THE EXPORT ================= -->
+<section class="slide" data-title="Open the exported file" data-section="3 · Worksheets and slides" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Worksheets and slides</p>
+    <h2>Always open the export</h2>
+    <p class="lede">The AI made a .pptx file. It looked fine in the chat, but exported files can break. Click every problem you find on this slide. <b>Four problems are hidden.</b></p>
+    <div class="split" style="align-items:start">
+      <div class="export" id="export">
+        <div class="ex-title">How Plants Make Food</div>
+        <div class="ex-body">• Plants take in carbon dioxide through tiny openings in their leaves called stomata.<br>• Roots take in water from the soil.<br>• Chlorophyll captures energy from sunlight.<br>• The plant combines water and carbon dioxide to make sugar and release oxygen.<span class="spill">• Oxygen leaves through the stomata into the air we breathe.</span></div>
+        <div class="ex-img">[image could not be displayed]</div>
+        <div class="ex-tiny">Source: adapted from the Unit 4 reading, pages 112 to 118, including the diagram of a leaf cross-section.</div>
+        <div class="ex-low">Key word: photosynthesis</div>
+        <div class="ex-num">4</div>
+        <button class="hot" data-hot="overflow" style="left:4%;top:74%;width:54%;height:25%" aria-label="Bottom of the bullet list"></button>
+        <button class="hot" data-hot="image" style="left:60%;top:25%;width:36%;height:46%" aria-label="Picture area"></button>
+        <button class="hot" data-hot="tiny" style="left:60%;top:74%;width:36%;height:14%" aria-label="Source line"></button>
+        <button class="hot" data-hot="contrast" style="left:58%;top:15%;width:39%;height:9%" aria-label="Key word line"></button>
+        <button class="hot" data-hot="title" style="left:4%;top:3%;width:52%;height:20%" aria-label="Slide title"></button>
+        <button class="hot" data-hot="num" style="left:92%;top:90%;width:7%;height:9%" aria-label="Slide number"></button>
+      </div>
+      <div><div class="card" id="export-msg" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Click anywhere on the slide that looks wrong.</p></div><p class="score" id="export-score" aria-live="polite"></p></div>
+    </div>
+    <p class="done-badge" data-badge="export">Brick added: Open the export</p>
+  </div>
+  <aside class="notes">Four problems: text overflowing the box, a missing image, tiny source text, and low-contrast yellow text. The title and slide number are fine. Brick: find all four.</aside>
+</section>
+
+<!-- ================= 8. DEVICES ================= -->
+<section class="slide" data-title="Test the HTML activity on student devices" data-section="4 · HTML activities and projects" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · HTML activities</p>
+    <h2>Test it where students will use it</h2>
+    <p class="lede">AI can write a <b>standalone HTML activity</b>: one file that runs in a web browser, like a matching game or a quiz. It worked on your laptop. Now try it on the devices your students use.</p>
+    <div class="devbar toggle" role="group" aria-label="Devices">
+      <button data-dev="laptop" aria-pressed="true">Teacher laptop</button>
+      <button data-dev="chromebook" aria-pressed="false">Chromebook</button>
+      <button data-dev="tablet" aria-pressed="false">Tablet</button>
+      <button data-dev="phone" aria-pressed="false">Phone</button>
+    </div>
+    <div class="split" style="align-items:start">
+      <div><div class="devframe" id="devframe"><div class="scr"><h5>Match each word to its meaning</h5><div class="vocab"><span>habitat</span><span>predator</span><span>prey</span><span>adaptation</span></div><div class="targets"><div>an animal hunted for food</div><div>where a living thing lives</div><div>a trait that helps it survive</div><div>an animal that hunts others</div></div><div class="chk">Check</div></div></div></div>
+      <div>
+        <div class="card dev-note" id="dev-note" aria-live="polite" style="padding:12px 14px"></div>
+        <div class="mcq" id="mcq-dev" data-answer="b" hidden>
+          <p class="q">Which follow-up prompt fixes the most problems?</p>
+          <div class="opts">
+            <button class="opt" data-k="a" data-fb="Colors don't fix the touch, width, or scrolling problems you found. Which prompt names those?">"Make it more colorful and fun."</button>
+            <button class="opt" data-k="b" data-fb="It names every problem you found: touch, narrow screens, and a hidden button.">"Let students tap to select as well as drag, fit screens 360 pixels wide without sideways scrolling, and keep the Check button visible without scrolling."</button>
+            <button class="opt" data-k="c" data-fb="Students use these devices, so the activity has to work on them. What would you ask the AI to change?">"Tell students to use a laptop."</button>
+          </div><div class="fb"></div>
+        </div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="devices">Brick added: Device test</p>
+  </div>
+  <aside class="notes">Also check that your school network or Canvas doesn't block the file, and that it works in the browser your district uses. Brick: try all four devices and answer the question.</aside>
+</section>
+
+<!-- ================= 9. PROJECT BRIEF ================= -->
+<section class="slide" data-title="Build a project brief" data-section="4 · HTML activities and projects" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Project briefs</p>
+    <h2>Milestones and a rubric that works</h2>
+    <p class="lede">A <b>project brief</b> gives students the goal, milestones, and a rubric. AI drafts these quickly, but you check that the steps make sense and the rubric can be scored fairly. The AI scrambled the milestones for <i>"Design a pollinator garden for our school"</i> (grade 6). Put them in order.</p>
+    <div class="orderer" id="ord-brief" data-explain="Research comes first, then design, then cost it out, get feedback, and present.">
+      <ol>
+        <li data-pos="1" data-hint="You can't plan a garden before you know what pollinators and plants live here.">Research which pollinators and native plants live in our area</li>
+        <li data-pos="2" data-hint="After research, students sketch their design.">Draft a garden plan with a labeled map</li>
+        <li data-pos="3" data-hint="Once there's a plan, students can figure out what it costs.">Build a plant budget for the plan</li>
+        <li data-pos="4" data-hint="Feedback comes before the final version, so there's time to revise.">Get peer feedback and revise</li>
+        <li data-pos="5" data-hint="The last milestone shares the finished work.">Present the final proposal to the principal</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <div class="mcq" id="mcq-rubric" data-answer="b">
+      <p class="q">Which rubric row could two different teachers score the same way?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="&quot;Creative&quot; means different things to different people. Which row can be counted or checked?">"The garden plan is creative and shows effort."</button>
+        <button class="opt" data-k="b" data-fb="It's observable and countable, so scores are consistent and students know what's expected.">"The map labels at least 5 native plants and shows where each one goes."</button>
+        <button class="opt" data-k="c" data-fb="Students can't see what &quot;good&quot; means here. Which row describes something you can check?">"The student does a good job on the map."</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="done-badge" data-badge="brief">Brick added: Project brief</p>
+  </div>
+</section>
+
+<!-- ================= 10. WORKSPACE ================= -->
+<section class="slide" data-title="Organize a project workspace" data-section="4 · HTML activities and projects" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Project workspaces</p>
+    <h2>Keep your build site organized</h2>
+    <p class="lede">Many AI apps offer a <b>project workspace</b> that keeps related chats, files, and standing instructions together. Examples include ChatGPT Projects, Claude Projects, and Gemini Gems. Names and features change, and some need a paid or school plan. Sort each item into the part of the workspace where it belongs.</p>
+    <div class="sorter" id="sort-ws">
+      <div class="pool">
+        <button class="chip" data-bin="ins" data-clue="Should this apply to every chat in the project?" data-hint="A rule for every response belongs in the project's instructions.">"Write at a 6th-grade reading level."</button>
+        <button class="chip" data-bin="files" data-clue="Is this a document the AI should read from?" data-hint="A reading the AI works from is a source file.">Unit 4 textbook chapter (PDF)</button>
+        <button class="chip" data-bin="chats" data-clue="Is this something you're still working on?" data-hint="A draft in progress lives in a chat.">Worksheet draft, version 2</button>
+        <button class="chip" data-bin="files" data-clue="Is this reference material?" data-hint="Standards are a source the AI should check against.">Our state science standards</button>
+        <button class="chip" data-bin="ins" data-clue="Is this a standing rule?" data-hint="A format to follow every time belongs in instructions.">"Use our school's 4-point rubric format."</button>
+        <button class="chip" data-bin="chats" data-clue="Is this an ongoing conversation?" data-hint="Brainstorming a slide outline happens in a chat.">Brainstorming the slide deck outline</button>
+      </div>
+      <div class="bins"><div class="bin" data-bin="ins"><h4><span>Project instructions</span></h4><div class="chips"></div></div><div class="bin" data-bin="files"><h4><span>Source files</span></h4><div class="chips"></div></div><div class="bin" data-bin="chats"><h4><span>Chats and drafts</span></h4><div class="chips"></div></div></div>
+      <p class="sr-only sorter-status" aria-live="polite"></p>
+      <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <div class="callout">Use a school-approved tool, and keep student names and records out of any workspace.</div>
+    <p class="done-badge" data-badge="workspace">Brick added: Workspace</p>
+  </div>
+  <aside class="notes">Recheck workspace names and plan requirements each term. Brick: sort all six items.</aside>
+</section>
+
+<!-- ================= 11. POLISH ================= -->
+<section class="slide" data-title="The polish routine" data-section="5 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Polish</p>
+    <h2>From first build to classroom-ready</h2>
+    <p class="lede">Put the polish routine in order. You'll use it in this week's lab.</p>
+    <div class="orderer" id="ord-polish" data-explain="Choose, check, open, test, make it accessible, and save it with the prompt so you can rebuild it next time.">
+      <ol>
+        <li data-pos="1" data-hint="Before polishing, decide which build to work from.">Pick the stronger build as your starting point</li>
+        <li data-pos="2" data-hint="Accuracy comes before looks: check the content first.">Check every fact and every answer in the key</li>
+        <li data-pos="3" data-hint="Next, make sure the file actually works outside the chat.">Open the exported file in the app students will use</li>
+        <li data-pos="4" data-hint="After it opens for you, try it where students will use it.">Test it on a student device</li>
+        <li data-pos="5" data-hint="Before it's final, make sure every student can read and use it.">Check reading level and accessibility</li>
+        <li data-pos="6" data-hint="The last step saves your work for next time.">Save the final version and the prompt that made it</li>
+      </ol>
+      <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
+      <p class="score" aria-live="polite"></p>
+    </div>
+    <p class="done-badge" data-badge="polish">Brick added: Polish routine</p>
+  </div>
+</section>
+
+<!-- ================= 12. REVIEW ================= -->
+<section class="slide" data-title="Quick review" data-section="5 · Finish" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Review</p>
+    <h2>Quick review</h2>
+    <p class="lede">Not graded. If an answer isn't right, you'll see why and try again.</p>
+    <div class="grid g2" id="quiz">
+      <div class="mcq" data-answer="b" data-quiz><p class="q">1. You give ChatGPT and Gemini the same brief. You should expect…</p><div class="opts"><button class="opt" data-k="a" data-fb="Different models are trained and tuned differently. Would their builds match?">identical worksheets</button><button class="opt" data-k="b" data-fb="Compare them, then polish the stronger one.">different builds, each with strengths and gaps</button><button class="opt" data-k="c" data-fb="Each model can do the job. The point is that results differ.">one of them to refuse</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">2. The AI wrote a beautiful answer key. Before you use it, you…</p><div class="opts"><button class="opt" data-k="a" data-fb="A key that looks finished can still be wrong.">work the problems and check each answer</button><button class="opt" data-k="b" data-fb="Formatting doesn't make answers correct. What catches errors?">check that the formatting looks good</button><button class="opt" data-k="c" data-fb="The model may repeat the same mistake. What do you do yourself?">ask the AI if it's sure</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">3. A bulleted outline typed in the chat is…</p><div class="opts"><button class="opt" data-k="a" data-fb="You can't open chat text in PowerPoint. What is it, then?">a finished PowerPoint file</button><button class="opt" data-k="b" data-fb="It's useful material. It just isn't a file yet.">useless</button><button class="opt" data-k="c" data-fb="You still have to build it into slides, or ask a tool that can export a .pptx.">draft slide content</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b" data-quiz><p class="q">4. An HTML activity works on your laptop. Next you…</p><div class="opts"><button class="opt" data-k="a" data-fb="Students don't use your laptop. Where should you test?">post it; it works</button><button class="opt" data-k="b" data-fb="Touch screens, small screens, and school filters can all break it.">test it on the devices students will use</button><button class="opt" data-k="c" data-fb="Printing loses the interaction. Test it on devices first.">print it out instead</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="a" data-quiz><p class="q">5. "Use our school's 4-point rubric format" belongs in a workspace's…</p><div class="opts"><button class="opt" data-k="a" data-fb="It should apply to every chat in the project.">project instructions</button><button class="opt" data-k="b" data-fb="Source files are material the AI reads. This is a rule to follow every time.">source files</button><button class="opt" data-k="c" data-fb="A single chat forgets it next time. Where would it apply to every chat?">one chat</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c" data-quiz><p class="q">6. The best rubric rows are…</p><div class="opts"><button class="opt" data-k="a" data-fb="Short isn't enough if it can't be scored the same way twice.">as short as possible</button><button class="opt" data-k="b" data-fb="Words like &quot;creative&quot; are hard to score consistently.">about effort and creativity</button><button class="opt" data-k="c" data-fb="Observable and countable means fair, consistent scoring.">observable, so two teachers would score them the same</button></div><div class="fb"></div></div>
+    </div>
+    <p class="score" id="quiz-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="quiz">Brick added: Quick review</p>
+  </div>
+</section>
+
+<!-- ================= CERTIFICATE ================= -->
+<section class="slide" data-title="Your Master Builder certificate" data-section="5 · Finish">
+  <div class="slide-inner">
+    <div id="cert-locked">
+      <p class="kicker">Almost built</p>
+      <h2>A few bricks to go</h2>
+      <p>Finish these stops to complete your build plate:</p>
+      <ul class="missing" id="missing"></ul>
+    </div>
+    <div id="cert-open" hidden>
+      <div class="cert" id="cert">
+        <div class="row" aria-hidden="true"><span class="brick b-red"></span><span class="brick b-blue"></span><span class="brick b-yellow"></span><span class="brick b-green"></span><span class="brick b-orange"></span><span class="brick b-red"></span><span class="brick b-blue"></span></div>
+        <p class="kicker" style="margin:0">Wilmington University · AI Literacy for Educators</p>
+        <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0">Master Builder</h1>
+        <p style="margin:0">This certifies that</p>
+        <div class="who" id="cert-name">Your name</div>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>The Build Yard</b>, the Week 3 walkthrough: building classroom materials with AI, comparing models on the same brief, and checking every build before it reaches students.</p>
+        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> bricks placed</b> · <span id="cert-date"></span></p>
+        <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
+        <p class="small" style="margin:4px 0 0">Completion code</p>
+      </div>
+      <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my certificate (PNG)</button></div>
+      <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
+      <div class="callout ok"><b>Submit your certificate in Canvas:</b> upload the downloaded image, or take a screenshot instead.<br>
+        Windows: <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> · Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> · Chromebook: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Show windows</kbd> · iPad: top button + volume up</div>
+      <div class="field" style="max-width:420px"><label for="cert-fix">Wrong name? Fix it here</label><input id="cert-fix" maxlength="60"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="slide" data-title="This week's lab" data-section="5 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: the Week 3 lab</p>
+    <h2>Two crews, one polished build</h2>
+    <div class="grid g3">
+      <div class="card" style="padding:14px"><h3>1 · Brief</h3><p>Choose a real material you need: a worksheet with a key, a slide deck, an HTML activity, or a project brief. Write one CRAFT brief for it.</p></div>
+      <div class="card" style="padding:14px"><h3>2 · Compare</h3><p>Give the same brief to two different AI models. Compare the builds for accuracy, fit to the brief, reading level, and format.</p></div>
+      <div class="card" style="padding:14px"><h3>3 · Polish</h3><p>Pick the stronger build and run the polish routine: verify the key, open any exported file, and test any HTML activity on a student device.</p></div>
+    </div>
+    <div class="callout">If you don't have access to a paid feature (such as file export), your instructor's sample outputs can stand in.</div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section class="slide" data-title="Sources" data-section="5 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Sources</p>
+    <h2>Sources and further reading</h2>
+    <ul class="clean" style="font-size:1rem">
+      <li>W3C (2023). <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.2</a> (contrast, text size, and reflow on small screens).</li>
+      <li>CAST (2024). <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">Universal Design for Learning Guidelines 3.0</a>.</li>
+      <li>Project workspaces and file export: check the current help pages for ChatGPT (OpenAI), Claude (Anthropic), and Gemini (Google) each term, because features and plan requirements change often.</li>
+    </ul>
+    <p class="small">The crews, their builds, and all teachers and students here are fictional. AI outputs are written for teaching and show typical behavior; they are not captured from a specific model. This walkthrough is an original design and is not affiliated with any toy brand.</p>
+  </div>
+</section>
