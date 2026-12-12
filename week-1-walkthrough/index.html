@@ -176,9 +176,6 @@ ul.clean{list-style:none;padding:0;margin:0} ul.clean li{margin:.35em 0}
 .score{font-weight:700;margin-top:8px}
 
 /* ---------- full screen / calm / print ---------- */
-body.fs{--top:0px}
-body.fs .topbar{transform:translateY(-100%);transition:transform .25s}
-body.fs.peek .topbar{transform:none}
 body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{
@@ -1534,7 +1531,6 @@ window.W1 = {
     $$("[data-fs]").forEach(function(b){ b.addEventListener("click", toggleFs); });
     document.addEventListener("fullscreenchange", fsChanged);
     document.addEventListener("webkitfullscreenchange", fsChanged);
-    document.addEventListener("mousemove", function(e){ document.body.classList.toggle("peek", e.clientY < 50); });
   } else {
     $("#b-fs").hidden = true; $$("[data-fs]").forEach(function(b){ b.hidden = true; });
   }
