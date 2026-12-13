@@ -105,6 +105,7 @@ function show(id, push){
   window.scrollTo(0, 0);
   var h = $("h1, h2", s); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
   if(s.id === "cert") renderCert();
+  if(window.DeskRefit) setTimeout(window.DeskRefit, 0);
 }
 window.addEventListener("popstate", function(){ show(location.hash.slice(1) || "intro", false); });
 

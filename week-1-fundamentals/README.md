@@ -27,11 +27,13 @@ Nothing is scored and nothing is revealed. A wrong answer gets a clue, then a st
 | 13 | | Practice chat | Simulated chat (pre-written replies, not a real AI) with four goals |
 | 14 | | Review | Six "name that idea" questions |
 
+**Desktop screen views.** Seven stops (3, 4, 5, 7, 8, 9, 12) include a step-through view of a generic chat app on a desktop monitor: the first look at the screen, sending a prompt, getting another version, a long-chat warning, starting a new chat, web search with sources, and privacy and memory settings. Each step highlights one part of the screen with a numbered marker and a pointer. The screens are drawn in HTML, not real product screenshots, so no brands appear.
+
 The token slicer is a simplified classroom version, and the word percentages are illustrative. No brands or product names are used.
 
 ## Editing
 
-Edit `part1.html`, `part2.html`, `part3.html`, `app.js`, `style.css`, or `room.html` (the backdrop), then rebuild:
+Edit `part1.html`, `part2.html`, `part3.html`, `app.js`, `style.css`, `room.html` (the backdrop), or `desk.js` / `desk.css` (the desktop screen views), then rebuild:
 
 ```
 python3 tools/deck-kit/build.py week-1-fundamentals/src.html week-1-fundamentals/index.html

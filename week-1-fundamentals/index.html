@@ -317,6 +317,100 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .goals li::before{position:absolute;left:0;top:.1rem;margin:0}
 @media (max-width:640px){.top{position:relative}.ttl{min-width:0}}
 
+/* ===== Desktop screen views: a generic chat app on a monitor, shown step by step ===== */
+.desk{margin:1.4rem 0;background:var(--paper-2);border:2px solid var(--wood-lt);border-radius:var(--r);padding:1rem 1rem 1.1rem}
+.desk > .dt{font-weight:700;color:var(--teal-2);font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;margin:0 0 .6rem;display:flex;align-items:center;gap:.5rem}
+.desk > .dt svg{width:18px;height:18px}
+.desk-fit{position:relative;width:100%;overflow:hidden}
+.desk-mon{position:absolute;left:0;top:0;width:1040px;transform-origin:0 0}
+.desk-bezel{background:#202427;border-radius:18px;padding:18px 18px 26px;box-shadow:0 14px 30px rgba(40,30,20,.25)}
+.desk-bezel::after{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#3a4044;margin:9px auto -17px}
+.desk-stand{width:150px;height:46px;margin:0 auto;background:linear-gradient(#c9cdd0,#9ea4a8);clip-path:polygon(30% 0,70% 0,82% 100%,18% 100%)}
+.desk-base{width:280px;height:12px;margin:0 auto;border-radius:6px 6px 3px 3px;background:#b9bec2}
+.scr{position:relative;width:1004px;height:600px;background:#fff;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;color:#26231f;line-height:1.45;border-radius:4px}
+/* browser chrome */
+.bw-tabs{height:34px;background:#dfe2e5;display:flex;align-items:flex-end;padding:0 10px;gap:8px}
+.bw-dots{display:flex;gap:6px;align-self:center;margin-right:8px}.bw-dots i{width:11px;height:11px;border-radius:50%;background:#ef6a5e}.bw-dots i:nth-child(2){background:#f4bf4f}.bw-dots i:nth-child(3){background:#61c454}
+.bw-tab{background:#fff;border-radius:8px 8px 0 0;padding:6px 14px;font-size:12px;display:flex;gap:8px;align-items:center;min-width:200px}
+.bw-tab b{font-weight:500}
+.bw-tab .x{margin-left:auto;color:#888}
+.bw-url{height:36px;background:#fff;border-bottom:1px solid #e3e3e3;display:flex;align-items:center;gap:10px;padding:0 12px;color:#666;font-size:12.5px}
+.bw-url .bar{flex:1;background:#f1f3f4;border-radius:99px;padding:5px 14px;display:flex;gap:6px;align-items:center;color:#333}
+.bw-url svg{width:14px;height:14px}
+/* app */
+.ap{display:flex;height:530px}
+.ap-side{width:226px;background:#f7f5f1;border-right:1px solid #ebe6de;display:flex;flex-direction:column;padding:10px}
+.ap-newbtn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;font-weight:600;font-size:13.5px}
+.ap-newbtn svg,.ap-ic svg{width:17px;height:17px}
+.ap-h{font-size:11.5px;color:#8a8278;margin:14px 10px 4px;font-weight:600}
+.ap-item{padding:7px 10px;border-radius:8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-item.on{background:#ebe6dd}
+.ap-user{margin-top:auto;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;font-size:13px}
+.ap-av{width:28px;height:28px;border-radius:50%;background:#2b7f80;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.ap-user .gear{margin-left:auto;display:flex;padding:3px;border-radius:6px}
+.ap-main{flex:1;display:flex;flex-direction:column;position:relative;min-width:0}
+.ap-top{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.ap-model{font-weight:600;font-size:14.5px;padding:6px 10px;border-radius:8px;display:flex;gap:6px;align-items:center}
+.ap-model small{color:#8a8278;font-weight:400}
+.ap-ic{display:inline-flex;padding:6px;border-radius:8px;color:#57514a}
+.ap-feed{flex:1;overflow:hidden;padding:6px 0 0}
+.ap-col{width:620px;margin:0 auto}
+.ap-banner{margin:0 auto 10px;width:620px;background:#fff6dc;border:1px solid #f0d98c;border-radius:10px;padding:8px 12px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+.ap-banner b{font-weight:600}
+.m-you{margin:8px 0 14px auto;max-width:440px;background:#efece7;border-radius:16px;padding:9px 14px;white-space:pre-line;width:fit-content}
+.m-ai{display:flex;gap:10px;margin:4px 0 6px}
+.m-ai .lg{flex:none;width:26px;height:26px;border-radius:50%;background:#e4f0dc;display:grid;place-items:center;color:#3f7f4a}
+.m-ai .lg svg{width:15px;height:15px}
+.m-ai .tx{white-space:pre-line;padding-top:3px}
+.m-ai .tx .cur{display:inline-block;width:8px;height:15px;background:#26231f;vertical-align:-2px;margin-left:2px;border-radius:2px}
+.m-src{font-size:12px;color:#8a8278;display:flex;gap:6px;align-items:center;margin:2px 0 6px 36px}
+.m-chips{display:flex;width:fit-content;gap:6px;flex-wrap:wrap;margin:6px 0 4px 36px}
+.m-chip{font-size:11.5px;border:1px solid #ddd6cb;border-radius:99px;padding:3px 10px;background:#faf8f5}
+.m-acts{display:flex;gap:2px;align-items:center;margin:0 0 10px 30px;color:#6d665d}
+.m-acts .ap-ic svg{width:15px;height:15px}
+.m-ver{display:flex;align-items:center;gap:2px;font-size:12px;margin-right:6px;padding:2px 4px;border-radius:6px}
+.ap-empty{text-align:center;margin-top:120px}
+.ap-empty h3{font-family:Georgia,serif;font-weight:400;font-size:28px;margin:0 0 20px;color:#3b352e}
+.ap-comp{width:620px;margin:0 auto 6px;border:1px solid #d9d3c9;border-radius:22px;padding:10px 12px 8px;box-shadow:0 2px 10px rgba(0,0,0,.05);background:#fff}
+.ap-comp .in{min-height:22px;padding:2px 4px 8px;white-space:pre-wrap}
+.ap-comp .in.ph{color:#9a9188}
+.ap-comp .in .caret{display:inline-block;width:1.5px;height:16px;background:#26231f;vertical-align:-3px}
+.ap-comp .row2{display:flex;align-items:center;gap:6px}
+.ap-send{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#d7d2ca;color:#fff;display:grid;place-items:center}
+.ap-send.on{background:#2a2622}
+.ap-send svg{width:16px;height:16px}
+.ap-foot{text-align:center;font-size:11px;color:#8a8278;padding:0 0 8px;width:fit-content;margin:0 auto}
+/* settings dialog */
+.ap-dim{position:absolute;inset:0;background:rgba(20,18,15,.38);display:grid;place-items:center}
+.ap-dlg{width:640px;height:400px;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;overflow:hidden}
+.ap-dlg .tabs{width:180px;background:#f7f5f1;padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.ap-dlg .tabs b{font-size:16px;font-weight:600;padding:0 8px 12px}
+.ap-dlg .tabs span{padding:7px 10px;border-radius:8px;font-size:13px}
+.ap-dlg .tabs span.on{background:#ebe6dd;font-weight:600}
+.ap-dlg .pane{flex:1;padding:20px 22px;display:flex;flex-direction:column;gap:4px}
+.ap-dlg .pane h4{margin:0 0 8px;font-size:16px;font-weight:600}
+.ap-set{display:flex;align-items:center;gap:16px;padding:12px 6px;border-bottom:1px solid #eee8df;border-radius:8px}
+.ap-set .lb{flex:1}.ap-set .lb small{display:block;color:#8a8278;font-size:12px}
+.tg{width:40px;height:23px;border-radius:99px;background:#cfc9bf;position:relative;flex:none}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .2s}
+.tg.on{background:#2f7d4a}.tg.on::after{left:20px}
+.ap-btnline{font-size:12.5px;border:1px solid #d9d3c9;border-radius:8px;padding:5px 10px}
+.ap-btnline.red{color:#b3261e;border-color:#e8b9b5}
+/* highlight + pointer */
+.scr .hl{outline:3px solid #e07a2f;outline-offset:3px;border-radius:10px;position:relative;z-index:2}
+.dk-badge{position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;background:#e07a2f;color:#fff;font:700 13px/26px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dk-ptr{position:absolute;z-index:6;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));transition:left .35s ease,top .35s ease}
+/* step controls */
+.dk-cap{display:flex;gap:.8rem;align-items:flex-start;margin-top:.8rem}
+.dk-cap .n{flex:none;background:#e07a2f;color:#fff;border-radius:99px;padding:.1rem .65rem;font-weight:700;font-size:.85rem;margin-top:.15rem}
+.dk-cap p{margin:0;flex:1}
+.dk-nav{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
+.dk-nav .btn{padding:.45rem .9rem;font-size:.92rem}
+.dk-dots{display:flex;gap:5px}
+.dk-dots i{width:9px;height:9px;border-radius:50%;background:var(--wood-lt)}
+.dk-dots i.on{background:#e07a2f}
+.desk .small{margin:.5rem 0 0}
+
 </style>
 </head>
 <body>
@@ -551,6 +645,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     <div class="chips"><span class="chip">text box</span><span class="chip">chat history</span><span class="chip">upload button</span><span class="chip">settings</span><span class="chip">account and sign-in</span><span class="chip">sometimes web search</span></div>
     <div class="core"><span class="lab">The model (the LLM)</span><p style="margin:.2em 0 0">Reads what the app sends it and predicts the reply, word by word.</p></div>
   </div>
+  <div class="desk" data-scene="first-look"></div>
   <div class="note"><b class="who">Teacher's note</b>
     <p>Several companies make chat apps, and they look a lot alike. Some let you pick from more than one model inside the same app. Your school or district may have an approved tool, so check with them before you use one with any school information.</p>
   </div>
@@ -576,6 +671,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
   <h2>The prompt: what you hand it</h2>
   <p class="lead">A <b>prompt</b> is whatever you give the model: a question, a request, directions, or text you paste in. Think of it as the note card you hand a substitute teacher. A clear card gets you what you wanted. "Do the lesson" doesn't.</p>
   <p>You don't need special words or a secret formula. Write the way you'd explain the job to a capable colleague who knows nothing about your class.</p>
+  <div class="desk" data-scene="prompting"></div>
+
   <div class="task" id="pb-task"><div class="tl">Build a prompt</div>
     <p>Click cards to add them to the note card (click again to remove). Build a prompt that will get you useful fraction practice for your class, then press <b>Check my prompt</b>.</p>
     <div class="pb">
@@ -624,6 +721,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     </div>
     <div class="row"><button class="btn teal" id="regen-btn" type="button">↻ Ask the same prompt again</button><span class="vcount" id="regen-count">You've seen 1 of 3 versions.</span></div>
   </div>
+  <div class="desk" data-scene="output"></div>
+
   <div class="task"><div class="tl">Check your thinking</div>
     <div class="mcq" id="q-out1" data-hint="Remember the bar chart from Stop 1. The model doesn't always take the very top word. A little bit of chance is built in.">
       <p class="q">Why did the same prompt give different answers?</p>
@@ -700,6 +799,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
       <div class="tray" id="wb-tray"><h4>Fell off the board</h4></div>
     </div>
   </div>
+  <div class="desk" data-scene="longchat"></div>
+
   <div class="task"><div class="tl">Check your thinking</div>
     <div class="mcq" id="q-win" data-hint="Look at the &quot;Fell off the board&quot; tray. Which note is in it? The model can only use what's still on the board.">
       <p class="q">At the start of a long chat you said "I teach 3rd grade." Forty messages later, it writes at a high school level. What's the most likely reason?</p>
@@ -734,6 +835,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
       <div class="sees" id="mem-sees" aria-live="polite"><span class="h">What the model receives this turn</span>(nothing yet)</div>
     </div>
   </div>
+  <div class="desk" data-scene="newchat"></div>
+
   <div class="note"><b class="who">One more thing: saved memory</b>
     <p>Some apps have a <b>memory</b> or <b>custom instructions</b> feature that saves notes about you, like "teaches 2nd grade," and adds them to new chats automatically. That's the app passing a note along. The model isn't learning about you. You can usually view, edit, or turn off what's saved in the settings.</p>
   </div>
@@ -773,6 +876,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     <div class="timeline"><div class="ln"></div><div class="mk">knowledge cutoff</div><span class="a">text it learned from</span><span class="b">news it never saw</span></div>
   </div>
   <p>A model may not even know its own cutoff, and it can confidently describe "current" things that have since changed. Some apps add a <b>web search</b> feature that looks things up and shows sources. When you see sources, open them and check.</p>
+  <div class="desk" data-scene="search"></div>
+
   <div class="task"><div class="tl">Sort it: safe to ask, or check a current source?</div>
     <div class="sort" id="sort-cut" data-bins="Safe to ask|Check a current source">
       <div class="it" data-bin="0" data-clue="Has the science of how plants make food changed recently?" data-hint="Long-settled knowledge like photosynthesis is a fine thing to ask about. You still review it, but it isn't time-sensitive.">Explain photosynthesis for 5th graders</div>
@@ -892,6 +997,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
   <div class="note teal"><b class="who">Protect your students</b>
     <p>Student records are protected by laws like <b>FERPA</b>, plus your district's own rules. The safest habit: if it could identify a student, keep it out of the chat, unless your district has approved that tool for that purpose. Check the app's data settings too. Many have an option to keep your chats out of training.</p>
   </div>
+  <div class="desk" data-scene="privacy"></div>
+
   <div class="task"><div class="tl">Sort it: fine, remove details first, or never</div>
     <div class="sort" id="sort-priv" data-bins="Fine to paste|Remove names and details first|Never paste">
       <div class="it" data-bin="0" data-clue="Does a blank template identify anyone?" data-hint="Nothing personal is in a blank rubric. Fine to paste.">A blank rubric you made</div>
@@ -1100,6 +1207,7 @@ function show(id, push){
   window.scrollTo(0, 0);
   var h = $("h1, h2", s); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
   if(s.id === "cert") renderCert();
+  if(window.DeskRefit) setTimeout(window.DeskRefit, 0);
 }
 window.addEventListener("popstate", function(){ show(location.hash.slice(1) || "intro", false); });
 
@@ -1608,6 +1716,200 @@ $("#cert-dl").addEventListener("click", function(){
 /* ================= start ================= */
 paintDone();
 show(location.hash.slice(1) || "intro", false);
+})();
+
+</script>
+<script>
+/* ===== Desktop screen views =====
+   Each .desk[data-scene] becomes a monitor showing a generic chat app (no real brand),
+   with Previous/Next steps. Each step highlights one part of the screen and explains it. */
+(function(){
+"use strict";
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var I = {
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  ghost:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><path d="M4 5h16v11H9l-5 4Z"/></svg>',
+  clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  stop:'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  regen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>',
+  up2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11v9H4v-9Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="transform:scaleY(-1)"><path d="M7 11v9H4v-9Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>',
+  leaf:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15Zm0 0 7-7" stroke="#fff" stroke-width="1.5"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+  ptr:'<svg viewBox="0 0 24 24" class="dk-ptr"><path d="M5 2l14 11-6.5 1 3.8 7.4-2.6 1.3-3.8-7.4L5 20Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+};
+function K(k){ return ' data-k="' + k + '"'; }
+
+/* render one screen from a state object */
+function screen(s){
+  var h = '<div class="scr">';
+  h += '<div class="bw-tabs"><span class="bw-dots"><i></i><i></i><i></i></span><span class="bw-tab"><span style="color:#3f7f4a">' + I.leaf.replace('<svg','<svg width="13" height="13"') + '</span><b>' + esc(s.tab || "AI Chat") + '</b><span class="x">×</span></span></div>';
+  h += '<div class="bw-url">‹ › ↻<span class="bar">' + I.lock + 'chat.example.com</span></div>';
+  h += '<div class="ap">';
+  // sidebar
+  h += '<div class="ap-side"><span class="ap-newbtn"' + K("new") + '>' + I.edit + 'New chat</span>';
+  h += '<div' + K("hist") + '><div class="ap-h">Recent</div>';
+  (s.hist || ["Fraction practice ideas","Parent newsletter draft","Butterfly unit vocab","Field trip permission slip"]).forEach(function(t, i){ h += '<div class="ap-item' + (i === s.histOn ? " on" : "") + '"' + K("hist-" + i) + '>' + esc(t) + '</div>'; });
+  h += '</div><div class="ap-user"' + K("user") + '><span class="ap-av">JR</span>Your account<span class="gear"' + K("settings") + '>' + I.gear + '</span></div></div>';
+  // main
+  h += '<div class="ap-main"><div class="ap-top"><span class="ap-model"' + K("model") + '>Model <small>Standard</small> ▾</span><span class="ap-ic"' + K("temp") + '>' + I.ghost + '</span></div>';
+  if(s.empty){
+    h += '<div class="ap-feed"><div class="ap-empty"><h3>How can I help you today?</h3></div>' + comp(s) + '</div>';
+  } else {
+    h += '<div class="ap-feed"' + K("feed") + '><div class="ap-col">';
+    if(s.banner) h += '<div class="ap-banner"' + K("banner") + '>⚠ <span><b>This conversation is getting long.</b> Start a new chat for best results.</span></div>';
+    (s.msgs || []).forEach(function(m){
+      if(m.you){ h += '<div class="m-you"' + (m.k ? K(m.k) : "") + '>' + esc(m.you) + '</div>'; return; }
+      if(m.searched) h += '<div class="m-src"' + K("searched") + '>' + I.globe + 'Searched the web · 4 sources</div>';
+      h += '<div class="m-ai"' + (m.k ? K(m.k) : "") + '><span class="lg">' + I.leaf + '</span><div class="tx">' + esc(m.ai) + (m.typing ? '<span class="cur"></span>' : '') + '</div></div>';
+      if(m.chips) h += '<div class="m-chips"' + K("chips") + '>' + m.chips.map(function(c, i){ return '<span class="m-chip">' + (i+1) + ' · ' + esc(c) + '</span>'; }).join("") + '</div>';
+      if(m.acts) h += '<div class="m-acts"' + K("acts") + '>' + (m.ver ? '<span class="m-ver"' + K("ver") + '>‹ ' + m.ver + ' ›</span>' : '') + '<span class="ap-ic"' + K("copy") + '>' + I.copy + '</span><span class="ap-ic"' + K("regen") + '>' + I.regen + '</span><span class="ap-ic">' + I.up2 + '</span><span class="ap-ic">' + I.down + '</span></div>';
+    });
+    h += '</div></div>' + comp(s);
+  }
+  h += '<div class="ap-foot"' + K("foot") + '>AI can make mistakes. Check important information.</div>';
+  if(s.dialog) h += dialog(s.dialog);
+  h += '</div></div></div>';
+  return h;
+}
+function comp(s){
+  var t = s.typed;
+  var h = '<div class="ap-comp"' + K("comp") + '><div class="in' + (t ? '' : ' ph') + '">' + (t ? esc(t) + '<span class="caret"></span>' : 'Message the assistant…') + '</div>';
+  h += '<div class="row2"><span class="ap-ic"' + K("attach") + '>' + I.clip + '</span>';
+  h += '<span class="ap-send' + (t || s.busy ? ' on' : '') + '"' + K("send") + '>' + (s.busy ? I.stop : I.up) + '</span></div></div>';
+  return h;
+}
+function dialog(d){
+  var tabs = ["General","Personalization","Data controls"];
+  var h = '<div class="ap-dim"><div class="ap-dlg"><div class="tabs"><b>Settings</b>' + tabs.map(function(t){ return '<span class="' + (t === d.tab ? "on" : "") + '"' + K("tab-" + t.split(" ")[0].toLowerCase()) + '>' + t + '</span>'; }).join("") + '</div><div class="pane">';
+  if(d.tab === "Data controls"){
+    h += '<h4>Data controls</h4>';
+    h += '<div class="ap-set"' + K("train") + '><span class="lb">Use my chats to improve the model<small>When on, your conversations may be used to train future models.</small></span><span class="tg' + (d.train ? " on" : "") + '"></span></div>';
+    h += '<div class="ap-set"' + K("history") + '><span class="lb">Chat history<small>Delete all of your saved conversations.</small></span><span class="ap-btnline red">Delete all</span></div>';
+    h += '<div class="ap-set"><span class="lb">Export data<small>Download a copy of your chats.</small></span><span class="ap-btnline">Export</span></div>';
+  } else {
+    h += '<h4>Personalization</h4>';
+    h += '<div class="ap-set"' + K("memory") + '><span class="lb">Saved memory<small>Lets the app remember details across chats.</small></span><span class="tg' + (d.memory ? " on" : "") + '"></span></div>';
+    h += '<div class="ap-set"' + K("manage") + '><span class="lb">What it remembers<small>"Teaches 2nd grade" · "Prefers short lists"</small></span><span class="ap-btnline">Manage</span></div>';
+    h += '<div class="ap-set"' + K("custom") + '><span class="lb">Custom instructions<small>Notes the app adds to every new chat.</small></span><span class="ap-btnline">Edit</span></div>';
+  }
+  return h + '</div></div></div>';
+}
+
+/* ---------- scenes ---------- */
+var A = function(o){ var r = {}; for(var k in base) r[k] = base[k]; for(var j in o) r[j] = o[j]; return r; };
+var base = {histOn:0, msgs:[{you:"Give me 3 warm-up questions about fractions for 4th grade."},{ai:"Here are three warm-up questions:\n1. Which is bigger, 1/2 or 1/4? How do you know?\n2. If a pizza has 8 slices and you eat 2, what fraction is left?\n3. Draw a picture that shows 3/4.", acts:true}]};
+var fracPrompt = "Write 6 practice questions on equivalent fractions for my 4th graders, several of whom are still building reading skills. Number them and put an answer key at the end.";
+var fracAns = "Here are 6 practice questions on equivalent fractions:\n\n1. Shade 1/2 of the fraction strip. Now shade 2/4. What do you notice?\n2. Fill in the blank: 1/3 = ?/6\n3. Is 2/8 the same as 1/4? Draw it to show.\n4. Fill in the blank: 3/4 = 6/?\n5. Circle the fraction equal to 1/2: 2/3, 3/6, 1/4\n6. Maya ate 2/6 of a pizza. Write another fraction for the same amount.\n\nAnswer key: 1. They cover the same amount. 2. 2   3. Yes   4. 8   5. 3/6   6. 1/3";
+var insects = [{you:"My class is 2nd grade and we're studying insects."},{ai:"Sounds fun! How can I help with your insect unit?"},{you:"Give me 3 fun facts for my class."},{ai:"Here are 3 facts for 2nd graders:\n1. Insects have six legs.\n2. Ants can carry many times their own weight.\n3. Butterflies taste with their feet!", acts:true}];
+var SCENES = {
+  "first-look": {title:"What it looks like on your screen", steps:[
+    [A({}), "new", "This is a typical AI chat app in a web browser. Most look a lot like this. In the top-left corner is <b>New chat</b>, which starts a fresh conversation with a clean board."],
+    [A({}), "hist", "Under <b>Recent</b> is your chat history. The app saves each conversation here so you can reopen it later."],
+    [A({}), "model", "At the top is the <b>model picker</b>. Some apps let you choose which model answers. If you aren't sure, leave it on the default."],
+    [A({}), "feed", "The middle is the <b>conversation</b>. Your messages are on the right, and the replies are on the left. Everything in the replies is written by the model."],
+    [A({}), "comp", "At the bottom is the <b>message box</b>. This is where you type your prompt."],
+    [A({}), "attach", "The <b>paperclip</b> attaches a file or picture to your message. Check your district's rules before you upload anything."],
+    [A({}), "foot", "Notice the small print: <b>AI can make mistakes</b>. Most apps show a reminder like this, and you'll learn why in Part 3."]
+  ]},
+  "prompting": {title:"Sending a prompt, step by step", steps:[
+    [{empty:true, histOn:-1}, "comp", "Click <b>New chat</b> and you'll see an empty screen and a message box. Click inside the box."],
+    [{empty:true, histOn:-1, typed:fracPrompt}, "comp", "Type your prompt the way you'd explain the job to a colleague. To start a new line without sending, press <b>Shift + Enter</b>."],
+    [{empty:true, histOn:-1, typed:fracPrompt}, "send", "When you're ready, press <b>Enter</b> or click the <b>arrow</b> to send."],
+    [{histOn:-1, busy:true, msgs:[{you:fracPrompt},{ai:"Here are 6 practice questions on equivalent fractions:\n\n1. Shade 1/2 of the fraction strip. Now shade 2/4. What do you", typing:true}]}, "send", "The reply appears a few words at a time. While it's writing, the arrow turns into a <b>Stop</b> button, which you can use if it's heading the wrong way."],
+    [{histOn:-1, msgs:[{you:fracPrompt},{ai:fracAns, acts:true, k:"reply"}]}, "reply", "When it finishes, read it like a first draft. Is it right? Does it fit your students? You can always reply with a follow-up, like \"Make the wording simpler.\""]
+  ]},
+  "output": {title:"Getting another version", steps:[
+    [{msgs:[{you:"Give me a one-sentence way to explain what a noun is to 2nd graders."},{ai:"A noun is a word that names a person, place, or thing, like \"teacher,\" \"park,\" or \"ball.\"", acts:true}]}, "acts", "Under each reply is a small row of buttons. In some apps they only show up when you move your mouse over the reply."],
+    [{msgs:[{you:"Give me a one-sentence way to explain what a noun is to 2nd graders."},{ai:"A noun is a word that names a person, place, or thing, like \"teacher,\" \"park,\" or \"ball.\"", acts:true}]}, "regen", "Click the circular arrow (<b>regenerate</b>, sometimes called \"retry\") to have it write the answer again."],
+    [{msgs:[{you:"Give me a one-sentence way to explain what a noun is to 2nd graders."},{ai:"A noun is a naming word. It tells us who or what, like \"dog,\" \"school,\" or \"mom.\"", acts:true, ver:"2 / 2"}]}, "ver", "You get a new version. Use the little arrows to flip between versions and keep the one you like."],
+    [{msgs:[{you:"Give me a one-sentence way to explain what a noun is to 2nd graders."},{ai:"A noun is a naming word. It tells us who or what, like \"dog,\" \"school,\" or \"mom.\"", acts:true, ver:"2 / 2"}]}, "copy", "Click <b>copy</b>, then paste it into your document. Edit it there like any draft."]
+  ]},
+  "longchat": {title:"What a long chat can look like", steps:[
+    [{banner:true, msgs:[{you:"Now write a reading passage about hurricanes."},{ai:"Hurricanes are cyclonic systems that derive their energy from warm ocean water. As moist air rises and condenses, it releases latent heat…", acts:true}]}, "banner", "Some apps warn you when a conversation gets very long. Even without a warning, if replies start drifting (like this one, written far above 3rd grade), restate the key details or start a new chat with a short summary."]
+  ]},
+  "newchat": {title:"Starting a new chat", steps:[
+    [{msgs:insects}, "feed", "You've been chatting about your insect unit. Everything here is on the model's \"whiteboard.\""],
+    [{msgs:insects}, "new", "Click <b>New chat</b>."],
+    [{empty:true, histOn:-1, hist:["Insect unit ideas","Fraction practice ideas","Parent newsletter draft","Butterfly unit vocab"]}, "hist-0", "You get a clean screen. The old conversation is still saved under <b>Recent</b>, and you can click it to go back. But this new chat can't see it."],
+    [{histOn:-1, hist:["New chat","Insect unit ideas","Fraction practice ideas","Parent newsletter draft"], msgs:[{you:"Give me 3 fun facts for my class."},{ai:"Happy to! What grade do you teach, and what topic are you studying?", acts:true, k:"reply"}]}, "reply", "Ask the same question here and it has to ask you for the grade and topic again. Unless saved memory is on, each new chat starts from nothing."]
+  ]},
+  "search": {title:"When the app searches the web", steps:[
+    [{msgs:[{you:"When is this year's state science test for 5th grade?"},{ai:"According to the state education department's testing calendar, the 5th-grade science test window opens in early May.[1] Schools choose dates within that window.[2]", searched:true, chips:["state-ed.example.gov","district.example.org"], acts:true}]}, "searched", "Some apps show when they've searched the web. Without a search, an answer about \"this year\" comes only from training, and it may be out of date."],
+    [{msgs:[{you:"When is this year's state science test for 5th grade?"},{ai:"According to the state education department's testing calendar, the 5th-grade science test window opens in early May.[1] Schools choose dates within that window.[2]", searched:true, chips:["state-ed.example.gov","district.example.org"], acts:true}]}, "chips", "The numbered <b>sources</b> are links. Click each one and make sure the page really says what the answer claims."]
+  ]},
+  "privacy": {title:"Finding the privacy settings", steps:[
+    [A({}), "settings", "Settings are usually behind your name or a <b>gear</b> in a corner of the screen."],
+    [A({dialog:{tab:"Data controls", train:true}}), "train", "Look for a data or privacy section. Many apps have a switch like <b>\"Use my chats to improve the model.\"</b> The exact name is different in every app."],
+    [A({dialog:{tab:"Data controls", train:false}}), "train", "Turn it off if your district asks you to. This switch doesn't make it OK to paste student records. Those still stay out."],
+    [A({dialog:{tab:"Data controls", train:false}}), "history", "You can usually delete your saved conversations here too."],
+    [A({dialog:{tab:"Personalization", memory:true}}), "manage", "Saved memory usually lives here. Click <b>Manage</b> to see what it has remembered about you, and delete anything you don't want carried into new chats."]
+  ]}
+};
+
+/* ---------- build each figure ---------- */
+function fit(box){
+  var fitEl = box.querySelector(".desk-fit"), mon = box.querySelector(".desk-mon");
+  var w = fitEl.clientWidth || 600, sc = Math.min(1, w / 1040);
+  mon.style.transform = "scale(" + sc + ")";
+  fitEl.style.height = Math.ceil(mon.offsetHeight * sc) + "px";
+}
+function place(box){
+  var scr = box.querySelector(".scr"), hl = scr.querySelector(".hl");
+  scr.querySelectorAll(".dk-badge,.dk-ptr").forEach(function(n){ n.remove(); });
+  if(!hl) return;
+  var r = hl.getBoundingClientRect(), b = scr.getBoundingClientRect(), sc = b.width / 1004 || 1;
+  var x = (r.left - b.left) / sc, y = (r.top - b.top) / sc, w = r.width / sc, h = r.height / sc;
+  var badge = document.createElement("span"); badge.className = "dk-badge"; badge.textContent = box._i + 1;
+  badge.style.left = Math.max(2, Math.min(1004 - 30, x - 14)) + "px"; badge.style.top = Math.max(2, y - 14) + "px";
+  scr.appendChild(badge);
+  var tmp = document.createElement("div"); tmp.innerHTML = I.ptr; var p = tmp.firstChild;
+  var px = x + Math.min(w * 0.6, w - 6), py = y + Math.min(h * 0.6, h - 4);
+  if(w > 400 || h > 200){ px = x + w * 0.5; py = y + Math.min(h * 0.4, 120); }
+  else if(w > 220 && h < 80){ px = x + w - 34; py = y + h * 0.55; }
+  p.style.left = Math.min(1004 - 26, px) + "px"; p.style.top = Math.min(600 - 26, py) + "px";
+  scr.appendChild(p);
+}
+document.querySelectorAll(".desk[data-scene]").forEach(function(box){
+  var sc = SCENES[box.dataset.scene]; if(!sc) return;
+  box.setAttribute("role", "group"); box.setAttribute("aria-label", sc.title);
+  box.innerHTML = '<p class="dt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>' + esc(sc.title) + '</p>' +
+    '<div class="desk-fit"><div class="desk-mon"><div class="desk-bezel"><div class="scr-host"></div></div><div class="desk-stand"></div><div class="desk-base"></div></div></div>' +
+    '<div class="dk-cap"><span class="n"></span><p aria-live="polite"></p></div>' +
+    '<div class="dk-nav"><button class="btn alt dk-prev" type="button">← Previous step</button><span class="dk-dots"></span><button class="btn teal dk-next" type="button">Next step →</button></div>' +
+    '<p class="small">This is a generic example screen, not a real product. Your school\'s tool will look a little different, but you\'ll find the same parts.</p>';
+  box._i = 0;
+  var host = box.querySelector(".scr-host"), cap = box.querySelector(".dk-cap p"), n = box.querySelector(".dk-cap .n"), dots = box.querySelector(".dk-dots");
+  var prev = box.querySelector(".dk-prev"), next = box.querySelector(".dk-next");
+  sc.steps.forEach(function(){ dots.appendChild(document.createElement("i")); });
+  if(sc.steps.length < 2){ prev.hidden = next.hidden = true; dots.hidden = true; }
+  function show(){
+    var st = sc.steps[box._i];
+    host.innerHTML = screen(st[0]);
+    var t = host.querySelector('[data-k="' + st[1] + '"]'); if(t) t.classList.add("hl");
+    host.querySelector(".scr").setAttribute("aria-hidden", "true");
+    cap.innerHTML = st[2];
+    n.textContent = sc.steps.length > 1 ? "Step " + (box._i + 1) + " of " + sc.steps.length : "Look";
+    [].forEach.call(dots.children, function(d, i){ d.classList.toggle("on", i === box._i); });
+    prev.disabled = box._i === 0; next.disabled = box._i === sc.steps.length - 1;
+    fit(box);
+    requestAnimationFrame(function(){ place(box); });
+  }
+  prev.addEventListener("click", function(){ if(box._i > 0){ box._i--; show(); } });
+  next.addEventListener("click", function(){ if(box._i < sc.steps.length - 1){ box._i++; show(); } });
+  box._show = show;
+  show();
+});
+function refit(){ document.querySelectorAll(".desk[data-scene]").forEach(function(b){ if(b._show && b.offsetParent){ fit(b); place(b); } }); }
+window.addEventListener("resize", refit);
+document.addEventListener("click", function(e){ if(e.target.closest("[data-go]")) setTimeout(refit, 30); });
+window.addEventListener("popstate", function(){ setTimeout(refit, 30); });
+window.DeskRefit = refit;
 })();
 
 </script>
