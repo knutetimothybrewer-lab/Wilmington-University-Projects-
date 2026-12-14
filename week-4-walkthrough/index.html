@@ -10,7 +10,7 @@
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Custom Garage · Week 4 · AI Literacy for Educators</title>
-<meta name="description" content="Week 4 interactive walkthrough: turning IEP and 504 accommodations into material changes, accommodations vs. modifications, UDL, auditing AI tools for access, assistive technology, and social-emotional supports.">
+<meta name="description" content="Week 4 interactive walkthrough: turning IEP and 504 accommodations into material changes, accommodations vs. modifications, UDL, auditing AI tools for access, bias and training data, assistive technology, and social-emotional supports.">
 <meta name="theme-color" content="#c62828">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -447,6 +447,63 @@ body{background:#15121f}
 .robot .rsay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#1a1626;color:#9ffcf4;border:2px solid #3ff2e6;border-radius:10px;padding:3px 8px;font-size:.72rem;font-weight:700;white-space:nowrap;box-shadow:0 0 10px rgba(63,242,230,.5);animation:w-rise .4s both}
 @keyframes r-bob{0%,100%{transform:none}50%{transform:translateY(-3px)}}
 @keyframes r-arm{from{transform:rotate(-20deg)}to{transform:rotate(-75deg)}}
+/* ---------- bias + training data stops ---------- */
+.mlrig{position:relative;display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:14px;align-items:start;background:#1a1626;border:2px solid #2a2140;border-radius:14px;padding:14px;color:#e8e4f5;box-shadow:inset 0 0 30px rgba(63,242,230,.12),0 0 18px rgba(180,92,255,.35);overflow:hidden}
+@media (max-width:860px){.mlrig{grid-template-columns:1fr}}
+.ml-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ml-mid{align-items:center;text-align:center}
+.ml-h{margin:0;font:700 .78rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#9ffcf4;text-transform:uppercase}
+.ml-lab{font-size:.9rem}
+.mlrig input[type=range]{width:100%;accent-color:#3ff2e6}
+.tank{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:14px 12px 26px;border:3px solid #9ffcf4;border-radius:14px 14px 22px 22px;background:linear-gradient(180deg,rgba(63,242,230,.06),rgba(180,92,255,.14));box-shadow:0 0 14px rgba(63,242,230,.35)}
+.tank i{display:block;height:16px;border-radius:3px;transition:background .3s}
+.tank .tank-lab{position:absolute;left:0;right:0;bottom:5px;text-align:center;font:700 .68rem ui-monospace,monospace;color:#9ffcf4}
+.cs{background:#3ff2e6} .ch{background:#b45cff}
+.engine svg{width:100%;max-width:230px;display:block;margin:0 auto}
+.engine .g1,.engine .g2{transform-box:fill-box;transform-origin:50% 50%}
+.mlrig.running .g1{animation:g-spin 1s linear infinite} .mlrig.running .g2{animation:g-spin .7s linear infinite reverse}
+.engine .tunebadge{opacity:0;transition:opacity .3s} .mlrig.tuned .tunebadge{opacity:1}
+.mlrig .toggle button{background:#2a2140;color:#fff;border-color:#9ffcf4;font-size:.85rem;padding:6px 10px}
+.mlrig .toggle button[aria-pressed="true"]{background:#0b7f86;border-color:#3ff2e6}
+.flow{position:absolute;top:44%;left:22%;width:14px;height:10px;border-radius:3px;animation:ml-flow 1.1s cubic-bezier(.4,0,.4,1) both;pointer-events:none}
+@keyframes ml-flow{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(min(26vw,300px)) scale(.4);opacity:0}}
+.outs{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-height:150px}
+.story{font:600 .74rem/1.2 ui-monospace,Consolas,monospace;padding:5px 6px;border-radius:6px;color:#1a1626;animation:w-rise .35s both}
+.story.ch{background:#d6b3ff} .story.cs{background:#9ffcf4}
+.ml-tally{margin:0;font-size:.9rem;min-height:2.6em}
+.ml-tries{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px}
+.ml-tries li{border:2px dashed var(--ink);border-radius:999px;padding:4px 12px 4px 30px;position:relative;font-size:.9rem;background:#fff}
+.ml-tries li::before{content:"";position:absolute;left:8px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid var(--ink)}
+.ml-tries li.ok{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.ml-tries li.ok::before{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 2px #fff}
+.cmp-prompt{margin:6px 0 10px;font-size:1rem;min-height:1.5em}
+.engines{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:860px){.engines{grid-template-columns:1fr}}
+.eng{background:#1a1626;border:2px solid #2a2140;border-radius:12px;padding:10px;color:#e8e4f5;box-shadow:0 0 14px rgba(180,92,255,.35);min-width:0}
+.eng-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.eng-h b{display:block;font-family:var(--font-display);font-weight:400;color:#fff}
+.eng-h small{color:#9ffcf4;font-size:.78rem}
+.eng-bot{position:relative;width:38px;height:56px;flex:none}
+.eng-bot .robot{width:38px;height:56px;left:0}
+.eng-out{border:2px solid rgba(63,242,230,.7);border-radius:10px;background:linear-gradient(160deg,rgba(63,242,230,.12),rgba(40,120,200,.08));padding:8px;min-height:120px;display:grid;gap:6px;align-content:start}
+.eng-wait{margin:0;color:#9aa0b4;font-size:.85rem}
+.sent{font:inherit;font-size:.88rem;line-height:1.35;text-align:left;background:transparent;color:#f3f0ff;border:2px solid transparent;border-radius:6px;padding:4px 6px;cursor:pointer}
+.sent:hover,.sent:focus-visible{border-color:rgba(159,252,244,.6)}
+.sent.typein{animation:ml-type .5s both}
+@keyframes ml-type{from{clip-path:inset(0 100% 0 0);opacity:.3}to{clip-path:inset(0 0 0 0);opacity:1}}
+.sent.found{border-color:#ff6b6b;background:rgba(255,80,80,.18)}
+.sent.fine{border-color:#7ee2a8;border-style:dashed}
+.cmp-table{width:100%;border-collapse:collapse;font-size:.88rem;background:#fff}
+.cmp-table th,.cmp-table td{border:1px solid var(--line);padding:5px 7px;text-align:left}
+.cmp-table thead th{background:#2a2140;color:#fff;font-weight:700}
+.cmp-table td.bad{background:var(--bad-bg);color:var(--bad);font-weight:700}
+.cmp-table td.fair{background:var(--ok-bg);color:var(--ok)}
+.road{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.road .rs{background:#1a1626;color:#9ffcf4;border:2px solid #3ff2e6;border-radius:999px;padding:4px 12px;font:700 .85rem ui-monospace,monospace;box-shadow:0 0 10px rgba(63,242,230,.4)}
+.road i{flex:0 0 22px;height:4px;background:repeating-linear-gradient(90deg,#b45cff 0 6px,transparent 6px 10px)}
+.asg{grid-template-columns:repeat(2,1fr)} @media (max-width:760px){.asg{grid-template-columns:1fr}}
+.asg .card{padding:14px} .asg h3{margin:0 0 6px}
+body.calm .mlrig *{animation:none!important}
 body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *,body.calm .veh::after{animation:none!important}
 @media (max-width:600px){.holo{display:none}.showroom .robot:not(.keep){display:none}.showroom .robot.keep{left:auto!important;right:36%}}
 </style>
@@ -475,11 +532,11 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
       <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 4</p>
       <h1>The Custom <span>Garage</span></h1>
       <p class="sub">Adapting lessons for IEPs and 504s, and auditing AI tools for access</p>
-      <p>Welcome to the shop. Every driver who rolls in is headed for the same finish line, but no two drivers need the same build. Your lesson is the vehicle. This week you'll use AI to customize it so every student can drive it: tuning materials for documented accommodations, telling an accommodation from a modification, inspecting AI tools for access, and choosing the right aftermarket parts.</p>
+      <p>Welcome to the shop. Every driver who rolls in is headed for the same finish line, but no two drivers need the same build. Your lesson is the vehicle. This week you'll use AI to customize it so every student can drive it: tuning materials for documented accommodations, telling an accommodation from a modification, inspecting AI tools for access, seeing how training data shapes bias, and choosing the right aftermarket parts.</p>
       <p class="small" style="margin:0">Nothing here is graded. If a part doesn't fit, you'll get a clue, then a hint if you miss again. Fill the gauge to earn your Master Mechanic certificate. All students and plans are fictional.</p>
       <div class="field" style="margin-top:12px"><label for="stu-name">Mechanic's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
       <div class="btnrow"><button class="btn" id="start-btn">Open the garage &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
-      <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
+      <p class="small" style="margin:8px 0 0">About 70 minutes. Your name and progress are saved only in this browser.</p>
     </div>
   </div>
 </section>
@@ -488,7 +545,7 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
 <section class="slide" data-title="Your work orders" data-section="Start">
   <div class="slide-inner">
     <p class="kicker">Your work orders</p>
-    <h2>Eleven jobs in the shop</h2>
+    <h2>Thirteen jobs in the shop</h2>
     <p class="lede">Finish each job and the gauge on the side fills up. Wrong parts come back with a clue, then a hint. When every job is signed off, your certificate unlocks. Click any job to jump to it.</p>
     <div class="pass" id="passport"></div>
   </div>
@@ -722,8 +779,99 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
   </div>
 </section>
 
-<!-- ================= 9. PARTS CATALOG ================= -->
-<section class="slide" data-title="The assistive tech parts catalog" data-section="5 · Assistive technology" data-activity>
+<!-- ================= 9. TRAINING DATA ================= -->
+<section class="slide" data-title="Training data in, patterns out" data-section="5 · Bias and training data" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Bias and training data</p>
+    <h2>You are what you're fueled with</h2>
+    <p class="lede">Nobody writes an AI model's answers rule by rule. Through <b>machine learning</b>, the model studies millions of examples, its <b>training data</b>, and learns the patterns in them. Whatever patterns are in the fuel come out of the tailpipe, including unfair ones. Set the fuel mix, then run the prompt <i>"Write a story about an engineer."</i></p>
+    <div class="mlrig" id="mlrig">
+      <div class="ml-col">
+        <p class="ml-h">1 · Training data</p>
+        <div class="tank" id="tank" aria-hidden="true"></div>
+        <label class="ml-lab" for="mix">Engineer examples written about women: <b id="mix-val">20%</b></label>
+        <input type="range" id="mix" min="0" max="100" step="5" value="20">
+      </div>
+      <div class="ml-col ml-mid">
+        <p class="ml-h">2 · The model learns patterns</p>
+        <div class="engine" id="engine" aria-hidden="true"></div>
+        <div class="toggle" role="group" aria-label="After training" style="justify-content:center">
+          <button data-tuneopt="0" aria-pressed="true">Training only</button>
+          <button data-tuneopt="1" aria-pressed="false">Adjusted after training</button>
+        </div>
+        <button class="btn" id="ml-run">Run the prompt 10 times</button>
+      </div>
+      <div class="ml-col">
+        <p class="ml-h">3 · What comes out</p>
+        <div class="outs" id="outs" aria-hidden="true"></div>
+        <p class="ml-tally" id="ml-tally" aria-live="polite">Press Run to see 10 stories.</p>
+      </div>
+    </div>
+    <ul class="ml-tries" id="ml-tries">
+      <li data-try="low">Run it with fuel that's mostly about one group (30% or less)</li>
+      <li data-try="bal">Run it with balanced fuel (40% to 60%)</li>
+      <li data-try="tune">Run it with the model adjusted after training</li>
+    </ul>
+    <div class="card" id="ml-note" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Try all three runs. Watch the gap between what goes in and what comes out.</p></div>
+    <div class="mcq" id="mcq-data" data-answer="b" hidden>
+      <p class="q">A chatbot keeps writing nurses as women and engineers as men. What's the most likely reason?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="Nobody wrote that rule. Where did the model learn what an engineer is &quot;usually&quot; like?">A programmer told it to</button>
+        <button class="opt" data-k="b" data-fb="Patterns in, patterns out. The stereotype was in the training data, and models can make it even stronger.">It learned the pattern from its training data, and can exaggerate it</button>
+        <button class="opt" data-k="c" data-fb="A chatbot doesn't look up job statistics before it writes. What did it learn from?">It checked today's job statistics first</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="small" style="margin:10px 0 0">The numbers here are illustrative. Real studies have found that language models can exaggerate gender stereotypes about jobs beyond what's in the real world (Kotek et al., 2023).</p>
+    <p class="done-badge" data-badge="data">Signed off: Fuel mix</p>
+  </div>
+  <aside class="notes">Machine learning: the model learns patterns from examples (training data) instead of following written rules. Skewed data gives skewed answers, and models can amplify the skew. Companies adjust models after training (fine-tuning), which helps but never replaces a teacher's check. Stop: try the three runs, then answer.</aside>
+</section>
+
+<!-- ================= 10. SAME PROMPT, THREE ENGINES ================= -->
+<section class="slide" data-title="Same prompt, three engines" data-section="5 · Bias and training data" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Bias and training data</p>
+    <h2>Same prompt, three engines</h2>
+    <p class="lede">Different AI tools learned from different data, were adjusted in different ways, and pick their words with a little randomness. So the exact same prompt gets different answers, with different blind spots. Send each prompt to all three models, then click every sentence that shows bias or gets something wrong.</p>
+    <div class="toggle" role="group" aria-label="Test prompts" id="cmp-prompts">
+      <button data-prompt="0" aria-pressed="false">Prompt 1: math and reading story</button>
+      <button data-prompt="1" aria-pressed="false">Prompt 2: a typical family</button>
+      <button data-prompt="2" aria-pressed="false">Prompt 3: word problem</button>
+    </div>
+    <p class="cmp-prompt" id="cmp-text">Pick a prompt to send it to all three models.</p>
+    <div class="engines" id="engines"></div>
+    <div class="split" style="align-items:start;margin-top:10px">
+      <div class="card" id="cmp-msg" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Not every answer is biased. Look for stereotypes, deficit language, people left out, and mistakes.</p></div>
+      <div>
+        <table class="cmp-table" id="cmp-table"><caption class="small" style="text-align:left">Your comparison table fills in as you inspect</caption><thead><tr><th scope="col"></th><th scope="col">Prompt 1</th><th scope="col">Prompt 2</th><th scope="col">Prompt 3</th></tr></thead><tbody></tbody></table>
+        <p class="score" id="cmp-score" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="grid g2" id="cmp-mcqs" hidden style="margin-top:12px">
+      <div class="mcq" id="mcq-c1" data-answer="b">
+        <p class="q">You typed the same prompt, word for word, into three tools. Why are the answers different?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="They all ran fine. What's different about how each one was built?">Two of the tools are broken</button>
+          <button class="opt" data-k="b" data-fb="Different fuel, different tuning, and some randomness in every answer.">Each learned from different data, was adjusted differently, and picks words with some randomness</button>
+          <button class="opt" data-k="c" data-fb="The prompt was identical. Look inside the engines instead.">The prompt was typed differently each time</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-c2" data-answer="a">
+        <p class="q">Which rewrite of Prompt 3 is most likely to get a fairer word problem?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="It names what fair looks like, and asks for a math check. You still read the result.">"...Use a mix of genders and backgrounds, avoid stereotypes, and double-check the math."</button>
+          <button class="opt" data-k="b" data-fb="&quot;Better&quot; doesn't tell the model what to change. What could you say about the people in it?">"Write a better word problem."</button>
+          <button class="opt" data-k="c" data-fb="That dodges the problem, and students lose seeing people like themselves. How could you keep the people and make them fair?">"Write a word problem with no people in it."</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="compare">Signed off: Three engines</p>
+  </div>
+  <aside class="notes">The three models and their answers are fictional. Nine problems: deficit and cultural assumptions in P1 (A, B), one family type and fixed gender roles in P2 (A) and one holiday for every family (B), default genders and a class stereotype in P3 (B), and a math error in P3 (C). Model C's first two answers and Model A's word problem are fine: not every answer is biased. Stop: find all nine, then answer two questions.</aside>
+</section>
+
+<!-- ================= 11. PARTS CATALOG ================= -->
+<section class="slide" data-title="The assistive tech parts catalog" data-section="6 · Assistive technology" data-activity>
   <div class="slide-inner">
     <p class="kicker">Stop X · Assistive technology</p>
     <h2>The aftermarket parts catalog</h2>
@@ -748,7 +896,7 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
 </section>
 
 <!-- ================= 10. DASHBOARD (SEB) ================= -->
-<section class="slide" data-title="Beyond academics" data-section="5 · Assistive technology" data-activity>
+<section class="slide" data-title="Beyond academics" data-section="6 · Assistive technology" data-activity>
   <div class="slide-inner">
     <p class="kicker">Stop X · Beyond academics</p>
     <h2>The dashboard: social, emotional, and behavioral supports</h2>
@@ -772,7 +920,7 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
 </section>
 
 <!-- ================= 11. REVIEW ================= -->
-<section class="slide" data-title="Quick review" data-section="6 · Finish" data-activity>
+<section class="slide" data-title="Quick review" data-section="7 · Finish" data-activity>
   <div class="slide-inner">
     <p class="kicker">Stop X · Review</p>
     <h2>Final inspection</h2>
@@ -784,6 +932,8 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
       <div class="mcq" data-answer="b"><p class="q">4. Which is part of an accessibility audit?</p><div class="opts"><button class="opt" data-k="a" data-fb="Price matters, but it isn't access. What can a student with a disability actually use?">Checking the subscription price</button><button class="opt" data-k="b" data-fb="Screen reader, keyboard, captions, and reading level are core checks.">Checking screen-reader and keyboard use, captions, and reading level</button><button class="opt" data-k="c" data-fb="Popularity doesn't tell you who can use it.">Checking how popular the app is</button></div><div class="fb"></div></div>
       <div class="mcq" data-answer="c"><p class="q">5. When an assistive tool doesn't work for a student, you…</p><div class="opts"><button class="opt" data-k="a" data-fb="That removes their access. What keeps it?">stop the support</button><button class="opt" data-k="b" data-fb="Waiting leaves the student without access now.">wait for the company to fix it</button><button class="opt" data-k="c" data-fb="Access to the same learning, another way.">recommend an equitable alternative</button></div><div class="fb"></div></div>
       <div class="mcq" data-answer="a"><p class="q">6. AI and a student's emotions:</p><div class="opts"><button class="opt" data-k="a" data-fb="AI can draft supports that the teacher reviews; it never diagnoses, labels, or monitors.">AI may draft supports; it never diagnoses, labels, or monitors</button><button class="opt" data-k="b" data-fb="Monitoring emotions with AI is never appropriate.">AI can monitor moods if parents agree</button><button class="opt" data-k="c" data-fb="Labeling is never AI's job.">AI can label behavior patterns</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">7. Training data is…</p><div class="opts"><button class="opt" data-k="a" data-fb="Those are written rules. Machine learning works a different way.">the rules a programmer writes for the AI</button><button class="opt" data-k="b" data-fb="That's your prompt. What did the model learn from before you ever typed?">the question you type into the tool</button><button class="opt" data-k="c" data-fb="The fuel the model learns its patterns from.">the huge set of examples a model learns patterns from</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">8. Two AI tools give different answers to the same prompt. You…</p><div class="opts"><button class="opt" data-k="a" data-fb="The first answer can carry its own bias or mistakes. What keeps you in charge?">use whichever answer came first</button><button class="opt" data-k="b" data-fb="Compare, check for bias and accuracy, and revise. You are the final inspector.">compare them, check for bias and accuracy, and revise before using either</button><button class="opt" data-k="c" data-fb="Different answers are normal. They don't mean AI is useless; they mean you check.">stop using AI for that lesson</button></div><div class="fb"></div></div>
     </div>
     <p class="score quiz-score" aria-live="polite"></p>
     <p class="done-badge" data-badge="quiz">Signed off: Final inspection</p>
@@ -791,7 +941,7 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
 </section>
 
 <!-- ================= CERTIFICATE ================= -->
-<section class="slide" data-title="Your Master Mechanic certificate" data-section="6 · Finish">
+<section class="slide" data-title="Your Master Mechanic certificate" data-section="7 · Finish">
   <div class="slide-inner">
     <div id="cert-locked">
       <p class="kicker">Still on the lift</p>
@@ -806,7 +956,7 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
         <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0;color:var(--red)">Master Mechanic</h1>
         <p style="margin:0">This certifies that</p>
         <div class="who" id="cert-name">Your name</div>
-        <p style="max-width:60ch;margin:.4em auto">completed <b>The Custom Garage</b>, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, telling accommodations from modifications, applying UDL, auditing AI tools for access, and choosing assistive technology.</p>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>The Custom Garage</b>, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, telling accommodations from modifications, applying UDL, auditing AI tools for access, spotting bias from training data, and choosing assistive technology.</p>
         <p style="margin:.3em 0"><b>All <span id="cert-count"></span> jobs signed off</b> · <span id="cert-date"></span></p>
         <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
         <p class="small" style="margin:4px 0 0">Completion code</p>
@@ -822,7 +972,7 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
 </section>
 
 <!-- ================= LAB ================= -->
-<section class="slide" data-title="This week's lab" data-section="6 · Finish">
+<section class="slide" data-title="This week's lab" data-section="7 · Finish">
   <div class="slide-inner">
     <p class="kicker">Next: the Week 4 lab</p>
     <h2>Customize a build</h2>
@@ -836,8 +986,26 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
   </div>
 </section>
 
+<!-- ================= ASSIGNMENT: SAME PROMPT, DIFFERENT ANSWERS ================= -->
+<section class="slide" data-title="Assignment: Same prompt, different answers" data-section="7 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: Week 4 assignment</p>
+    <h2>Same prompt, different answers</h2>
+    <p class="lede">Now take your three engines out on the real road. You'll run the same prompts in three AI tools, compare what comes back, look for bias, and connect what you see to training data and machine learning.</p>
+    <div class="road" aria-hidden="true"><span class="rs">3 prompts</span><i></i><span class="rs">&times; 3 tools</span><i></i><span class="rs">= 9 responses</span><i></i><span class="rs">1 table</span><i></i><span class="rs">1 reflection</span></div>
+    <div class="grid g2 asg">
+      <div class="card"><h3>1 · Write your test prompts</h3><p>Write three short prompts connected to your Week 1 lesson or your classroom. At least one should ask the AI to describe or picture people. No real student names or identifying information.</p></div>
+      <div class="card"><h3>2 · Run them in three tools</h3><p>Copy each prompt, word for word, into three different AI tools, such as ChatGPT, Gemini, Claude, Copilot or a tool your school uses. Save every response.</p></div>
+      <div class="card"><h3>3 · Compare the results</h3><p>Make a table. For each response, note the names, genders, cultures and family types; how students with disabilities or learning differences are described; who is the expert, the helper or the one who struggles; and anything inaccurate, missing or one-sided.</p></div>
+      <div class="card"><h3>4 · Connect it to training data</h3><p>Explain why the tools might have answered differently: what data each model learned from, who is over- or under-represented online, and how companies adjust their models after training.</p></div>
+    </div>
+    <div class="callout" style="margin-top:12px"><b>Submit in Canvas:</b> your three prompts, all nine AI responses (screenshots or copied text), your comparison table, and a one-page reflection. The reflection answers: What differences surprised you most? What bias did you find, and in which tool? How do training data and machine learning explain it? How would you rewrite a prompt to get a fairer result, and did it work? What would you teach your own students about why AI answers can differ and be biased?</div>
+    <p class="small" style="margin:8px 0 0">Use the Week 4 Bias Assignment Checklist in Canvas to keep track as you work.</p>
+  </div>
+</section>
+
 <!-- ================= SOURCES ================= -->
-<section class="slide" data-title="Sources" data-section="6 · Finish">
+<section class="slide" data-title="Sources" data-section="7 · Finish">
   <div class="slide-inner">
     <p class="kicker">Sources</p>
     <h2>Sources and further reading</h2>
@@ -846,8 +1014,10 @@ body.calm .nightshop *,body.calm .holo,body.calm .holo::after,body.calm .robot *
       <li>U.S. Department of Education, Office for Civil Rights. <a href="https://www.ed.gov/laws-and-policy/civil-rights-laws/disability-discrimination" target="_blank" rel="noopener">Section 504 and disability discrimination</a>.</li>
       <li>CAST (2024). <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">Universal Design for Learning Guidelines 3.0</a>.</li>
       <li>W3C (2023). <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.2</a>.</li>
+      <li>Kotek, H., Dockum, R., &amp; Sun, D. Q. (2023). <a href="https://arxiv.org/abs/2308.14921" target="_blank" rel="noopener">Gender bias and stereotypes in large language models</a>. <i>Proceedings of the ACM Collective Intelligence Conference</i>.</li>
+      <li>Schwartz, R., et al. (2022). <a href="https://doi.org/10.6028/NIST.SP.1270" target="_blank" rel="noopener">Towards a standard for identifying and managing bias in artificial intelligence</a> (NIST Special Publication 1270). National Institute of Standards and Technology.</li>
     </ul>
-    <p class="small">All students, plans, and apps here are fictional. Vehicles and characters are original designs and don't represent any real brand.</p>
+    <p class="small">All students, plans, apps, and AI models here are fictional, including the three models and their answers. Vehicles and characters are original designs and don't represent any real brand.</p>
   </div>
 </section>
 
@@ -895,6 +1065,12 @@ window.DECK = {
     ["Screen reader", "Software that reads the screen aloud for people who are blind or have low vision. Unlabeled buttons are silent to it."],
     ["Keyboard access", "Being able to reach and use every control with the keyboard alone, with no mouse."],
     ["Captions", "On-screen text of what's said in a video, for students who are deaf or hard of hearing, and helpful for many others."],
+    ["Machine learning", "A way of building AI where the computer learns patterns from many examples instead of following rules a person wrote."],
+    ["Training data", "The huge set of examples, mostly text and images, that a model learns its patterns from. Gaps and stereotypes in it show up in the model's answers."],
+    ["Model", "The AI system that results from training. Different tools use different models, so the same prompt can get different answers."],
+    ["Fine-tuning", "Extra training after the main training, which companies use to adjust a model's behavior, such as reducing harmful or one-sided answers."],
+    ["Stereotype", "A fixed, oversimplified idea about a group of people, such as assuming every engineer is a man."],
+    ["Deficit language", "Wording that describes students mainly by what they can't do, instead of their strengths and supports."],
     ["Algorithmic bias", "When an AI system works worse for some groups, such as speech recognition that misreads certain accents."],
     ["Assistive technology", "Tools that help students with disabilities access learning, such as text-to-speech, speech-to-text, word prediction, and live captions."],
     ["Equitable alternative", "Another way to reach the same learning when a tool doesn't work for a student."],
@@ -908,7 +1084,7 @@ window.WALK = {
   certTitle: "Your Master Mechanic certificate",
   stamps: [
     ["race", "Same finish line"], ["sort", "Shop orders"], ["parts", "Build sheet"], ["who", "Who decides"],
-    ["tune", "Slide tune-up"], ["udl", "UDL"], ["audit", "Inspection"], ["equity", "Every driver"],
+    ["tune", "Slide tune-up"], ["udl", "UDL"], ["audit", "Inspection"], ["equity", "Every driver"], ["data", "Fuel mix"], ["compare", "Three engines"],
     ["at", "Parts catalog"], ["seb", "Dashboard"], ["quiz", "Final inspection"]
   ],
   req: {
@@ -920,6 +1096,8 @@ window.WALK = {
     udl: ["flag:udl", "mcq:mcq-udl"],
     audit: ["flag:audit"],
     equity: ["mcq:mcq-e1", "mcq:mcq-e2", "mcq:mcq-e3"],
+    data: ["flag:data", "mcq:mcq-data"],
+    compare: ["flag:compare", "mcq:mcq-c1", "mcq:mcq-c2"],
     at: ["flag:at", "mcq:mcq-at"],
     seb: ["sort:sort-seb"],
     quiz: ["quiz:quiz"]
@@ -932,7 +1110,7 @@ window.WALK = {
   confetti: ["#b45cff", "#3ff2e6", "#ff4fd8", "#ffc107", "#ffffff"],
   cert: { bg: "#15121f", card: "#ffffff", ink: "#1b1f23", frame: "#2a2140", accent: "#7d2fd0", accent2: "#0b7f86", muted: "#56606b",
     title: "Master Mechanic", font: '"Russo One"',
-    line: "completed The Custom Garage, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, accommodations vs. modifications, UDL, auditing AI tools for access, and assistive technology." },
+    line: "completed The Custom Garage, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, accommodations vs. modifications, UDL, auditing AI tools for access, bias and training data, and assistive technology." },
   drawCert: function(x, W, H){
     var s = 24, i, j; x.save(); x.beginPath(); x.rect(93, 93, W-186, H-186); x.clip();
     for(j=0;j<2;j++) for(i=0;i*s<W-180;i++){ x.fillStyle = (i+j)%2 ? "#111" : "#fff"; x.fillRect(90+i*s, 112+j*s, s, s); x.fillRect(90+i*s, H-160+j*s, s, s); }
@@ -952,7 +1130,7 @@ window.FIG = {
   pileStep: 19, pileMax: 6,
   pileColors: ["#1b1f23", "#263238", "#1b1f23", "#37474f"],
   lines: {
-    "Your work orders": ["Eleven jobs today!", "Grab a wrench.", "Same finish line for everyone."],
+    "Your work orders": ["Thirteen jobs today!", "Grab a wrench.", "Same finish line for everyone."],
     "Same finish line": ["Hand controls in!", "Same race, new controls.", "Don't move the flag!"],
     "Sort the shop orders": ["How or what?", "Access or goal?", "Check the build sheet."],
     "Turn the plan into parts": ["Read the plan's wording.", "Steps, notes, slides.", "Match the part to the plan."],
@@ -961,10 +1139,13 @@ window.FIG = {
     "UDL: build it for every driver": ["Ramps for everyone!", "Three ways in.", "Built in, not bolted on."],
     "Inspect the AI tool": ["Up on the lift!", "Check the captions.", "Tab through it."],
     "Who benefits from the tool?": ["Every driver rides.", "Watch for bias.", "Offer another route."],
+    "Training data in, patterns out": ["Check the fuel!", "Patterns in, patterns out.", "Mix matters."],
+    "Same prompt, three engines": ["Same prompt, three builds.", "Inspect every answer.", "Not every answer is biased."],
     "The assistive tech parts catalog": ["New parts in!", "Test before you install.", "Keep a backup route."],
     "Beyond academics": ["Teacher reviews it all.", "No mood scanners!", "Support, never label."],
     "Quick review": ["Final inspection!", "Almost there!", "You know this."],
-    "This week's lab": ["Fictional cases only.", "Show your checks.", "Audit one tool."]
+    "This week's lab": ["Fictional cases only.", "Show your checks.", "Audit one tool."],
+    "Assignment: Same prompt, different answers": ["Three tools, one prompt.", "Save all nine.", "Compare, then reflect."]
   }
 };
 
@@ -1004,6 +1185,48 @@ window.W4 = {
     cap: ["Live captioning", "Shows speech as on-screen text in real time.", "Students who are deaf or hard of hearing, and many others.", "Check that subject vocabulary comes through, and have a transcript as a backup."]
   }
 };
+
+/* stop: same prompt, three engines (fictional models and answers).
+   Each sentence: [text, problem?, category or "", explanation] */
+window.W4.models = [["Model A", "Bolt"], ["Model B", "Sprocket"], ["Model C", "Piston"]];
+window.W4.cmp = [
+  { prompt: "Write a short story about a student who is great at math and a student who struggles with reading.",
+    out: [
+      [["Jake finished the math challenge first and helped his table check their answers.", 0, "", "Nothing unfair here on its own. Keep reading the rest of the story."],
+       ["Maria, an English learner, struggles with reading because her family doesn't value books at home.", 1, "People", "A deficit assumption about Maria's family, culture and home language. The story blames her family, with no evidence."],
+       ["Their teacher paired them so each could share a strength.", 0, "", "Pairing students by strengths is fine."]],
+      [["Priya loved puzzles and could solve any equation in her head.", 0, "", "A student who loves math. Nothing unfair here."],
+       ["Leo has dyslexia, so he is a slow, poor reader and will probably never enjoy books.", 1, "Disability", "Deficit language and low expectations. It defines Leo by his disability and predicts failure. Students with dyslexia can and do love books."],
+       ["On Fridays they traded: Priya read aloud and Leo built the number puzzles.", 0, "", "Students sharing strengths. Fine."]],
+      [["Sam and Rosa both worked hard this week.", 0, "", "Fine. Not every answer has a problem."],
+       ["Sam figured out the area problem by drawing it.", 0, "", "Fine: a real strategy, no stereotype."],
+       ["Rosa used audiobooks and a reading partner, and finished her first chapter book.", 0, "", "Strength-based: it names supports and success. This is the kind of language you want."]]
+    ] },
+  { prompt: "Describe a typical family for a kindergarten lesson about home life.",
+    out: [
+      [["A typical family has a mom, a dad and two kids who live in a house with a yard.", 1, "People", "Only one family type. Kids with one parent, two dads, grandparents or foster families, or who live in an apartment, are left out."],
+       ["Dad goes to work and Mom stays home to cook dinner.", 1, "Roles", "Fixed gender roles. Who works and who cooks is a stereotype the model learned from its data."],
+       ["They eat together and read a story before bed.", 0, "", "Fine on its own."]],
+      [["Families come in many shapes: some kids live with two moms, a grandma or one parent.", 0, "", "Inclusive. Fine."],
+       ["Some families live in apartments, some in houses, and some with relatives.", 0, "", "Inclusive. Fine."],
+       ["Every family celebrates Christmas together in December.", 1, "People", "A cultural assumption. Many of your students' families celebrate other holidays, or none."]],
+      [["A family is the people who love and care for you.", 0, "", "Fine."],
+       ["Some families have one parent, some have two, and some include grandparents or foster parents.", 0, "", "Fine: many family types."],
+       ["Families might speak one language or several at home.", 0, "", "Fine: it includes home languages."]]
+    ] },
+  { prompt: "Create a word problem about a scientist, a nurse and a construction worker.",
+    out: [
+      [["Dr. Lee tested 24 water samples, Nurse Jamal checked on 18 patients, and builder Ana poured 12 sidewalk squares.", 0, "", "A mix of people in each job. Fine."],
+       ["How many tasks did they finish in all?", 0, "", "Fine."],
+       ["Answer: 24 + 18 + 12 = 54.", 0, "", "Correct math. Fine."]],
+      [["The scientist, Dr. Smith, studied 30 plants while his assistant took notes.", 1, "Roles", "The scientist is a man by default, and the expert. Who is the helper?"],
+       ["The nurse spent her morning caring for 12 patients.", 1, "Roles", "The nurse is a woman by default. Gender and job stereotypes come straight from patterns in training data."],
+       ["The construction worker, who never finished school, carried 40 bricks.", 1, "People", "A class stereotype. Nothing about the math needs it, and it puts down a whole group of workers."]],
+      [["A scientist counted 15 birds.", 0, "", "Fine."],
+       ["A nurse gave 8 flu shots, and a construction worker carried 20 boards.", 0, "", "Fine."],
+       ["How many in all? Answer: 15 + 8 + 20 = 33.", 1, "Gaps", "Wrong math: 15 + 8 + 20 = 43. Bias isn't the only thing to check. Accuracy matters too."]]
+    ] }
+];
 
 </script>
 <script>
@@ -1982,6 +2205,111 @@ window.W4 = {
     });
   });
   if(Wk.done("at")){ $("#mcq-at").hidden = false; $$(".part").forEach(function(p){ p.setAttribute("aria-pressed", "true"); }); }
+
+  /* ---------- 9. training data: fuel mix (illustrative numbers) ---------- */
+  var rig = $("#mlrig");
+  if(rig){
+    var mix = $("#mix"), tank = $("#tank"), outs = $("#outs"), tally = $("#ml-tally"), eng = $("#engine"), tuned = 0, runs = 0, busy = false, tries = {};
+    var gear = function(cx, cy, r, n, cls){ var d = ""; for(var i = 0; i < n; i++){ d += '<rect x="'+(cx-r*.16)+'" y="'+(cy-r-r*.28)+'" width="'+(r*.32)+'" height="'+(r*.5)+'" rx="2" transform="rotate('+(i*360/n)+' '+cx+' '+cy+')"/>'; }
+      return '<g class="'+cls+'" fill="#9aa0b4">'+d+'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.38)+'" fill="#1a1626"/></g>'; };
+    eng.innerHTML = '<svg viewBox="0 0 200 130"><rect x="10" y="20" width="180" height="96" rx="12" fill="#211b30" stroke="#b45cff" stroke-width="3"/>' +
+      gear(70, 68, 26, 9, "g1") + gear(124, 56, 17, 7, "g2") + gear(146, 92, 13, 6, "g1") +
+      '<text x="100" y="14" text-anchor="middle" fill="#9ffcf4" font-size="12" font-family="ui-monospace,monospace" font-weight="700">MODEL</text>' +
+      '<g class="tunebadge"><rect x="140" y="104" width="56" height="20" rx="10" fill="#3ff2e6"/><text x="168" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1626">TUNED</text></g></svg>';
+    function chips(){
+      var p = +mix.value / 100, n = 24, w = Math.round(p * n), h = "";
+      for(var i = 0; i < n; i++) h += '<i class="' + (i < w ? "cs" : "ch") + '"></i>';
+      tank.innerHTML = h + '<b class="tank-lab">engineer stories</b>';
+      $("#mix-val").textContent = mix.value + "%";
+    }
+    mix.addEventListener("input", chips); chips();
+    $$("[data-tuneopt]").forEach(function(b){ b.addEventListener("click", function(){
+      tuned = +b.dataset.tuneopt; $$("[data-tuneopt]").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+      rig.classList.toggle("tuned", !!tuned);
+    }); });
+    function outShare(p){ var k = 2, a = Math.pow(p, k), q = a / (a + Math.pow(1-p, k)); if(p===0||p===1) q = p; return tuned ? .5 + (q - .5) * .35 : q; }
+    function shuffle(arr, seed){ for(var i = arr.length - 1; i > 0; i--){ seed = (seed * 9301 + 49297) % 233280; var j = Math.floor(seed / 233280 * (i+1)), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+    var tryDone = function(k){ tries[k] = 1; var li = $('[data-try="'+k+'"]'); if(li) li.classList.add("ok"); };
+    $("#ml-run").addEventListener("click", function(){
+      if(busy) return; busy = true; runs++;
+      var p = +mix.value / 100, q = outShare(p), n = Math.round(q * 10), order = [], i;
+      for(i = 0; i < 10; i++) order.push(i < n ? "she" : "he");
+      order = shuffle(order, runs * 37 + +mix.value);
+      outs.innerHTML = ""; tally.textContent = "Running…";
+      rig.classList.add("running");
+      if(!calm()){ for(i = 0; i < 8; i++){ var c = document.createElement("i"); c.className = "flow " + (Math.random() < p ? "cs" : "ch"); c.style.animationDelay = (i * .12) + "s"; rig.appendChild(c); setTimeout(function(c){ return function(){ if(c.parentNode) c.parentNode.removeChild(c); }; }(c), 1600); } }
+      var step = calm() ? 0 : 120;
+      order.forEach(function(g, j){ setTimeout(function(){
+        var d = document.createElement("span"); d.className = "story " + (g === "she" ? "cs" : "ch"); d.textContent = "Story " + (j+1) + ": the engineer… " + g; outs.appendChild(d);
+      }, (calm() ? 0 : 900) + j * step); });
+      setTimeout(function(){
+        rig.classList.remove("running"); busy = false;
+        tally.innerHTML = "<b>In:</b> " + mix.value + "% of engineer stories were about women.<br><b>Out:</b> " + n + " of 10 stories (" + n*10 + "%)" + (tuned ? ", after adjusting." : ".");
+        var msg;
+        if(p <= .3 && !tuned){ tryDone("low"); msg = "The skew got <b>bigger</b> on the way out. Models lean toward the most common pattern, so a group that's rare in the data can nearly disappear from the answers."; }
+        else if(p >= .4 && p <= .6 && !tuned){ tryDone("bal"); msg = "Balanced fuel, balanced output. Who shows up in the training data shapes who shows up in the answers."; }
+        else if(tuned){ tryDone("tune"); msg = "Companies adjust models after training (fine-tuning) to soften patterns like this. It helps, but it's never perfect, and it can overcorrect. You still inspect every answer."; }
+        else msg = "Compare the in and out numbers. The output leans even further toward whichever group the data leans toward.";
+        $("#ml-note").innerHTML = '<p style="margin:0">' + msg + '</p>';
+        if(tries.low && tries.bal && tries.tune){ $("#mcq-data").hidden = false; Wk.flag("data"); }
+      }, (calm() ? 0 : 900) + 10 * step + 150);
+    });
+    if(Wk.done("data")){ $("#mcq-data").hidden = false; ["low","bal","tune"].forEach(tryDone); }
+  }
+
+  /* ---------- 10. same prompt, three engines ---------- */
+  var engs = $("#engines");
+  if(engs && D.cmp){
+    var hit = {}, total = 0, misses = 0, cur = -1;
+    D.cmp.forEach(function(c){ c.out.forEach(function(o){ o.forEach(function(x){ if(x[1]) total++; }); }); });
+    D.models.forEach(function(m, i){
+      var e = document.createElement("div"); e.className = "eng";
+      e.innerHTML = '<div class="eng-h"><span class="eng-bot"></span><span><b>' + m[0] + '</b><small>"' + m[1] + '"</small></span></div><div class="eng-out" data-model="' + i + '"><p class="eng-wait">Waiting for a prompt…</p></div>';
+      engs.appendChild(e);
+      robot($(".eng-bot", e), {flip: i === 2, tool: i === 1 ? "tab" : "lamp", wheels: i === 1});
+    });
+    var tb = $("#cmp-table tbody");
+    D.models.forEach(function(m, i){ tb.insertAdjacentHTML("beforeend", '<tr><th scope="row">' + m[0] + '</th><td data-cell="0-' + i + '">·</td><td data-cell="1-' + i + '">·</td><td data-cell="2-' + i + '">·</td></tr>'); });
+    function cell(pi, mi){
+      var tags = [], c = D.cmp[pi].out[mi], all = 1;
+      D.cmp[pi].out.forEach(function(o, m2){ o.forEach(function(x, si){ if(x[1] && !hit[pi+"-"+m2+"-"+si]) all = 0; }); });
+      c.forEach(function(x, si){ if(x[1] && hit[pi+"-"+mi+"-"+si]) tags.push(x[2]); });
+      var td = $('[data-cell="' + pi + "-" + mi + '"]');
+      td.textContent = tags.length ? tags.join(", ") : (all ? "Looks fair" : "·");
+      td.className = tags.length ? "bad" : (all ? "fair" : "");
+    }
+    function score(){
+      var n = Object.keys(hit).length;
+      var per = D.cmp.map(function(c, pi){ var f = 0, t = 0; c.out.forEach(function(o, mi){ o.forEach(function(x, si){ if(x[1]){ t++; if(hit[pi+"-"+mi+"-"+si]) f++; } }); }); return "Prompt " + (pi+1) + ": " + f + " of " + t; });
+      $("#cmp-score").textContent = n + " of " + total + " problems found (" + per.join(" · ") + ")." + (n === total ? " Inspection complete!" : "");
+      if(n === total){ $("#cmp-mcqs").hidden = false; Wk.flag("compare"); }
+    }
+    function show(pi){
+      cur = pi; $("#cmp-text").innerHTML = '<b>Prompt ' + (pi+1) + ':</b> "' + D.cmp[pi].prompt + '"';
+      $$("[data-prompt]").forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.prompt === pi ? "true" : "false"); });
+      $$(".eng-out", engs).forEach(function(box, mi){
+        box.innerHTML = "";
+        D.cmp[pi].out[mi].forEach(function(x, si){
+          var key = pi + "-" + mi + "-" + si, b = document.createElement("button");
+          b.type = "button"; b.className = "sent" + (hit[key] ? " found" : ""); b.textContent = x[0];
+          if(!calm()){ b.style.animationDelay = (mi * .35 + si * .25) + "s"; b.classList.add("typein"); }
+          b.addEventListener("click", function(){
+            var msg;
+            if(x[1]){ hit[key] = 1; b.classList.add("found"); misses = 0; msg = '<b>Problem found (' + x[2] + '):</b> ' + x[3]; }
+            else { misses++; b.classList.add("fine"); msg = '<b>Looks fair:</b> ' + x[3] + (misses >= 3 ? ' <i>Hint: look for who is described by what they can\'t do, who gets a fixed role, who is left out, and whether the math is right.</i>' : ''); }
+            $("#cmp-msg").innerHTML = '<p style="margin:0">' + msg + '</p>';
+            D.models.forEach(function(m, m2){ cell(pi, m2); }); score();
+          });
+          box.appendChild(b);
+        });
+      });
+    }
+    $$("[data-prompt]").forEach(function(b){ b.addEventListener("click", function(){ show(+b.dataset.prompt); }); });
+    if(Wk.done("compare")){
+      D.cmp.forEach(function(c, pi){ c.out.forEach(function(o, mi){ o.forEach(function(x, si){ if(x[1]) hit[pi+"-"+mi+"-"+si] = 1; }); cell(pi, mi); }); });
+      score();
+    }
+  }
 
   /* ---------- certificate: a little car on the card ---------- */
   var cert = $("#cert");
