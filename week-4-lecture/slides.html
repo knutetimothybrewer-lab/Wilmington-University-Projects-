@@ -1,0 +1,320 @@
+<!-- 1. TITLE -->
+<section class="slide" data-title="The Custom Garage" data-tr="fade">
+  <div class="bgimg drift" style="background-image:url(<!--DATAURI:backdrop.jpg-->)"></div>
+  <div class="tshade"></div>
+  <div class="glowbar"></div>
+  <div class="tcard"><span class="lbl">Week 4 · Micro-lecture · The Custom Garage</span><h1>Same Race,<br>Custom Builds</h1><p>Lesson and slide adaptations for IEPs and 504s</p></div>
+  <aside class="notes">
+    <p><b>Open (30 sec).</b> Welcome to the garage. Week 3: AI can build materials fast. This week we use that where it matters most: adapting materials so students with documented needs reach the <em>same</em> learning, and checking that the AI tools themselves don't shut anyone out.</p>
+    <p>Two rules all week: AI adapts materials; it never decides what a student needs. And no real student's plan goes into an AI tool.</p>
+  </aside>
+</section>
+
+<!-- 2. WHO IS IN THE GARAGE -->
+<section class="slide" data-title="Who's in your class" id="s-seats" data-steps="2">
+  <div class="pad"><div class="kicker"><span class="kn"><b>1</b></span>Who's in the garage</div><h2 class="title">Every class has custom builds</h2></div>
+  <div class="seats" id="seats"></div>
+  <div class="seatcap f"><b>3–4</b> students with an IEP in a typical class of 25. More with a 504 plan, and more still with no plan.</div>
+  <div class="abs" style="left:780px;right:120px;top:330px">
+    <span class="lbl">Students served under IDEA, ages 3–21, by category (2022–23)</span>
+    <div class="hbars f" data-f="2" style="--hb-label:360px;--hb-val:90px;--hb-h:30px;margin-top:16px;gap:12px">
+      <div class="hb"><span>Specific learning disability</span><div class="tr"><i style="--w:100%;--c:var(--acc)"></i></div><span class="v">32%</span></div>
+      <div class="hb"><span>Speech or language</span><div class="tr"><i style="--w:59%;--c:var(--acc)"></i></div><span class="v">19%</span></div>
+      <div class="hb"><span>Other health impairment</span><div class="tr"><i style="--w:47%;--c:var(--acc)"></i></div><span class="v">15%</span></div>
+      <div class="hb"><span>Autism</span><div class="tr"><i style="--w:41%;--c:var(--acc4)"></i></div><span class="v">13%</span></div>
+      <div class="hb"><span>Developmental delay</span><div class="tr"><i style="--w:22%;--c:var(--acc4)"></i></div><span class="v">7%</span></div>
+      <div class="hb"><span>Intellectual disability</span><div class="tr"><i style="--w:19%;--c:var(--acc2)"></i></div><span class="v">6%</span></div>
+      <div class="hb"><span>Emotional disturbance</span><div class="tr"><i style="--w:13%;--c:var(--acc2)"></i></div><span class="v">4%</span></div>
+      <div class="hb"><span>All others*</span><div class="tr"><i style="--w:13%;--c:#6c6488"></i></div><span class="v">~4%</span></div>
+    </div>
+    <p class="f" data-f="2" style="font-size:26px;margin-top:22px"><b style="font-family:var(--display);font-weight:400;font-size:40px;color:var(--acc2)">7.5 million</b> students, <b>15%</b> of public school students.</p>
+  </div>
+  <p class="src">NCES (2024), <i>Condition of Education</i>: Students with disabilities. *Multiple disabilities, hearing, orthopedic and visual impairments, traumatic brain injury and deaf-blindness, each 2% or less.</p>
+  <aside class="notes">
+    <p><b>Why it matters (1 min).</b> In 2022–23, about 7.5 million students, 15% of public school students, received special education under IDEA. In a class of 25 that's three or four students with an IEP. Then add 504 plans, and students with no plan who learn better with the same supports.</p>
+    <p><b>Click:</b> the needs are varied. Learning disabilities are the largest group, then speech and language, other health impairments, autism. One adaptation never fits all.</p>
+  </aside>
+</section>
+
+<!-- 3. FINISH LINE -->
+<section class="slide" data-title="Accommodation, modification, SDI" id="s-race" data-steps="3">
+  <div class="pad"><div class="kicker"><span class="kn"><b>2</b></span>Know your parts</div><h2 class="title">Only a modification moves the finish line</h2></div>
+  <div class="race"><svg viewBox="0 0 1680 520" id="race-svg">
+    <rect class="lane" x="0" y="20" width="1680" height="140" rx="14"/><rect class="lane" x="0" y="190" width="1680" height="140" rx="14"/><rect class="lane" x="0" y="360" width="1680" height="140" rx="14"/>
+    <line class="dash" x1="400" y1="90" x2="1500" y2="90"/><line class="dash" x1="400" y1="260" x2="1500" y2="260"/><line class="dash" x1="400" y1="430" x2="1500" y2="430"/>
+    <line class="fin" x1="1540" y1="30" x2="1540" y2="150"/><line class="fin" x1="1540" y1="370" x2="1540" y2="490"/>
+    <g class="finM" id="finM"><line class="fin2" x1="1540" y1="200" x2="1540" y2="320"/></g>
+    <text x="30" y="80">Accommodation</text><text class="s" x="30" y="118">Changes how they access or show it</text>
+    <text x="30" y="250">Modification</text><text class="s" x="30" y="288">Changes what they're expected to learn</text>
+    <text x="30" y="420">SDI</text><text class="s" x="30" y="458">Changes how you teach them</text>
+    <g class="car" id="car1"><rect x="400" y="58" width="110" height="46" rx="14" fill="#3ff2e6"/><rect x="430" y="42" width="56" height="26" rx="10" fill="#3ff2e6"/><circle cx="425" cy="108" r="14" fill="#15121f" stroke="#3ff2e6" stroke-width="4"/><circle cx="488" cy="108" r="14" fill="#15121f" stroke="#3ff2e6" stroke-width="4"/></g>
+    <g class="car" id="car2"><rect x="400" y="228" width="110" height="46" rx="14" fill="#ffc107"/><rect x="430" y="212" width="56" height="26" rx="10" fill="#ffc107"/><circle cx="425" cy="278" r="14" fill="#15121f" stroke="#ffc107" stroke-width="4"/><circle cx="488" cy="278" r="14" fill="#15121f" stroke="#ffc107" stroke-width="4"/></g>
+    <g class="car" id="car3"><rect x="400" y="398" width="110" height="46" rx="14" fill="#ff4fd8"/><rect x="430" y="382" width="56" height="26" rx="10" fill="#ff4fd8"/><circle cx="425" cy="448" r="14" fill="#15121f" stroke="#ff4fd8" stroke-width="4"/><circle cx="488" cy="448" r="14" fill="#15121f" stroke="#ff4fd8" stroke-width="4"/></g>
+    <g id="race-notes">
+      <text class="s rn" id="rn1" x="620" y="140" style="fill:#3ff2e6;opacity:0;transition:opacity .6s .8s">Extended time · guided notes · answer orally</text>
+      <text class="s rn" id="rn2" x="1170" y="310" style="fill:#ffc107;opacity:0;transition:opacity .6s .8s">Fewer standards · IEP team only</text>
+      <text class="s rn" id="rn3" x="620" y="480" style="fill:#ff4fd8;opacity:0;transition:opacity .6s .8s">Small-group explicit decoding · modeled strategy steps</text>
+    </g>
+  </svg></div>
+  <p class="src">Week 4 reading, Figure 2 and Table 1. SDI: adapting "the content, methodology, or delivery of instruction" (34 CFR 300.39).</p>
+  <aside class="notes">
+    <p><b>Three parts that get confused (2 min).</b> The learning goal is the finish line.</p>
+    <p><b>Click 1:</b> an <b>accommodation</b> changes the road, not the destination: extended time, guided notes, answering orally. Same goal. <b>Click 2:</b> a <b>modification</b> moves the finish line: fewer standards, a different reading goal. Only the IEP team decides that. <b>Click 3:</b> <b>SDI</b> changes how you teach: small-group explicit instruction.</p>
+    <p>Quick test: the IEP says "text read aloud," the student listens to the same grade-level article. Accommodation. The access changed; the article and the goal didn't.</p>
+  </aside>
+</section>
+
+<!-- 4. WHO DECIDES -->
+<section class="slide" data-title="Who decides">
+  <div class="pad"><div class="kicker"><span class="kn"><b>3</b></span>Crew chief</div><h2 class="title">AI is a tool in the shop, not the crew chief</h2></div>
+  <div class="dec">
+    <div class="holo f f-left"><h3><span class="tag" style="background:var(--acc2)">AI</span>Can draft it (you check)</h3>
+      <div class="it">Break the lab directions into numbered steps</div><div class="it">Draft guided notes for Tuesday's slides</div><div class="it">Suggest alt text for slide images</div></div>
+    <div class="neon-y f f-right"><h3><span class="tag" style="background:var(--acc3)">TEAM</span>The IEP or 504 team decides</h3>
+      <div class="it">Whether the student gets extended time</div><div class="it">Rewriting the student's annual IEP goals</div><div class="it">Whether to modify the grade-level standard</div></div>
+  </div>
+  <div class="privacy f"><div class="ic">&#128274;</div><div><b>Never paste a real IEP or 504 plan into an AI tool.</b> Describe the accommodation in general terms ("directions broken into steps"), practice with fictional cases, and use only school-approved tools for de-identified details.</div></div>
+  <p class="src">Week 4 reading, Table 2. IEP team: parents, general and special education teachers, a district representative, an evaluator and, when appropriate, the student (34 CFR 300.321).</p>
+  <aside class="notes">
+    <p><b>Who decides (1 min).</b> Under IDEA, services, goals, accommodations, modifications and placement belong to the IEP team, and the family is on it. For a 504 plan, the 504 team.</p>
+    <p>AI is great at the left column: turning a decision into Monday's materials. It never does the right column.</p>
+    <p><b>Click:</b> the privacy rule. Plans are among the most sensitive records a school holds: FERPA and IDEA confidentiality. Describe, don't paste.</p>
+  </aside>
+</section>
+
+<!-- 5. JORDAN -->
+<section class="slide" data-title="Deliver the accommodation as written">
+  <div class="pad"><div class="kicker"><span class="kn"><b>4</b></span>Build to spec</div><h2 class="title">Deliver the accommodation as written</h2></div>
+  <div class="jt">
+    <p style="font-size:26px;margin:0 0 14px;color:var(--muted)">Jordan's 504 plan, 7th-grade science lab <span class="illus">Fictional case</span></p>
+    <table class="dt">
+      <thead><tr><th>In the plan</th><th>Delivers it</th><th>Misses</th><th>Why it misses</th></tr></thead>
+      <tbody>
+        <tr class="f"><td>Directions broken into steps</td><td class="del">Numbered checklist, one action per line, with checkboxes</td><td class="miss">A shorter paragraph; skipping the hard steps</td><td class="why">Still a paragraph; skipping steps changes the task (a modification)</td></tr>
+        <tr class="f"><td>Guided notes</td><td class="del">Notes that follow the slides, blanks for key terms</td><td class="miss">A full transcript; a summary after class</td><td class="why">Guided notes keep the student attending during the lesson</td></tr>
+        <tr class="f"><td>Accessible slides</td><td class="del">Large text, high contrast, alt text, one idea per slide</td><td class="miss">More animations; more text per slide</td><td class="why">Both make slides harder to perceive and process</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">Week 4 reading, Table 3 (walkthrough Stop 3).</p>
+  <aside class="notes">
+    <p><b>Build to spec (1.5 min).</b> This is where AI earns its place: a line in a plan becomes a concrete change, fast, every lesson. The skill is choosing the output that actually delivers the accommodation <em>as written</em>.</p>
+    <p>One row per click. Notice the "misses" column: a shorter paragraph is still a paragraph. And skipping the hard steps quietly turns an accommodation into a modification.</p>
+  </aside>
+</section>
+
+<!-- 6. PROMPT + QUIET MODIFICATION -->
+<section class="slide" data-title="One accommodation prompt" id="s-quiet" data-steps="2">
+  <div class="pad"><div class="kicker"><span class="kn"><b>5</b></span>Tuning the prompt</div><h2 class="title">Ask for the change, then what it dropped</h2></div>
+  <div class="pr holo">
+    <span class="lbl">A prompt for one accommodation</span>
+    <div class="row"><i>C</i><span>Here are the directions for my 7th-grade density lab (attached). A student's plan calls for directions broken into steps.</span></div>
+    <div class="row"><i>R</i><span>Act as a special education co-teacher.</span></div>
+    <div class="row"><i>A</i><span>Rewrite the directions as steps.</span></div>
+    <div class="row" id="q-f"><i>F</i><span>A numbered checklist, one action per line, a checkbox for each. <b>Keep every step and the same learning goal.</b></span></div>
+    <div class="row" id="q-t"><i>T</i><span><b>List any step you combined, removed or changed.</b></span></div>
+  </div>
+  <div class="quiet">
+    <span class="lbl">The most common failure</span>
+    <h3 style="font:400 40px/1.1 var(--display);margin:8px 0 0">The quiet modification</h3>
+    <div class="meter"><div class="needle" id="needle"></div></div>
+    <div class="ml"><span>Accommodation</span><span>Modification</span></div>
+    <p class="f" style="font-size:24px;line-height:1.35;margin-top:30px">Steps dropped, questions simplified, the hardest part removed. Check the output against the plan's <b>exact wording</b> and the <b>original task</b>.</p>
+  </div>
+  <p class="src">Week 4 reading, section 4. Nothing in the prompt identifies the student.</p>
+  <aside class="notes">
+    <p><b>The prompt (1 min).</b> CRAFT again. Two lines do the heavy lifting: Format says "keep every step and the same learning goal," and Test asks the model to list what it combined, removed or changed.</p>
+    <p><b>Clicks:</b> the needle drifts. That's the quiet modification: an adaptation that slides into changing the goal. In your lab you'll show where each accommodation appears and explain whether the learning target stayed the same.</p>
+  </aside>
+</section>
+
+<!-- 7. SLIDE TUNE-UP -->
+<section class="slide" data-title="Slide tune-up" id="s-tune" data-steps="5">
+  <div class="pad"><div class="kicker"><span class="kn"><b>6</b></span>Slide tune-up</div><h2 class="title">Five fixes on one AI-drafted slide</h2></div>
+  <div class="tune" id="tune">
+    <h4>The Rock Cycle</h4>
+    <div class="tx"><p class="a" style="margin:0">The rock cycle is a continuous geological process through which igneous, sedimentary and metamorphic rocks are transformed from one type into another as a consequence of the combined action of heat, pressure, weathering and erosion over extended periods of geologic time.</p>
+      <div class="b"><ul><li>Rocks slowly change from one kind to another.</li><li>Heat, pressure, wind and water all help.</li><li>This never stops.</li><li>It is called the rock cycle.</li></ul></div></div>
+    <div class="im"></div>
+    <div class="alt">alt="Diagram: magma cools into igneous rock, weathers into sediment, presses into sedimentary rock, heats into metamorphic rock, melts back into magma."</div>
+    <div class="rl" id="rl">Reading level: about grade 11</div>
+  </div>
+  <div class="fixes">
+    <div class="fx" data-k="1"><i>1</i><div>Raise contrast<small>WCAG: at least 4.5:1</small></div></div>
+    <div class="fx" data-k="2"><i>2</i><div>Enlarge text<small>About 24 pt for projected text</small></div></div>
+    <div class="fx" data-k="3"><i>3</i><div>Chunk into short bullets<small>One idea per bullet</small></div></div>
+    <div class="fx" data-k="4"><i>4</i><div>Add alt text<small>Describe what matters for the lesson</small></div></div>
+    <div class="fx" data-k="5"><i>5</i><div>Lower the reading level<small>Still accurate science</small></div></div>
+  </div>
+  <p class="src">Week 4 reading, Figure 3 and Table 4. WCAG 2.2, 1.4.3; the 24-point target is a presentation convention.</p>
+  <aside class="notes">
+    <p><b>Slide tune-up (1.5 min).</b> An AI-drafted grade 6 slide. Five problems; one fix per click.</p>
+    <ol><li>Contrast: light gray on white fails for everyone on a projector.</li><li>Size: the back row can't read it.</li><li>Chunking: one long sentence becomes four short ones. That's Jordan's "steps" accommodation, too.</li><li>Alt text: AI can draft it; you check it describes what matters.</li><li>Reading level: grade 11 down to grade 6, and the science is still right.</li></ol>
+    <p>A simplification that drops or distorts the science is not an accommodation.</p>
+  </aside>
+</section>
+
+<!-- 8. UDL -->
+<section class="slide" data-title="UDL: build it for every driver">
+  <div class="pad"><div class="kicker"><span class="kn"><b>7</b></span>Factory options</div><h2 class="title">UDL: build options in from the start</h2></div>
+  <div class="udl">
+    <div class="neon-k f"><svg class="gauge" viewBox="0 0 120 66"><path d="M10 60 A50 50 0 0 1 110 60" stroke="#3a3350"/><path d="M10 60 A50 50 0 0 1 95 25" stroke="#ff4fd8"/></svg><h3>Engagement</h3><div class="q">Why learn this?</div><div class="ex">Students choose which ecosystem to study</div><div class="ai">AI can draft several real-world scenarios or topic choices</div></div>
+    <div class="holo f"><svg class="gauge" viewBox="0 0 120 66"><path d="M10 60 A50 50 0 0 1 110 60" stroke="#3a3350"/><path d="M10 60 A50 50 0 0 1 95 25" stroke="#3ff2e6"/></svg><h3>Representation</h3><div class="q">What, and in what forms?</div><div class="ex">A reading with a read-aloud and a labeled diagram</div><div class="ai">AI can draft a leveled text, a glossary, a diagram description</div></div>
+    <div class="neon-y f"><svg class="gauge" viewBox="0 0 120 66"><path d="M10 60 A50 50 0 0 1 110 60" stroke="#3a3350"/><path d="M10 60 A50 50 0 0 1 95 25" stroke="#ffc107"/></svg><h3>Action &amp; expression</h3><div class="q">How can they show it?</div><div class="ex">Explain the water cycle in a paragraph, a recording or a comic</div><div class="ai">AI can draft directions and a rubric that work for each product</div></div>
+  </div>
+  <p class="quote f" style="bottom:130px;font-family:var(--body);font-style:normal;font-size:30px">UDL is for everyone. <b>Individual accommodations still apply.</b></p>
+  <p class="src">CAST (2024), <i>Universal Design for Learning Guidelines 3.0</i>. Week 4 reading, Table 5.</p>
+  <aside class="notes">
+    <p><b>UDL (1.5 min).</b> Instead of bolting on supports after a student struggles, build the vehicle with adjustable seats, a ramp and big clear gauges from the start. CAST's three principles, one per click: why, what, and how they show it.</p>
+    <p><b>Click:</b> UDL and accommodations work together. "Everyone can read, listen to or watch the content" is UDL. "Extended time for a student with a 504 plan" is an accommodation, and it's still required in a well-designed lesson. Good UDL means fewer students need individual changes.</p>
+  </aside>
+</section>
+
+<!-- 9. AUDIT -->
+<section class="slide" data-title="Audit the tool">
+  <div class="pad"><div class="kicker"><span class="kn"><b>8</b></span>On the lift</div><h2 class="title">Inspect the tool before students ride</h2></div>
+  <div class="lift">
+    <div class="holo f"><span class="k a">Access</span><h4>Icon buttons, no labels</h4><div class="who">Screen readers hear "button, button, button"</div><div class="chk">Turn on a screen reader; try every control</div></div>
+    <div class="holo f"><span class="k a">Access</span><h4>Video with no captions</h4><div class="who">Deaf and hard-of-hearing students</div><div class="chk">Accurate captions and a transcript</div></div>
+    <div class="holo f"><span class="k a">Access</span><h4>Keyboard trap</h4><div class="who">Students who can't use a mouse</div><div class="chk">Unplug the mouse: Tab, Enter, arrows</div></div>
+    <div class="holo f"><span class="k a">Access</span><h4>Reading level far too high</h4><div class="who">Most middle schoolers; English learners</div><div class="chk">Check readability; can it adjust?</div></div>
+    <div class="neon-k f"><span class="k i">Inclusion</span><h4>Every scientist looks the same</h4><div class="who">Students who never see themselves</div><div class="chk" style="color:var(--acc4)">Review images, names, cultures, contexts</div></div>
+    <div class="neon-k f"><span class="k i">Inclusion</span><h4>Fast internet and app only</h4><div class="who">Students without home internet or new devices</div><div class="chk" style="color:var(--acc4)">Offline, low-bandwidth, printed options</div></div>
+  </div>
+  <div class="law f"><div class="d">Apr 26, 2027<small>50,000+ people served</small></div><div class="d">Apr 26, 2028<small>smaller entities</small></div><p><b>ADA Title II rule:</b> public school districts' web content and apps must meet WCAG 2.1 AA. DOJ extended both dates by a year in April 2026. Vendor documentation helps, but doesn't replace your own check.</p></div>
+  <p class="src">Week 4 reading, Table 6 (fictional study app). U.S. DOJ, 89 FR 31320 (2024); compliance dates extended, 91 FR (April 20, 2026). Checked December 2026.</p>
+  <aside class="notes">
+    <p><b>The audit (2 min).</b> Two questions: <b>access</b> (can every student use it?) and <b>inclusion</b> (does every student see themselves in it, and can every student get to it?). Six problems from the walkthrough's fictional study app, one per click, each with a 2-minute check you can do yourself.</p>
+    <p><b>Last click:</b> it's becoming law. The 2024 ADA Title II rule requires districts' web content and apps to meet WCAG 2.1 AA. In April 2026 DOJ pushed the dates a year: April 2027 for large districts, April 2028 for smaller ones.</p>
+  </aside>
+</section>
+
+<!-- 10. SPEECH -->
+<section class="slide" data-title="Who benefits? Speech recognition">
+  <div class="pad"><div class="kicker"><span class="kn"><b>9</b></span>Who benefits?</div><h2 class="title">Works for some students, fails others</h2></div>
+  <div class="wer">
+    <span class="lbl" style="margin-bottom:18px">Word error rate in commercial speech recognition (share of words wrong)</span>
+    <div class="grp"><b>Average of five systems</b>
+      <div class="hb"><span>Black speakers</span><div class="tr"><i style="--w:70%;--c:var(--bad)"></i></div><span class="v">0.35</span></div>
+      <div class="hb"><span>White speakers</span><div class="tr"><i style="--w:38%;--c:var(--acc2)"></i></div><span class="v">0.19</span></div></div>
+    <div class="grp f"><b>Worst system (Apple)</b>
+      <div class="hb"><span>Black speakers</span><div class="tr"><i style="--w:90%;--c:var(--bad)"></i></div><span class="v">0.45</span></div>
+      <div class="hb"><span>White speakers</span><div class="tr"><i style="--w:46%;--c:var(--acc2)"></i></div><span class="v">0.23</span></div></div>
+    <div class="grp f"><b>Best system (Microsoft)</b>
+      <div class="hb"><span>Black speakers</span><div class="tr"><i style="--w:54%;--c:var(--bad)"></i></div><span class="v">0.27</span></div>
+      <div class="hb"><span>White speakers</span><div class="tr"><i style="--w:30%;--c:var(--acc2)"></i></div><span class="v">0.15</span></div></div>
+  </div>
+  <div class="werside">
+    <div class="big">~2&times;</div>
+    <p style="font-size:27px;line-height:1.35;margin:10px 0 0">the errors for Black speakers. 0.35 means about <b>one word in three</b> transcribed wrong.</p>
+    <p class="f" style="font-size:24px;line-height:1.35;margin-top:30px;color:var(--muted)"><b style="color:var(--acc2)">Algorithmic bias:</b> groups under-represented in training data get worse results. Systems have improved; test with <b style="color:var(--fg)">your students' voices</b>.</p>
+  </div>
+  <p class="src">Koenecke et al. (2020), "Racial disparities in automated speech recognition," <i>PNAS</i> 117(14). Week 4 reading, Figure 4.</p>
+  <aside class="notes">
+    <p><b>Who benefits? (1.5 min).</b> A 2020 study ran recorded interviews through five commercial speech-recognition systems. Error rates for Black speakers were nearly double: 0.35 vs 0.19, about one word in three wrong.</p>
+    <p>Clicks show the range: even the best system had the gap. That's algorithmic bias, usually from groups being under-represented in training data, which ties back to Week 1.</p>
+    <p>Systems have improved since 2020. The audit lesson stands: test tools with the voices, languages and devices of your own students.</p>
+  </aside>
+</section>
+
+<!-- 11. EQUITABLE FIXES -->
+<section class="slide" data-title="Equitable fixes">
+  <div class="pad"><div class="kicker"><span class="kn"><b>10</b></span>Every driver</div><h2 class="title">When a tool fails a student, fix the road</h2></div>
+  <div class="eq">
+    <div class="hd"><span class="lbl">Situation</span><span class="lbl" style="color:var(--good)">Equitable choice</span><span class="lbl" style="color:var(--bad)">Fails because</span></div>
+    <div class="row f"><div class="sit">Speech-to-text keeps misreading Amara's accent; her answers come out wrong.</div><div class="fix">Let her type or record audio, try a tool trained on more voices, and <b>report the problem</b>.</div><div class="fail">"Speak more clearly" blames the student for the tool's bias.</div></div>
+    <div class="row f"><div class="sit">Homework needs an AI app; three students have no internet at home.</div><div class="fix">Class or library time, or a <b>printed version</b> of the same task.</div><div class="fail">A late penalty punishes access they don't have.</div></div>
+    <div class="row f"><div class="sit">The writing tool's examples all assume English at home and the same holidays.</div><div class="fix">Ask for examples from many cultures and home languages; check them; <b>report the gap</b>.</div><div class="fail">Leaving it excludes students; deleting all examples loses a support.</div></div>
+  </div>
+  <p class="src">Week 4 reading, Table 7 (fictional students).</p>
+  <aside class="notes">
+    <p><b>Equitable fixes (1.5 min).</b> Disability, home language, culture and device or internet access all shape who benefits.</p>
+    <p>One case per click. The pattern: keep the student's path to the same learning open, and push the problem back to the tool. Don't make the student pay for the tool's gap, and don't throw away a support that helps others.</p>
+  </aside>
+</section>
+
+<!-- 12. ASSISTIVE TECH -->
+<section class="slide" data-title="AI-enabled assistive technology">
+  <div class="pad"><div class="kicker"><span class="kn"><b>11</b></span>Assistive tech</div><h2 class="title">Four AI helpers, four things to check</h2></div>
+  <div class="at">
+    <div class="holo f"><div class="ic">&#128266;</div><h3>Text-to-speech</h3><p>Reads text aloud. Dyslexia, low vision, English learners.</p><div class="ck">Names, vocabulary, math and charts read correctly?</div></div>
+    <div class="neon-p f"><div class="ic">&#127908;</div><h3>Speech-to-text</h3><p>Spoken words to text. Writing or motor disabilities.</p><div class="ck">Accurate for different accents? Bias is common here.</div></div>
+    <div class="neon-k f"><div class="ic">&#9000;</div><h3>Word prediction</h3><p>Suggests the next word. Spelling or motor challenges.</p><div class="ck">The student still chooses the words and does the thinking?</div></div>
+    <div class="neon-y f"><div class="ic">&#128172;</div><h3>Live captions</h3><p>Speech as on-screen text. Deaf and hard of hearing, and many others.</p><div class="ck">Subject vocabulary comes through? Transcript as backup.</div></div>
+  </div>
+  <div class="leo f"><b style="color:var(--acc2)">Leo</b>, hard of hearing, misses key terms when captions garble science words. Not "leave them on" or "turn them off": <b>add the terms to the custom word list and give him notes with the key terms.</b> If the tool is in his plan, bring it to the team.</div>
+  <p class="src">Week 4 reading, Table 8 and section 9 (fictional student).</p>
+  <aside class="notes">
+    <p><b>Assistive tech (1.5 min).</b> AI now powers most of it. Each tool removes a real barrier, and each has a characteristic failure. One per click.</p>
+    <p><b>Last click, Leo:</b> captions keep garbling science vocabulary. "Mostly right" fails him; turning them off removes his support. The equitable fix: the custom word list, plus notes with the key terms. If it's in his IEP or 504, it goes to the team.</p>
+  </aside>
+</section>
+
+<!-- 13. FUEL MIX -->
+<section class="slide" data-title="Training data: the fuel mix" id="s-fuel" data-steps="2">
+  <div class="pad"><div class="kicker"><span class="kn"><b>12</b></span>Fuel mix</div><h2 class="title">Bias in, bigger bias out</h2></div>
+  <div class="fuel">
+    <div class="tankbox"><span class="lbl" style="margin-bottom:10px">Training data: engineer stories</span><div class="tank" id="tank"><b>20% about women</b></div></div>
+    <div class="pipe"></div>
+    <div class="engine"><svg viewBox="0 0 200 150"><rect x="10" y="20" width="180" height="110" rx="14" fill="#211b30" stroke="#b45cff" stroke-width="3"/><text x="100" y="14" text-anchor="middle" fill="#9ffcf4" font-size="12" font-family="ui-monospace,monospace" font-weight="700">MODEL</text>
+      <g class="gear"><circle cx="72" cy="76" r="30" fill="none" stroke="#9aa0b4" stroke-width="12" stroke-dasharray="8 6"/><circle cx="72" cy="76" r="18" fill="#9aa0b4"/></g>
+      <g class="gear r"><circle cx="132" cy="70" r="20" fill="none" stroke="#9aa0b4" stroke-width="10" stroke-dasharray="6 5"/><circle cx="132" cy="70" r="11" fill="#9aa0b4"/></g></svg></div>
+    <div class="outs" id="outs"></div>
+    <div class="fuelnote">
+      <div class="f" data-f="1"><span class="lbl">Prompt: "Write a story about an engineer."</span><p style="font-size:26px;line-height:1.35;margin:10px 0 0">Models lean toward the most common pattern, so a group that's rare in the data can nearly <b>disappear</b> from the answers.</p></div>
+      <div class="f" data-f="2"><span class="lbl">Same prompt, three tools</span><p style="font-size:26px;line-height:1.35;margin:10px 0 0">Different training data, different tuning, some randomness: <b>different answers</b>. Inspect every one.</p></div>
+    </div>
+  </div>
+  <p class="src"><span class="illus">Illustrative numbers</span> Week 4 walkthrough, "Fuel mix" and "Three engines" stops. In: 20% of stories about women. Out: about 1 in 10.</p>
+  <aside class="notes">
+    <p><b>Training data (1.5 min).</b> Nobody writes a model's answers rule by rule. Through machine learning it studies millions of examples and learns their patterns, unfair ones included.</p>
+    <p>Here only 20% of the engineer stories in the fuel are about women. Run the prompt: about 1 in 10 come out that way. The skew gets <em>bigger</em>, because models lean toward the most common pattern. Companies tune models afterward to soften this; it helps, it's never perfect.</p>
+    <p><b>Click 2:</b> that's why the same prompt in three tools gives three different answers, and it's your second assignment this week.</p>
+  </aside>
+</section>
+
+<!-- 14. SEB -->
+<section class="slide" data-title="Social, emotional and behavioral supports">
+  <div class="pad"><div class="kicker"><span class="kn"><b>13</b></span>SEB supports</div><h2 class="title">AI drafts supports. It never judges a child.</h2></div>
+  <div class="seb">
+    <div class="okc f f-left"><h3 style="color:var(--good)">OK, with teacher review</h3>
+      <div class="it"><i>&#10003;</i>Draft a social narrative about fire drills for you to review</div>
+      <div class="it"><i>&#10003;</i>Make a picture-based visual schedule for the morning</div>
+      <div class="it"><i>&#10003;</i>Draft a self-regulation check-in card students fill out themselves</div></div>
+    <div class="nvc f f-right"><h3 style="color:var(--bad)">Never</h3>
+      <div class="it"><i>&#10007;</i>Use a webcam app to read a student's mood in class</div>
+      <div class="it"><i>&#10007;</i>Ask AI whether a student has anxiety</div>
+      <div class="it"><i>&#10007;</i>Scan students' chats to flag emotional problems</div></div>
+  </div>
+  <p class="firm f">No diagnosing, labeling or monitoring emotions.</p>
+  <p class="src">Week 4 reading, Table 9. The EU AI Act (Reg. 2024/1689, Art. 5) bans emotion recognition in schools except for medical or safety reasons.</p>
+  <aside class="notes">
+    <p><b>SEB supports (1 min).</b> AI can draft social narratives, visual schedules and check-ins. You review every one; the team decides what a student receives.</p>
+    <p>The difference is who holds the judgment. Left: AI drafts, teacher reviews, student uses. Right: AI judges a child, either a diagnosis only professionals can make, or surveillance of feelings the science doesn't support. The EU bans emotion recognition in schools outright.</p>
+  </aside>
+</section>
+
+<!-- 15. LAST -->
+<section class="slide" data-title="Leaving the garage">
+  <div class="pad"><div class="kicker"><span class="kn"><b>&#10003;</b></span>Leaving the garage</div><h2 class="title">Custom builds, same finish line</h2></div>
+  <div class="lastgrid">
+    <ol class="take">
+      <li class="f">Accommodation changes access; modification changes the goal; SDI changes teaching.</li>
+      <li class="f">The team decides. AI drafts. Never paste a real plan.</li>
+      <li class="f">Check every adaptation against the plan's exact words.</li>
+      <li class="f">UDL for everyone; accommodations still apply.</li>
+      <li class="f">Audit tools for access and inclusion; offer an equitable alternative.</li>
+    </ol>
+    <div class="f">
+      <div class="asg holo"><span class="lbl">Lab: customize a build</span><h3>Adapt, check, audit</h3>
+        <ol><li>Adapt a lesson and slides for the fictional case, plus one SEB support.</li><li>Show where each accommodation appears; did the target stay the same?</li><li>Audit one AI tool or assistive tech; recommend an equitable alternative.</li></ol></div>
+      <div class="asg neon-y"><span class="lbl">Assignment: Same Prompt, Different Answers</span><h3>Three prompts, three AI tools</h3><p>Run the same prompts in three tools, compare for bias, and connect what you see to training data and machine learning.</p></div>
+    </div>
+  </div>
+  <p class="src">Use only the fictional case provided. Do not upload actual student plans. Details on the Week 4 checklists.</p>
+  <aside class="notes">
+    <p><b>Wrap (1 min).</b> Five takeaways, one per click.</p>
+    <p><b>Lab:</b> adapt a lesson and its slides for the fictional IEP or 504 case, including one SEB support. Show where each accommodation lands and whether the target held. Audit one AI tool or assistive technology and recommend an equitable alternative.</p>
+    <p><b>Second assignment:</b> Same Prompt, Different Answers. Same three prompts in three AI tools; spot the bias; tie it to training data and machine learning. No real student plans, ever.</p>
+  </aside>
+</section>
