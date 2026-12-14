@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Why language structures matter</title>
-<meta name="claude:search" content="A scrolling lesson guide for future elementary teachers on language structures: syntax, semantics, pronouns, connecting words, complex sentences and word choice. Students read, discuss and try activities such as swapping word order, tracing pronouns and toggling a comma, then reflect and check their understanding. Styled as an illustrated field guide on cream parchment with hand-drawn pencil diagrams that sketch themselves stroke by stroke.">
+<meta name="claude:search" content="A scrolling lesson guide for future elementary teachers on language structures: syntax, semantics, pronouns, connecting words, complex sentences and word choice. Students read, discuss and try activities such as swapping word order, tracing pronouns and toggling a comma, then reflect and check their understanding. Styled as an illustrated field guide on cream parchment with hand-drawn pencil diagrams that sketch themselves stroke by stroke, page-turn transitions between sections and a full-screen mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500;700&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
@@ -150,7 +150,33 @@ blockquote.big{margin:0 0 1em;font-family:"EB Garamond",Georgia,serif;font-style
 footer{font-size:15px;color:var(--soft)}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 @media print{nav{display:none}}
+
+/* full screen + progress */
+.navin{display:flex;align-items:center;max-width:1220px;margin:0 auto;padding-right:max(5vw,16px)}
+.navin .scroll{flex:1;padding-right:8px}
+#fsBtn{flex:none;font-size:15px;min-height:40px;padding:4px 14px;display:inline-flex;gap:8px;align-items:center}
+#fsBtn svg{width:18px;height:18px}
+.prog{position:absolute;left:0;bottom:-2px;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--red);opacity:.75;border-radius:2px}
+#fsMsg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--lead);color:var(--paper);padding:10px 18px;border-radius:12px;font-size:15px;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#fsMsg.show{opacity:1}
+
+/* page transitions: a parchment leaf sweeps away, then the page rises into place */
+.js .pg{position:relative;overflow:clip}
+.js .pg::before{content:"";position:absolute;inset:-2px -60px -2px -2px;z-index:3;pointer-events:none;
+ background:linear-gradient(90deg,rgba(61,52,44,.28),rgba(61,52,44,.06) 50px,var(--paper) 90px);
+ transform:translateX(-90px) skewX(-6deg);transform-origin:0 100%;transition:transform 1.25s cubic-bezier(.75,0,.2,1)}
+.js .pg.in::before{transform:translateX(calc(100% + 120px)) skewX(-6deg)}
+.js .pg .wrap{perspective:1400px}
+.js .rv{opacity:0;transform:translate3d(0,46px,0) rotateX(12deg) scale(.97);transform-origin:50% 0;
+ transition:opacity .9s ease,transform 1.2s cubic-bezier(.16,.8,.24,1);transition-delay:calc(.35s + var(--i,0) * 110ms)}
+.js .pg.in .rv{opacity:1;transform:none}
+.js .pg h2{position:relative;display:table}
+.js .pg h2::after{content:"";position:absolute;left:0;right:0;bottom:-.18em;height:.32em;
+ background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'><path d='M3 9 C60 3 130 12 200 6 S280 8 297 5' stroke='%23a33c28' stroke-width='2.6' fill='none' stroke-linecap='round' opacity='.8'/></svg>") 0 0/100% 100% no-repeat;
+ clip-path:inset(0 100% 0 0);transition:clip-path 1s cubic-bezier(.6,0,.2,1) 1.1s}
+.js .pg.in h2::after{clip-path:inset(0 0 0 0)}
 </style>
+<script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'rm':'js')</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -160,7 +186,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   </defs>
 </svg>
 
-<header class="band hero" id="top">
+<header class="band hero pg" id="top">
   <div class="wrap grid2" style="align-items:center">
     <div>
       <p class="hand" style="font-size:27px;color:var(--soft);margin:0 0 6px">A field guide for future teachers</p>
@@ -178,12 +204,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   </div>
 </header>
 
-<nav aria-label="Lesson sections"><div class="scroll" id="navl">
+<nav aria-label="Lesson sections"><div class="navin"><div class="scroll" id="navl">
   <a href="#top">Start</a><a href="#welcome">Welcome</a><a href="#concepts">Syntax and semantics</a><a href="#comprehension">Supporting comprehension</a><a href="#childrens-texts">Children's texts</a><a href="#review">Putting it together</a><a href="#check">Check for understanding</a><a href="#reflect">Final reflection</a>
-</div></nav>
+</div><button type="button" id="fsBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button></div><div class="prog" id="prog"></div></nav>
+<div id="fsMsg" role="status"></div>
 
 <main>
-<section class="band" id="welcome">
+<section class="band pg" id="welcome">
   <div class="wrap grid2">
     <div class="read">
       <span class="lbl read-l">Read</span>
@@ -238,7 +265,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <div class="rule"></div>
 
-<section class="band" id="concepts">
+<section class="band pg" id="concepts">
   <div class="wrap">
     <span class="lbl read-l">Read</span>
     <h2>Understanding syntax and semantics</h2>
@@ -302,7 +329,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <div class="rule"></div>
 
-<section class="band" id="comprehension">
+<section class="band pg" id="comprehension">
   <div class="wrap">
     <span class="lbl read-l">Read</span>
     <h2>How language structures support reading comprehension</h2>
@@ -371,7 +398,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <div class="rule"></div>
 
-<section class="band" id="childrens-texts">
+<section class="band pg" id="childrens-texts">
   <div class="wrap">
     <span class="lbl read-l">Read</span>
     <h2>Language structures in children's texts</h2>
@@ -407,7 +434,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <div class="rule"></div>
 
-<section class="band" id="review">
+<section class="band pg" id="review">
   <div class="wrap">
     <span class="lbl read-l">Read</span>
     <h2>Putting it all together: what should teachers remember?</h2>
@@ -439,7 +466,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <div class="rule"></div>
 
-<section class="band" id="check">
+<section class="band pg" id="check">
   <div class="wrap" style="max-width:880px">
     <span class="lbl do">Check</span>
     <h2>Check for understanding</h2>
@@ -452,7 +479,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <div class="rule"></div>
 
-<section class="band" id="reflect">
+<section class="band pg" id="reflect">
   <div class="wrap grid2">
     <div>
       <span class="lbl disc">Discuss</span>
@@ -472,7 +499,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </main>
 
 <footer class="band" style="padding-block:28px">
-  <div class="wrap">Lesson text from the course module "Why Do Language Structures Matter?" Interactive activities, pencil illustrations and the check for understanding were built with Claude as an AI exemplar.</div>
+  <div class="wrap">Lesson text from the course module "Why Do Language Structures Matter?" Interactive activities, page transitions, pencil illustrations and the check for understanding were built with Claude as an AI exemplar.</div>
 </footer>
 
 <script>
@@ -717,6 +744,41 @@ const spy=()=>{
   if(al.offsetLeft<sc.scrollLeft||al.offsetLeft+al.offsetWidth>sc.scrollLeft+sc.clientWidth)sc.scrollTo({left:al.offsetLeft-20,behavior:RM?'auto':'smooth'});
 };
 addEventListener('scroll',spy,{passive:true});spy();
+
+/* reading progress */
+const prog=$('#prog');
+const pr=()=>{const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${h>0?Math.min(1,scrollY/h):0})`};
+addEventListener('scroll',pr,{passive:true});pr();
+
+/* full screen */
+const fsB=$('#fsBtn'),fsM=$('#fsMsg'),de=document.documentElement;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const say=t=>{fsM.textContent=t;fsM.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>fsM.classList.remove('show'),3200)};
+const fsSync=()=>{const on=!!fsEl();fsB.setAttribute('aria-pressed',on);fsB.querySelector('span').textContent=on?'Exit full screen':'Full screen'};
+const toggleFs=async()=>{
+  try{
+    if(fsEl()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+    else if(de.requestFullscreen){await de.requestFullscreen()}
+    else if(de.webkitRequestFullscreen){de.webkitRequestFullscreen()}
+    else say('This browser does not offer full screen. Try the share or menu button.');
+  }catch(e){say('Full screen was blocked here. Open the live link in its own tab to use it.')}
+};
+fsB.addEventListener('click',toggleFs);
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName))toggleFs()});
+
+/* page transitions */
+const pages=$$('.pg');
+if(de.classList.contains('js')){
+  pages.forEach(pg=>{
+    let i=0;
+    pg.querySelectorAll('.wrap > *:not(.grid2), .wrap > .grid2 > *').forEach(el=>{el.classList.add('rv');el.style.setProperty('--i',Math.min(i++,7))});
+  });
+  if('IntersectionObserver' in window){
+    const po=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');po.unobserve(e.target)}}),{threshold:0,rootMargin:'0px 0px -18% 0px'});
+    pages.forEach(p=>po.observe(p));
+  } else pages.forEach(p=>p.classList.add('in'));
+}
 }
 </script>
 </body>
