@@ -233,6 +233,16 @@
     if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {});
     else document.exitFullscreen && document.exitFullscreen();
   }
+  function syncFs() {
+    var on = !!document.fullscreenElement;
+    document.body.classList.toggle("lk-fs", on);
+    var l = $("lk-fs-lbl"); if (l) l.textContent = on ? "Exit full screen" : "Full screen";
+    setTimeout(fit, 60);
+  }
+  document.addEventListener("fullscreenchange", syncFs);
+  if ($("lk-fs")) $("lk-fs").addEventListener("click", function (e) { e.currentTarget.blur(); fullscreen(); });
+  if ($("lk-sp")) $("lk-sp").addEventListener("click", function (e) { e.currentTarget.blur(); openSpeaker(); });
+  if ($("lk-hp")) $("lk-hp").addEventListener("click", function (e) { e.currentTarget.blur(); toggle("lk-help"); });
   deck.addEventListener("click", function (e) {
     if (e.target.closest("a,button,input,select,textarea,label,[data-noclick]")) return;
     next();

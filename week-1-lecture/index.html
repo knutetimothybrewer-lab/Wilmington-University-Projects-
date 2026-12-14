@@ -93,6 +93,17 @@ body.lk-nobar .lk-bar{display:none}
 .lk-toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-30px);opacity:0;z-index:70;background:rgba(12,14,24,.92);color:#fff;font:600 15px/1 var(--lk-font);padding:12px 18px;border-radius:30px;transition:.35s;pointer-events:none}
 .lk-toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* visible controls: show on mouse move, hide when idle or in full screen */
+.lk-ctrls{position:fixed;top:14px;right:14px;z-index:45;display:flex;gap:8px;transition:opacity .4s}
+.lk-btn{display:inline-flex;align-items:center;gap:8px;font:700 15px var(--lk-font);color:#fff;background:rgba(12,14,24,.78);border:1px solid rgba(255,255,255,.25);border-radius:30px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(6px)}
+.lk-btn:hover,.lk-btn:focus-visible{background:rgba(12,14,24,.95);outline:2px solid var(--lk-accent)}
+.lk-btn svg{width:18px;height:18px}
+body.lk-idle .lk-ctrls{opacity:0;pointer-events:none}
+body.lk-fs .lk-ctrls{opacity:0}
+body.lk-fs:not(.lk-idle) .lk-ctrls:hover{opacity:1}
+body.lk-speaker .lk-ctrls{display:none}
+@media print{.lk-ctrls{display:none}}
+
 /* ---------- speaker view (?speaker) ---------- */
 body.lk-speaker{background:#101320;color:#eceaf4;overflow:auto}
 body.lk-speaker #deck{position:relative;left:auto;top:auto;margin:0;transform-origin:0 0}
@@ -1175,6 +1186,7 @@ body.lk-calm .last .arrive .tr{transform:none;animation:none}
 </section>
 
 </main>
+<div class="lk-ctrls" id="lk-ctrls"><button type="button" class="lk-btn" id="lk-fs" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lk-fs-lbl">Full screen</span></button><button type="button" class="lk-btn" id="lk-sp" title="Speaker view (S)">Speaker view</button><button type="button" class="lk-btn" id="lk-hp" title="Presenter keys (?)">?</button></div>
 <div class="lk-bar" aria-hidden="true"><i id="lk-bar"></i></div>
 <div class="lk-black" id="lk-black" aria-hidden="true"></div>
 <aside class="lk-notes" id="lk-notes" aria-label="Speaker notes" hidden>
@@ -1738,6 +1750,16 @@ body.lk-calm .last .arrive .tr{transform:none;animation:none}
     if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {});
     else document.exitFullscreen && document.exitFullscreen();
   }
+  function syncFs() {
+    var on = !!document.fullscreenElement;
+    document.body.classList.toggle("lk-fs", on);
+    var l = $("lk-fs-lbl"); if (l) l.textContent = on ? "Exit full screen" : "Full screen";
+    setTimeout(fit, 60);
+  }
+  document.addEventListener("fullscreenchange", syncFs);
+  if ($("lk-fs")) $("lk-fs").addEventListener("click", function (e) { e.currentTarget.blur(); fullscreen(); });
+  if ($("lk-sp")) $("lk-sp").addEventListener("click", function (e) { e.currentTarget.blur(); openSpeaker(); });
+  if ($("lk-hp")) $("lk-hp").addEventListener("click", function (e) { e.currentTarget.blur(); toggle("lk-help"); });
   deck.addEventListener("click", function (e) {
     if (e.target.closest("a,button,input,select,textarea,label,[data-noclick]")) return;
     next();

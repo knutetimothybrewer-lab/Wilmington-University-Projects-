@@ -74,6 +74,17 @@ body.lk-nobar .lk-bar{display:none}
 .lk-toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-30px);opacity:0;z-index:70;background:rgba(12,14,24,.92);color:#fff;font:600 15px/1 var(--lk-font);padding:12px 18px;border-radius:30px;transition:.35s;pointer-events:none}
 .lk-toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* visible controls: show on mouse move, hide when idle or in full screen */
+.lk-ctrls{position:fixed;top:14px;right:14px;z-index:45;display:flex;gap:8px;transition:opacity .4s}
+.lk-btn{display:inline-flex;align-items:center;gap:8px;font:700 15px var(--lk-font);color:#fff;background:rgba(12,14,24,.78);border:1px solid rgba(255,255,255,.25);border-radius:30px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(6px)}
+.lk-btn:hover,.lk-btn:focus-visible{background:rgba(12,14,24,.95);outline:2px solid var(--lk-accent)}
+.lk-btn svg{width:18px;height:18px}
+body.lk-idle .lk-ctrls{opacity:0;pointer-events:none}
+body.lk-fs .lk-ctrls{opacity:0}
+body.lk-fs:not(.lk-idle) .lk-ctrls:hover{opacity:1}
+body.lk-speaker .lk-ctrls{display:none}
+@media print{.lk-ctrls{display:none}}
+
 /* ---------- speaker view (?speaker) ---------- */
 body.lk-speaker{background:#101320;color:#eceaf4;overflow:auto}
 body.lk-speaker #deck{position:relative;left:auto;top:auto;margin:0;transform-origin:0 0}
