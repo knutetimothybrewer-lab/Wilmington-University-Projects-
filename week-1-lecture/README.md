@@ -26,6 +26,7 @@ A 15-slide presenter deck for recording the **Week 1 micro-lecture** of *AI Lite
 
 ## Presenting and recording
 
+- **Full screen:** the **Full screen** button (top right, fades when the mouse is still) or **F**. Esc leaves full screen.
 - **Advance:** → , Space, Page Down, a click on the slide, or a presentation clicker. **Back:** ← or Page Up. Shift + arrow skips a slide's builds.
 - **S** opens the **speaker view** in a second window: notes, a timer, the clock, build dots and what's next. Put it on your second screen and record the main window. The two windows stay in sync, and the speaker view's buttons and keys drive both. (The sync works on the live link; some browsers block it for files opened from disk.)
 - **N** shows notes on the same screen, **O** an overview, **F** full screen, **B** a black screen, **M** calm motion, **?** all keys.

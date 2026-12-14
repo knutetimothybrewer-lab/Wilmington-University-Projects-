@@ -8,7 +8,12 @@ Markers in the source file:
   <!--LK:CHROME-->         notes panel, overview, help, black screen (place right after the #deck element)
   <!--LK:JS-->             engine script (place at the end of <body>, after any theme script)
   <!--INCLUDE:file-->      contents of a file next to the source
+  <!--LK:BASECSS-->        shared slide components (Weeks 2 to 7), put before the theme <style>
+  <!--LK:BASEJS-->         shared helpers and progress rail, put before the theme script
+  <!--DATAURI:file-->      a file next to the source as a base64 data URI (for backdrop images)
 """
+import base64
+import mimetypes
 import re
 import sys
 from pathlib import Path
@@ -52,10 +57,13 @@ def build(src, out):
     s = Path(src).read_text(encoding="utf-8")
     base = Path(src).resolve().parent
     s = re.sub(r"<!--INCLUDE:([\w.\-/]+)-->", lambda m: (base / m.group(1)).read_text(encoding="utf-8"), s)
+    s = re.sub(r"<!--DATAURI:([\w.\-/]+)-->", lambda m: "data:" + (mimetypes.guess_type(m.group(1))[0] or "application/octet-stream") + ";base64," + base64.b64encode((base / m.group(1)).read_bytes()).decode(), s)
+    s = s.replace("<!--LK:BASECSS-->", "<style>\n" + (KIT / "base.css").read_text(encoding="utf-8") + "</style>")
+    s = s.replace("<!--LK:BASEJS-->", "<script>\n" + (KIT / "base.js").read_text(encoding="utf-8") + "</script>")
     s = s.replace("<!--LK:CSS-->", "<style>\n" + (KIT / "lecture.css").read_text(encoding="utf-8") + "</style>")
     s = s.replace("<!--LK:JS-->", "<script>\n" + (KIT / "lecture.js").read_text(encoding="utf-8") + "</script>")
     s = s.replace("<!--LK:CHROME-->", CHROME)
-    left = re.findall(r"<!--(?:LK:[A-Z]+|INCLUDE:)", s)
+    left = re.findall(r"<!--(?:LK:[A-Z]+|INCLUDE:|DATAURI:)", s)
     if left:
         sys.exit(f"Unreplaced markers: {left}")
     Path(out).write_text(s, encoding="utf-8")

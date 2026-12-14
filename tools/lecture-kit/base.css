@@ -1,0 +1,123 @@
+/* =========================================================
+   LECTURE KIT · base components for the weekly lecture decks
+   Each week's theme sets the variables below; components stay the same.
+   ========================================================= */
+:root{
+  --bg:#f6f3ec; --fg:#1b1d22; --muted:#5b606b; --line:rgba(0,0,0,.14);
+  --card:#ffffff; --card-line:rgba(0,0,0,.12); --shadow:0 18px 40px -22px rgba(0,0,0,.45);
+  --acc:#c0281f; --acc2:#1f4e79; --acc3:#c9962b; --acc4:#2e6b4f;
+  --good:#2e7d32; --good-bg:#e3f2e4; --bad:#c62828; --bad-bg:#fbe3e1; --warn:#b7791f; --warn-bg:#fdf1d8;
+  --alt-bg:#16181d; --alt-fg:#f4f2ec; --alt-muted:#b9bcc6; --alt-card:rgba(255,255,255,.07); --alt-line:rgba(255,255,255,.18);
+  --display:Georgia,serif; --body:"Atkinson Hyperlegible",system-ui,sans-serif; --hand:"Caveat",cursive; --mono:ui-monospace,Menlo,Consolas,monospace;
+  --kicker:var(--acc); --title-size:78px; --title-case:none; --title-weight:800; --title-track:-.01em; --radius:20px;
+  --lk-font:var(--body); --lk-display:var(--display); --lk-ink:var(--fg); --lk-bg:var(--bg);
+}
+.slide{background:var(--bg);color:var(--fg);font:30px/1.35 var(--body)}
+.slide.alt{background:var(--alt-bg);color:var(--alt-fg)}
+.pad{position:absolute;inset:84px 120px 120px;z-index:2;pointer-events:none}
+.pad *{pointer-events:auto}
+.kicker{display:inline-flex;align-items:center;gap:12px;font:700 22px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--kicker);margin-bottom:16px}
+.kicker .kn{display:inline-grid;place-items:center;min-width:40px;height:34px;padding:0 8px;border-radius:8px;background:currentColor}
+.kicker .kn b{color:var(--bg);font-size:17px;letter-spacing:0}
+.alt .kicker .kn b{color:var(--alt-bg)}
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:var(--title-weight);letter-spacing:var(--title-track);line-height:1.04}
+h2.title{font-size:var(--title-size);text-transform:var(--title-case);max-width:1560px}
+.sub{font-size:32px;color:var(--muted);margin:14px 0 0;max-width:1400px}
+.alt .sub{color:var(--alt-muted)}
+.abs{position:absolute}
+.card{background:var(--card);border:1px solid var(--card-line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 30px}
+.alt .card{background:var(--alt-card);border-color:var(--alt-line);box-shadow:0 24px 50px -28px rgba(0,0,0,.8)}
+.card h3{font-size:38px;margin-bottom:8px}
+.card p{margin:6px 0 0;font-size:25px;color:var(--muted)}
+.alt .card p{color:var(--alt-muted)}
+.lbl{display:block;font:700 17px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.alt .lbl{color:var(--alt-muted)}
+.src{position:absolute;left:120px;right:120px;bottom:68px;font-size:17px;line-height:1.35;color:var(--muted);z-index:3}
+.alt .src{color:var(--alt-muted)}
+.illus{display:inline-block;font:700 15px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:30px;border:2px dashed currentColor;color:var(--muted);vertical-align:middle}
+.alt .illus{color:var(--alt-muted)}
+.big{font:var(--title-weight) 96px/1 var(--display)}
+.mono{font-family:var(--mono)}
+.hand{font-family:var(--hand);font-weight:700;color:var(--acc);font-size:40px;line-height:1.05}
+.tag{display:inline-block;font:800 17px var(--body);letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:8px;color:#fff;background:var(--acc)}
+.tag.good{background:var(--good)} .tag.bad{background:var(--bad)} .tag.warn{background:var(--warn)}
+.stamp{position:absolute;font:800 28px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--bad);border:5px solid currentColor;border-radius:12px;padding:8px 18px;rotate:-6deg;background:rgba(255,255,255,.75);z-index:4}
+.stamp.good{color:var(--good)} .stamp.warn{color:var(--warn)}
+.quote{position:absolute;left:120px;right:120px;bottom:150px;text-align:center;font:italic 600 44px/1.2 var(--display);z-index:3}
+.quote b{color:var(--acc);font-style:normal}
+.alt .quote b{color:var(--acc3)}
+
+/* backdrop image with slow drift */
+.bgimg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+.slide.lk-on .bgimg.drift{animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.09) translate(-1%,-1%)}}
+.shade{position:absolute;inset:0;z-index:1;pointer-events:none}
+
+/* ---------- horizontal bar chart ---------- */
+.hbars{display:grid;gap:14px}
+.hb{display:grid;grid-template-columns:var(--hb-label,300px) 1fr var(--hb-val,110px);gap:18px;align-items:center;font-size:26px;font-weight:700}
+.hb .tr{height:var(--hb-h,34px);background:rgba(0,0,0,.07);border-radius:10px;overflow:hidden;display:flex}
+.alt .hb .tr{background:rgba(255,255,255,.09)}
+.hb .tr i{display:block;height:100%;width:0;background:var(--c,var(--acc));transition:width 1.3s var(--lk-ease)}
+.hb .v{text-align:right;font-family:var(--mono);font-size:26px}
+.slide.lk-on .hb .tr i{width:var(--w)}
+.slide.lk-on .f:not(.lk-show) .hb .tr i,.slide.lk-on .hb.f:not(.lk-show) .tr i{width:0}
+/* stacked segments */
+.stack{display:flex;height:var(--hb-h,64px);border-radius:12px;overflow:hidden}
+.stack i{display:grid;place-items:center;font:800 24px var(--body);font-style:normal;color:#fff;width:0;transition:width 1.3s var(--lk-ease);overflow:hidden;white-space:nowrap}
+.slide.lk-on .stack i{width:var(--w)}
+.slide.lk-on .f:not(.lk-show) .stack i{width:0}
+
+/* ---------- vertical columns ---------- */
+.cols{display:flex;align-items:flex-end;gap:var(--col-gap,48px);height:var(--col-h,420px);border-bottom:3px solid currentColor;padding:0 20px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.col .b{width:100%;max-width:var(--col-w,170px);height:0;border-radius:14px 14px 3px 3px;background:var(--c,var(--acc));transition:height 1.3s var(--lk-ease);position:relative}
+.slide.lk-on .col .b{height:var(--h)}
+.slide.lk-on .f:not(.lk-show) .col .b,.slide.lk-on .col.f:not(.lk-show) .b{height:0}
+.col .b .v{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-8px);font:var(--title-weight) 40px var(--display);white-space:nowrap}
+.col .n{position:absolute;top:100%;margin-top:12px;font:700 24px var(--body);text-align:center;white-space:nowrap}
+.col .n small{display:block;font-size:19px;font-weight:600;color:var(--muted)}
+.alt .col .n small{color:var(--alt-muted)}
+
+/* ---------- data table ---------- */
+.dt{width:100%;border-collapse:collapse;font-size:24px}
+.dt th{font:700 16px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:3px solid currentColor}
+.alt .dt th{color:var(--alt-muted)}
+.dt td{padding:14px;border-bottom:2px solid var(--line);vertical-align:top;line-height:1.3}
+.alt .dt td{border-color:var(--alt-line)}
+.dt td:first-child{font-weight:700}
+.dt tr.f{transform:translateY(14px)} .dt tr.f.lk-show{transform:none}
+
+/* ---------- process flow ---------- */
+.flow{display:flex;align-items:stretch;gap:0}
+.flow .st{flex:1;position:relative;padding:22px 20px 20px;border-radius:16px;background:var(--card);border:2px solid var(--card-line);box-shadow:var(--shadow);font-size:24px;line-height:1.3}
+.alt .flow .st{background:var(--alt-card);border-color:var(--alt-line)}
+.flow .st b.no{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--acc);color:#fff;font:800 24px var(--display);margin-bottom:10px}
+.flow .ar{flex:none;width:46px;display:grid;place-items:center;font-size:34px;color:var(--muted)}
+.flow .st.hot{border-color:var(--acc)}
+
+/* ---------- versus columns ---------- */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+
+/* ---------- progress rail ---------- */
+.rail{position:absolute;left:0;right:0;bottom:0;height:56px;z-index:20;pointer-events:none;color:var(--muted);transition:color .5s}
+#deck[data-tone="dark"] .rail{color:var(--alt-muted)}
+.rail svg{width:100%;height:100%;display:block;overflow:visible}
+.rail .trk{stroke:currentColor;stroke-width:4;opacity:.35;stroke-linecap:round}
+.rail .trk.done{stroke:var(--rail-done,var(--acc));opacity:1;transition:x2 1s var(--lk-ease)}
+.rail .stn circle{fill:var(--bg);stroke:currentColor;stroke-width:3}
+#deck[data-tone="dark"] .rail .stn circle{fill:var(--alt-bg)}
+.rail .stn.done circle{fill:var(--rail-done,var(--acc));stroke:var(--rail-done,var(--acc))}
+.rail .stn text{font:700 13px var(--body);fill:currentColor;letter-spacing:.1em;text-transform:uppercase}
+.rail .mk{transition:transform 1.1s var(--lk-ease)}
+body.lk-calm .rail .mk{transition:none}
+
+/* last slide: takeaways and assignment */
+.take{list-style:none;margin:0;padding:0;counter-reset:t}
+.take li{counter-increment:t;display:flex;gap:20px;align-items:flex-start;font-size:29px;margin:0 0 20px;line-height:1.3}
+.take li::before{content:counter(t);flex:none;width:50px;height:50px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 26px var(--display);margin-top:-6px}
+.assign .lbl{color:var(--acc)}
+.assign h3{font-size:46px;margin:8px 0 10px}
+.assign p{font-size:24px}
+.assign ul{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:3px dashed var(--line);display:grid;gap:8px;font-size:22px;font-weight:700}
+.assign li::before{content:"\25A1  ";color:var(--acc)}
