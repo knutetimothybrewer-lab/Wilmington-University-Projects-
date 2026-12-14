@@ -1,0 +1,193 @@
+<!-- ================= 8. NEXT TOKEN ================= -->
+<section class="slide dark" data-title="How an LLM writes: one token at a time" data-tone="dark" data-steps="5" id="s-nt">
+  <div class="pad">
+    <div class="kicker"><span class="tix"><b>2</b></span>Station 2 · Inside the machine</div>
+    <h2 class="title">How an LLM writes: one token at a time</h2>
+  </div>
+  <div class="nt-legend" id="nt-legend"><span data-k="1"><b>1</b>Tokens <small>~0.75 words each</small></span><span data-k="2"><b>2</b>Vectors <small>meaning as numbers</small></span><span data-k="3"><b>3</b>Score every next word <small>then pick one</small></span></div>
+  <div class="nt-sent" id="nt-sent"></div>
+  <div class="card nt-probs f" data-f="3" id="nt-probs"></div>
+  <div class="card thermo f f-zoom" data-f="3">
+    <div style="font:700 20px var(--lk-font);letter-spacing:.16em;text-transform:uppercase;color:#aab0e0">Temperature</div>
+    <div class="dial"><svg viewBox="0 0 300 170">
+      <defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#4f8df0"/><stop offset=".5" stop-color="#e9b23a"/><stop offset="1" stop-color="#ef6a55"/></linearGradient></defs>
+      <path d="M20 150 A130 130 0 0 1 280 150" fill="none" stroke="url(#tg)" stroke-width="22" stroke-linecap="round"/>
+      <text x="20" y="168" fill="#aab0e0" font-size="16" text-anchor="middle" font-weight="700">safe</text><text x="280" y="168" fill="#aab0e0" font-size="16" text-anchor="middle" font-weight="700">wild</text>
+      <g class="needle" id="nt-needle"><line x1="150" y1="150" x2="150" y2="40" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="150" r="14" fill="#fff"/></g>
+    </svg></div>
+    <div class="tval" id="nt-t">1.0</div>
+    <p id="nt-tcap">The usual setting</p>
+  </div>
+  <p class="src"><span class="illus">Illustrative numbers</span> &nbsp;Token IDs, vectors and probabilities are simplified for teaching, not output from a real model (Week 1 reading, Table 5).</p>
+  <aside class="notes">
+    <p><b>How it writes (2.5 min).</b> "After lunch, the students opened their ___"</p>
+    <ol>
+      <li><b>Tokens.</b> The model doesn't see words; it sees tokens, each with an ID number. Usage limits and context windows are counted in tokens. Other languages and subject vocabulary often use more tokens per word.</li>
+      <li><b>Vectors.</b> Each token becomes a long list of numbers. Words used in similar ways get similar numbers: "pupil" ends up near "student" without anyone saying so.</li>
+      <li><b>Prediction.</b> It gives every possible next word a probability, picks one, adds it, and repeats. "Books" is likely; "umbrellas" isn't.</li>
+      <li><b>Low temperature (0.3):</b> it almost always takes the top word. Predictable.</li>
+      <li><b>High temperature (2.0):</b> unlikely words get picked more often. This is why the same prompt gives different answers, and why "regenerate" is a legitimate strategy.</li>
+    </ol>
+  </aside>
+</section>
+
+<!-- ================= 9. TRAINING / INFERENCE / CONTEXT ================= -->
+<section class="slide paper-bg" data-title="Training, inference and the context window" data-tone="light" data-steps="6" id="s-cw">
+  <div class="pad">
+    <div class="kicker"><span class="tix"><b>2</b></span>Station 2 · Inside the machine</div>
+    <h2 class="title">Two moments, and one window</h2>
+  </div>
+  <div class="ti">
+    <div class="card f f-left" data-f="1">
+      <div class="scene"><svg viewBox="0 0 360 140">
+        <g transform="translate(70 70)"><g class="spin" style="animation-duration:6s"><circle r="44" fill="none" stroke="#7b4bb8" stroke-width="16" stroke-dasharray="14 9"/><circle r="26" fill="#7b4bb8"/></g></g>
+        <g transform="translate(160 50)"><g class="spin" style="animation-duration:6s;animation-direction:reverse"><circle r="30" fill="none" stroke="#2c6bd6" stroke-width="12" stroke-dasharray="10 7"/><circle r="16" fill="#2c6bd6"/></g></g>
+        <g fill="#1d2350" opacity=".85"><rect x="220" y="24" width="120" height="22" rx="4"/><rect x="220" y="56" width="120" height="22" rx="4"/><rect x="220" y="88" width="120" height="22" rx="4"/></g>
+        <g fill="#7fe0d6"><circle class="led" cx="232" cy="35" r="4"/><circle class="led" cx="246" cy="35" r="4"/><circle class="led" cx="232" cy="67" r="4"/><circle class="led" cx="246" cy="67" r="4"/><circle class="led" cx="232" cy="99" r="4"/><circle class="led" cx="246" cy="99" r="4"/></g>
+      </svg></div>
+      <h3>Training</h3><div class="when" style="color:var(--plum)">Once, ahead of time</div>
+      <ul><li><b>Takes</b>Weeks or months, thousands of chips</li><li><b>Parameters</b>Change</li><li><b>Cost</b>Very high, paid once per model</li></ul>
+    </div>
+    <div class="card f f-left" data-f="2">
+      <div class="scene"><svg viewBox="0 0 360 140">
+        <rect x="30" y="30" width="170" height="90" rx="16" fill="#e5eefc" stroke="#2c6bd6" stroke-width="4"/>
+        <text x="115" y="84" text-anchor="middle" font-size="28" font-weight="700" fill="#2c6bd6">Send &#10148;</text>
+        <path d="M250 20 L222 76 H250 L236 128 L300 60 H270 L290 20Z" fill="#e9b23a"/>
+      </svg></div>
+      <h3>Inference</h3><div class="when" style="color:var(--blue)">Every time you hit Send</div>
+      <ul><li><b>Takes</b>Seconds</li><li><b>Parameters</b>Stay fixed</li><li><b>Cost</b>Small, but billions of times a day</li></ul>
+    </div>
+  </div>
+  <div class="card cw f" data-f="3">
+    <h3>The context window</h3><p style="margin:6px 0 0;font-size:24px;color:var(--muted)">Everything the model can see at once</p>
+    <div class="rw" data-f="3"><div class="top">8,000 tokens <span>~12 pages</span></div><div class="tr"><i style="background:var(--plum)" data-w="0.8"></i></div><p>A unit plan, a rubric and a short story</p></div>
+    <div class="rw f f-fade" data-f="4"><div class="top">128,000 tokens <span>~190 pages</span></div><div class="tr"><i style="background:var(--blue)" data-w="12.8"></i></div><p>A full-length novel. Common today.</p></div>
+    <div class="rw f f-fade" data-f="5"><div class="top">1,000,000 tokens <span>~1,500 pages</span></div><div class="tr"><i style="background:var(--teal)" data-w="100"></i></div><p>Several textbooks</p></div>
+  </div>
+  <div class="stamp f f-pop" data-f="6" style="left:1300px;top:862px">Big window &ne; careful reading</div>
+  <p class="src">Pages assume 0.75 words per token and ~500 words per single-spaced page; counts vary by tokenizer. Week 1 reading, Tables 6 and 7.</p>
+  <aside class="notes">
+    <p><b>Training vs. inference (1 min).</b> Training happens once, ahead of time, at the company. Inference happens every time anyone presses Send.</p>
+    <p>Misconception to name: "the chatbot learns from my chats instantly." It doesn't. Your chat doesn't retrain it on the spot. Some companies may use chats to train <em>future</em> models, depending on plan and settings. That's a data-controls question (Station 4).</p>
+    <p><b>Context window (1.5 min).</b> Everything the model can see at once: the chat so far, files, your new message. Past the limit, old material falls out or gets summarized. That's why long chats "forget" your instructions.</p>
+    <p>Last click: a big window is permission to include your sources, not proof every detail was read. Models often miss details in the middle of long documents.</p>
+  </aside>
+</section>
+
+<!-- ================= 10. LIMITS ================= -->
+<section class="slide dark" data-title="Three limits to teach your students" data-tone="dark" data-steps="4">
+  <div class="pad">
+    <div class="kicker"><span class="tix"><b>2</b></span>Station 2 · Inside the machine</div>
+    <h2 class="title">Three limits to teach your students</h2>
+  </div>
+  <div class="lim">
+    <div class="card f" data-f="1">
+      <div class="num">Limit 1</div><h3>It reflects its data</h3>
+      <p>Trained mostly on English internet text, so its answers lean that way. <span style="opacity:.7">(Illustrative numbers.)</span></p>
+      <div class="vis"><svg viewBox="0 0 460 250">
+        <text x="0" y="22" fill="#aab0e0" font-size="18" font-weight="700" letter-spacing="2">TRAINING TEXT</text>
+        <rect x="0" y="36" width="460" height="46" rx="10" fill="rgba(255,255,255,.08)"/>
+        <rect x="0" y="36" width="345" height="46" rx="10" fill="#4f8df0"/><rect x="349" y="36" width="60" height="46" fill="#2fb3a8"/><rect x="413" y="36" width="47" height="46" rx="10" fill="#9a6ad6"/>
+        <text x="16" y="67" fill="#fff" font-size="20" font-weight="700">one region 75%</text>
+        <path d="M230 96 v40" stroke="#e9b23a" stroke-width="5" marker-end="url(#ar)"/>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e9b23a"/></marker></defs>
+        <text x="0" y="172" fill="#aab0e0" font-size="18" font-weight="700" letter-spacing="2">"A TYPICAL SCHOOL LUNCH IS..."</text>
+        <rect x="0" y="186" width="460" height="46" rx="10" fill="rgba(255,255,255,.08)"/>
+        <rect x="0" y="186" width="345" height="46" rx="10" fill="#4f8df0"/><rect x="349" y="186" width="60" height="46" fill="#2fb3a8"/><rect x="413" y="186" width="47" height="46" rx="10" fill="#9a6ad6"/>
+        <text x="16" y="217" fill="#fff" font-size="20" font-weight="700">same lunch, 75% of answers</text>
+      </svg></div>
+    </div>
+    <div class="card f" data-f="2">
+      <div class="num">Limit 2</div><h3>It stops learning</h3>
+      <p>Training ends at a knowledge cutoff. Web search or your own document fills the gap.</p>
+      <div class="vis"><svg viewBox="0 0 460 250">
+        <rect x="70" y="20" width="200" height="200" rx="18" fill="#fff"/>
+        <rect x="70" y="20" width="200" height="56" rx="18" fill="#d94f3d"/><rect x="70" y="54" width="200" height="22" fill="#d94f3d"/>
+        <text x="170" y="58" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">CUTOFF</text>
+        <text x="170" y="170" text-anchor="middle" fill="#1d2350" font-size="84" font-weight="800" font-family="Fraunces,Georgia,serif">?</text>
+        <g class="ice" transform="translate(300 70)" stroke="#bfe6ff" stroke-width="6" stroke-linecap="round"><line x1="0" y1="-40" x2="0" y2="40"/><line x1="-35" y1="-20" x2="35" y2="20"/><line x1="-35" y1="20" x2="35" y2="-20"/></g>
+        <g transform="translate(330 170)"><circle r="40" fill="none" stroke="#e9b23a" stroke-width="7"/><line x1="28" y1="28" x2="58" y2="58" stroke="#e9b23a" stroke-width="10" stroke-linecap="round"/></g>
+      </svg></div>
+    </div>
+    <div class="card f" data-f="3">
+      <div class="num">Limit 3</div><h3>Fluent &ne; true</h3>
+      <p>It can fill a gap with confident, made-up detail. NIST calls this confabulation.</p>
+      <div class="vis" style="height:270px">
+        <div class="cite bad"><small>The AI said</small><s>Journal of Neural Computing, vol. 31, pp. 112–130</s><span class="tag" style="background:var(--red);color:#fff">Invented</span></div>
+        <div class="cite"><small>The source says</small>Advances in Neural Information Processing Systems 30 (NeurIPS 2017)<span class="tag" style="background:#7fe0d6;color:#0f1433">Checked</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-line f" data-f="4">The more <b>specific and official</b> it sounds, the more it's worth checking.</div>
+  <aside class="notes">
+    <p><b>Three limits (2.5 min).</b></p>
+    <ol>
+      <li><b>Bias.</b> The model only knows the patterns in its data. In the walkthrough's practice model, when one region dominates the training text, one kind of lunch dominates the answers. Real example: an AI-drafted reading on your town's history may tell one group's story, not because it chose to, but because its data did. (Numbers on the slide are illustrative.)</li>
+      <li><b>Knowledge cutoff.</b> Training stops on a date. Ask about something newer and it may answer with old information, confidently. Prices, local news, new state guidance: use search or upload the document.</li>
+      <li><b>Confabulation.</b> An AI summary of the Transformer paper got four facts right and invented a journal citation (plus a Nobel Prize). The invented part was the most official-sounding sentence.</li>
+    </ol>
+    <p>Bridge: Week 2 is all about grounding and verifying.</p>
+  </aside>
+</section>
+
+<!-- ================= 11. ROUND TRIP ================= -->
+<section class="slide dark trip" data-title="Press Send: a prompt's round trip" data-tone="dark" data-steps="6" id="s-trip">
+  <div class="pad">
+    <div class="kicker"><span class="tix"><b>3</b></span>Station 3 · Behind the screen</div>
+    <h2 class="title">Press Send: a prompt's round trip</h2>
+  </div>
+  <svg class="map" viewBox="0 0 1920 1080" aria-hidden="true">
+    <!-- data center building -->
+    <g>
+      <rect x="760" y="300" width="1060" height="520" rx="26" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-dasharray="12 10"/>
+      <text x="790" y="345" fill="#aab0e0" font-size="22" font-weight="700" letter-spacing="3">DATA CENTER · OFTEN HUNDREDS OF MILES AWAY</text>
+      <!-- racks -->
+      <g transform="translate(1610 380)">
+        <rect width="170" height="400" rx="10" fill="#141a3f" stroke="#3b4594" stroke-width="3"/>
+        <g fill="#232b63"><rect x="14" y="16" width="142" height="40" rx="4"/><rect x="14" y="66" width="142" height="40" rx="4"/><rect x="14" y="116" width="142" height="40" rx="4"/><rect x="14" y="166" width="142" height="40" rx="4"/><rect x="14" y="216" width="142" height="40" rx="4"/><rect x="14" y="266" width="142" height="40" rx="4"/><rect x="14" y="316" width="142" height="40" rx="4"/></g>
+        <g fill="#7fe0d6"><circle class="led" cx="30" cy="36" r="5"/><circle class="led" cx="46" cy="36" r="5"/><circle class="led" cx="30" cy="86" r="5"/><circle class="led" cx="46" cy="86" r="5"/><circle class="led" cx="30" cy="136" r="5"/><circle class="led" cx="30" cy="186" r="5"/><circle class="led" cx="46" cy="186" r="5"/><circle class="led" cx="30" cy="236" r="5"/><circle class="led" cx="46" cy="286" r="5"/><circle class="led" cx="30" cy="336" r="5"/><circle class="led" cx="46" cy="336" r="5"/></g>
+        <g fill="#e9b23a"><circle class="led" cx="140" cy="36" r="5"/><circle class="led" cx="140" cy="136" r="5"/><circle class="led" cx="140" cy="236" r="5"/><circle class="led" cx="140" cy="336" r="5"/></g>
+      </g>
+      <g transform="translate(1695 840)"><circle r="0" /></g>
+    </g>
+    <!-- wires -->
+    <path class="wire" id="w1" d="M330 520 C 450 520 470 470 560 470"/>
+    <path class="wire" id="w2" d="M700 470 C 770 470 790 520 860 520"/>
+    <path class="wire" id="w3" d="M1080 520 L 1160 520"/>
+    <path class="wire" id="w4" d="M1380 520 L 1440 520"/>
+    <path class="wire" id="w5" d="M1515 700 C 1250 830 560 830 220 700"/>
+    <!-- nodes -->
+    <g class="node" id="n1"><rect class="box" x="110" y="430" width="220" height="180" rx="20"/>
+      <rect x="140" y="460" width="160" height="96" rx="8" fill="#e5eefc"/><rect x="125" y="560" width="190" height="12" rx="6" fill="#c9ccf0"/>
+      <text x="220" y="502" style="fill:#1d2350;font-size:17px">Make five review</text><text x="220" y="524" style="fill:#1d2350;font-size:17px">questions&hellip;</text>
+      <text class="nb" x="220" y="655">YOU PRESS SEND</text></g>
+    <g class="node" id="n2"><rect class="box" x="560" y="400" width="140" height="140" rx="70"/>
+      <g fill="none" stroke="#7fe0d6" stroke-width="5"><circle cx="630" cy="470" r="44"/><ellipse cx="630" cy="470" rx="20" ry="44"/><line x1="586" y1="470" x2="674" y2="470"/></g>
+      <text class="nb" x="630" y="585">INTERNET</text></g>
+    <g class="node" id="n3"><rect class="box" x="860" y="430" width="220" height="180" rx="20"/>
+      <g fill="none" stroke="#e9b23a" stroke-width="6" stroke-linecap="round"><path d="M910 520 h60"/><path d="M970 520 l60 -50"/><path d="M970 520 h60"/><path d="M970 520 l60 50"/></g>
+      <text class="nb" x="970" y="655">LOAD BALANCER</text></g>
+    <g class="node" id="n4"><rect class="box" x="1160" y="430" width="220" height="180" rx="20"/>
+      <g><rect x="1185" y="470" width="70" height="36" rx="8" fill="#4f8df0"/><rect x="1263" y="470" width="50" height="36" rx="8" fill="#ef6a55"/><rect x="1321" y="470" width="40" height="36" rx="8" fill="#2fb3a8"/></g>
+      <g fill="#c9ccf0"><rect x="1190" y="530" width="6" height="22"/><rect x="1200" y="537" width="6" height="15"/><rect x="1210" y="525" width="6" height="27"/><rect x="1268" y="533" width="6" height="19"/><rect x="1278" y="525" width="6" height="27"/><rect x="1326" y="535" width="6" height="17"/><rect x="1336" y="528" width="6" height="24"/></g>
+      <text class="nb" x="1270" y="655">TOKENS + VECTORS</text></g>
+    <g class="node" id="n5"><rect class="box" x="1440" y="400" width="150" height="240" rx="20"/>
+      <g transform="translate(1515 510)"><rect x="-44" y="-44" width="88" height="88" rx="10" fill="#2fb3a8"/><rect x="-28" y="-28" width="56" height="56" rx="6" fill="#0f1433"/><g stroke="#2fb3a8" stroke-width="5"><line x1="-30" y1="-56" x2="-30" y2="-44"/><line x1="0" y1="-56" x2="0" y2="-44"/><line x1="30" y1="-56" x2="30" y2="-44"/><line x1="-30" y1="44" x2="-30" y2="56"/><line x1="0" y1="44" x2="0" y2="56"/><line x1="30" y1="44" x2="30" y2="56"/></g><text y="9" text-anchor="middle" style="font-size:24px;fill:#7fe0d6">GPU</text></g>
+      <text class="nb" x="1515" y="685">GPUs</text></g>
+    <text class="nb" x="870" y="770" style="font:800 22px var(--lk-font);fill:var(--gold);text-anchor:middle;opacity:.8">streams back, word by word</text>
+    <!-- packet -->
+    <g class="packet" id="pkt"><circle r="20" fill="#e9b23a"/><circle r="34" fill="#e9b23a" opacity=".25"/></g>
+  </svg>
+  <div class="card cap"><div class="n" id="trip-n">&#10148;</div><p id="trip-cap">A teacher types a request on a classroom laptop.</p></div>
+  <aside class="notes">
+    <p><b>Round trip (2 min).</b> Six clicks, one per step. Prompt: "Make five review questions about photosynthesis."</p>
+    <ol>
+      <li>You press Send; the app packages the prompt.</li>
+      <li>It's encrypted and travels over Wi-Fi and fiber to the company's servers.</li>
+      <li>The load balancer, the front door, picks a server with room.</li>
+      <li>The text is split into tokens and turned into vectors.</li>
+      <li>GPUs run the trained model, one token at a time. This is the expensive part, and the model is too big for one chip, so several work together. Your prompt shares hardware with thousands of others.</li>
+      <li>Tokens stream back as they're made. That's why the answer appears word by word.</li>
+    </ol>
+  </aside>
+</section>

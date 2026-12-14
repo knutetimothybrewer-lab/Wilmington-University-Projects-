@@ -1,0 +1,112 @@
+/* =========================================================
+   LECTURE KIT: presenter engine for the weekly micro-lectures
+   A fixed 1920x1080 stage scaled to the window, slide builds,
+   transitions, speaker view, overview, black screen.
+   Themes set colours and fonts with the --lk-* variables.
+   ========================================================= */
+:root{
+  --lk-letterbox:#000; --lk-ink:#111; --lk-bg:#fff; --lk-accent:#d94f3d;
+  --lk-font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --lk-display:Georgia,"Times New Roman",serif;
+  --lk-ease:cubic-bezier(.2,.75,.2,1);
+  --lk-dur:.9s;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--lk-letterbox)}
+body{font-family:var(--lk-font);color:var(--lk-ink);-webkit-font-smoothing:antialiased}
+body.lk-idle,body.lk-idle *{cursor:none!important}
+
+/* ---------- stage ---------- */
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:50% 50%;overflow:hidden;background:var(--lk-bg)}
+.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0;
+  transform:translateX(70px) scale(.985);
+  transition:opacity var(--lk-dur) var(--lk-ease),transform calc(var(--lk-dur) * 1.15) var(--lk-ease),visibility 0s linear var(--lk-dur)}
+.slide.lk-past{transform:translateX(-70px) scale(.985)}
+.slide.lk-on{visibility:visible;opacity:1;transform:none;transition-delay:0s;z-index:2}
+/* transition styles a slide can ask for with data-tr */
+.slide[data-tr="fade"],.slide[data-tr="fade"].lk-past{transform:none}
+.slide[data-tr="rise"]{transform:translateY(80px)} .slide[data-tr="rise"].lk-past{transform:translateY(-80px)}
+.slide[data-tr="zoom"]{transform:scale(1.08)} .slide[data-tr="zoom"].lk-past{transform:scale(.94)}
+.slide[data-tr="zoom"].lk-on,.slide[data-tr="rise"].lk-on{transform:none}
+.slide .notes{display:none}
+
+/* ---------- builds (fragments) ---------- */
+.f{opacity:0;transform:translateY(26px);transition:opacity .6s var(--lk-ease),transform .75s var(--lk-ease),filter .6s}
+.f.lk-show{opacity:1;transform:none}
+.f-fade{transform:none}
+.f-left{transform:translateX(-40px)} .f-right{transform:translateX(40px)}
+.f-zoom{transform:scale(.8)}
+.f-pop{transform:scale(.4) rotate(-8deg);transition:opacity .4s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.f-grow{transform:scaleY(0);transform-origin:bottom;transform-box:fill-box}
+.f-growx{transform:scaleX(0);transform-origin:left;transform-box:fill-box}
+.f-left.lk-show,.f-right.lk-show,.f-zoom.lk-show,.f-pop.lk-show,.f-grow.lk-show,.f-growx.lk-show{transform:none}
+/* draw an SVG stroke: give the path pathLength="1" */
+.f-draw{opacity:1;transform:none;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s var(--lk-ease)}
+.f-draw.lk-show{stroke-dashoffset:0}
+/* fade an earlier build back when a later one arrives: data-dim="3" dims at step 3 */
+.lk-dim{opacity:.28!important;filter:saturate(.4)}
+/* hide a build at a later step: data-out="3" */
+.lk-out{opacity:0!important;pointer-events:none}
+
+/* ---------- chrome ---------- */
+.lk-bar{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:40;background:rgba(255,255,255,.08)}
+.lk-bar i{display:block;height:100%;width:0;background:var(--lk-accent);transition:width .6s var(--lk-ease)}
+body.lk-nobar .lk-bar{display:none}
+.lk-black{position:fixed;inset:0;background:#000;z-index:60;opacity:0;pointer-events:none;transition:opacity .4s}
+.lk-black.on{opacity:1;pointer-events:auto}
+.lk-notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;z-index:50;background:rgba(12,14,24,.94);color:#f4f2ea;
+  font:18px/1.55 var(--lk-font);padding:14px 26px 22px;border-top:3px solid var(--lk-accent);backdrop-filter:blur(6px)}
+.lk-notes header{display:flex;justify-content:space-between;gap:20px;font-size:14px;opacity:.8;margin-bottom:6px}
+.lk-notes p{margin:.3em 0}
+.lk-notes-body li{margin:.2em 0}
+.lk-overview,.lk-help{position:fixed;inset:0;z-index:55;background:rgba(8,10,20,.9);color:#fff;display:grid;place-items:center;font-family:var(--lk-font);backdrop-filter:blur(4px)}
+.lk-overview[hidden],.lk-help[hidden],.lk-notes[hidden]{display:none}
+.lk-ov-inner,.lk-help-inner{width:min(1100px,92vw);max-height:90vh;overflow:auto}
+.lk-overview h2,.lk-help h2{font-family:var(--lk-display);margin:0 0 14px;font-size:28px}
+.lk-overview ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lk-overview button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);cursor:pointer;font-size:16px;line-height:1.3}
+.lk-overview button:hover,.lk-overview button:focus-visible{background:rgba(255,255,255,.18);outline:2px solid var(--lk-accent)}
+.lk-overview button.cur{border-color:var(--lk-accent);background:rgba(255,255,255,.16)}
+.lk-overview b{font-size:22px;min-width:28px;color:var(--lk-accent)}
+.lk-help dl{display:grid;grid-template-columns:200px 1fr;gap:10px 18px;font-size:17px;margin:0}
+.lk-help dt{font-weight:700;color:var(--lk-accent)} .lk-help dd{margin:0}
+.lk-hint{opacity:.7;font-size:14px;margin-top:16px}
+.lk-toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-30px);opacity:0;z-index:70;background:rgba(12,14,24,.92);color:#fff;font:600 15px/1 var(--lk-font);padding:12px 18px;border-radius:30px;transition:.35s;pointer-events:none}
+.lk-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- speaker view (?speaker) ---------- */
+body.lk-speaker{background:#101320;color:#eceaf4;overflow:auto}
+body.lk-speaker #deck{position:relative;left:auto;top:auto;margin:0;transform-origin:0 0}
+.lk-sp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px;padding:18px;height:100vh;font-family:var(--lk-font)}
+.lk-sp-top{grid-column:1/-1;display:flex;align-items:center;gap:22px;font-size:18px}
+.lk-sp-top .tm{font:700 34px/1 ui-monospace,Menlo,Consolas,monospace;color:#fff}
+.lk-sp-top .clk{opacity:.7}
+.lk-sp-top button{font:600 15px var(--lk-font);background:#2a3050;color:#fff;border:1px solid #4a5280;border-radius:8px;padding:8px 14px;cursor:pointer}
+.lk-sp-top button:hover{background:#3a4270}
+.lk-sp-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lk-sp-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;box-shadow:0 0 0 2px #3a4270}
+.lk-sp-meta{display:flex;justify-content:space-between;font-size:17px}
+.lk-sp-meta b{color:#fff}
+.lk-sp-next{background:#1a1e33;border-radius:10px;padding:12px 16px;font-size:17px}
+.lk-sp-next small{display:block;opacity:.6;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.lk-sp-notes{background:#1a1e33;border-radius:10px;padding:18px 22px;overflow:auto;font-size:var(--lk-sp-fs,22px);line-height:1.5}
+.lk-sp-notes h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}
+.lk-sp-notes p{margin:.35em 0}
+.lk-sp-notes li{margin:.25em 0}
+.lk-sp-steps{display:flex;gap:6px}
+.lk-sp-steps i{width:14px;height:14px;border-radius:50%;background:#3a4270}
+.lk-sp-steps i.on{background:var(--lk-accent)}
+
+/* calm motion */
+body.lk-calm *,body.lk-calm *::before,body.lk-calm *::after{animation-duration:.001s!important;animation-iteration-count:1!important}
+body.lk-calm .slide,body.lk-calm .f{transition-duration:.25s!important;transform:none!important}
+@media (prefers-reduced-motion:reduce){
+  .slide,.f{transform:none!important;transition-duration:.25s!important}
+}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  #deck{position:static;margin:0;transform:none!important;height:auto;width:1920px}
+  .slide{position:relative;visibility:visible;opacity:1;transform:none;height:1080px;page-break-after:always}
+  .f{opacity:1;transform:none}
+  .lk-bar,.lk-notes,.lk-overview,.lk-help,.lk-toast,.lk-black{display:none!important}
+}
