@@ -1,0 +1,233 @@
+<!-- ================= PART 3 ================= -->
+<section class="screen stop" id="s-cutoff" data-part="3" data-title="Knowledge cutoff" data-req="sort-cut q-cut">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 9</p>
+  <h2>The knowledge cutoff: the calendar on the wall</h2>
+  <p class="lead">Remember when the library closed? The date when a model's training text ends is its <b>knowledge cutoff</b>. It doesn't know about anything that happened after that date unless the app looks it up for you.</p>
+  <div class="cal" aria-label="Timeline: the model learned from text up to its cutoff and knows nothing after it">
+    <div class="calpage"><div class="m">CUTOFF</div><div class="d" style="font-size:.85rem;font-family:var(--body);padding:.6rem .4rem">The day the library closed</div></div>
+    <div class="timeline"><div class="ln"></div><div class="mk">knowledge cutoff</div><span class="a">text it learned from</span><span class="b">news it never saw</span></div>
+  </div>
+  <p>A model may not even know its own cutoff, and it can confidently describe "current" things that have since changed. Some apps add a <b>web search</b> feature that looks things up and shows sources. When you see sources, open them and check.</p>
+  <div class="desk" data-scene="search"></div>
+
+  <div class="task"><div class="tl">Sort it: safe to ask, or check a current source?</div>
+    <div class="sort" id="sort-cut" data-bins="Safe to ask|Check a current source">
+      <div class="it" data-bin="0" data-clue="Has the science of how plants make food changed recently?" data-hint="Long-settled knowledge like photosynthesis is a fine thing to ask about. You still review it, but it isn't time-sensitive.">Explain photosynthesis for 5th graders</div>
+      <div class="it" data-bin="1" data-clue="When did this happen compared to the model's training?" data-hint="Last week's news is almost certainly after the cutoff. Check a current source.">What did our school board decide at last week's meeting?</div>
+      <div class="it" data-bin="1" data-clue="Do prices and plans stay the same for long?" data-hint="Prices change all the time. Check the company's current page.">How much does a tool's teacher plan cost right now?</div>
+      <div class="it" data-bin="0" data-clue="Is there any &quot;news&quot; in a poem about autumn?" data-hint="Creative writing doesn't depend on recent events. Safe to ask.">Write a short poem about autumn leaves</div>
+      <div class="it" data-bin="1" data-clue="Testing calendars are set each year." data-hint="This year's dates are time-sensitive. Check your state's current site.">What are this year's state testing dates?</div>
+      <div class="it" data-bin="0" data-clue="Do the rules for adding fractions change?" data-hint="Math skills don't depend on the news. Safe to ask.">Give me three ways to teach adding fractions</div>
+    </div>
+  </div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-cut" data-hint="Web search helps, but it can still pick weak sources or summarize them wrong. Who should do the final check?">
+      <p class="q">The app has web search turned on and gives you an answer with links. What should you do?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Links make it look trustworthy, but it can still misread or mix up what a page says.">Trust it completely, because it has links</button>
+        <button class="opt" data-ok data-say="Yes. Links are a starting point. Open them, make sure they're real and reliable, and make sure they say what the answer claims.">Open the links and make sure they really say what the answer claims</button>
+        <button class="opt" data-clue="Web search is useful for current information. You just need to verify it.">Never use web search</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: sort all six requests and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-confab" data-part="3" data-title="Made-up answers" data-req="flag q-conf">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 10</p>
+  <h2>Made-up answers (confabulation)</h2>
+  <p class="lead">Sometimes an LLM states something false with total confidence. It might invent a statistic, a quote, a book, or a research study. This is called <b>confabulation</b>. You'll also hear it called "hallucination."</p>
+  <p>It isn't lying. It's doing exactly what it always does: producing words that <i>sound</i> likely. A made-up citation looks just like a real one, because the model has seen thousands of real ones.</p>
+  <div class="task" id="flag-task"><div class="tl">Try it: flag what you'd verify</div>
+    <p>A teacher asked for a short paragraph about monarch butterflies for a 3rd-grade lesson. Click every sentence you'd need to check before sharing it. Look for very specific numbers, names, quotes, and sources.</p>
+    <div class="flagtext" id="flag">
+      <button class="sent" type="button" data-c="0">Monarch butterflies are orange and black insects found across North America.</button>
+      <button class="sent" type="button" data-c="1">Every fall, many monarchs travel south to spend the winter where it's warmer.</button>
+      <button class="sent" type="button" data-c="2">Scientists have found that exactly 73% of monarchs return to the very same tree every year.</button>
+      <button class="sent" type="button" data-c="3">Their caterpillars eat milkweed plants.</button>
+      <button class="sent" type="button" data-c="4">According to Dr. Helen Marsh in the <i>Journal of Butterfly Wings</i> (2017), "a monarch can feel the earth's magnetism through its antennae."</button>
+    </div>
+    <div class="row" style="margin-top:.7rem"><button class="btn" id="flag-check" type="button">Check my flags</button></div>
+    <div class="fb" id="flag-fb" aria-live="polite"></div>
+  </div>
+  <div class="note green"><b class="who">Three quick checks</b><ul><li><b>Numbers and dates:</b> find them in a source you trust.</li><li><b>Quotes and citations:</b> search for the exact title or author. If you can't find it, don't use it.</li><li><b>"Too perfect" details:</b> an exact-sounding fact you've never heard of deserves a second look.</li></ul></div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-conf" data-hint="Asking for sources doesn't guarantee they're real. The model can confabulate a source just as easily as a fact.">
+      <p class="q">You ask for three books on the topic and it lists three titles with authors. What's your next step?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Titles and authors can be confabulated too. They're words that sound likely.">Add them to your reading list right away</button>
+        <button class="opt" data-ok data-say="Yes. Search for each one (library catalog, publisher, a search engine) before you share it.">Look each one up to make sure it really exists and fits</button>
+        <button class="opt" data-clue="It may just make up a different set. You need a check from outside the chat.">Ask the AI, "Are these real?" and trust its answer</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: flag the right sentences and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-settings" data-part="3" data-title="Tour the chat screen" data-req="find">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 11</p>
+  <h2>A tour of the chat screen</h2>
+  <p class="lead">Every chat app looks a little different, but most have the same handful of controls. Once you know them, any of these apps will feel familiar.</p>
+  <div class="task" id="find-task"><div class="tl">Try it: find the control</div>
+    <div class="findtask"><span id="find-q" aria-live="polite"></span><span class="small" id="find-n"></span></div>
+    <div class="app" id="find-app">
+      <div class="side">
+        <button class="ctl" type="button" data-ctl="new" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New chat</span></button>
+        <span class="small" style="padding:.3rem .45rem 0">Recent</span>
+        <button class="ctl hist" type="button" data-ctl="hist">Fraction practice ideas<span class="lbl">History</span></button>
+        <button class="ctl hist" type="button" data-ctl="hist">Parent newsletter draft</button>
+        <button class="ctl hist" type="button" data-ctl="hist">Butterfly unit vocab</button>
+        <span style="flex:1"></span>
+        <button class="ctl" type="button" data-ctl="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="lbl">Settings</span></button>
+      </div>
+      <div class="main">
+        <div class="abar">
+          <button class="ctl" type="button" data-ctl="model" aria-label="Choose a model">Model ▾<span class="lbl">Model picker</span></button>
+          <button class="ctl" type="button" data-ctl="temp" aria-label="Temporary chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><path d="M4 5h16v11H9l-5 4Z"/></svg><span class="lbl">Temporary chat</span></button>
+        </div>
+        <div class="feed">
+          <div class="msg you" style="max-width:80%"><span class="who">You</span>Give me 3 warm-up questions about the water cycle for 4th grade.</div>
+          <div class="row" style="justify-content:flex-end;margin-top:-.2rem"><button class="ctl" type="button" data-ctl="edit" aria-label="Edit message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg><span class="lbl">Edit</span></button></div>
+          <div class="msg ai" style="max-width:90%"><span class="who">AI</span>1. Where does rain come from?
+2. What happens to a puddle on a sunny day?
+3. Why do you think clouds form high in the sky?</div>
+          <div class="acts">
+            <button class="ctl" type="button" data-ctl="copy" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lbl">Copy</span></button>
+            <button class="ctl" type="button" data-ctl="regen" aria-label="Regenerate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg><span class="lbl">Regenerate</span></button>
+            <button class="ctl" type="button" data-ctl="rate" aria-label="Rate this response"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11v9H4v-9Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg><span class="lbl">Feedback</span></button>
+          </div>
+        </div>
+        <div class="comp">
+          <button class="ctl" type="button" data-ctl="attach" aria-label="Attach a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></svg><span class="lbl">Attach</span></button>
+          <span class="fake">Type a message…</span>
+          <button class="ctl" type="button" data-ctl="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="lbl">Send</span></button>
+        </div>
+      </div>
+    </div>
+    <ul class="findlist" id="find-list"></ul>
+    <div class="fb" id="find-fb" aria-live="polite"></div>
+  </div>
+  <p class="small">The icons here are generic. Your app may use different pictures or put things in a menu, but these features are common.</p>
+  <p class="todo">To finish this stop: find all nine controls.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-privacy" data-part="3" data-title="What never to paste" data-req="sort-priv">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 12</p>
+  <h2>What never to paste</h2>
+  <p class="lead">Anything you type or upload leaves your computer and goes to the company that runs the app. Depending on the settings, it may be stored, reviewed, or used to train future models.</p>
+  <div class="note teal"><b class="who">Protect your students</b>
+    <p>Student records are protected by laws like <b>FERPA</b>, plus your district's own rules. The safest habit: if it could identify a student, keep it out of the chat, unless your district has approved that tool for that purpose. Check the app's data settings too. Many have an option to keep your chats out of training.</p>
+  </div>
+  <div class="desk" data-scene="privacy"></div>
+
+  <div class="task"><div class="tl">Sort it: fine, remove details first, or never</div>
+    <div class="sort" id="sort-priv" data-bins="Fine to paste|Remove names and details first|Never paste">
+      <div class="it" data-bin="0" data-clue="Does a blank template identify anyone?" data-hint="Nothing personal is in a blank rubric. Fine to paste.">A blank rubric you made</div>
+      <div class="it" data-bin="0" data-clue="This text is already public." data-hint="Published standards contain no student information. Fine to paste.">The text of a state learning standard</div>
+      <div class="it" data-bin="1" data-clue="The writing itself is useful. What part of it points to a real child?" data-hint="Take out the name and any identifying details first, and follow district policy.">A student's essay, to get ideas for feedback</div>
+      <div class="it" data-bin="2" data-clue="This document is full of protected details about a specific child." data-hint="IEPs and 504 plans hold disability and health information. Never paste them into a chat tool that hasn't been approved for that.">A student's IEP or 504 plan</div>
+      <div class="it" data-bin="2" data-clue="Names plus grades together." data-hint="A gradebook with names is a protected education record. Never paste it.">Your gradebook with student names</div>
+      <div class="it" data-bin="2" data-clue="Think about home addresses and phone numbers." data-hint="Family contact information is private. Never paste it.">A parent's email that includes their home address and phone</div>
+      <div class="it" data-bin="0" data-clue="It's your own work, with no student information in it." data-hint="Your lesson plan is fine, as long as it doesn't name students.">Your own lesson plan (no student names)</div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: sort all seven items.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-lab" data-part="3" data-title="Practice chat" data-req="lab">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 13</p>
+  <h2>Practice chat</h2>
+  <p class="lead">Time to put it together in a safe practice space. This is a <b>practice simulator with pre-written replies</b>, not a real AI. It's here so you can try the moves without an account.</p>
+  <div class="task" id="lab-task"><div class="tl">Your goals</div>
+    <ul class="goals" id="lab-goals">
+      <li data-g="first">Ask for help with something for your class, in your own words.</li>
+      <li data-g="grade">Send a follow-up that tells it the grade level, like "This is for 2nd grade."</li>
+      <li data-g="format">Send a follow-up that asks for a format, like "Make it a numbered list" or "Put it in a table."</li>
+      <li data-g="newchat">Press <b>New chat</b>, then ask "Can you make it shorter?" and see what happens.</li>
+    </ul>
+    <div class="chatbox labfeed" id="lab-feed" aria-live="polite"><div class="msg sys">New conversation</div></div>
+    <div class="composer"><label for="lab-in" class="sr-only">Your message</label><textarea id="lab-in" rows="2" placeholder="Type your message…"></textarea><button class="btn teal" id="lab-send" type="button">Send</button></div>
+    <div class="row" style="margin-top:.5rem"><button class="btn alt" id="lab-new" type="button">＋ New chat</button></div>
+    <div class="fb" id="lab-fb" aria-live="polite"></div>
+  </div>
+  <p class="todo">To finish this stop: check off all four goals.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-review" data-part="3" data-title="Review" data-req="r1 r2 r3 r4 r5 r6">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 14</p>
+  <h2>Review: name that idea</h2>
+  <p class="lead">Six quick ones to pull everything together. Each description matches one of the ideas from today.</p>
+  <div class="task"><div class="tl">Name it</div>
+    <div class="mcq" id="r1" data-hint="It's the thing you write and hand over, like the note card for the substitute.">
+      <p class="q">1. The question, directions, or text you give the model.</p>
+      <div class="opts"><button class="opt" data-clue="That's what comes back, not what you give.">Output</button><button class="opt" data-ok data-say="Yes, the prompt.">Prompt</button><button class="opt" data-clue="That's the little pieces text gets cut into.">Token</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r2" data-hint="Think of the letter tiles in the cubbies.">
+      <p class="q">2. The small pieces of text a model reads and writes in, about three-quarters of a word each.</p>
+      <div class="opts"><button class="opt" data-clue="Parameters are the settings inside the model, not pieces of text.">Parameters</button><button class="opt" data-clue="That's the whole whiteboard, not the tiles on it.">Context window</button><button class="opt" data-ok data-say="Yes, tokens.">Tokens</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r3" data-hint="It's the whiteboard. When it's full, the oldest notes fall off.">
+      <p class="q">3. How much of the conversation the model can see at one time.</p>
+      <div class="opts"><button class="opt" data-ok data-say="Yes, the context window.">Context window</button><button class="opt" data-clue="That's a date, not an amount of space.">Knowledge cutoff</button><button class="opt" data-clue="Saved memory is an app feature that carries notes into new chats. This is about what fits inside one chat.">Saved memory</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r4" data-hint="It's the calendar on the wall, the day the library closed.">
+      <p class="q">4. The point in time after which the model's training text stops.</p>
+      <div class="opts"><button class="opt" data-clue="New chat wipes the board. It doesn't change what the model learned.">New chat</button><button class="opt" data-ok data-say="Yes, the knowledge cutoff.">Knowledge cutoff</button><button class="opt" data-clue="That's about wrong answers, not about dates.">Confabulation</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r5" data-hint="Think of the butterfly paragraph with the made-up study.">
+      <p class="q">5. When the model confidently states something false, like a citation that doesn't exist.</p>
+      <div class="opts"><button class="opt" data-clue="Bias is about leaning one way. This is about making things up.">Bias</button><button class="opt" data-clue="Different wording each time is normal. This is about false content.">Regenerating</button><button class="opt" data-ok data-say="Yes, confabulation (also called hallucination).">Confabulation</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r6" data-hint="It's the one that predicts the next word. The other choices are parts of the app around it.">
+      <p class="q">6. The part that actually writes the words, as opposed to the screen, buttons, and history around it.</p>
+      <div class="opts"><button class="opt" data-clue="The chat app is the classroom around the writer.">The chat app</button><button class="opt" data-ok data-say="Yes, the model (the LLM).">The model</button><button class="opt" data-clue="Settings are part of the app.">The settings menu</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: name all six.</p>
+</div>
+</section>
+
+<!-- ================= CERTIFICATE ================= -->
+<section class="screen" id="cert" data-title="Certificate">
+<div class="card">
+  <p class="kick">All done?</p>
+  <h2>Your certificate</h2>
+  <div id="cert-locked">
+    <p class="lead">Finish every stop to unlock your certificate. Here's what's left:</p>
+    <ul class="certlist" id="cert-list"></ul>
+  </div>
+  <div id="cert-open" hidden>
+    <p class="lead">You did it. You now know the basics that many people using these tools every day have never been taught.</p>
+    <label for="cert-name"><b>Name on the certificate</b></label>
+    <div class="namebox"><input id="cert-name" maxlength="60" autocomplete="name"></div>
+    <canvas id="cert-canvas" width="1600" height="1130" class="certprev" role="img" aria-label="Your completion certificate"></canvas>
+    <div class="row" style="justify-content:center"><button class="btn" id="cert-dl" type="button">⬇ Download certificate (PNG)</button></div>
+    <div class="note"><b class="who">To submit</b><p>Download the PNG, or take a screenshot of the certificate above, and upload it to the Week 1 assignment in Canvas.</p></div>
+  </div>
+</div>
+</section>

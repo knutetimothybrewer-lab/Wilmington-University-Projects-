@@ -1,0 +1,115 @@
+<!-- ================= PART 2 ================= -->
+<section class="screen stop" id="s-tokens" data-part="2" data-title="Tokens" data-req="tok q-tok">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 2 · Stop 6</p>
+  <h2>Tokens: the letter tiles it reads in</h2>
+  <p class="lead">Think of the letter-tile bins in your cubbies. An LLM doesn't read whole sentences the way you do. It breaks text into small pieces called <b>tokens</b>. A token might be a whole short word ("the"), part of a longer word ("photo" + "synth" + "esis"), a number, or a punctuation mark.</p>
+  <p>Tokens are how these tools measure everything: how much you can paste in, how long an answer can be, and on some paid plans, what it costs.</p>
+  <div class="task" id="tok-task"><div class="tl">Try it: slice your own sentence</div>
+    <p>Type a sentence you might say to your class, then look at the tiles. Try a long science word, a number, or a name.</p>
+    <label for="tok-in" class="sr-only">Your sentence</label>
+    <textarea class="tokin" id="tok-in" rows="2">Photosynthesis is how plants make food from sunlight!</textarea>
+    <div class="toks" id="tok-out" aria-live="polite"></div>
+    <div class="stats"><span>Words: <b id="tok-w">0</b></span><span>Tokens: <b id="tok-t">0</b></span></div>
+    <p class="small">This slicer is a simplified classroom version. Real tools slice a little differently, but the idea is the same: common words are one tile, and long or unusual words get split.</p>
+    <div class="fb" id="tok-fb" aria-live="polite"></div>
+  </div>
+  <div class="note teal"><b class="who">Rule of thumb</b><p>In English, one token is about <b>three-quarters of a word</b>. So 100 tokens is roughly 75 words, and 1,000 words is about 1,300 tokens.</p></div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-tok" data-hint="Use the rule of thumb: there are a few more tokens than words. 750 words is about 1,000 tokens.">
+      <p class="q">You paste in a 750-word reading passage. About how many tokens is that?</p>
+      <div class="opts">
+        <button class="opt" data-clue="That's fewer tokens than words. Tokens are usually smaller than words, so there are more of them.">About 100 tokens</button>
+        <button class="opt" data-ok data-say="Yes. A few more tokens than words, so roughly 1,000. Now you can estimate how much of a tool's limit a document uses.">About 1,000 tokens</button>
+        <button class="opt" data-clue="That's a hundred times the number of words. A token is a piece of a word, not a single letter.">About 75,000 tokens</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: slice a sentence of your own (at least four words) and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-window" data-part="2" data-title="The context window" data-req="wb q-win">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 2 · Stop 7</p>
+  <h2>The context window: the whiteboard</h2>
+  <p class="lead">Everything in your conversation, including your messages, its replies, and any files you add, goes up on a whiteboard the model can see while it writes. That whiteboard is the <b>context window</b>. It's big, but it has an edge.</p>
+  <p>Today's tools have big whiteboards, often enough for a long book. But in a very long conversation, the earliest notes can get crowded out, summarized, or just paid less attention.</p>
+  <div class="task" id="wb-task"><div class="tl">Try it: fill the board</div>
+    <p>This is a tiny pretend whiteboard so you can see what happens. Add the conversation one message at a time and watch the first note, the one about your class.</p>
+    <div class="wb-wrap">
+      <div>
+        <div class="board" id="wb-board" aria-live="polite"><span class="cap" id="wb-cap"></span></div>
+        <div class="meterbar" id="wb-meter"><i></i></div>
+        <div class="row"><button class="btn teal" id="wb-add" type="button">Add the next message</button><span class="small" id="wb-left"></span></div>
+      </div>
+      <div class="tray" id="wb-tray"><h4>Fell off the board</h4></div>
+    </div>
+  </div>
+  <div class="desk" data-scene="longchat"></div>
+
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-win" data-hint="Look at the &quot;Fell off the board&quot; tray. Which note is in it? The model can only use what's still on the board.">
+      <p class="q">At the start of a long chat you said "I teach 3rd grade." Forty messages later, it writes at a high school level. What's the most likely reason?</p>
+      <div class="opts">
+        <button class="opt" data-clue="It isn't choosing to ignore you. Think about where that first message went.">It decided to ignore you on purpose</button>
+        <button class="opt" data-ok data-say="Yes. The early detail got crowded out. Fix it by restating key details, or start a new chat with a short summary at the top.">The early detail got pushed out or lost in a long conversation</button>
+        <button class="opt" data-clue="Your grade level never changed. Something happened to the message that said it.">It found out you switched schools</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="note green"><b class="who">Habits that help</b><ul><li>Put the important details, like grade, topic, and needs, in your first message.</li><li>In a long chat, remind it: "Remember, this is for 3rd graders."</li><li>When a chat gets long or drifts, start a new chat and paste a short summary.</li></ul></div>
+  <p class="todo">To finish this stop: add every message to the board and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-memory" data-part="2" data-title="Memory and a new chat" data-req="mem q-mem1 q-mem2">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 2 · Stop 8</p>
+  <h2>Does it remember me? Memory and a new chat</h2>
+  <p class="lead">Here's a surprise: the model itself remembers nothing between turns. Each time you press send, the <b>app</b> hands the model the whole conversation so far, and the model reads it from the top. That's what "conversation memory" really is.</p>
+  <p>Press <b>New chat</b> and the board is wiped clean, like walking into a classroom on a Monday morning.</p>
+  <div class="task" id="mem-task"><div class="tl">Try it: watch what the model receives</div>
+    <p>Press <b>Send</b> to send each message. The dark panel shows exactly what the app passes to the model on that turn.</p>
+    <div class="mem">
+      <div>
+        <div class="chatbox" id="mem-chat" style="min-height:200px"></div>
+        <div class="row"><button class="btn teal" id="mem-send" type="button">Send</button><button class="btn alt" id="mem-new" type="button" disabled>＋ New chat</button></div>
+        <p class="small" id="mem-next" aria-live="polite"></p>
+      </div>
+      <div class="sees" id="mem-sees" aria-live="polite"><span class="h">What the model receives this turn</span>(nothing yet)</div>
+    </div>
+  </div>
+  <div class="desk" data-scene="newchat"></div>
+
+  <div class="note"><b class="who">One more thing: saved memory</b>
+    <p>Some apps have a <b>memory</b> or <b>custom instructions</b> feature that saves notes about you, like "teaches 2nd grade," and adds them to new chats automatically. That's the app passing a note along. The model isn't learning about you. You can usually view, edit, or turn off what's saved in the settings.</p>
+  </div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-mem1" data-hint="In the activity, what did the dark panel show right after you pressed New chat? Only what's on that new board gets sent.">
+      <p class="q">You start a new chat and type, "Make five more questions like the ones before." What happens, if saved memory is off?</p>
+      <div class="opts">
+        <button class="opt" data-clue="The old chat's whiteboard didn't come with you. What did the dark panel show after New chat?">It makes five more questions just like before</button>
+        <button class="opt" data-ok data-say="Right. A new chat starts with a clean board. Paste in what it needs, or go back to the old chat.">It has no idea what "before" means, so it guesses or asks you</button>
+        <button class="opt" data-clue="It won't refuse. It just doesn't have the earlier conversation.">It refuses to answer</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="q-mem2" data-hint="Saved memory is an app feature. Think of a note pinned to the inside of the classroom door, which you're allowed to read and take down.">
+      <p class="q">Which is true about an app's saved-memory feature?</p>
+      <div class="opts">
+        <button class="opt" data-clue="The model's training doesn't change while you chat. Something else is carrying the note.">The model permanently rewires itself to learn about you</button>
+        <button class="opt" data-ok data-say="Yes. It's stored notes that the app passes in, and you're in charge of them. Check what's saved now and then.">The app saves notes and adds them to new chats, and you can usually view, edit, or turn them off</button>
+        <button class="opt" data-clue="Many apps have this feature, and it can be on by default. It's worth checking your settings.">No app has anything like this</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: complete the chat demo, including a new chat, and answer both questions.</p>
+</div>
+</section>

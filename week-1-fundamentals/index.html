@@ -1,0 +1,1917 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  LLM FUNDAMENTALS: THE STORY TREE CLASSROOM
+  Week 1 beginner primer, "AI Literacy for Educators" (Wilmington University).
+  Calm, interactive, no scores. Built from src.html with tools/deck-kit/build.py (INCLUDE markers only).
+  One self-contained file: inline CSS and JS, no tracking. Progress and name are saved only in this browser.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LLM Fundamentals · Week 1 · AI Literacy for Educators</title>
+<meta name="description" content="A calm, hands-on primer for educators who have never used an AI chat tool: what an LLM is, prompts, outputs, tokens, context windows, memory, knowledge cutoff, confabulation, chat settings, and student privacy.">
+<meta name="theme-color" content="#3f7f4a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+<style>
+/* =========================================================
+   THE STORY TREE CLASSROOM: calm, warm classroom look
+   cream walls, honey wood, leaf green, olive wall, map teal, globe orange, sunshine
+   Motion is limited to short fades that answer a student's action.
+   ========================================================= */
+:root{
+  --cream:#fff6e3; --paper:#fffdf7; --paper-2:#fbf3e2;
+  --wood:#d9a66b; --wood-2:#b98250; --wood-lt:#efd3a8;
+  --leaf:#3f7f4a; --leaf-2:#2f6239; --leaf-lt:#e4f0dc;
+  --olive:#bdb862; --teal:#2b7f80; --teal-2:#1e6162; --teal-lt:#dcefee;
+  --orange:#d9712b; --orange-lt:#fbe6d4; --sun:#f2c441; --sun-lt:#fff3c9;
+  --ink:#3b2a1e; --ink-2:#55402f; --muted:#6f5b4a; --line:rgba(59,42,30,.16);
+  --ok:#2f6b3a; --ok-bg:#e5f1df; --clue:#8a4b12; --clue-bg:#fdf0dc;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --head:"Fraunces",Georgia,"Times New Roman",serif;
+  --r:14px; --shadow:0 10px 30px rgba(84,56,28,.14),0 2px 6px rgba(84,56,28,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--ink);background:var(--cream);font-size:17px;line-height:1.6;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--teal-2)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:.5em 1em;z-index:50}
+.skip:focus{left:8px;top:8px}
+
+/* ---------- the room (static backdrop) ---------- */
+.room{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.veil{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 52% 75% at 50% 55%,rgba(255,250,238,.78),rgba(255,250,238,.35) 70%,rgba(255,250,238,0) 100%)}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,251,241,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top-in{max-width:1100px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:.9rem;color:var(--leaf-2);white-space:nowrap}
+.brand svg{width:22px;height:22px}
+.ttl{font-family:var(--head);font-weight:600;font-size:1.05rem;line-height:1.2;flex:1;min-width:200px}
+.ttl small{display:block;font-family:var(--body);font-weight:400;font-size:.8rem;color:var(--muted)}
+.trail{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.trail .part{display:flex;gap:4px;align-items:center}
+.trail .plabel{font-size:.72rem;color:var(--muted);margin-right:3px;font-weight:700;letter-spacing:.04em}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--wood-2);background:var(--paper);padding:0;cursor:pointer;display:grid;place-items:center;font-size:.62rem;font-weight:700;color:var(--wood-2)}
+.dot.done{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.dot.here{box-shadow:0 0 0 3px var(--sun)}
+.dot.cert{border-radius:5px}
+
+/* ---------- the page ---------- */
+main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:1.6rem 1rem 6rem}
+.screen{display:none}
+.screen.on{display:block;animation:fadeIn .35s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);padding:2rem 2.2rem;position:relative;border:1px solid rgba(185,130,80,.25)}
+.card::before{content:"";position:absolute;top:-11px;left:50%;width:120px;height:22px;transform:translateX(-50%) rotate(-1.5deg);background:rgba(242,196,65,.55);border-radius:3px}
+.kick{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-2);margin:0 0 .3rem}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.2;color:var(--ink)}
+h1{font-size:2.3rem;margin:.1em 0 .3em}
+h2{font-size:1.8rem;margin:.1em 0 .5em}
+h3{font-size:1.2rem;margin:1.6em 0 .5em;color:var(--leaf-2)}
+p{margin:.6em 0}
+.lead{font-size:1.1rem;color:var(--ink-2)}
+.done-tag{display:none;align-items:center;gap:.4rem;background:var(--ok-bg);color:var(--ok);font-weight:700;font-size:.85rem;padding:.25rem .7rem;border-radius:99px;float:right;margin-left:1rem}
+.stop.isdone .done-tag{display:inline-flex}
+.todo{font-size:.9rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:1.8rem;padding-top:.8rem}
+.stop.isdone .todo{color:var(--ok)}
+
+/* sticky-note guide voice */
+.note{background:var(--sun-lt);border-radius:4px 4px 14px 4px;padding:1rem 1.2rem;margin:1.2rem 0;box-shadow:0 3px 8px rgba(120,90,20,.12);position:relative}
+.note b.who{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--clue);margin-bottom:.2rem}
+.note.teal{background:var(--teal-lt)} .note.teal b.who{color:var(--teal-2)}
+.note.green{background:var(--leaf-lt)} .note.green b.who{color:var(--leaf-2)}
+.note p:first-of-type{margin-top:0} .note p:last-child{margin-bottom:0}
+.note ul{margin:.3em 0;padding-left:1.2em}
+
+.task{border:2px solid var(--wood-lt);background:var(--paper-2);border-radius:var(--r);padding:1.1rem 1.2rem;margin:1.3rem 0}
+.task > .tl{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--wood-2);font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.task > .tl::before{content:"";width:12px;height:12px;border-radius:3px;border:2px solid var(--wood-2)}
+.task.ok{border-color:#b9d8ae;background:#f5faf1}
+.task.ok > .tl{color:var(--ok)} .task.ok > .tl::before{background:var(--ok);border-color:var(--ok)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.45rem;border:0;border-radius:10px;padding:.65rem 1.15rem;font-weight:700;cursor:pointer;background:var(--leaf);color:#fff;transition:background .15s}
+.btn:hover{background:var(--leaf-2)}
+.btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--wood)}
+.btn.alt:hover{background:var(--wood-lt)}
+.btn.teal{background:var(--teal)} .btn.teal:hover{background:var(--teal-2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+
+/* feedback */
+.fb{min-height:0;margin:.6rem 0 0}
+.fb:empty{display:none}
+.fb .clue,.fb .hint,.fb .yes{display:block;padding:.6rem .85rem;border-radius:10px;margin-top:.4rem;animation:fadeIn .25s ease both}
+.fb .clue{background:var(--clue-bg);color:var(--clue)}
+.fb .hint{background:#fbe2c8;color:#7a3c0b;border-left:4px solid var(--orange)}
+.fb .yes{background:var(--ok-bg);color:var(--ok)}
+.fb b{font-weight:700}
+
+/* multiple choice */
+.mcq{margin:1rem 0}
+.mcq .q{font-weight:700;margin:.2rem 0 .6rem}
+.opts{display:grid;gap:.5rem}
+.opt{text-align:left;background:var(--paper);border:2px solid var(--wood-lt);border-radius:10px;padding:.6rem .9rem;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not([disabled]){border-color:var(--wood)}
+.opt.tried{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(59,42,30,.35)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.mcq.locked .opt:not(.right){opacity:.5}
+
+/* sort */
+.sort .it{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;padding:.6rem .8rem;border-radius:10px;background:var(--paper);border:1px solid var(--line);margin:.45rem 0}
+.sort .it .tx{flex:1 1 260px}
+.sort .it .bins{display:flex;gap:.35rem;flex-wrap:wrap}
+.sort .bin{border:2px solid var(--wood-lt);background:var(--paper-2);border-radius:99px;padding:.25rem .8rem;font-size:.88rem;cursor:pointer;font-weight:700;color:var(--ink-2)}
+.sort .bin:hover:not([disabled]){border-color:var(--wood)}
+.sort .bin.tried{opacity:.5}
+.sort .it.placed{background:var(--ok-bg);border-color:#b9d8ae}
+.sort .it.placed .bins{display:none}
+.sort .it .put{display:none;font-weight:700;color:var(--ok);font-size:.88rem}
+.sort .it.placed .put{display:inline}
+.sort .it .fb{flex-basis:100%;margin:0}
+.legend{display:flex;gap:.5rem;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:.3rem 0}
+
+/* flip cards */
+.flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin:1rem 0}
+.flip{border:0;background:none;padding:0;cursor:pointer;perspective:800px;min-height:150px;text-align:left}
+.flip .in{position:relative;display:block;width:100%;height:100%;min-height:150px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;padding:1rem;display:flex;flex-direction:column;justify-content:center}
+.flip .f{background:var(--wood-lt);border:2px solid var(--wood);align-items:center;text-align:center}
+.flip .f big{font-family:var(--head);font-size:2rem;font-weight:700;color:var(--ink)}
+.flip .f small{color:var(--muted);font-size:.8rem}
+.flip .b{background:var(--leaf-lt);border:2px solid var(--leaf);transform:rotateY(180deg);font-size:.92rem}
+
+/* next-word */
+.nw-s{font-size:1.25rem;font-family:var(--head);margin:.2rem 0 .6rem}
+.nw-s .blank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--wood-2);text-align:center;color:var(--leaf-2)}
+.bars{display:grid;gap:.35rem;margin:.6rem 0}
+.bar{display:grid;grid-template-columns:7rem 1fr 3.4rem;gap:.6rem;align-items:center;font-size:.92rem}
+.bar .track{height:14px;background:var(--paper-2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar .fill{height:100%;background:var(--teal);border-radius:99px;width:0;transition:width .6s ease}
+.bar.pick .fill{background:var(--leaf)}
+.bar.pick .w{font-weight:700}
+.writeline{font-family:var(--head);font-size:1.2rem;background:var(--paper-2);border-radius:10px;padding:.7rem 1rem;min-height:3rem;border:1px dashed var(--wood)}
+.writeline .new{background:var(--sun-lt);border-radius:4px;padding:0 .15em}
+.small{font-size:.85rem;color:var(--muted)}
+
+/* diagram: model inside app */
+.nest{border:3px solid var(--teal);border-radius:18px;padding:1rem;background:var(--teal-lt);margin:1rem 0}
+.nest > .lab{font-weight:700;color:var(--teal-2)}
+.nest .chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.nest .chip{background:#fff;border-radius:99px;padding:.15rem .7rem;font-size:.85rem;border:1px solid rgba(43,127,128,.3)}
+.nest .core{border:3px solid var(--leaf);border-radius:14px;background:var(--leaf-lt);padding:.8rem 1rem;margin-top:.6rem}
+.nest .core .lab{font-weight:700;color:var(--leaf-2)}
+
+/* prompt builder */
+.pb{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:720px){.pb{grid-template-columns:1fr}}
+.pool{display:flex;flex-direction:column;gap:.45rem}
+.pcard{text-align:left;border:2px solid var(--wood-lt);background:var(--paper);border-radius:10px;padding:.5rem .75rem;cursor:pointer;font-size:.93rem}
+.pcard .tag{display:block;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pcard[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-lt)}
+.notecard{background:#fff;border-radius:6px;box-shadow:var(--shadow);padding:1rem 1.1rem;min-height:190px;position:relative;
+  background-image:repeating-linear-gradient(transparent 0 27px,rgba(43,127,128,.18) 27px 28px);background-position:0 38px;line-height:28px;font-size:.98rem}
+.notecard::before{content:"";position:absolute;left:2.1rem;top:0;bottom:0;width:2px;background:rgba(217,113,43,.35)}
+.notecard .h{font-weight:700;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--orange);padding-left:1.6rem}
+.notecard .txt{padding-left:1.6rem}
+.notecard .ph{color:var(--muted);font-style:italic}
+
+/* outputs / chat */
+.chatbox{border:1px solid var(--line);border-radius:14px;background:#fff;padding:1rem;margin:.8rem 0}
+.msg{max-width:88%;padding:.6rem .85rem;border-radius:14px;margin:.45rem 0;font-size:.95rem;animation:fadeIn .25s ease both;white-space:pre-line}
+.msg.you{margin-left:auto;background:var(--teal-lt);border-bottom-right-radius:4px}
+.msg.ai{background:var(--paper-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.sys{max-width:100%;text-align:center;background:none;color:var(--muted);font-size:.82rem;font-style:italic}
+.msg .who{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vcount{font-size:.85rem;color:var(--muted)}
+
+/* tokens */
+.tokin{width:100%;border:2px solid var(--wood-lt);border-radius:10px;padding:.6rem .8rem;background:#fff;resize:vertical;min-height:3.2em}
+.toks{display:flex;flex-wrap:wrap;gap:3px;margin:.7rem 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+.tok{padding:.12rem .25rem;border-radius:4px;white-space:pre}
+.tok:nth-child(5n+1){background:#f7dcc5}.tok:nth-child(5n+2){background:#d7ead0}.tok:nth-child(5n+3){background:#d3e9e9}.tok:nth-child(5n+4){background:#fbefc0}.tok:nth-child(5n+5){background:#e8dcef}
+.stats{display:flex;gap:1.2rem;flex-wrap:wrap;font-weight:700;color:var(--ink-2)}
+.stats span b{color:var(--teal-2);font-size:1.2rem}
+
+/* whiteboard */
+.wb-wrap{display:grid;grid-template-columns:1fr 210px;gap:1rem}
+@media (max-width:720px){.wb-wrap{grid-template-columns:1fr}}
+.board{background:#fff;border:10px solid #c9ccd0;border-radius:8px;min-height:280px;padding:.7rem;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.5rem;position:relative;box-shadow:inset 0 0 0 1px #e5e7ea}
+.board .cap{font-size:.75rem;color:var(--muted)}
+.sticky{width:calc(50% - .25rem);background:var(--sun-lt);padding:.45rem .6rem;font-size:.82rem;line-height:1.35;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.08);animation:fadeIn .3s ease both}
+.sticky.ai{background:#d9eee9}
+.sticky .tk{display:block;font-size:.68rem;color:var(--muted)}
+.sticky.key{outline:2px solid var(--orange)}
+.tray{background:var(--paper-2);border:2px dashed var(--wood);border-radius:10px;padding:.6rem;min-height:120px}
+.tray h4{margin:0 0 .4rem;font-size:.85rem;color:var(--wood-2)}
+.tray .sticky{width:100%;opacity:.6;transform:rotate(-1deg)}
+.meterbar{height:12px;border-radius:99px;background:var(--paper-2);border:1px solid var(--line);overflow:hidden;margin:.4rem 0}
+.meterbar i{display:block;height:100%;background:var(--teal);width:0;transition:width .4s ease}
+.meterbar.full i{background:var(--orange)}
+
+/* memory lab */
+.mem{display:grid;grid-template-columns:1.2fr 1fr;gap:1rem}
+@media (max-width:720px){.mem{grid-template-columns:1fr}}
+.sees{background:#2f3a3a;color:#e9f3f1;border-radius:12px;padding:.8rem 1rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.5;min-height:200px;white-space:pre-wrap}
+.sees .h{color:#f2c441;font-weight:700;display:block;margin-bottom:.3rem;font-family:var(--body);font-size:.8rem}
+
+/* calendar */
+.cal{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1rem 0}
+.calpage{width:120px;background:#fff;border-radius:8px;box-shadow:var(--shadow);overflow:hidden;text-align:center;flex:none}
+.calpage .m{background:var(--orange);color:#fff;font-weight:700;padding:.25rem;font-size:.8rem;letter-spacing:.06em}
+.calpage .d{font-family:var(--head);font-size:1.6rem;padding:.4rem 0 .5rem}
+.timeline{flex:1;min-width:240px;position:relative;height:56px}
+.timeline .ln{position:absolute;left:0;right:0;top:24px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--leaf) 0 68%,repeating-linear-gradient(90deg,var(--wood) 0 8px,transparent 8px 14px) 68% 0/32% 100% no-repeat)}
+.timeline .mk{position:absolute;left:68%;top:6px;transform:translateX(-50%);font-size:.75rem;font-weight:700;color:var(--orange);white-space:nowrap}
+.timeline .mk::after{content:"";display:block;width:2px;height:28px;background:var(--orange);margin:2px auto 0}
+.timeline .a{position:absolute;left:0;top:36px;font-size:.75rem;color:var(--leaf-2)}
+.timeline .b{position:absolute;right:0;top:36px;font-size:.75rem;color:var(--wood-2)}
+
+/* flag sentences */
+.flagtext{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;line-height:1.9}
+.sent{border:0;background:none;padding:.05em .15em;border-radius:4px;cursor:pointer;text-align:left;display:inline;line-height:inherit;border-bottom:2px dotted rgba(59,42,30,.3)}
+.sent:hover{background:var(--sun-lt)}
+.sent.flag{background:#fbd9bd;border-bottom-color:var(--orange)}
+.sent.flag::after{content:" ⚑";color:var(--orange)}
+.sent.miss{background:#eee5d6}
+
+/* chat-app mockup */
+.app{display:grid;grid-template-columns:190px 1fr;border:1px solid #cfc7bb;border-radius:14px;overflow:hidden;background:#fff;font-size:.88rem;margin:.8rem 0}
+@media (max-width:640px){.app{grid-template-columns:1fr}.app .side{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}}
+.app .side{background:#f4efe6;padding:.6rem;display:flex;flex-direction:column;gap:.35rem;border-right:1px solid #e3dccf}
+.app .main{display:flex;flex-direction:column;min-height:330px}
+.app .abar{display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;border-bottom:1px solid #eee6d8}
+.app .feed{flex:1;padding:.7rem;display:flex;flex-direction:column;gap:.4rem}
+.app .acts{display:flex;gap:.2rem;margin-top:.2rem}
+.app .comp{display:flex;align-items:center;gap:.4rem;margin:.6rem;padding:.35rem .5rem;border:1px solid #d8d0c2;border-radius:12px}
+.app .comp .fake{flex:1;color:#9a8a78}
+.ctl{border:1px solid transparent;background:none;border-radius:8px;padding:.3rem .45rem;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;color:#4b3d30;min-height:32px}
+.ctl:hover{background:#ece4d6}
+.ctl svg{width:18px;height:18px;flex:none}
+.ctl.found{background:var(--ok-bg);border-color:#a9cf9c}
+.ctl .lbl{display:none;font-size:.75rem;font-weight:700;color:var(--ok)}
+.ctl.found .lbl{display:inline}
+.ctl.hist{justify-content:flex-start;text-align:left;font-size:.82rem}
+.ctl.miss{background:#fbe6d4}
+.findtask{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--teal-lt);border-radius:10px;padding:.6rem .9rem;font-weight:700}
+.findlist{list-style:none;padding:0;margin:.6rem 0 0;display:flex;flex-wrap:wrap;gap:.35rem}
+.findlist li{font-size:.8rem;padding:.15rem .6rem;border-radius:99px;background:var(--paper-2);border:1px solid var(--line)}
+.findlist li.got{background:var(--ok-bg);color:var(--ok);border-color:#b9d8ae}
+
+/* practice lab */
+.goals{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.35rem}
+.goals li{display:flex;gap:.5rem;align-items:flex-start;font-size:.95rem}
+.goals li::before{content:"";flex:none;width:18px;height:18px;margin-top:.2rem;border:2px solid var(--wood-2);border-radius:4px;background:#fff}
+.goals li.got::before{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 3px #fff}
+.goals li.got{color:var(--ok)}
+.composer{display:flex;gap:.5rem;margin-top:.6rem}
+.composer textarea{flex:1;border:2px solid var(--wood-lt);border-radius:10px;padding:.5rem .7rem;resize:vertical;min-height:2.8em;background:#fff}
+.labfeed{max-height:420px;overflow:auto}
+
+/* nav */
+.nav{display:flex;justify-content:space-between;gap:1rem;margin-top:1.4rem}
+.nav .btn{min-width:8rem;justify-content:center}
+
+/* intro + parts */
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin:1.2rem 0}
+.pt{border-radius:12px;padding:.9rem 1rem;border:2px solid var(--wood-lt);background:var(--paper-2)}
+.pt h3{margin:.1em 0 .3em;font-size:1.05rem}
+.pt ul{margin:0;padding-left:1.1em;font-size:.9rem;color:var(--ink-2)}
+.namebox{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:1rem 0}
+.namebox input{flex:1 1 240px;border:2px solid var(--wood);border-radius:10px;padding:.6rem .8rem;background:#fff;font-size:1rem}
+.partcover{text-align:center}
+.partcover .num{font-family:var(--head);font-size:1rem;color:var(--teal-2);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+
+/* certificate */
+.certlist{columns:2 220px;padding-left:0;list-style:none;font-size:.9rem}
+.certlist li{margin:.15rem 0;break-inside:avoid}
+.certlist li a{color:var(--clue)}
+.certlist li.got{color:var(--ok)}
+.certprev{max-width:100%;border-radius:8px;box-shadow:var(--shadow);display:block;margin:1rem auto}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .card{padding:1.4rem 1.1rem}
+  h1{font-size:1.8rem} h2{font-size:1.45rem}
+  .bar{grid-template-columns:5.5rem 1fr 3rem}
+  .trail .plabel{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{.room,.veil,.top,.nav{display:none}.screen{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+/* fixes */
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+.flip,.flip .in{min-height:200px}
+.flip .b{font-size:.88rem;line-height:1.45}
+.board .cap{position:static;flex-basis:100%;order:99;text-align:right}
+.goals li{display:block;position:relative;padding-left:1.8rem}
+.goals li::before{position:absolute;left:0;top:.1rem;margin:0}
+@media (max-width:640px){.top{position:relative}.ttl{min-width:0}}
+
+/* ===== Desktop screen views: a generic chat app on a monitor, shown step by step ===== */
+.desk{margin:1.4rem 0;background:var(--paper-2);border:2px solid var(--wood-lt);border-radius:var(--r);padding:1rem 1rem 1.1rem}
+.desk > .dt{font-weight:700;color:var(--teal-2);font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;margin:0 0 .6rem;display:flex;align-items:center;gap:.5rem}
+.desk > .dt svg{width:18px;height:18px}
+.desk-fit{position:relative;width:100%;overflow:hidden}
+.desk-mon{position:absolute;left:0;top:0;width:1040px;transform-origin:0 0}
+.desk-bezel{background:#202427;border-radius:18px;padding:18px 18px 26px;box-shadow:0 14px 30px rgba(40,30,20,.25)}
+.desk-bezel::after{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#3a4044;margin:9px auto -17px}
+.desk-stand{width:150px;height:46px;margin:0 auto;background:linear-gradient(#c9cdd0,#9ea4a8);clip-path:polygon(30% 0,70% 0,82% 100%,18% 100%)}
+.desk-base{width:280px;height:12px;margin:0 auto;border-radius:6px 6px 3px 3px;background:#b9bec2}
+.scr{position:relative;width:1004px;height:600px;background:#fff;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;color:#26231f;line-height:1.45;border-radius:4px}
+/* browser chrome */
+.bw-tabs{height:34px;background:#dfe2e5;display:flex;align-items:flex-end;padding:0 10px;gap:8px}
+.bw-dots{display:flex;gap:6px;align-self:center;margin-right:8px}.bw-dots i{width:11px;height:11px;border-radius:50%;background:#ef6a5e}.bw-dots i:nth-child(2){background:#f4bf4f}.bw-dots i:nth-child(3){background:#61c454}
+.bw-tab{background:#fff;border-radius:8px 8px 0 0;padding:6px 14px;font-size:12px;display:flex;gap:8px;align-items:center;min-width:200px}
+.bw-tab b{font-weight:500}
+.bw-tab .x{margin-left:auto;color:#888}
+.bw-url{height:36px;background:#fff;border-bottom:1px solid #e3e3e3;display:flex;align-items:center;gap:10px;padding:0 12px;color:#666;font-size:12.5px}
+.bw-url .bar{flex:1;background:#f1f3f4;border-radius:99px;padding:5px 14px;display:flex;gap:6px;align-items:center;color:#333}
+.bw-url svg{width:14px;height:14px}
+/* app */
+.ap{display:flex;height:530px}
+.ap-side{width:226px;background:#f7f5f1;border-right:1px solid #ebe6de;display:flex;flex-direction:column;padding:10px}
+.ap-newbtn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;font-weight:600;font-size:13.5px}
+.ap-newbtn svg,.ap-ic svg{width:17px;height:17px}
+.ap-h{font-size:11.5px;color:#8a8278;margin:14px 10px 4px;font-weight:600}
+.ap-item{padding:7px 10px;border-radius:8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-item.on{background:#ebe6dd}
+.ap-user{margin-top:auto;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;font-size:13px}
+.ap-av{width:28px;height:28px;border-radius:50%;background:#2b7f80;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.ap-user .gear{margin-left:auto;display:flex;padding:3px;border-radius:6px}
+.ap-main{flex:1;display:flex;flex-direction:column;position:relative;min-width:0}
+.ap-top{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.ap-model{font-weight:600;font-size:14.5px;padding:6px 10px;border-radius:8px;display:flex;gap:6px;align-items:center}
+.ap-model small{color:#8a8278;font-weight:400}
+.ap-ic{display:inline-flex;padding:6px;border-radius:8px;color:#57514a}
+.ap-feed{flex:1;overflow:hidden;padding:6px 0 0}
+.ap-col{width:620px;margin:0 auto}
+.ap-banner{margin:0 auto 10px;width:620px;background:#fff6dc;border:1px solid #f0d98c;border-radius:10px;padding:8px 12px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+.ap-banner b{font-weight:600}
+.m-you{margin:8px 0 14px auto;max-width:440px;background:#efece7;border-radius:16px;padding:9px 14px;white-space:pre-line;width:fit-content}
+.m-ai{display:flex;gap:10px;margin:4px 0 6px}
+.m-ai .lg{flex:none;width:26px;height:26px;border-radius:50%;background:#e4f0dc;display:grid;place-items:center;color:#3f7f4a}
+.m-ai .lg svg{width:15px;height:15px}
+.m-ai .tx{white-space:pre-line;padding-top:3px}
+.m-ai .tx .cur{display:inline-block;width:8px;height:15px;background:#26231f;vertical-align:-2px;margin-left:2px;border-radius:2px}
+.m-src{font-size:12px;color:#8a8278;display:flex;gap:6px;align-items:center;margin:2px 0 6px 36px}
+.m-chips{display:flex;width:fit-content;gap:6px;flex-wrap:wrap;margin:6px 0 4px 36px}
+.m-chip{font-size:11.5px;border:1px solid #ddd6cb;border-radius:99px;padding:3px 10px;background:#faf8f5}
+.m-acts{display:flex;gap:2px;align-items:center;margin:0 0 10px 30px;color:#6d665d}
+.m-acts .ap-ic svg{width:15px;height:15px}
+.m-ver{display:flex;align-items:center;gap:2px;font-size:12px;margin-right:6px;padding:2px 4px;border-radius:6px}
+.ap-empty{text-align:center;margin-top:120px}
+.ap-empty h3{font-family:Georgia,serif;font-weight:400;font-size:28px;margin:0 0 20px;color:#3b352e}
+.ap-comp{width:620px;margin:0 auto 6px;border:1px solid #d9d3c9;border-radius:22px;padding:10px 12px 8px;box-shadow:0 2px 10px rgba(0,0,0,.05);background:#fff}
+.ap-comp .in{min-height:22px;padding:2px 4px 8px;white-space:pre-wrap}
+.ap-comp .in.ph{color:#9a9188}
+.ap-comp .in .caret{display:inline-block;width:1.5px;height:16px;background:#26231f;vertical-align:-3px}
+.ap-comp .row2{display:flex;align-items:center;gap:6px}
+.ap-send{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#d7d2ca;color:#fff;display:grid;place-items:center}
+.ap-send.on{background:#2a2622}
+.ap-send svg{width:16px;height:16px}
+.ap-foot{text-align:center;font-size:11px;color:#8a8278;padding:0 0 8px;width:fit-content;margin:0 auto}
+/* settings dialog */
+.ap-dim{position:absolute;inset:0;background:rgba(20,18,15,.38);display:grid;place-items:center}
+.ap-dlg{width:640px;height:400px;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;overflow:hidden}
+.ap-dlg .tabs{width:180px;background:#f7f5f1;padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.ap-dlg .tabs b{font-size:16px;font-weight:600;padding:0 8px 12px}
+.ap-dlg .tabs span{padding:7px 10px;border-radius:8px;font-size:13px}
+.ap-dlg .tabs span.on{background:#ebe6dd;font-weight:600}
+.ap-dlg .pane{flex:1;padding:20px 22px;display:flex;flex-direction:column;gap:4px}
+.ap-dlg .pane h4{margin:0 0 8px;font-size:16px;font-weight:600}
+.ap-set{display:flex;align-items:center;gap:16px;padding:12px 6px;border-bottom:1px solid #eee8df;border-radius:8px}
+.ap-set .lb{flex:1}.ap-set .lb small{display:block;color:#8a8278;font-size:12px}
+.tg{width:40px;height:23px;border-radius:99px;background:#cfc9bf;position:relative;flex:none}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .2s}
+.tg.on{background:#2f7d4a}.tg.on::after{left:20px}
+.ap-btnline{font-size:12.5px;border:1px solid #d9d3c9;border-radius:8px;padding:5px 10px}
+.ap-btnline.red{color:#b3261e;border-color:#e8b9b5}
+/* highlight + pointer */
+.scr .hl{outline:3px solid #e07a2f;outline-offset:3px;border-radius:10px;position:relative;z-index:2}
+.dk-badge{position:absolute;z-index:5;width:26px;height:26px;border-radius:50%;background:#e07a2f;color:#fff;font:700 13px/26px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dk-ptr{position:absolute;z-index:6;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));transition:left .35s ease,top .35s ease}
+/* step controls */
+.dk-cap{display:flex;gap:.8rem;align-items:flex-start;margin-top:.8rem}
+.dk-cap .n{flex:none;background:#e07a2f;color:#fff;border-radius:99px;padding:.1rem .65rem;font-weight:700;font-size:.85rem;margin-top:.15rem}
+.dk-cap p{margin:0;flex:1}
+.dk-nav{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:.7rem;flex-wrap:wrap}
+.dk-nav .btn{padding:.45rem .9rem;font-size:.92rem}
+.dk-dots{display:flex;gap:5px}
+.dk-dots i{width:9px;height:9px;border-radius:50%;background:var(--wood-lt)}
+.dk-dots i.on{background:#e07a2f}
+.desk .small{margin:.5rem 0 0}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the lesson</a>
+<svg class="room" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d9"/><stop offset="1" stop-color="#f5e2bd"/></linearGradient>
+    <linearGradient id="g-olive" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbc678"/><stop offset="1" stop-color="#b7b05e"/></linearGradient>
+    <linearGradient id="g-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcb684"/><stop offset="1" stop-color="#c49561"/></linearGradient>
+    <linearGradient id="g-win" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset=".6" stop-color="#eef6df"/><stop offset="1" stop-color="#d4e8c4"/></linearGradient>
+    <radialGradient id="g-light" cx=".12" cy=".3" r=".6"><stop offset="0" stop-color="#fffbea" stop-opacity=".85"/><stop offset="1" stop-color="#fffbea" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g-trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a77a4c"/><stop offset=".5" stop-color="#c89a68"/><stop offset="1" stop-color="#9c6f43"/></linearGradient>
+    <radialGradient id="g-globe1" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#f3a35f"/><stop offset="1" stop-color="#c0611f"/></radialGradient>
+    <radialGradient id="g-globe2" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#8fd0d0"/><stop offset="1" stop-color="#2b7f80"/></radialGradient>
+    <pattern id="p-plank" width="240" height="40" patternUnits="userSpaceOnUse"><rect width="240" height="40" fill="none"/><path d="M0 39.5H240M120 0v40" stroke="#b58552" stroke-opacity=".35"/></pattern>
+  </defs>
+  <!-- walls -->
+  <rect width="1600" height="1000" fill="url(#g-wall)"/>
+  <rect x="1120" y="0" width="480" height="790" fill="url(#g-olive)"/>
+  <!-- ceiling tiles hint -->
+  <path d="M0 26H1600" stroke="#e8d7b4" stroke-width="2"/>
+  <!-- window, left -->
+  <g>
+    <rect x="30" y="150" width="300" height="460" rx="6" fill="#f3ead8"/>
+    <rect x="46" y="166" width="268" height="428" fill="url(#g-win)"/>
+    <ellipse cx="150" cy="520" rx="170" ry="80" fill="#b9d6a0" opacity=".55"/>
+    <ellipse cx="260" cy="500" rx="110" ry="60" fill="#a2c98b" opacity=".5"/>
+    <path d="M180 166V594M46 380H314" stroke="#f3ead8" stroke-width="10"/>
+    <rect x="22" y="604" width="316" height="16" rx="4" fill="#efe2c8"/>
+  </g>
+  <rect width="1600" height="1000" fill="url(#g-light)"/>
+  <!-- bunting -->
+  <path d="M380 60 Q760 120 1120 60" fill="none" stroke="#a5865f" stroke-width="2"/>
+  <g id="bunting"></g>
+  <!-- paper sun -->
+  <g transform="translate(1020 150)">
+    <g id="sunrays" fill="#f2c441"></g>
+    <circle r="44" fill="#f6cf55"/>
+    <circle cx="-14" cy="-6" r="4" fill="#7a5a1a"/><circle cx="14" cy="-6" r="4" fill="#7a5a1a"/>
+    <path d="M-16 12 Q0 26 16 12" fill="none" stroke="#7a5a1a" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- world map on olive wall -->
+  <g transform="translate(1190 190)">
+    <rect x="-8" y="-8" width="396" height="246" rx="6" fill="#8d6a43"/>
+    <rect width="380" height="230" fill="#9fd1d6"/>
+    <path d="M40 40c30-14 70-10 88 8 10 22-8 44-26 52-8 20 6 42-6 66-16 8-30-14-30-34-14-14-36-24-30-48 0-20 0-34 4-44Z" fill="#f2c96b"/>
+    <path d="M112 134c16 0 30 14 28 34-2 20-16 40-26 50-10-12-12-30-16-46-4-18 2-38 14-38Z" fill="#e88b52"/>
+    <path d="M176 44c18-8 40-6 52 4 4 14-10 18-24 18-14 18 10 30 8 52-4 24-20 42-34 46-10-20-4-44-14-62-6-20 0-50 12-58Z" fill="#9ccf7a"/>
+    <path d="M222 36c40-10 96-6 124 14 8 20-10 34-34 34-14 14-34 22-54 16-20-6-36-20-40-38 0-14 0-22 4-26Z" fill="#f0a35d"/>
+    <path d="M300 150c18-6 40 0 44 16-4 16-26 22-42 16-10-6-10-26-2-32Z" fill="#d6a2d4"/>
+    <path d="M0 115H380M190 0V230" stroke="#fff" stroke-opacity=".45" stroke-dasharray="4 6"/>
+  </g>
+  <!-- hanging globes -->
+  <g>
+    <path d="M1270 0V72M1470 0V40M1380 0V110" stroke="#7a6043" stroke-width="2"/>
+    <circle cx="1270" cy="106" r="34" fill="url(#g-globe1)"/>
+    <path d="M1250 92c10-6 26-4 30 6-6 8-20 12-30 6Zm16 26c8-2 14 6 10 12-8 2-14-4-10-12Z" fill="#8a4a18" opacity=".5"/>
+    <circle cx="1470" cy="68" r="28" fill="url(#g-globe2)"/>
+    <path d="M1458 58c8-4 20-2 22 6-6 6-16 8-22 4Zm10 20c6 0 10 6 6 10-6 0-10-4-6-10Z" fill="#cfe6a8" opacity=".8"/>
+    <circle cx="1380" cy="136" r="24" fill="url(#g-globe1)"/>
+    <path d="M1366 128c6-4 16-2 18 4-4 6-14 6-18 2Z" fill="#8a4a18" opacity=".5"/>
+  </g>
+  <!-- floor -->
+  <rect x="0" y="790" width="1600" height="210" fill="url(#g-floor)"/>
+  <rect x="0" y="790" width="1600" height="210" fill="url(#p-plank)"/>
+  <rect x="0" y="776" width="1600" height="16" fill="#f0dfc1"/>
+  <!-- cubby shelf, right -->
+  <g transform="translate(1160 560)">
+    <rect x="0" y="0" width="440" height="230" rx="8" fill="#d8a96f"/>
+    <rect x="0" y="0" width="440" height="14" fill="#e6bf8c"/>
+    <g fill="#b98250" opacity=".45" id="cubbyback"></g>
+    <!-- contents -->
+    <rect x="22" y="70" width="70" height="40" rx="4" fill="#f3efe7" stroke="#d9d2c2"/>
+    <rect x="112" y="40" width="10" height="70" fill="#e07a3a"/><rect x="124" y="46" width="10" height="64" fill="#3f7f4a"/><rect x="136" y="38" width="10" height="72" fill="#2b7f80"/><rect x="148" y="50" width="10" height="60" fill="#f2c441"/><rect x="160" y="44" width="10" height="66" fill="#c85b4a"/>
+    <circle cx="245" cy="90" r="20" fill="#e3b04f"/><circle cx="238" cy="86" r="3" fill="#5b3c1b"/><circle cx="252" cy="86" r="3" fill="#5b3c1b"/>
+    <rect x="300" y="80" width="56" height="30" rx="4" fill="#9fd1d6"/>
+    <rect x="22" y="180" width="72" height="34" rx="4" fill="#cfe6c0"/>
+    <path d="M120 214v-40h10v40m10 0v-56h10v56m10 0v-34h10v34" fill="#e88b52"/>
+    <rect x="210" y="176" width="70" height="38" rx="4" fill="#f3efe7" stroke="#d9d2c2"/>
+    <rect x="300" y="190" width="28" height="24" fill="#3f7f4a"/><rect x="330" y="198" width="22" height="16" fill="#f2c441"/><rect x="318" y="174" width="22" height="16" fill="#e07a3a"/>
+    <!-- on top -->
+    <rect x="30" y="-46" width="16" height="46" fill="#2b7f80"/><rect x="48" y="-52" width="14" height="52" fill="#e07a3a"/><rect x="64" y="-42" width="14" height="42" fill="#f2c441"/><rect x="80" y="-50" width="16" height="50" fill="#3f7f4a"/>
+    <path d="M200 0a40 40 0 0 1 80 0h-12a28 28 0 0 0-56 0Z" fill="#c85b4a"/><path d="M212 0a28 28 0 0 1 56 0h-12a16 16 0 0 0-32 0Z" fill="#f2c441"/><path d="M224 0a16 16 0 0 1 32 0Z" fill="#3f7f4a"/>
+    <g transform="translate(360 -38)"><ellipse cx="0" cy="20" rx="26" ry="20" fill="#e7cfa9"/><circle cy="-10" r="18" fill="#e7cfa9"/><circle cx="-14" cy="-24" r="7" fill="#e7cfa9"/><circle cx="14" cy="-24" r="7" fill="#e7cfa9"/><circle cx="-6" cy="-12" r="2.5" fill="#4b3420"/><circle cx="6" cy="-12" r="2.5" fill="#4b3420"/><ellipse cy="-4" rx="5" ry="3.5" fill="#4b3420"/></g>
+  </g>
+  <!-- paper giraffe on olive wall -->
+  <g transform="translate(1520 470) scale(.9)">
+    <path d="M-20 60l6-60 8-60 6-30c2-8 14-8 16 0l-2 10 6 4-4 6-12 0-8 70 4 60Z" fill="#efc24f"/>
+    <circle cx="-8" cy="20" r="4" fill="#b8792a"/><circle cx="-2" cy="-14" r="4" fill="#b8792a"/><circle cx="-12" cy="44" r="4" fill="#b8792a"/><circle cx="2" cy="-50" r="3" fill="#b8792a"/>
+  </g>
+  <!-- tables, bottom corners -->
+  <g>
+    <path d="M-40 860H420l30 40H-40Z" fill="#e3bc85"/><rect x="-40" y="900" width="490" height="16" fill="#c99b62"/>
+    <rect x="20" y="916" width="18" height="90" fill="#b98250"/><rect x="400" y="916" width="18" height="90" fill="#b98250"/>
+    <rect x="300" y="830" width="34" height="34" rx="4" fill="#3f7f4a"/><rect x="304" y="814" width="3" height="20" fill="#d9712b" transform="rotate(-8 305 824)"/><rect x="312" y="810" width="3" height="24" fill="#2b7f80"/><rect x="320" y="812" width="3" height="22" fill="#f2c441" transform="rotate(8 321 822)"/>
+    <path d="M1240 880H1640v40H1210Z" fill="#e3bc85"/><rect x="1210" y="920" width="430" height="16" fill="#c99b62"/>
+    <rect x="1250" y="936" width="18" height="70" fill="#b98250"/>
+    <!-- smiley chair backs -->
+    <g transform="translate(470 820)"><rect width="74" height="90" rx="12" fill="#d9a66b"/><circle cx="26" cy="30" r="4" fill="#9c6f43"/><circle cx="48" cy="30" r="4" fill="#9c6f43"/><path d="M22 46q15 14 30 0" fill="none" stroke="#9c6f43" stroke-width="4" stroke-linecap="round"/><rect x="6" y="90" width="10" height="90" fill="#c08a52"/><rect x="58" y="90" width="10" height="90" fill="#c08a52"/></g>
+    <g transform="translate(1130 840)"><rect width="74" height="90" rx="12" fill="#d9a66b"/><circle cx="26" cy="30" r="4" fill="#9c6f43"/><circle cx="48" cy="30" r="4" fill="#9c6f43"/><path d="M22 46q15 14 30 0" fill="none" stroke="#9c6f43" stroke-width="4" stroke-linecap="round"/><rect x="6" y="90" width="10" height="90" fill="#c08a52"/><rect x="58" y="90" width="10" height="90" fill="#c08a52"/></g>
+  </g>
+  <!-- cushions under tree -->
+  <ellipse cx="150" cy="800" rx="90" ry="26" fill="#2b9a9a"/><ellipse cx="290" cy="812" rx="70" ry="22" fill="#f2c441"/><ellipse cx="60" cy="822" rx="60" ry="20" fill="#e0607a"/>
+  <!-- reading tree, left -->
+  <g>
+    <path d="M150 800c30-90 20-210 40-320 10-60 30-110 20-170l40-10c10 50 0 100 10 140 20-60 80-110 130-140l20 24c-50 30-110 80-120 150-10 80 0 200 20 326Z" fill="url(#g-trunk)"/>
+    <path d="M175 760c10-80 14-170 30-260M230 780c-6-90-10-190 10-280M200 600c20-30 30-70 28-110" fill="none" stroke="#8a5f36" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
+    <path d="M240 330c-50-40-120-60-200-60l-4-26c90 0 160 24 214 70Z" fill="#b98a5a"/>
+    <path d="M300 250c60-50 140-80 240-90l2 24c-90 12-170 40-224 84Z" fill="#b98a5a"/>
+    <!-- vine with banner -->
+    <path d="M60 300 Q200 420 420 250" fill="none" stroke="#9c7a4c" stroke-width="3"/>
+    <g id="canopy"></g>
+    <!-- paper monkey -->
+    <g transform="translate(110 262)"><circle r="22" fill="#8a5a33"/><circle cx="-20" cy="-4" r="8" fill="#8a5a33"/><circle cx="20" cy="-4" r="8" fill="#8a5a33"/><ellipse cy="5" rx="14" ry="12" fill="#e8c69a"/><circle cx="-6" cy="-4" r="2.5" fill="#2b1b10"/><circle cx="6" cy="-4" r="2.5" fill="#2b1b10"/><path d="M-5 8q5 4 10 0" stroke="#2b1b10" stroke-width="2" fill="none"/><ellipse cx="0" cy="40" rx="16" ry="20" fill="#8a5a33"/><path d="M14 52q26 10 18-16" stroke="#8a5a33" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <!-- paper toucan -->
+    <g transform="translate(470 182)"><ellipse rx="18" ry="26" fill="#2a2420"/><circle cy="-22" r="13" fill="#2a2420"/><ellipse cx="-2" cy="-16" rx="7" ry="8" fill="#fff6dd"/><circle cx="3" cy="-25" r="2.5" fill="#fff"/><path d="M10 -26q40 -4 44 12q-26 6-44 0Z" fill="#f08a2c"/><path d="M10 -20q24 2 40 0" stroke="#e05a1c" stroke-width="2"/></g>
+    <!-- paper parrot -->
+    <g transform="translate(560 250)"><ellipse rx="14" ry="22" fill="#d84b3a"/><circle cy="-20" r="11" fill="#d84b3a"/><path d="M-6 -24q-10 2-8 10l8-4Z" fill="#f2c441"/><circle cx="-2" cy="-22" r="2.5" fill="#fff"/><path d="M8 -6q14 14 6 34l-10-14Z" fill="#2f7fbf"/><path d="M-2 20l-4 30 8-6 6 6-2-30Z" fill="#3f9a4e"/></g>
+  </g>
+</svg>
+
+<div class="veil" aria-hidden="true"></div>
+<header class="top">
+  <div class="top-in">
+    <span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5Zm-6 8.2V15c0 1.9 2.7 3.5 6 3.5s6-1.6 6-3.5v-4.8l-6 3-6-3Z"/></svg>Wilmington University</span>
+    <div class="ttl">LLM Fundamentals: The Story Tree Classroom<small id="ttl-sub">Week 1 primer</small></div>
+    <nav class="trail" id="trail" aria-label="Stops"></nav>
+  </div>
+</header>
+<main id="main">
+<!-- ================= INTRO ================= -->
+<section class="screen" id="intro" data-title="Welcome">
+<div class="card">
+  <p class="kick">Week 1 · Start here</p>
+  <h1>LLM Fundamentals: The Story Tree Classroom</h1>
+  <p class="lead">This is for you if you've never used an AI chat tool, or if you've tried one and weren't sure what was going on behind the screen. We'll go slowly, and you'll try everything yourself.</p>
+  <div class="note"><b class="who">Teacher's note</b>
+    <p>This isn't a test. There are no scores. If you pick something that isn't right, you'll get a clue. Miss again and you'll get a stronger hint. You'll always work your way to the answer.</p>
+  </div>
+  <div class="parts">
+    <div class="pt"><h3>Part 1 · Meet the model</h3><ul><li>What an LLM is</li><li>How it learned</li><li>The model vs. the chat app</li><li>Your prompt</li><li>Its output</li></ul></div>
+    <div class="pt"><h3>Part 2 · Inside the conversation</h3><ul><li>Tokens</li><li>The context window</li><li>Memory and a new chat</li></ul></div>
+    <div class="pt"><h3>Part 3 · Using it wisely</h3><ul><li>Knowledge cutoff</li><li>Made-up answers</li><li>A tour of the chat screen</li><li>What never to paste</li><li>Practice chat</li><li>Review</li></ul></div>
+  </div>
+  <p>It takes about <b>45 minutes</b>. Each stop has a short activity. Finish all 14 to unlock your certificate. Your name and progress are saved only in this browser, so you can stop and come back.</p>
+  <label for="stu-name"><b>Your name, as it should appear on your certificate</b></label>
+  <div class="namebox"><input id="stu-name" autocomplete="name" maxlength="60" placeholder="First and last name"><button class="btn" id="start-btn" type="button">Start Part 1 →</button></div>
+  <p class="fb" id="name-fb" aria-live="polite"></p>
+</div>
+</section>
+
+<!-- ================= PART 1 ================= -->
+<section class="screen stop" id="s-llm" data-part="1" data-title="What an LLM is" data-req="nw nw-write flips-llm q-llm">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 1</p>
+  <h2>What is a large language model?</h2>
+  <p class="lead">You've played this game in your own classroom: you say, "Once upon a…" and the whole room says "time." Nobody looks it up. You've just heard those words together so often that you know what comes next.</p>
+  <p>A <b>large language model</b> (LLM) plays that same game. It's the technology inside AI chat tools. It writes by guessing the most likely next word, then the next, then the next, very quickly.</p>
+
+  <div class="task" id="nw-task"><div class="tl">Try it: finish the sentence</div>
+    <p>Pick the word you think <b>most people</b> would say next.</p>
+    <div id="nw"></div>
+  </div>
+
+  <div class="task" id="nw-write-task"><div class="tl">Watch it write, one word at a time</div>
+    <p>Press the button to add one word at a time. Each time, look at the bar chart. Those are the top choices the model is weighing. It usually takes a likely one, but not always the very top one.</p>
+    <div class="writeline" id="nw-line" aria-live="polite">Today in class we will</div>
+    <div class="bars" id="nw-bars"></div>
+    <div class="row"><button class="btn teal" id="nw-step" type="button">Add the next word</button><span class="small" id="nw-left"></span></div>
+    <p class="small">The percentages are made up to show the idea. Real models weigh many thousands of options at every step.</p>
+  </div>
+
+  <h3>Unpack the name</h3>
+  <p>Click each card to turn it over.</p>
+  <div class="flips" id="flips-llm">
+    <button class="flip" type="button"><span class="in"><span class="f"><big>Large</big><small>click to turn</small></span><span class="b">It learned from an enormous amount of text, much more than any person could read in many lifetimes. Inside, it has billions of tiny number settings called <b>parameters</b> that store the patterns it found.</span></span></button>
+    <button class="flip" type="button"><span class="in"><span class="f"><big>Language</big><small>click to turn</small></span><span class="b">Its job is words: reading them and producing them. Explaining, summarizing, drafting, translating, and answering questions all come from that one skill.</span></span></button>
+    <button class="flip" type="button"><span class="in"><span class="f"><big>Model</big><small>click to turn</small></span><span class="b">A model is a pattern-predictor built from examples. Think of it as a very detailed "what usually comes next" map. It isn't a person, and it isn't a search engine.</span></span></button>
+  </div>
+
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-llm" data-hint="Think back to the &quot;Once upon a…&quot; game. The model wasn't looking anything up. It was guessing what usually comes next.">
+      <p class="q">So when an AI chat tool answers you, what is the LLM actually doing?</p>
+      <div class="opts">
+        <button class="opt" data-clue="There's no encyclopedia inside to open. It only has patterns it learned earlier.">Looking up the answer in a giant built-in encyclopedia</button>
+        <button class="opt" data-ok data-say="Yes. It builds the answer piece by piece by predicting what's likely to come next, based on patterns in the text it learned from.">Predicting likely next words, one piece at a time, from patterns it learned</button>
+        <button class="opt" data-clue="It can sound thoughtful, but it doesn't check facts the way a careful person does. That's why you'll learn to check its work.">Thinking it through like a person and checking every fact</button>
+        <button class="opt" data-clue="Nobody pre-wrote your answer. It's generated fresh each time, which is why the wording changes.">Copying an answer that a person wrote and stored ahead of time</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: finish the sentences, watch it write, turn all three cards, and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-learn" data-part="1" data-title="How it learned" data-req="sort-learn">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 2</p>
+  <h2>How did it learn?</h2>
+  <p class="lead">Picture a student who read every book in the reading tree, plus millions more, and then the library closed. They can't go back and open a book. What they kept was a feel for how words, facts, and ideas usually go together.</p>
+  <p>That's roughly what <b>training</b> is. The model was shown a huge collection of text: books, websites, articles, and more. Over and over, it practiced predicting the next word and adjusted its parameters when it guessed wrong. After that, people tested its answers and gave feedback to make it more helpful, more polite, and less likely to say harmful things.</p>
+  <div class="note teal"><b class="who">Why this matters for you</b>
+    <p>It learned <b>patterns</b>, not a list of checked facts. So it can be fluent and helpful, and still be wrong with total confidence. It also picked up the patterns, and the biases, of whatever text it learned from.</p>
+  </div>
+  <div class="task"><div class="tl">Sort it: pattern fact or myth?</div>
+    <p>For each statement, choose whether it's true about how an LLM learned, or a common myth.</p>
+    <div class="sort" id="sort-learn" data-bins="True|Myth">
+      <div class="it" data-bin="0" data-clue="Think about the student who read the whole library. What did they keep?" data-hint="Training is practice predicting words from a huge amount of text. That's how it picked up patterns.">It learned by practicing next-word predictions on a huge amount of text.</div>
+      <div class="it" data-bin="1" data-clue="Remember, the library closed. Is there a database it opens up to check?" data-hint="There's no fact database inside. It only has patterns stored in its parameters, so this is a myth.">It keeps a database of checked facts and looks answers up in it.</div>
+      <div class="it" data-bin="1" data-clue="Training happened before you ever typed anything. Does it keep reading after that?" data-hint="Training stops at a certain point. A plain model doesn't keep reading the internet as you chat, so this is a myth.">It's constantly reading the whole internet while you chat with it.</div>
+      <div class="it" data-bin="0" data-clue="Fluent writing and correct facts aren't the same thing." data-hint="Because it predicts likely words, it can sound sure and still be wrong. This is true.">It can sound completely sure of itself and still be wrong.</div>
+      <div class="it" data-bin="0" data-clue="Its text came from people, and people's writing isn't neutral." data-hint="If the text it learned from leans one way, the model can lean that way too. This is true.">It can repeat biases found in the text it learned from.</div>
+      <div class="it" data-bin="0" data-clue="After the reading stage, there was a second stage involving people." data-hint="People rated and corrected its answers to shape how it behaves. This is true.">People gave feedback on its answers to make it more helpful and polite.</div>
+      <div class="it" data-bin="1" data-clue="It's very good with language. Does that mean it understands the way you do?" data-hint="It works with patterns in text. It doesn't have experiences, feelings, or a person's understanding, so this is a myth.">It understands the world the same way a person does.</div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: sort all seven statements.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-app" data-part="1" data-title="The model vs. the app" data-req="sort-app">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 3</p>
+  <h2>The model and the chat app are two different things</h2>
+  <p class="lead">When people say "I asked the AI," they're really using two things at once. The <b>model</b> is the part that writes. The <b>chat app</b> is the classroom built around it: the text box, your chat history, the buttons, and the settings.</p>
+  <div class="nest" aria-label="Diagram: the model sits inside the chat app">
+    <span class="lab">The chat app (website or phone app)</span>
+    <div class="chips"><span class="chip">text box</span><span class="chip">chat history</span><span class="chip">upload button</span><span class="chip">settings</span><span class="chip">account and sign-in</span><span class="chip">sometimes web search</span></div>
+    <div class="core"><span class="lab">The model (the LLM)</span><p style="margin:.2em 0 0">Reads what the app sends it and predicts the reply, word by word.</p></div>
+  </div>
+  <div class="desk" data-scene="first-look"></div>
+  <div class="note"><b class="who">Teacher's note</b>
+    <p>Several companies make chat apps, and they look a lot alike. Some let you pick from more than one model inside the same app. Your school or district may have an approved tool, so check with them before you use one with any school information.</p>
+  </div>
+  <div class="task"><div class="tl">Sort it: model or app?</div>
+    <div class="sort" id="sort-app" data-bins="The model|The app">
+      <div class="it" data-bin="0" data-clue="Which part does the actual writing?" data-hint="Predicting the next word is the model's one job.">Predicts the next word of the reply</div>
+      <div class="it" data-bin="1" data-clue="Is this about writing words, or about the screen around them?" data-hint="Saving and listing old chats is something the app does.">Saves your old conversations in a list</div>
+      <div class="it" data-bin="1" data-clue="This is a button you click." data-hint="Buttons, like the paperclip for uploads, belong to the app.">The paperclip button for attaching a file</div>
+      <div class="it" data-bin="0" data-clue="Where are the patterns stored?" data-hint="The patterns from training live inside the model, in its parameters.">Holds the patterns it learned during training</div>
+      <div class="it" data-bin="1" data-clue="Think of a settings menu." data-hint="Privacy and data settings are part of the app around the model.">Privacy and data settings</div>
+      <div class="it" data-bin="1" data-clue="This is about who's allowed in." data-hint="Sign-in and accounts are handled by the app.">Your account and sign-in</div>
+      <div class="it" data-bin="0" data-clue="Which part produces the words you read?" data-hint="Whether the answer is a poem or a list, the model writes the words.">Writes the poem, the list, or the email draft</div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: sort all seven items.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-prompt" data-part="1" data-title="Your prompt" data-req="pb q-prompt">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 4</p>
+  <h2>The prompt: what you hand it</h2>
+  <p class="lead">A <b>prompt</b> is whatever you give the model: a question, a request, directions, or text you paste in. Think of it as the note card you hand a substitute teacher. A clear card gets you what you wanted. "Do the lesson" doesn't.</p>
+  <p>You don't need special words or a secret formula. Write the way you'd explain the job to a capable colleague who knows nothing about your class.</p>
+  <div class="desk" data-scene="prompting"></div>
+
+  <div class="task" id="pb-task"><div class="tl">Build a prompt</div>
+    <p>Click cards to add them to the note card (click again to remove). Build a prompt that will get you useful fraction practice for your class, then press <b>Check my prompt</b>.</p>
+    <div class="pb">
+      <div class="pool" id="pb-pool">
+        <button class="pcard" type="button" data-k="task" aria-pressed="false"><span class="tag">What to make</span>Write 6 practice questions on equivalent fractions</button>
+        <button class="pcard" type="button" data-k="vague" aria-pressed="false"><span class="tag">?</span>Make it really good</button>
+        <button class="pcard" type="button" data-k="aud" aria-pressed="false"><span class="tag">Who it's for</span>for my 4th graders, several of whom are still building reading skills.</button>
+        <button class="pcard" type="button" data-k="ctx" aria-pressed="false"><span class="tag">Background</span>We just finished a unit that used pizza and fraction-strip models.</button>
+        <button class="pcard" type="button" data-k="fmt" aria-pressed="false"><span class="tag">How it should look</span>Number the questions and put an answer key at the end.</button>
+        <button class="pcard" type="button" data-k="vague2" aria-pressed="false"><span class="tag">?</span>You know what I mean.</button>
+        <button class="pcard" type="button" data-k="tone" aria-pressed="false"><span class="tag">Tone</span>Keep the wording short and friendly.</button>
+      </div>
+      <div>
+        <div class="notecard"><span class="h">My prompt</span><div class="txt" id="pb-text"><span class="ph">Click cards to build your prompt…</span></div></div>
+        <div class="row" style="margin-top:.7rem"><button class="btn" id="pb-check" type="button">Check my prompt</button></div>
+        <div class="fb" id="pb-fb" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-prompt" data-hint="Look for the prompt that says what to make, who it's for, and how it should look. The model can't see your classroom, so it only knows what you write.">
+      <p class="q">Which prompt will most likely give a teacher something they can use right away?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Short is fine, but this leaves out who it's for and what it should look like. The model will have to guess.">"Make a fractions worksheet."</button>
+        <button class="opt" data-clue="Being polite is nice, but it doesn't tell the model anything about your class or the format.">"Please, if you don't mind, could you help me with fractions? Thank you so much!"</button>
+        <button class="opt" data-ok data-say="Yes. It names the task, the audience, the background, and the format. Clear beats clever.">"Write 6 equivalent-fraction questions for 4th graders who used fraction strips. Number them and add an answer key."</button>
+        <button class="opt" data-clue="Using all capitals and &quot;best&quot; doesn't add information. What does the model still not know?">"WRITE THE BEST FRACTIONS WORKSHEET EVER MADE."</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: build a prompt that passes the check, and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-output" data-part="1" data-title="Its output" data-req="regen q-out1 q-out2">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 1 · Stop 5</p>
+  <h2>The output: what it hands back</h2>
+  <p class="lead">The <b>output</b> (also called the response) is what the model writes back. Two things surprise new users. Ask the exact same thing twice and you'll often get different wording. And a polished-looking output still needs a teacher's eye.</p>
+  <div class="task" id="regen-task"><div class="tl">Try it: ask the same thing again</div>
+    <div class="chatbox">
+      <div class="msg you"><span class="who">You</span>Give me a one-sentence way to explain what a noun is to 2nd graders.</div>
+      <div class="msg ai" id="regen-out" aria-live="polite"><span class="who">AI · version 1</span>A noun is a word that names a person, place, or thing, like "teacher," "park," or "ball."</div>
+    </div>
+    <div class="row"><button class="btn teal" id="regen-btn" type="button">↻ Ask the same prompt again</button><span class="vcount" id="regen-count">You've seen 1 of 3 versions.</span></div>
+  </div>
+  <div class="desk" data-scene="output"></div>
+
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-out1" data-hint="Remember the bar chart from Stop 1. The model doesn't always take the very top word. A little bit of chance is built in.">
+      <p class="q">Why did the same prompt give different answers?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Nothing went wrong. This happens on purpose.">The tool is broken and should be reported</button>
+        <button class="opt" data-ok data-say="Right. It picks from likely words with a little built-in chance, so wording varies. That's also why it's worth asking again if the first draft misses.">It chooses among likely words with a bit of chance, so each answer can come out differently</button>
+        <button class="opt" data-clue="It didn't learn anything new between your two clicks. Its training was finished long before.">It got smarter between the first and second try</button>
+        <button class="opt" data-clue="The same model wrote all three. Nobody else is behind the curtain.">A different person typed each answer</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="q-out2" data-hint="Treat it the way you'd treat a draft from a student teacher: often a good start, and always reviewed by you.">
+      <p class="q">What's the best way to treat an output before it reaches your students?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Polished isn't the same as correct or right for your class.">Use it as-is, because it looks professional</button>
+        <button class="opt" data-clue="Outputs can be really useful. There's a middle ground between trusting it completely and tossing it.">Throw it away, since AI can't be trusted at all</button>
+        <button class="opt" data-ok data-say="Exactly. You're the teacher. Read it, fix what's off, check facts, and make it fit your students.">Treat it as a first draft that you read, edit, and fact-check</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: see all three versions and answer both questions.</p>
+</div>
+</section>
+
+<!-- ================= PART 2 ================= -->
+<section class="screen stop" id="s-tokens" data-part="2" data-title="Tokens" data-req="tok q-tok">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 2 · Stop 6</p>
+  <h2>Tokens: the letter tiles it reads in</h2>
+  <p class="lead">Think of the letter-tile bins in your cubbies. An LLM doesn't read whole sentences the way you do. It breaks text into small pieces called <b>tokens</b>. A token might be a whole short word ("the"), part of a longer word ("photo" + "synth" + "esis"), a number, or a punctuation mark.</p>
+  <p>Tokens are how these tools measure everything: how much you can paste in, how long an answer can be, and on some paid plans, what it costs.</p>
+  <div class="task" id="tok-task"><div class="tl">Try it: slice your own sentence</div>
+    <p>Type a sentence you might say to your class, then look at the tiles. Try a long science word, a number, or a name.</p>
+    <label for="tok-in" class="sr-only">Your sentence</label>
+    <textarea class="tokin" id="tok-in" rows="2">Photosynthesis is how plants make food from sunlight!</textarea>
+    <div class="toks" id="tok-out" aria-live="polite"></div>
+    <div class="stats"><span>Words: <b id="tok-w">0</b></span><span>Tokens: <b id="tok-t">0</b></span></div>
+    <p class="small">This slicer is a simplified classroom version. Real tools slice a little differently, but the idea is the same: common words are one tile, and long or unusual words get split.</p>
+    <div class="fb" id="tok-fb" aria-live="polite"></div>
+  </div>
+  <div class="note teal"><b class="who">Rule of thumb</b><p>In English, one token is about <b>three-quarters of a word</b>. So 100 tokens is roughly 75 words, and 1,000 words is about 1,300 tokens.</p></div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-tok" data-hint="Use the rule of thumb: there are a few more tokens than words. 750 words is about 1,000 tokens.">
+      <p class="q">You paste in a 750-word reading passage. About how many tokens is that?</p>
+      <div class="opts">
+        <button class="opt" data-clue="That's fewer tokens than words. Tokens are usually smaller than words, so there are more of them.">About 100 tokens</button>
+        <button class="opt" data-ok data-say="Yes. A few more tokens than words, so roughly 1,000. Now you can estimate how much of a tool's limit a document uses.">About 1,000 tokens</button>
+        <button class="opt" data-clue="That's a hundred times the number of words. A token is a piece of a word, not a single letter.">About 75,000 tokens</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: slice a sentence of your own (at least four words) and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-window" data-part="2" data-title="The context window" data-req="wb q-win">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 2 · Stop 7</p>
+  <h2>The context window: the whiteboard</h2>
+  <p class="lead">Everything in your conversation, including your messages, its replies, and any files you add, goes up on a whiteboard the model can see while it writes. That whiteboard is the <b>context window</b>. It's big, but it has an edge.</p>
+  <p>Today's tools have big whiteboards, often enough for a long book. But in a very long conversation, the earliest notes can get crowded out, summarized, or just paid less attention.</p>
+  <div class="task" id="wb-task"><div class="tl">Try it: fill the board</div>
+    <p>This is a tiny pretend whiteboard so you can see what happens. Add the conversation one message at a time and watch the first note, the one about your class.</p>
+    <div class="wb-wrap">
+      <div>
+        <div class="board" id="wb-board" aria-live="polite"><span class="cap" id="wb-cap"></span></div>
+        <div class="meterbar" id="wb-meter"><i></i></div>
+        <div class="row"><button class="btn teal" id="wb-add" type="button">Add the next message</button><span class="small" id="wb-left"></span></div>
+      </div>
+      <div class="tray" id="wb-tray"><h4>Fell off the board</h4></div>
+    </div>
+  </div>
+  <div class="desk" data-scene="longchat"></div>
+
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-win" data-hint="Look at the &quot;Fell off the board&quot; tray. Which note is in it? The model can only use what's still on the board.">
+      <p class="q">At the start of a long chat you said "I teach 3rd grade." Forty messages later, it writes at a high school level. What's the most likely reason?</p>
+      <div class="opts">
+        <button class="opt" data-clue="It isn't choosing to ignore you. Think about where that first message went.">It decided to ignore you on purpose</button>
+        <button class="opt" data-ok data-say="Yes. The early detail got crowded out. Fix it by restating key details, or start a new chat with a short summary at the top.">The early detail got pushed out or lost in a long conversation</button>
+        <button class="opt" data-clue="Your grade level never changed. Something happened to the message that said it.">It found out you switched schools</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="note green"><b class="who">Habits that help</b><ul><li>Put the important details, like grade, topic, and needs, in your first message.</li><li>In a long chat, remind it: "Remember, this is for 3rd graders."</li><li>When a chat gets long or drifts, start a new chat and paste a short summary.</li></ul></div>
+  <p class="todo">To finish this stop: add every message to the board and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-memory" data-part="2" data-title="Memory and a new chat" data-req="mem q-mem1 q-mem2">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 2 · Stop 8</p>
+  <h2>Does it remember me? Memory and a new chat</h2>
+  <p class="lead">Here's a surprise: the model itself remembers nothing between turns. Each time you press send, the <b>app</b> hands the model the whole conversation so far, and the model reads it from the top. That's what "conversation memory" really is.</p>
+  <p>Press <b>New chat</b> and the board is wiped clean, like walking into a classroom on a Monday morning.</p>
+  <div class="task" id="mem-task"><div class="tl">Try it: watch what the model receives</div>
+    <p>Press <b>Send</b> to send each message. The dark panel shows exactly what the app passes to the model on that turn.</p>
+    <div class="mem">
+      <div>
+        <div class="chatbox" id="mem-chat" style="min-height:200px"></div>
+        <div class="row"><button class="btn teal" id="mem-send" type="button">Send</button><button class="btn alt" id="mem-new" type="button" disabled>＋ New chat</button></div>
+        <p class="small" id="mem-next" aria-live="polite"></p>
+      </div>
+      <div class="sees" id="mem-sees" aria-live="polite"><span class="h">What the model receives this turn</span>(nothing yet)</div>
+    </div>
+  </div>
+  <div class="desk" data-scene="newchat"></div>
+
+  <div class="note"><b class="who">One more thing: saved memory</b>
+    <p>Some apps have a <b>memory</b> or <b>custom instructions</b> feature that saves notes about you, like "teaches 2nd grade," and adds them to new chats automatically. That's the app passing a note along. The model isn't learning about you. You can usually view, edit, or turn off what's saved in the settings.</p>
+  </div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-mem1" data-hint="In the activity, what did the dark panel show right after you pressed New chat? Only what's on that new board gets sent.">
+      <p class="q">You start a new chat and type, "Make five more questions like the ones before." What happens, if saved memory is off?</p>
+      <div class="opts">
+        <button class="opt" data-clue="The old chat's whiteboard didn't come with you. What did the dark panel show after New chat?">It makes five more questions just like before</button>
+        <button class="opt" data-ok data-say="Right. A new chat starts with a clean board. Paste in what it needs, or go back to the old chat.">It has no idea what "before" means, so it guesses or asks you</button>
+        <button class="opt" data-clue="It won't refuse. It just doesn't have the earlier conversation.">It refuses to answer</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="q-mem2" data-hint="Saved memory is an app feature. Think of a note pinned to the inside of the classroom door, which you're allowed to read and take down.">
+      <p class="q">Which is true about an app's saved-memory feature?</p>
+      <div class="opts">
+        <button class="opt" data-clue="The model's training doesn't change while you chat. Something else is carrying the note.">The model permanently rewires itself to learn about you</button>
+        <button class="opt" data-ok data-say="Yes. It's stored notes that the app passes in, and you're in charge of them. Check what's saved now and then.">The app saves notes and adds them to new chats, and you can usually view, edit, or turn them off</button>
+        <button class="opt" data-clue="Many apps have this feature, and it can be on by default. It's worth checking your settings.">No app has anything like this</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: complete the chat demo, including a new chat, and answer both questions.</p>
+</div>
+</section>
+
+<!-- ================= PART 3 ================= -->
+<section class="screen stop" id="s-cutoff" data-part="3" data-title="Knowledge cutoff" data-req="sort-cut q-cut">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 9</p>
+  <h2>The knowledge cutoff: the calendar on the wall</h2>
+  <p class="lead">Remember when the library closed? The date when a model's training text ends is its <b>knowledge cutoff</b>. It doesn't know about anything that happened after that date unless the app looks it up for you.</p>
+  <div class="cal" aria-label="Timeline: the model learned from text up to its cutoff and knows nothing after it">
+    <div class="calpage"><div class="m">CUTOFF</div><div class="d" style="font-size:.85rem;font-family:var(--body);padding:.6rem .4rem">The day the library closed</div></div>
+    <div class="timeline"><div class="ln"></div><div class="mk">knowledge cutoff</div><span class="a">text it learned from</span><span class="b">news it never saw</span></div>
+  </div>
+  <p>A model may not even know its own cutoff, and it can confidently describe "current" things that have since changed. Some apps add a <b>web search</b> feature that looks things up and shows sources. When you see sources, open them and check.</p>
+  <div class="desk" data-scene="search"></div>
+
+  <div class="task"><div class="tl">Sort it: safe to ask, or check a current source?</div>
+    <div class="sort" id="sort-cut" data-bins="Safe to ask|Check a current source">
+      <div class="it" data-bin="0" data-clue="Has the science of how plants make food changed recently?" data-hint="Long-settled knowledge like photosynthesis is a fine thing to ask about. You still review it, but it isn't time-sensitive.">Explain photosynthesis for 5th graders</div>
+      <div class="it" data-bin="1" data-clue="When did this happen compared to the model's training?" data-hint="Last week's news is almost certainly after the cutoff. Check a current source.">What did our school board decide at last week's meeting?</div>
+      <div class="it" data-bin="1" data-clue="Do prices and plans stay the same for long?" data-hint="Prices change all the time. Check the company's current page.">How much does a tool's teacher plan cost right now?</div>
+      <div class="it" data-bin="0" data-clue="Is there any &quot;news&quot; in a poem about autumn?" data-hint="Creative writing doesn't depend on recent events. Safe to ask.">Write a short poem about autumn leaves</div>
+      <div class="it" data-bin="1" data-clue="Testing calendars are set each year." data-hint="This year's dates are time-sensitive. Check your state's current site.">What are this year's state testing dates?</div>
+      <div class="it" data-bin="0" data-clue="Do the rules for adding fractions change?" data-hint="Math skills don't depend on the news. Safe to ask.">Give me three ways to teach adding fractions</div>
+    </div>
+  </div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-cut" data-hint="Web search helps, but it can still pick weak sources or summarize them wrong. Who should do the final check?">
+      <p class="q">The app has web search turned on and gives you an answer with links. What should you do?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Links make it look trustworthy, but it can still misread or mix up what a page says.">Trust it completely, because it has links</button>
+        <button class="opt" data-ok data-say="Yes. Links are a starting point. Open them, make sure they're real and reliable, and make sure they say what the answer claims.">Open the links and make sure they really say what the answer claims</button>
+        <button class="opt" data-clue="Web search is useful for current information. You just need to verify it.">Never use web search</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: sort all six requests and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-confab" data-part="3" data-title="Made-up answers" data-req="flag q-conf">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 10</p>
+  <h2>Made-up answers (confabulation)</h2>
+  <p class="lead">Sometimes an LLM states something false with total confidence. It might invent a statistic, a quote, a book, or a research study. This is called <b>confabulation</b>. You'll also hear it called "hallucination."</p>
+  <p>It isn't lying. It's doing exactly what it always does: producing words that <i>sound</i> likely. A made-up citation looks just like a real one, because the model has seen thousands of real ones.</p>
+  <div class="task" id="flag-task"><div class="tl">Try it: flag what you'd verify</div>
+    <p>A teacher asked for a short paragraph about monarch butterflies for a 3rd-grade lesson. Click every sentence you'd need to check before sharing it. Look for very specific numbers, names, quotes, and sources.</p>
+    <div class="flagtext" id="flag">
+      <button class="sent" type="button" data-c="0">Monarch butterflies are orange and black insects found across North America.</button>
+      <button class="sent" type="button" data-c="1">Every fall, many monarchs travel south to spend the winter where it's warmer.</button>
+      <button class="sent" type="button" data-c="2">Scientists have found that exactly 73% of monarchs return to the very same tree every year.</button>
+      <button class="sent" type="button" data-c="3">Their caterpillars eat milkweed plants.</button>
+      <button class="sent" type="button" data-c="4">According to Dr. Helen Marsh in the <i>Journal of Butterfly Wings</i> (2017), "a monarch can feel the earth's magnetism through its antennae."</button>
+    </div>
+    <div class="row" style="margin-top:.7rem"><button class="btn" id="flag-check" type="button">Check my flags</button></div>
+    <div class="fb" id="flag-fb" aria-live="polite"></div>
+  </div>
+  <div class="note green"><b class="who">Three quick checks</b><ul><li><b>Numbers and dates:</b> find them in a source you trust.</li><li><b>Quotes and citations:</b> search for the exact title or author. If you can't find it, don't use it.</li><li><b>"Too perfect" details:</b> an exact-sounding fact you've never heard of deserves a second look.</li></ul></div>
+  <div class="task"><div class="tl">Check your thinking</div>
+    <div class="mcq" id="q-conf" data-hint="Asking for sources doesn't guarantee they're real. The model can confabulate a source just as easily as a fact.">
+      <p class="q">You ask for three books on the topic and it lists three titles with authors. What's your next step?</p>
+      <div class="opts">
+        <button class="opt" data-clue="Titles and authors can be confabulated too. They're words that sound likely.">Add them to your reading list right away</button>
+        <button class="opt" data-ok data-say="Yes. Search for each one (library catalog, publisher, a search engine) before you share it.">Look each one up to make sure it really exists and fits</button>
+        <button class="opt" data-clue="It may just make up a different set. You need a check from outside the chat.">Ask the AI, "Are these real?" and trust its answer</button>
+      </div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: flag the right sentences and answer the question.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-settings" data-part="3" data-title="Tour the chat screen" data-req="find">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 11</p>
+  <h2>A tour of the chat screen</h2>
+  <p class="lead">Every chat app looks a little different, but most have the same handful of controls. Once you know them, any of these apps will feel familiar.</p>
+  <div class="task" id="find-task"><div class="tl">Try it: find the control</div>
+    <div class="findtask"><span id="find-q" aria-live="polite"></span><span class="small" id="find-n"></span></div>
+    <div class="app" id="find-app">
+      <div class="side">
+        <button class="ctl" type="button" data-ctl="new" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New chat</span></button>
+        <span class="small" style="padding:.3rem .45rem 0">Recent</span>
+        <button class="ctl hist" type="button" data-ctl="hist">Fraction practice ideas<span class="lbl">History</span></button>
+        <button class="ctl hist" type="button" data-ctl="hist">Parent newsletter draft</button>
+        <button class="ctl hist" type="button" data-ctl="hist">Butterfly unit vocab</button>
+        <span style="flex:1"></span>
+        <button class="ctl" type="button" data-ctl="set" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="lbl">Settings</span></button>
+      </div>
+      <div class="main">
+        <div class="abar">
+          <button class="ctl" type="button" data-ctl="model" aria-label="Choose a model">Model ▾<span class="lbl">Model picker</span></button>
+          <button class="ctl" type="button" data-ctl="temp" aria-label="Temporary chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><path d="M4 5h16v11H9l-5 4Z"/></svg><span class="lbl">Temporary chat</span></button>
+        </div>
+        <div class="feed">
+          <div class="msg you" style="max-width:80%"><span class="who">You</span>Give me 3 warm-up questions about the water cycle for 4th grade.</div>
+          <div class="row" style="justify-content:flex-end;margin-top:-.2rem"><button class="ctl" type="button" data-ctl="edit" aria-label="Edit message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg><span class="lbl">Edit</span></button></div>
+          <div class="msg ai" style="max-width:90%"><span class="who">AI</span>1. Where does rain come from?
+2. What happens to a puddle on a sunny day?
+3. Why do you think clouds form high in the sky?</div>
+          <div class="acts">
+            <button class="ctl" type="button" data-ctl="copy" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="lbl">Copy</span></button>
+            <button class="ctl" type="button" data-ctl="regen" aria-label="Regenerate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg><span class="lbl">Regenerate</span></button>
+            <button class="ctl" type="button" data-ctl="rate" aria-label="Rate this response"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11v9H4v-9Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg><span class="lbl">Feedback</span></button>
+          </div>
+        </div>
+        <div class="comp">
+          <button class="ctl" type="button" data-ctl="attach" aria-label="Attach a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></svg><span class="lbl">Attach</span></button>
+          <span class="fake">Type a message…</span>
+          <button class="ctl" type="button" data-ctl="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="lbl">Send</span></button>
+        </div>
+      </div>
+    </div>
+    <ul class="findlist" id="find-list"></ul>
+    <div class="fb" id="find-fb" aria-live="polite"></div>
+  </div>
+  <p class="small">The icons here are generic. Your app may use different pictures or put things in a menu, but these features are common.</p>
+  <p class="todo">To finish this stop: find all nine controls.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-privacy" data-part="3" data-title="What never to paste" data-req="sort-priv">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 12</p>
+  <h2>What never to paste</h2>
+  <p class="lead">Anything you type or upload leaves your computer and goes to the company that runs the app. Depending on the settings, it may be stored, reviewed, or used to train future models.</p>
+  <div class="note teal"><b class="who">Protect your students</b>
+    <p>Student records are protected by laws like <b>FERPA</b>, plus your district's own rules. The safest habit: if it could identify a student, keep it out of the chat, unless your district has approved that tool for that purpose. Check the app's data settings too. Many have an option to keep your chats out of training.</p>
+  </div>
+  <div class="desk" data-scene="privacy"></div>
+
+  <div class="task"><div class="tl">Sort it: fine, remove details first, or never</div>
+    <div class="sort" id="sort-priv" data-bins="Fine to paste|Remove names and details first|Never paste">
+      <div class="it" data-bin="0" data-clue="Does a blank template identify anyone?" data-hint="Nothing personal is in a blank rubric. Fine to paste.">A blank rubric you made</div>
+      <div class="it" data-bin="0" data-clue="This text is already public." data-hint="Published standards contain no student information. Fine to paste.">The text of a state learning standard</div>
+      <div class="it" data-bin="1" data-clue="The writing itself is useful. What part of it points to a real child?" data-hint="Take out the name and any identifying details first, and follow district policy.">A student's essay, to get ideas for feedback</div>
+      <div class="it" data-bin="2" data-clue="This document is full of protected details about a specific child." data-hint="IEPs and 504 plans hold disability and health information. Never paste them into a chat tool that hasn't been approved for that.">A student's IEP or 504 plan</div>
+      <div class="it" data-bin="2" data-clue="Names plus grades together." data-hint="A gradebook with names is a protected education record. Never paste it.">Your gradebook with student names</div>
+      <div class="it" data-bin="2" data-clue="Think about home addresses and phone numbers." data-hint="Family contact information is private. Never paste it.">A parent's email that includes their home address and phone</div>
+      <div class="it" data-bin="0" data-clue="It's your own work, with no student information in it." data-hint="Your lesson plan is fine, as long as it doesn't name students.">Your own lesson plan (no student names)</div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: sort all seven items.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-lab" data-part="3" data-title="Practice chat" data-req="lab">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 13</p>
+  <h2>Practice chat</h2>
+  <p class="lead">Time to put it together in a safe practice space. This is a <b>practice simulator with pre-written replies</b>, not a real AI. It's here so you can try the moves without an account.</p>
+  <div class="task" id="lab-task"><div class="tl">Your goals</div>
+    <ul class="goals" id="lab-goals">
+      <li data-g="first">Ask for help with something for your class, in your own words.</li>
+      <li data-g="grade">Send a follow-up that tells it the grade level, like "This is for 2nd grade."</li>
+      <li data-g="format">Send a follow-up that asks for a format, like "Make it a numbered list" or "Put it in a table."</li>
+      <li data-g="newchat">Press <b>New chat</b>, then ask "Can you make it shorter?" and see what happens.</li>
+    </ul>
+    <div class="chatbox labfeed" id="lab-feed" aria-live="polite"><div class="msg sys">New conversation</div></div>
+    <div class="composer"><label for="lab-in" class="sr-only">Your message</label><textarea id="lab-in" rows="2" placeholder="Type your message…"></textarea><button class="btn teal" id="lab-send" type="button">Send</button></div>
+    <div class="row" style="margin-top:.5rem"><button class="btn alt" id="lab-new" type="button">＋ New chat</button></div>
+    <div class="fb" id="lab-fb" aria-live="polite"></div>
+  </div>
+  <p class="todo">To finish this stop: check off all four goals.</p>
+</div>
+</section>
+
+<section class="screen stop" id="s-review" data-part="3" data-title="Review" data-req="r1 r2 r3 r4 r5 r6">
+<div class="card">
+  <span class="done-tag">✓ Stop complete</span>
+  <p class="kick">Part 3 · Stop 14</p>
+  <h2>Review: name that idea</h2>
+  <p class="lead">Six quick ones to pull everything together. Each description matches one of the ideas from today.</p>
+  <div class="task"><div class="tl">Name it</div>
+    <div class="mcq" id="r1" data-hint="It's the thing you write and hand over, like the note card for the substitute.">
+      <p class="q">1. The question, directions, or text you give the model.</p>
+      <div class="opts"><button class="opt" data-clue="That's what comes back, not what you give.">Output</button><button class="opt" data-ok data-say="Yes, the prompt.">Prompt</button><button class="opt" data-clue="That's the little pieces text gets cut into.">Token</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r2" data-hint="Think of the letter tiles in the cubbies.">
+      <p class="q">2. The small pieces of text a model reads and writes in, about three-quarters of a word each.</p>
+      <div class="opts"><button class="opt" data-clue="Parameters are the settings inside the model, not pieces of text.">Parameters</button><button class="opt" data-clue="That's the whole whiteboard, not the tiles on it.">Context window</button><button class="opt" data-ok data-say="Yes, tokens.">Tokens</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r3" data-hint="It's the whiteboard. When it's full, the oldest notes fall off.">
+      <p class="q">3. How much of the conversation the model can see at one time.</p>
+      <div class="opts"><button class="opt" data-ok data-say="Yes, the context window.">Context window</button><button class="opt" data-clue="That's a date, not an amount of space.">Knowledge cutoff</button><button class="opt" data-clue="Saved memory is an app feature that carries notes into new chats. This is about what fits inside one chat.">Saved memory</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r4" data-hint="It's the calendar on the wall, the day the library closed.">
+      <p class="q">4. The point in time after which the model's training text stops.</p>
+      <div class="opts"><button class="opt" data-clue="New chat wipes the board. It doesn't change what the model learned.">New chat</button><button class="opt" data-ok data-say="Yes, the knowledge cutoff.">Knowledge cutoff</button><button class="opt" data-clue="That's about wrong answers, not about dates.">Confabulation</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r5" data-hint="Think of the butterfly paragraph with the made-up study.">
+      <p class="q">5. When the model confidently states something false, like a citation that doesn't exist.</p>
+      <div class="opts"><button class="opt" data-clue="Bias is about leaning one way. This is about making things up.">Bias</button><button class="opt" data-clue="Different wording each time is normal. This is about false content.">Regenerating</button><button class="opt" data-ok data-say="Yes, confabulation (also called hallucination).">Confabulation</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+    <div class="mcq" id="r6" data-hint="It's the one that predicts the next word. The other choices are parts of the app around it.">
+      <p class="q">6. The part that actually writes the words, as opposed to the screen, buttons, and history around it.</p>
+      <div class="opts"><button class="opt" data-clue="The chat app is the classroom around the writer.">The chat app</button><button class="opt" data-ok data-say="Yes, the model (the LLM).">The model</button><button class="opt" data-clue="Settings are part of the app.">The settings menu</button></div>
+      <div class="fb" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="todo">To finish this stop: name all six.</p>
+</div>
+</section>
+
+<!-- ================= CERTIFICATE ================= -->
+<section class="screen" id="cert" data-title="Certificate">
+<div class="card">
+  <p class="kick">All done?</p>
+  <h2>Your certificate</h2>
+  <div id="cert-locked">
+    <p class="lead">Finish every stop to unlock your certificate. Here's what's left:</p>
+    <ul class="certlist" id="cert-list"></ul>
+  </div>
+  <div id="cert-open" hidden>
+    <p class="lead">You did it. You now know the basics that many people using these tools every day have never been taught.</p>
+    <label for="cert-name"><b>Name on the certificate</b></label>
+    <div class="namebox"><input id="cert-name" maxlength="60" autocomplete="name"></div>
+    <canvas id="cert-canvas" width="1600" height="1130" class="certprev" role="img" aria-label="Your completion certificate"></canvas>
+    <div class="row" style="justify-content:center"><button class="btn" id="cert-dl" type="button">⬇ Download certificate (PNG)</button></div>
+    <div class="note"><b class="who">To submit</b><p>Download the PNG, or take a screenshot of the certificate above, and upload it to the Week 1 assignment in Canvas.</p></div>
+  </div>
+</div>
+</section>
+
+</main>
+<script>
+/* LLM Fundamentals: The Story Tree Classroom. All logic, no tracking.
+   Progress and name are saved only in this browser (localStorage). */
+(function(){
+"use strict";
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+var KEY = "w1-fundamentals:";
+var store = {
+  get:function(k, d){ try{ var v = localStorage.getItem(KEY+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set:function(k, v){ try{ localStorage.setItem(KEY+k, JSON.stringify(v)); }catch(e){} }
+};
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function el(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html!=null) e.innerHTML = html; return e; }
+function say(fb, kind, html){ fb.innerHTML = ""; fb.appendChild(el("span", kind, html)); }
+function clueHint(fb, misses, clue, hint){
+  fb.innerHTML = "";
+  if(clue) fb.appendChild(el("span", "clue", "<b>Clue:</b> " + clue));
+  if(misses >= 2 && hint) fb.appendChild(el("span", "hint", "<b>Stronger hint:</b> " + hint));
+}
+
+/* ================= the room (static decoration) ================= */
+(function(){
+  var NS = "http://www.w3.org/2000/svg";
+  function add(parent, tag, attrs){ var n = document.createElementNS(NS, tag); for(var k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; }
+  var seed = 7; function rnd(){ seed = (seed*9301 + 49297) % 233280; return seed/233280; }
+  var can = document.getElementById("canopy");
+  if(can){
+    var greens = ["#2f6b3a","#3f8a4e","#5aa35a","#7dbb6a","#2c5e34","#4f9a58"];
+    for(var i=0;i<70;i++){
+      var x = -40 + rnd()*700, y = -20 + rnd()*330 - (x>420 ? 40 : 0);
+      if(y > 300 - (x>300 ? 120 : 0)) y -= 120;
+      var rx = 30 + rnd()*36, ry = 14 + rnd()*14, rot = rnd()*180;
+      var g = add(can, "g", {transform:"translate("+x.toFixed(0)+" "+y.toFixed(0)+") rotate("+rot.toFixed(0)+")"});
+      add(g, "ellipse", {rx:rx.toFixed(0), ry:ry.toFixed(0), fill:greens[i%greens.length]});
+      add(g, "path", {d:"M"+(-rx*0.9).toFixed(0)+" 0H"+(rx*0.9).toFixed(0), stroke:"#1f4426", "stroke-opacity":".35", "stroke-width":"2"});
+      if(i%3===0){ for(var c=-2;c<=2;c++){ add(g, "path", {d:"M"+(c*rx/3).toFixed(0)+" 0l"+(c*4)+" "+(ry*0.9).toFixed(0), stroke:"#fff6e3", "stroke-opacity":".35", "stroke-width":"2"}); } }
+    }
+  }
+  var bun = document.getElementById("bunting");
+  if(bun){
+    var cols = ["#d9712b","#3f7f4a","#f2c441","#2b7f80","#c85b4a"];
+    for(var b=0;b<14;b++){
+      var t = (b+0.5)/14, bx = 380 + t*740, by = 60 + 4*60*t*(1-t) - 0; // follows the curve loosely
+      add(bun, "path", {d:"M"+(bx-20).toFixed(0)+" "+by.toFixed(0)+"h40l-20 34Z", fill:cols[b%cols.length], opacity:".9"});
+    }
+  }
+  var rays = document.getElementById("sunrays");
+  if(rays){ for(var r=0;r<12;r++){ var a = r*30; add(rays, "path", {d:"M-9 -50 L0 -72 L9 -50Z", transform:"rotate("+a+")"}); } }
+  var cb = document.getElementById("cubbyback");
+  if(cb){ for(var cx=0;cx<4;cx++){ add(cb, "rect", {x:12+cx*104, y:22, width:94, height:96, rx:3}); add(cb, "rect", {x:12+cx*104, y:126, width:94, height:96, rx:3}); } }
+})();
+
+/* ================= screens and navigation ================= */
+var screens = $$(".screen");
+var stops = $$(".stop");
+var done = store.get("done", {});     // stop id -> time
+var met = store.get("met", {});       // widget id -> 1
+var partNames = {1:"Meet the model", 2:"Inside the conversation", 3:"Using it wisely"};
+
+// trail of dots in the top bar
+var trail = $("#trail");
+[1,2,3].forEach(function(p){
+  var wrap = el("div", "part"); wrap.appendChild(el("span", "plabel", "Part " + p));
+  stops.filter(function(s){ return s.dataset.part==p; }).forEach(function(s){
+    var n = stops.indexOf(s) + 1;
+    var d = el("button", "dot", String(n)); d.type = "button"; d.dataset.go = s.id;
+    d.setAttribute("aria-label", "Stop " + n + ": " + s.dataset.title);
+    d.title = "Stop " + n + ": " + s.dataset.title;
+    wrap.appendChild(d);
+  });
+  trail.appendChild(wrap);
+});
+var cdot = el("button", "dot cert", "★"); cdot.type = "button"; cdot.dataset.go = "cert"; cdot.setAttribute("aria-label", "Certificate"); cdot.title = "Certificate";
+trail.appendChild(cdot);
+
+// back / next on every screen except intro
+screens.forEach(function(s, i){
+  if(s.id === "intro") return;
+  var nav = el("div", "nav");
+  var back = el("button", "btn alt", "← Back"); back.type = "button"; back.dataset.go = screens[i-1].id;
+  nav.appendChild(back);
+  if(i < screens.length - 1){
+    var nx = screens[i+1];
+    var lbl = nx.id === "cert" ? "Certificate →" : (nx.dataset.part !== s.dataset.part ? "Start Part " + nx.dataset.part + " →" : "Next →");
+    var next = el("button", "btn", lbl); next.type = "button"; next.dataset.go = nx.id; nav.appendChild(next);
+  }
+  $(".card", s).appendChild(nav);
+});
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-go]"); if(!b) return;
+  show(b.dataset.go, true);
+});
+
+var current = null;
+function show(id, push){
+  var s = document.getElementById(id); if(!s || !s.classList.contains("screen")) s = screens[0];
+  screens.forEach(function(x){ x.classList.toggle("on", x===s); });
+  current = s.id;
+  $$(".dot", trail).forEach(function(d){ d.classList.toggle("here", d.dataset.go===s.id); if(d.dataset.go===s.id) d.setAttribute("aria-current","step"); else d.removeAttribute("aria-current"); });
+  var sub = $("#ttl-sub");
+  if(s.dataset.part) sub.textContent = "Part " + s.dataset.part + " · " + partNames[s.dataset.part] + " · Stop " + (stops.indexOf(s)+1) + " of " + stops.length;
+  else sub.textContent = "Week 1 primer · " + countDone() + " of " + stops.length + " stops complete";
+  if(push && location.hash !== "#" + s.id) history.pushState(null, "", "#" + s.id);
+  window.scrollTo(0, 0);
+  var h = $("h1, h2", s); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+  if(s.id === "cert") renderCert();
+  if(window.DeskRefit) setTimeout(window.DeskRefit, 0);
+}
+window.addEventListener("popstate", function(){ show(location.hash.slice(1) || "intro", false); });
+
+function countDone(){ return stops.filter(function(s){ return done[s.id]; }).length; }
+function paintDone(){
+  stops.forEach(function(s){
+    s.classList.toggle("isdone", !!done[s.id]);
+    var d = $('.dot[data-go="'+s.id+'"]', trail); if(d) d.classList.toggle("done", !!done[s.id]);
+  });
+  cdot.classList.toggle("done", countDone() === stops.length);
+}
+
+/* ================= completion ================= */
+function complete(wid){
+  if(!met[wid]){ met[wid] = 1; store.set("met", met); }
+  var t = document.getElementById(wid);
+  var task = t && t.closest(".task"); if(task && $$(".mcq, .sort", task).length <= 1) task.classList.add("ok");
+  stops.forEach(function(s){
+    if(done[s.id]) return;
+    var req = (s.dataset.req || "").split(/\s+/).filter(Boolean);
+    if(req.length && req.every(function(r){ return met[r]; })){ done[s.id] = Date.now(); store.set("done", done); }
+  });
+  paintDone();
+}
+
+/* ================= name ================= */
+var nameIn = $("#stu-name"), certName = $("#cert-name");
+nameIn.value = certName.value = store.get("name", "");
+function setName(v){ v = v.replace(/\s+/g, " ").trim().slice(0, 60); store.set("name", v); return v; }
+nameIn.addEventListener("input", function(){ certName.value = nameIn.value; setName(nameIn.value); $("#name-fb").innerHTML = ""; });
+certName.addEventListener("input", function(){ nameIn.value = certName.value; setName(certName.value); drawCert(); });
+$("#start-btn").addEventListener("click", function(){
+  if(!setName(nameIn.value)){ say($("#name-fb"), "clue", "Please type your name first. It goes on your certificate."); nameIn.focus(); return; }
+  show("s-llm", true);
+});
+
+/* ================= multiple choice ================= */
+$$(".mcq").forEach(function(q){
+  var misses = 0, fb = $(".fb", q);
+  $$(".opt", q).forEach(function(o){
+    o.type = "button";
+    o.addEventListener("click", function(){
+      if(q.classList.contains("locked")) return;
+      if(o.hasAttribute("data-ok")){
+        o.classList.add("right"); q.classList.add("locked");
+        $$(".opt", q).forEach(function(x){ x.disabled = true; });
+        say(fb, "yes", "✓ " + (o.dataset.say || "That's it."));
+        complete(q.id);
+      } else {
+        misses++; o.classList.add("tried"); o.disabled = true;
+        clueHint(fb, misses, o.dataset.clue, q.dataset.hint);
+      }
+    });
+  });
+});
+
+/* ================= sorting ================= */
+$$(".sort").forEach(function(box){
+  var bins = box.dataset.bins.split("|"), items = $$(".it", box), placed = 0;
+  box.insertBefore(el("p", "legend", "Choose: " + bins.map(function(b){ return "<b>" + esc(b) + "</b>"; }).join(" · ")), box.firstChild);
+  items.forEach(function(it){
+    var text = it.innerHTML, misses = 0;
+    it.innerHTML = "";
+    it.appendChild(el("span", "tx", text));
+    var bwrap = el("span", "bins"); bwrap.setAttribute("role", "group"); bwrap.setAttribute("aria-label", "Sort this item");
+    var put = el("span", "put");
+    var fb = el("div", "fb"); fb.setAttribute("aria-live", "polite");
+    bins.forEach(function(b, i){
+      var btn = el("button", "bin", esc(b)); btn.type = "button";
+      btn.addEventListener("click", function(){
+        if(String(i) === it.dataset.bin){
+          it.classList.add("placed"); put.textContent = "✓ " + b; fb.innerHTML = "";
+          placed++;
+          if(placed === items.length) complete(box.id);
+        } else {
+          misses++; btn.classList.add("tried"); btn.disabled = true;
+          clueHint(fb, misses, it.dataset.clue, it.dataset.hint);
+        }
+      });
+      bwrap.appendChild(btn);
+    });
+    it.appendChild(bwrap); it.appendChild(put); it.appendChild(fb);
+  });
+});
+
+/* ================= flip cards ================= */
+(function(){
+  var box = $("#flips-llm"), seen = {};
+  $$(".flip", box).forEach(function(f, i){
+    f.setAttribute("aria-pressed", "false");
+    f.addEventListener("click", function(){
+      var on = f.classList.toggle("on"); f.setAttribute("aria-pressed", on ? "true" : "false");
+      seen[i] = 1; if(Object.keys(seen).length === 3) complete("flips-llm");
+    });
+  });
+})();
+
+/* ================= next word ================= */
+(function(){
+  var data = [
+    {s:"Once upon a", w:[["time",91],["hill",3],["dream",2],["Tuesday",1]], hint:"Think of how so many fairy tales begin."},
+    {s:"The students lined up at the", w:[["door",64],["front",17],["window",4],["banana",0.1]], hint:"Where do students usually line up before leaving the room?"},
+    {s:"The opposite of hot is", w:[["cold",88],["warm",5],["icy",3],["purple",0.1]], hint:"What word do you hear paired with \"hot\" most often?"}
+  ];
+  var box = $("#nw"), idx = 0;
+  function bars(list, pick, target){
+    target.innerHTML = "";
+    list.forEach(function(w){
+      var row = el("div", "bar" + (w[0]===pick ? " pick" : ""), '<span class="w">' + esc(w[0]) + '</span><span class="track"><span class="fill" style="display:block"></span></span><span>' + (w[1] < 1 ? "&lt;1" : w[1]) + '%</span>');
+      target.appendChild(row);
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ $(".fill", row).style.width = Math.max(1, w[1]) + "%"; }); });
+    });
+  }
+  function render(){
+    var d = data[idx], misses = 0;
+    box.innerHTML = "";
+    box.appendChild(el("p", "small", "Sentence " + (idx+1) + " of " + data.length));
+    var s = el("p", "nw-s", esc(d.s) + ' <span class="blank">___</span>'); box.appendChild(s);
+    var opts = el("div", "row"); box.appendChild(opts);
+    var fb = el("div", "fb"); fb.setAttribute("aria-live","polite"); box.appendChild(fb);
+    var chart = el("div", "bars"); box.appendChild(chart);
+    var order = d.w.slice().sort(function(a, b){ return a[0].localeCompare(b[0]); });
+    order.forEach(function(w){
+      var b = el("button", "opt", esc(w[0])); b.type = "button";
+      b.addEventListener("click", function(){
+        if(w[0] === d.w[0][0]){
+          $(".blank", s).textContent = w[0];
+          $$("button", opts).forEach(function(x){ x.disabled = true; }); b.classList.add("right");
+          say(fb, "yes", "✓ Yes. Here's how a model might weigh the choices. It has seen \"" + esc(d.s + " " + w[0]) + "\" far more often than the others.");
+          bars(d.w, w[0], chart);
+          if(idx < data.length - 1){
+            var nx = el("button", "btn alt", "Next sentence →"); nx.type = "button"; nx.style.marginTop = ".5rem";
+            nx.addEventListener("click", function(){ idx++; render(); $(".opt", box).focus(); });
+            box.appendChild(nx);
+          } else { complete("nw"); }
+        } else {
+          misses++; b.classList.add("tried"); b.disabled = true;
+          clueHint(fb, misses, "\"" + esc(w[0]) + "\" " + (w[1] < 1 ? "would be a real surprise here." : "could fit, but is it what most people would say?") + " Think about what you've heard most often after these words.", esc(d.hint));
+        }
+      });
+      opts.appendChild(b);
+    });
+  }
+  render();
+
+  var steps = [
+    ["learn",[["learn",38],["read",21],["practice",14]]],
+    ["how",[["about",52],["how",27],["to",9]]],
+    ["to",[["to",71],["many",6],["plants",5]]],
+    ["write",[["write",24],["read",22],["make",15]]],
+    ["a",[["a",63],["their",14],["poems",8]]],
+    ["short",[["letter",30],["short",22],["poem",18]]],
+    ["story",[["story",58],["poem",21],["paragraph",9]]],
+    [".",[[".",72],["about",12],["together",6]]]
+  ];
+  var k = 0, line = $("#nw-line"), barsBox = $("#nw-bars"), stepBtn = $("#nw-step"), left = $("#nw-left");
+  left.textContent = steps.length + " words to go";
+  stepBtn.addEventListener("click", function(){
+    if(k >= steps.length) return;
+    var st = steps[k];
+    $$(".new", line).forEach(function(n){ n.classList.remove("new"); });
+    var w = el("span", "new", esc(st[0])); line.appendChild(document.createTextNode(st[0]==="." ? "" : " ")); line.appendChild(w);
+    bars(st[1], st[0], barsBox);
+    k++;
+    var note = st[0] !== st[1][0][0] ? " It took the second choice this time. That bit of chance is normal." : "";
+    left.textContent = (k < steps.length ? (steps.length - k) + " words to go." : "Done.") + note;
+    if(k >= steps.length){ stepBtn.disabled = true; stepBtn.textContent = "Sentence finished"; complete("nw-write"); }
+  });
+})();
+
+/* ================= prompt builder ================= */
+(function(){
+  var pool = $("#pb-pool"), out = $("#pb-text"), fb = $("#pb-fb"), misses = 0;
+  var order = ["task","aud","ctx","fmt","tone","vague","vague2"];
+  function sel(){ var o = {}; $$(".pcard", pool).forEach(function(c){ if(c.getAttribute("aria-pressed")==="true") o[c.dataset.k] = c; }); return o; }
+  function text(c){ return c.childNodes[c.childNodes.length-1].textContent; }
+  function render(){
+    var s = sel(), parts = order.filter(function(k){ return s[k]; }).map(function(k){ return text(s[k]); });
+    if(!parts.length){ out.innerHTML = '<span class="ph">Click cards to build your prompt…</span>'; return; }
+    var str = parts.join(" ").replace(/equivalent fractions for/, "equivalent fractions for");
+    out.textContent = str;
+  }
+  $$(".pcard", pool).forEach(function(c){
+    c.addEventListener("click", function(){ c.setAttribute("aria-pressed", c.getAttribute("aria-pressed")==="true" ? "false" : "true"); render(); });
+  });
+  $("#pb-check").addEventListener("click", function(){
+    var s = sel(), clue = null;
+    if(s.vague || s.vague2) clue = "One of your cards doesn't tell the model anything it can use. Could any teacher have written it about any request?";
+    else if(!s.task) clue = "What should it make? The model needs to know the job.";
+    else if(!s.aud) clue = "Who is it for? The model can't see your classroom.";
+    else if(!s.fmt) clue = "How should it look when it comes back? Think about what you'd hand to students.";
+    if(clue){ misses++; clueHint(fb, misses, clue, "A strong prompt here needs at least three cards: what to make, who it's for, and how it should look. Leave out the cards marked \"?\". Background and tone are optional extras."); return; }
+    var extra = (s.ctx && s.tone) ? " You also added background and tone, which helps it match your class even better." : " Want to make it even better? Background and tone cards help it match what your class already knows.";
+    say(fb, "yes", "✓ That's a clear prompt. It says what to make, who it's for, and how it should look." + extra);
+    complete("pb");
+  });
+})();
+
+/* ================= regenerate ================= */
+(function(){
+  var v = [
+    "A noun is a word that names a person, place, or thing, like \"teacher,\" \"park,\" or \"ball.\"",
+    "A noun is a naming word. It tells us who or what, like \"dog,\" \"school,\" or \"mom.\"",
+    "If you can point to it or name it, like a \"cat,\" a \"desk,\" or \"Grandma,\" it's a noun!"
+  ];
+  var i = 0, seen = {0:1}, out = $("#regen-out"), cnt = $("#regen-count");
+  $("#regen-btn").addEventListener("click", function(){
+    i = (i + 1) % v.length; seen[i] = 1;
+    out.style.animation = "none"; void out.offsetWidth; out.style.animation = "";
+    out.innerHTML = '<span class="who">AI · version ' + (i+1) + '</span>' + esc(v[i]);
+    var n = Object.keys(seen).length;
+    cnt.textContent = n < 3 ? "You've seen " + n + " of 3 versions." : "You've seen all 3 versions. Same prompt, three different answers, and all of them fine.";
+    if(n === 3) complete("regen");
+  });
+})();
+
+/* ================= tokens ================= */
+var tokenize = (function(){
+  var suffixes = ["esis","tion","sion","ness","ment","able","ible","ing","ous","ful","ity","ally","ly","ed","er","est"];
+  function splitWord(w){
+    if(w.length <= 7) return [w];
+    var suf = "", lw = w.toLowerCase();
+    for(var i=0;i<suffixes.length;i++){ if(lw.length - suffixes[i].length >= 4 && lw.slice(-suffixes[i].length) === suffixes[i]){ suf = w.slice(-suffixes[i].length); w = w.slice(0, -suffixes[i].length); break; } }
+    var out = [], n = 5;
+    while(w.length){ out.push(w.slice(0, n)); w = w.slice(n); n = n===5 ? 4 : 5; if(w.length && w.length < 3){ out[out.length-1] += w; w = ""; } }
+    if(suf) out.push(suf);
+    return out;
+  }
+  return function(text){
+    var parts = text.match(/\s*[A-Za-zÀ-ɏ']+|\s*\d{1,3}|\s*[^\sA-Za-z\d]|\s+/g) || [];
+    var toks = [];
+    parts.forEach(function(p){
+      var m = p.match(/^(\s*)([A-Za-zÀ-ɏ']+)$/);
+      if(m){ var pieces = splitWord(m[2]); pieces[0] = m[1].replace(/\s+/, " ") + pieces[0]; toks = toks.concat(pieces); }
+      else if(/^\s+$/.test(p)){ if(toks.length===0 || /\n/.test(p)) toks.push(p.indexOf("\n")>=0 ? "↵" : " "); }
+      else toks.push(p.replace(/^\s+/, " "));
+    });
+    return toks;
+  };
+})();
+(function(){
+  var inp = $("#tok-in"), out = $("#tok-out"), start = inp.value, timer;
+  function run(){
+    var t = tokenize(inp.value);
+    out.innerHTML = t.map(function(x){ return '<span class="tok">' + esc(x) + '</span>'; }).join("");
+    var words = inp.value.trim() ? inp.value.trim().split(/\s+/).length : 0;
+    $("#tok-w").textContent = words; $("#tok-t").textContent = t.length;
+    return {words:words, toks:t.length};
+  }
+  run();
+  inp.addEventListener("input", function(){
+    var r = run(); clearTimeout(timer);
+    timer = setTimeout(function(){
+      if(inp.value.trim() !== start && r.words >= 4){
+        say($("#tok-fb"), "yes", "✓ Your " + r.words + " words became " + r.toks + " tokens. Notice which words got split into more than one tile.");
+        complete("tok");
+      }
+    }, 700);
+  });
+})();
+
+/* ================= whiteboard / context window ================= */
+(function(){
+  var CAP = 400;
+  var msgs = [
+    ["you","I teach 3rd grade. We're starting a unit on weather.",20,true],
+    ["ai","Great! Here are some ideas for a 3rd-grade weather unit…",60],
+    ["you","Can you add a hands-on activity?",10],
+    ["ai","Try a homemade rain gauge. Here's how…",70],
+    ["you","What vocabulary words should I teach?",10],
+    ["ai","Here are 10 vocabulary words with kid-friendly definitions…",80],
+    ["you","Now write a short quiz.",8],
+    ["ai","Here's a 5-question quiz…",70],
+    ["you","Make a parent letter about the unit.",10],
+    ["ai","Dear families, this month our class… (a long letter)",90],
+    ["you","Now write a reading passage about hurricanes.",10],
+    ["ai","Hurricanes are cyclonic systems that derive their energy from warm ocean water… (written at a high school level)",60]
+  ];
+  var board = $("#wb-board"), tray = $("#wb-tray"), meter = $("#wb-meter"), cap = $("#wb-cap"), left = $("#wb-left"), btn = $("#wb-add");
+  var on = [], k = 0, used = 0;
+  function paint(){
+    meter.querySelector("i").style.width = Math.min(100, used / CAP * 100) + "%";
+    meter.classList.toggle("full", used > CAP * 0.85);
+    cap.textContent = "Pretend capacity: " + used + " / " + CAP + " tokens";
+    left.textContent = k < msgs.length ? (msgs.length - k) + " messages to go" : "All messages added.";
+  }
+  paint();
+  btn.addEventListener("click", function(){
+    if(k >= msgs.length) return;
+    var m = msgs[k++];
+    var n = el("div", "sticky" + (m[0]==="ai" ? " ai" : "") + (m[3] ? " key" : ""), '<span class="tk">' + (m[0]==="ai" ? "AI" : "You") + " · " + m[2] + " tokens</span>" + esc(m[1]));
+    board.appendChild(n); on.push([n, m]); used += m[2];
+    var dropped = [];
+    while(used > CAP){ var o = on.shift(); used -= o[1][2]; dropped.push(o); }
+    dropped.forEach(function(o){ tray.appendChild(o[0]); });
+    paint();
+    if(dropped.some(function(o){ return o[1][3]; })) say($(".fb", $("#wb-task")) || addFb(), "clue", "The board filled up, and the very first note, \"I teach 3rd grade,\" just fell off. Keep going and look at how the last reply is written.");
+    if(k >= msgs.length){ btn.disabled = true; complete("wb"); }
+  });
+  function addFb(){ var f = el("div", "fb"); f.setAttribute("aria-live","polite"); $("#wb-task").appendChild(f); return f; }
+})();
+
+/* ================= memory demo ================= */
+(function(){
+  var chat = $("#mem-chat"), sees = $("#mem-sees"), send = $("#mem-send"), nw = $("#mem-new"), next = $("#mem-next");
+  var script = [
+    ["My class is 2nd grade and we're studying insects.","Sounds fun! How can I help with your insect unit?"],
+    ["Give me 3 fun facts for my class.","Here are 3 facts for 2nd graders:\n1. Insects have six legs.\n2. Ants can carry many times their own weight.\n3. Butterflies taste with their feet!"],
+    ["Give me 3 fun facts for my class.","Happy to! What grade do you teach, and what topic are you studying? I don't see anything from an earlier conversation."]
+  ];
+  var step = 0, convo = [];
+  function paintSees(){
+    var t = convo.map(function(c){ return (c[0]==="you" ? "User: " : "Assistant: ") + c[1]; }).join("\n\n");
+    sees.innerHTML = '<span class="h">What the model receives this turn</span>' + (t ? esc(t) : "(nothing yet: a clean board)");
+  }
+  function prompt(){
+    if(step === 2 && nw.disabled === false){ next.textContent = "Now press New chat to start a fresh conversation."; send.disabled = true; return; }
+    if(step < script.length){ next.innerHTML = "Next message: <b>“" + esc(script[step][0]) + "”</b>"; send.disabled = false; }
+    else { next.textContent = "See the difference? Same words, but the new chat has no idea about 2nd grade or insects."; send.disabled = true; }
+  }
+  send.addEventListener("click", function(){
+    if(step >= script.length) return;
+    var s = script[step];
+    chat.appendChild(el("div", "msg you", '<span class="who">You</span>' + esc(s[0])));
+    convo.push(["you", s[0]]); paintSees();
+    chat.appendChild(el("div", "msg ai", '<span class="who">AI</span>' + esc(s[1])));
+    convo.push(["ai", s[1]]);
+    step++;
+    if(step === 2) nw.disabled = false;
+    if(step === 3) complete("mem");
+    prompt();
+  });
+  nw.addEventListener("click", function(){
+    chat.innerHTML = '<div class="msg sys">New conversation</div>'; convo = []; paintSees();
+    nw.disabled = true; prompt();
+  });
+  paintSees(); prompt();
+})();
+
+/* ================= flag what to verify ================= */
+(function(){
+  var sents = $$("#flag .sent"), fb = $("#flag-fb"), misses = 0, target = {2:1, 4:1};
+  sents.forEach(function(s){
+    s.setAttribute("aria-pressed","false");
+    s.addEventListener("click", function(){ var on = s.classList.toggle("flag"); s.setAttribute("aria-pressed", on ? "true" : "false"); s.classList.remove("miss"); });
+  });
+  $("#flag-check").addEventListener("click", function(){
+    var extra = sents.filter(function(s){ return s.classList.contains("flag") && !target[s.dataset.c]; });
+    var missing = sents.filter(function(s){ return !s.classList.contains("flag") && target[s.dataset.c]; });
+    if(!extra.length && !missing.length){
+      say(fb, "yes", "✓ Right. Both of those were invented for this activity. There's no \"exactly 73%\" finding, and that doctor and journal don't exist. They <i>sound</i> real because they look like the real studies the model has seen. The other three sentences are general, well-known facts.");
+      sents.forEach(function(s){ s.disabled = true; });
+      complete("flag"); return;
+    }
+    misses++;
+    extra.forEach(function(s){ s.classList.add("miss"); });
+    var clue = extra.length ? "You flagged a general, widely known fact (shaded gray). It never hurts to double-check, but focus on the claims that are oddly exact." : "There's still a sentence with a very specific claim you haven't flagged.";
+    clueHint(fb, misses, clue, "Look for the exact percentage, and for the named expert and journal with a quote.");
+  });
+})();
+
+/* ================= find the control ================= */
+(function(){
+  var tasks = [
+    ["new","Start a fresh conversation with a clean board","the New chat button. It starts a fresh conversation.","Look at the top of the left sidebar for a plus sign."],
+    ["edit","Fix a typo in the message you already sent","the Edit button. It lets you change your message and get a new answer.","Look right under your own message for a pencil."],
+    ["regen","Get a different version of the same answer","the Regenerate button. It asks for a fresh version of the answer.","Look under the AI's answer for a circular arrow."],
+    ["copy","Copy the answer so you can paste it into a document","the Copy button. It copies the answer to paste somewhere else.","Under the AI's answer, look for two overlapping squares."],
+    ["attach","Add a worksheet file to your message","the Attach button. It adds a file or picture to your message.","Down in the message box, look for a paperclip."],
+    ["model","Switch to a different model","the model picker. Some apps let you choose which model answers.","Look at the top left of the chat area for a word with a small dropdown arrow."],
+    ["hist","Go back to last week's newsletter conversation","your chat history. Each line is an earlier conversation you can reopen.","The list under \"Recent\" on the left holds your past chats."],
+    ["temp","Start a chat that won't be saved to your history","the temporary chat button. Those chats aren't kept in your history.","At the top right of the chat area, look for a speech bubble with a dashed outline."],
+    ["set","Find the privacy and data controls","Settings. That's where privacy, data, and memory options usually live.","Look at the bottom of the left sidebar for a gear."]
+  ];
+  var names = {send:"the Send button. It sends your message.", rate:"the feedback button. It lets you rate an answer."};
+  tasks.forEach(function(t){ names[t[0]] = t[2]; });
+  var i = 0, misses = 0, q = $("#find-q"), n = $("#find-n"), fb = $("#find-fb"), list = $("#find-list");
+  tasks.forEach(function(t){ list.appendChild(el("li", "", esc(t[1]))); });
+  function paint(){
+    if(i < tasks.length){ q.textContent = "Find: " + tasks[i][1] + "."; n.textContent = (i+1) + " of " + tasks.length; }
+    else { q.textContent = "You found all nine. You can find your way around almost any chat app now."; n.textContent = ""; }
+    $$("li", list).forEach(function(li, j){ li.classList.toggle("got", j < i); });
+  }
+  paint();
+  $$("#find-app .ctl").forEach(function(c){
+    c.addEventListener("click", function(){
+      if(i >= tasks.length) return;
+      var want = tasks[i][0], got = c.dataset.ctl;
+      $$("#find-app .ctl.miss").forEach(function(x){ x.classList.remove("miss"); });
+      if(got === want){
+        c.classList.add("found"); misses = 0; i++;
+        say(fb, "yes", "✓ Found it: " + names[got]);
+        paint();
+        if(i === tasks.length) complete("find");
+      } else {
+        misses++; c.classList.add("miss");
+        clueHint(fb, misses, "That's " + (names[got] || "a different control.") + " Try again.", tasks[i][3]);
+      }
+    });
+  });
+})();
+
+/* ================= practice chat (simulated) ================= */
+(function(){
+  var feed = $("#lab-feed"), inp = $("#lab-in"), fb = $("#lab-fb");
+  var goals = {}, chatMsgs = 0, prevChatMsgs = 0, freshAfterNew = false, grade = null, format = null;
+  var GRADE = /\b(pre-?k|kindergarten|kinder|\d{1,2}(st|nd|rd|th)?[\s-]*grade(rs)?|grade\s*\d{1,2}|(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[\s-]*grade(rs)?|high school(ers)?|middle school(ers)?|elementary)\b/i;
+  var FORMAT = /\b(numbered list|bulleted list|bullet points?|list|table|chart|worksheet|quiz|questions|steps|outline|paragraphs?|email|letter|rubric|checklist|poem|slides?|exit tickets?)\b/i;
+  function tick(g){ if(goals[g]) return; goals[g] = 1; var li = $('[data-g="'+g+'"]', $("#lab-goals")); if(li) li.classList.add("got");
+    if(goals.first && goals.grade && goals.format && goals.newchat){ say(fb, "yes", "✓ All four goals done. You asked, refined with follow-ups, and saw that a new chat starts with a clean board."); complete("lab"); } }
+  function add(who, text){ var m = el("div", "msg " + who, '<span class="who">' + (who==="you" ? "You" : "Practice AI") + "</span>" + esc(text)); feed.appendChild(m); feed.scrollTop = feed.scrollHeight; }
+  function reply(t){
+    var g = t.match(GRADE), f = t.match(FORMAT);
+    var first = chatMsgs === 1;
+    if(first && freshAfterNew && /\b(it|that|this|shorter|longer|before|again|more|those|them)\b/i.test(t) && !(g && f && t.split(/\s+/).length > 8)){
+      tick("newchat");
+      return "I'm not sure what \"it\" refers to. This is a brand-new conversation, so I can't see anything from before. Could you paste what you'd like me to shorten, or tell me more about it?";
+    }
+    if(first && freshAfterNew) tick("newchat");
+    if(g){ grade = g[0]; if(!first) tick("grade"); }
+    if(f){ format = f[0].toLowerCase(); if(!first) tick("format"); }
+    if(first){
+      if(t.trim().split(/\s+/).length >= 3) tick("first");
+      if(g && f){ tick("grade"); tick("format"); return "Here's a " + format + " for " + grade + ":\n1. A quick warm-up question to get students thinking\n2. A short example worked together\n3. Two practice items students try with a partner\n4. One exit question to check understanding\n\nYou gave me the grade and the format up front, which saves a round of back-and-forth. (Practice reply: a real AI would fill this in with content on your topic.)"; }
+      return "Happy to help with that! Here's a general starting point:\n• A short warm-up to get students thinking\n• A main activity with a clear example\n• A quick check for understanding at the end\n\nTo make this fit your class, tell me the grade level and the format you'd like, for example a numbered list, a table, or a worksheet.";
+    }
+    if(f){ return "Here it is as a " + format + (grade ? " for " + grade : "") + ":\n1. Warm-up: a picture or question students talk about with a partner\n2. Mini-lesson: one clear example, step by step\n3. Practice: three short items, easiest first\n4. Exit ticket: one question to check understanding\n\n(Practice reply: a real AI would fill this in with content on your topic.)" + (grade ? "" : "\n\nWhat grade is this for? I'll adjust the wording."); }
+    if(g){ return "Got it, I'll aim this at " + grade + ". Here's a revised idea:\n• A 5-minute warm-up using a picture students describe\n• A partner activity with simple, familiar words\n• Two exit-ticket questions\n\nWould you like it in a particular format, like a numbered list or a table?"; }
+    return "Sure. Can you tell me a bit more, like the grade level or the format you'd like? Then I can revise it to fit.";
+  }
+  function send(){
+    var t = inp.value.trim(); if(!t) return;
+    inp.value = ""; chatMsgs++;
+    add("you", t);
+    var r = reply(t);
+    setTimeout(function(){ add("ai", r); }, 350);
+  }
+  $("#lab-send").addEventListener("click", send);
+  inp.addEventListener("keydown", function(e){ if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send(); } });
+  $("#lab-new").addEventListener("click", function(){
+    if(chatMsgs < 2 && !goals.newchat){ say(fb, "clue", "<b>Clue:</b> Try the first three goals before starting a new chat, so there's something to forget."); return; }
+    prevChatMsgs = chatMsgs; chatMsgs = 0; freshAfterNew = true; grade = null; format = null;
+    feed.innerHTML = '<div class="msg sys">New conversation</div>'; fb.innerHTML = "";
+    inp.focus();
+  });
+})();
+
+/* ================= certificate ================= */
+function renderCert(){
+  var all = countDone() === stops.length;
+  $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
+  var ul = $("#cert-list"); ul.innerHTML = "";
+  stops.forEach(function(s, i){
+    var li = el("li", done[s.id] ? "got" : "", done[s.id] ? "✓ Stop " + (i+1) + ": " + esc(s.dataset.title) : '<a href="#' + s.id + '" data-go="' + s.id + '">Stop ' + (i+1) + ": " + esc(s.dataset.title) + "</a>");
+    ul.appendChild(li);
+  });
+  if(all){ certName.value = store.get("name", ""); drawCert(); }
+}
+function drawCert(){
+  var c = $("#cert-canvas"); if(!c || $("#cert-open").hidden) return;
+  var x = c.getContext("2d"), W = c.width, H = c.height;
+  var go = function(){
+    x.clearRect(0,0,W,H);
+    x.fillStyle = "#c08a52"; x.fillRect(0,0,W,H);
+    x.fillStyle = "#d9a66b"; x.fillRect(18,18,W-36,H-36);
+    x.fillStyle = "#fffaf0"; x.fillRect(48,48,W-96,H-96);
+    x.strokeStyle = "#2b7f80"; x.lineWidth = 3; x.strokeRect(74,74,W-148,H-148);
+    // leaves in the corners
+    function leaf(cx, cy, rot, col){ x.save(); x.translate(cx,cy); x.rotate(rot); x.fillStyle = col; x.beginPath(); x.ellipse(0,0,58,22,0,0,Math.PI*2); x.fill(); x.strokeStyle = "rgba(255,250,240,.5)"; x.lineWidth = 2; x.beginPath(); x.moveTo(-50,0); x.lineTo(50,0); x.stroke(); x.restore(); }
+    [[96,110,.5,"#3f7f4a"],[150,86,-.2,"#5aa35a"],[86,170,1.2,"#7dbb6a"],[W-96,H-110,.5,"#3f7f4a"],[W-150,H-86,-.2,"#5aa35a"],[W-86,H-170,1.2,"#7dbb6a"]].forEach(function(l){ leaf(l[0],l[1],l[2],l[3]); });
+    // small paper sun
+    x.save(); x.translate(W-150,150); x.fillStyle = "#f2c441";
+    for(var r=0;r<12;r++){ x.rotate(Math.PI/6); x.beginPath(); x.moveTo(-8,-40); x.lineTo(0,-58); x.lineTo(8,-40); x.fill(); }
+    x.beginPath(); x.arc(0,0,36,0,Math.PI*2); x.fillStyle = "#f6cf55"; x.fill();
+    x.fillStyle = "#7a5a1a"; x.beginPath(); x.arc(-11,-5,3.5,0,7); x.arc(11,-5,3.5,0,7); x.fill();
+    x.strokeStyle = "#7a5a1a"; x.lineWidth = 3.5; x.beginPath(); x.arc(0,4,12,.2,Math.PI-.2); x.stroke(); x.restore();
+    x.textAlign = "center"; x.fillStyle = "#3b2a1e";
+    var head = '"Fraunces", Georgia, serif', body = '"Atkinson Hyperlegible", Arial, sans-serif';
+    x.font = "700 26px " + body; x.fillStyle = "#1e6162"; x.fillText("WILMINGTON UNIVERSITY  ·  AI LITERACY FOR EDUCATORS", W/2, 170);
+    x.fillStyle = "#3b2a1e"; x.font = "600 76px " + head; x.fillText("Certificate of Completion", W/2, 285);
+    x.font = "30px " + body; x.fillStyle = "#55402f"; x.fillText("This certifies that", W/2, 370);
+    var nm = store.get("name", "") || "Your Name";
+    var size = 84; x.font = "600 " + size + "px " + head; while(x.measureText(nm).width > W-360 && size > 40){ size -= 4; x.font = "600 " + size + "px " + head; }
+    x.fillStyle = "#2f6239"; x.fillText(nm, W/2, 475);
+    x.strokeStyle = "#d9a66b"; x.lineWidth = 2; x.beginPath(); x.moveTo(W/2-420, 505); x.lineTo(W/2+420, 505); x.stroke();
+    x.fillStyle = "#3b2a1e"; x.font = "32px " + body; x.fillText("completed the Week 1 primer", W/2, 570);
+    x.font = "600 50px " + head; x.fillText("LLM Fundamentals: The Story Tree Classroom", W/2, 640);
+    x.font = "26px " + body; x.fillStyle = "#55402f";
+    x.fillText("Large language models  ·  training  ·  model vs. app  ·  prompts  ·  outputs  ·  tokens", W/2, 720);
+    x.fillText("context windows  ·  memory and new chats  ·  knowledge cutoff  ·  confabulation", W/2, 760);
+    x.fillText("the chat screen  ·  protecting student privacy  ·  practice chat", W/2, 800);
+    x.fillStyle = "#2f6b3a"; x.font = "700 30px " + body; x.fillText("All 14 stops complete", W/2, 875);
+    var d = new Date(); x.fillStyle = "#55402f"; x.font = "28px " + body;
+    x.fillText(d.toLocaleDateString("en-US", {year:"numeric", month:"long", day:"numeric"}), W/2, 935);
+    x.font = "20px " + body; x.fillStyle = "#6f5b4a"; x.fillText("Submit this certificate (download or screenshot) to the Week 1 assignment in Canvas.", W/2, H-108);
+  };
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+}
+$("#cert-dl").addEventListener("click", function(){
+  var c = $("#cert-canvas"), a = document.createElement("a");
+  var nm = (store.get("name", "") || "student").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  a.download = "Week1-LLM-Fundamentals-Certificate-" + nm + ".png";
+  try { a.href = c.toDataURL("image/png"); a.click(); } catch(e){ alert("Your browser blocked the download. Please take a screenshot of the certificate instead."); }
+});
+
+/* ================= start ================= */
+paintDone();
+show(location.hash.slice(1) || "intro", false);
+})();
+
+</script>
+<script>
+/* ===== Desktop screen views =====
+   Each .desk[data-scene] becomes a monitor showing a generic chat app (no real brand),
+   with Previous/Next steps. Each step highlights one part of the screen and explains it. */
+(function(){
+"use strict";
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var I = {
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  ghost:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><path d="M4 5h16v11H9l-5 4Z"/></svg>',
+  clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  stop:'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  regen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>',
+  up2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11v9H4v-9Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="transform:scaleY(-1)"><path d="M7 11v9H4v-9Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>',
+  leaf:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15Zm0 0 7-7" stroke="#fff" stroke-width="1.5"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+  ptr:'<svg viewBox="0 0 24 24" class="dk-ptr"><path d="M5 2l14 11-6.5 1 3.8 7.4-2.6 1.3-3.8-7.4L5 20Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+};
+function K(k){ return ' data-k="' + k + '"'; }
+
+/* render one screen from a state object */
+function screen(s){
+  var h = '<div class="scr">';
+  h += '<div class="bw-tabs"><span class="bw-dots"><i></i><i></i><i></i></span><span class="bw-tab"><span style="color:#3f7f4a">' + I.leaf.replace('<svg','<svg width="13" height="13"') + '</span><b>' + esc(s.tab || "AI Chat") + '</b><span class="x">×</span></span></div>';
+  h += '<div class="bw-url">‹ › ↻<span class="bar">' + I.lock + 'chat.example.com</span></div>';
+  h += '<div class="ap">';
+  // sidebar
+  h += '<div class="ap-side"><span class="ap-newbtn"' + K("new") + '>' + I.edit + 'New chat</span>';
+  h += '<div' + K("hist") + '><div class="ap-h">Recent</div>';
+  (s.hist || ["Fraction practice ideas","Parent newsletter draft","Butterfly unit vocab","Field trip permission slip"]).forEach(function(t, i){ h += '<div class="ap-item' + (i === s.histOn ? " on" : "") + '"' + K("hist-" + i) + '>' + esc(t) + '</div>'; });
+  h += '</div><div class="ap-user"' + K("user") + '><span class="ap-av">JR</span>Your account<span class="gear"' + K("settings") + '>' + I.gear + '</span></div></div>';
+  // main
+  h += '<div class="ap-main"><div class="ap-top"><span class="ap-model"' + K("model") + '>Model <small>Standard</small> ▾</span><span class="ap-ic"' + K("temp") + '>' + I.ghost + '</span></div>';
+  if(s.empty){
+    h += '<div class="ap-feed"><div class="ap-empty"><h3>How can I help you today?</h3></div>' + comp(s) + '</div>';
+  } else {
+    h += '<div class="ap-feed"' + K("feed") + '><div class="ap-col">';
+    if(s.banner) h += '<div class="ap-banner"' + K("banner") + '>⚠ <span><b>This conversation is getting long.</b> Start a new chat for best results.</span></div>';
+    (s.msgs || []).forEach(function(m){
+      if(m.you){ h += '<div class="m-you"' + (m.k ? K(m.k) : "") + '>' + esc(m.you) + '</div>'; return; }
+      if(m.searched) h += '<div class="m-src"' + K("searched") + '>' + I.globe + 'Searched the web · 4 sources</div>';
+      h += '<div class="m-ai"' + (m.k ? K(m.k) : "") + '><span class="lg">' + I.leaf + '</span><div class="tx">' + esc(m.ai) + (m.typing ? '<span class="cur"></span>' : '') + '</div></div>';
+      if(m.chips) h += '<div class="m-chips"' + K("chips") + '>' + m.chips.map(function(c, i){ return '<span class="m-chip">' + (i+1) + ' · ' + esc(c) + '</span>'; }).join("") + '</div>';
+      if(m.acts) h += '<div class="m-acts"' + K("acts") + '>' + (m.ver ? '<span class="m-ver"' + K("ver") + '>‹ ' + m.ver + ' ›</span>' : '') + '<span class="ap-ic"' + K("copy") + '>' + I.copy + '</span><span class="ap-ic"' + K("regen") + '>' + I.regen + '</span><span class="ap-ic">' + I.up2 + '</span><span class="ap-ic">' + I.down + '</span></div>';
+    });
+    h += '</div></div>' + comp(s);
+  }
+  h += '<div class="ap-foot"' + K("foot") + '>AI can make mistakes. Check important information.</div>';
+  if(s.dialog) h += dialog(s.dialog);
+  h += '</div></div></div>';
+  return h;
+}
+function comp(s){
+  var t = s.typed;
+  var h = '<div class="ap-comp"' + K("comp") + '><div class="in' + (t ? '' : ' ph') + '">' + (t ? esc(t) + '<span class="caret"></span>' : 'Message the assistant…') + '</div>';
+  h += '<div class="row2"><span class="ap-ic"' + K("attach") + '>' + I.clip + '</span>';
+  h += '<span class="ap-send' + (t || s.busy ? ' on' : '') + '"' + K("send") + '>' + (s.busy ? I.stop : I.up) + '</span></div></div>';
+  return h;
+}
+function dialog(d){
+  var tabs = ["General","Personalization","Data controls"];
+  var h = '<div class="ap-dim"><div class="ap-dlg"><div class="tabs"><b>Settings</b>' + tabs.map(function(t){ return '<span class="' + (t === d.tab ? "on" : "") + '"' + K("tab-" + t.split(" ")[0].toLowerCase()) + '>' + t + '</span>'; }).join("") + '</div><div class="pane">';
+  if(d.tab === "Data controls"){
+    h += '<h4>Data controls</h4>';
+    h += '<div class="ap-set"' + K("train") + '><span class="lb">Use my chats to improve the model<small>When on, your conversations may be used to train future models.</small></span><span class="tg' + (d.train ? " on" : "") + '"></span></div>';
+    h += '<div class="ap-set"' + K("history") + '><span class="lb">Chat history<small>Delete all of your saved conversations.</small></span><span class="ap-btnline red">Delete all</span></div>';
+    h += '<div class="ap-set"><span class="lb">Export data<small>Download a copy of your chats.</small></span><span class="ap-btnline">Export</span></div>';
+  } else {
+    h += '<h4>Personalization</h4>';
+    h += '<div class="ap-set"' + K("memory") + '><span class="lb">Saved memory<small>Lets the app remember details across chats.</small></span><span class="tg' + (d.memory ? " on" : "") + '"></span></div>';
+    h += '<div class="ap-set"' + K("manage") + '><span class="lb">What it remembers<small>"Teaches 2nd grade" · "Prefers short lists"</small></span><span class="ap-btnline">Manage</span></div>';
+    h += '<div class="ap-set"' + K("custom") + '><span class="lb">Custom instructions<small>Notes the app adds to every new chat.</small></span><span class="ap-btnline">Edit</span></div>';
+  }
+  return h + '</div></div></div>';
+}
+
+/* ---------- scenes ---------- */
+var A = function(o){ var r = {}; for(var k in base) r[k] = base[k]; for(var j in o) r[j] = o[j]; return r; };
+var base = {histOn:0, msgs:[{you:"Give me 3 warm-up questions about fractions for 4th grade."},{ai:"Here are three warm-up questions:\n1. Which is bigger, 1/2 or 1/4? How do you know?\n2. If a pizza has 8 slices and you eat 2, what fraction is left?\n3. Draw a picture that shows 3/4.", acts:true}]};
+var fracPrompt = "Write 6 practice questions on equivalent fractions for my 4th graders, several of whom are still building reading skills. Number them and put an answer key at the end.";
+var fracAns = "Here are 6 practice questions on equivalent fractions:\n\n1. Shade 1/2 of the fraction strip. Now shade 2/4. What do you notice?\n2. Fill in the blank: 1/3 = ?/6\n3. Is 2/8 the same as 1/4? Draw it to show.\n4. Fill in the blank: 3/4 = 6/?\n5. Circle the fraction equal to 1/2: 2/3, 3/6, 1/4\n6. Maya ate 2/6 of a pizza. Write another fraction for the same amount.\n\nAnswer key: 1. They cover the same amount. 2. 2   3. Yes   4. 8   5. 3/6   6. 1/3";
+var insects = [{you:"My class is 2nd grade and we're studying insects."},{ai:"Sounds fun! How can I help with your insect unit?"},{you:"Give me 3 fun facts for my class."},{ai:"Here are 3 facts for 2nd graders:\n1. Insects have six legs.\n2. Ants can carry many times their own weight.\n3. Butterflies taste with their feet!", acts:true}];
+var SCENES = {
+  "first-look": {title:"What it looks like on your screen", steps:[
+    [A({}), "new", "This is a typical AI chat app in a web browser. Most look a lot like this. In the top-left corner is <b>New chat</b>, which starts a fresh conversation with a clean board."],
+    [A({}), "hist", "Under <b>Recent</b> is your chat history. The app saves each conversation here so you can reopen it later."],
+    [A({}), "model", "At the top is the <b>model picker</b>. Some apps let you choose which model answers. If you aren't sure, leave it on the default."],
+    [A({}), "feed", "The middle is the <b>conversation</b>. Your messages are on the right, and the replies are on the left. Everything in the replies is written by the model."],
+    [A({}), "comp", "At the bottom is the <b>message box</b>. This is where you type your prompt."],
+    [A({}), "attach", "The <b>paperclip</b> attaches a file or picture to your message. Check your district's rules before you upload anything."],
+    [A({}), "foot", "Notice the small print: <b>AI can make mistakes</b>. Most apps show a reminder like this, and you'll learn why in Part 3."]
+  ]},
+  "prompting": {title:"Sending a prompt, step by step", steps:[
+    [{empty:true, histOn:-1}, "comp", "Click <b>New chat</b> and you'll see an empty screen and a message box. Click inside the box."],
+    [{empty:true, histOn:-1, typed:fracPrompt}, "comp", "Type your prompt the way you'd explain the job to a colleague. To start a new line without sending, press <b>Shift + Enter</b>."],
+    [{empty:true, histOn:-1, typed:fracPrompt}, "send", "When you're ready, press <b>Enter</b> or click the <b>arrow</b> to send."],
+    [{histOn:-1, busy:true, msgs:[{you:fracPrompt},{ai:"Here are 6 practice questions on equivalent fractions:\n\n1. Shade 1/2 of the fraction strip. Now shade 2/4. What do you", typing:true}]}, "send", "The reply appears a few words at a time. While it's writing, the arrow turns into a <b>Stop</b> button, which you can use if it's heading the wrong way."],
+    [{histOn:-1, msgs:[{you:fracPrompt},{ai:fracAns, acts:true, k:"reply"}]}, "reply", "When it finishes, read it like a first draft. Is it right? Does it fit your students? You can always reply with a follow-up, like \"Make the wording simpler.\""]
+  ]},
+  "output": {title:"Getting another version", steps:[
+    [{msgs:[{you:"Give me a one-sentence way to explain what a noun is to 2nd graders."},{ai:"A noun is a word that names a person, place, or thing, like \"teacher,\" \"park,\" or \"ball.\"", acts:true}]}, "acts", "Under each reply is a small row of buttons. In some apps they only show up when you move your mouse over the reply."],
+    [{msgs:[{you:"Give me a one-sentence way to explain what a noun is to 2nd graders."},{ai:"A noun is a word that names a person, place, or thing, like \"teacher,\" \"park,\" or \"ball.\"", acts:true}]}, "regen", "Click the circular arrow (<b>regenerate</b>, sometimes called \"retry\") to have it write the answer again."],
+    [{msgs:[{you:"Give me a one-sentence way to explain what a noun is to 2nd graders."},{ai:"A noun is a naming word. It tells us who or what, like \"dog,\" \"school,\" or \"mom.\"", acts:true, ver:"2 / 2"}]}, "ver", "You get a new version. Use the little arrows to flip between versions and keep the one you like."],
+    [{msgs:[{you:"Give me a one-sentence way to explain what a noun is to 2nd graders."},{ai:"A noun is a naming word. It tells us who or what, like \"dog,\" \"school,\" or \"mom.\"", acts:true, ver:"2 / 2"}]}, "copy", "Click <b>copy</b>, then paste it into your document. Edit it there like any draft."]
+  ]},
+  "longchat": {title:"What a long chat can look like", steps:[
+    [{banner:true, msgs:[{you:"Now write a reading passage about hurricanes."},{ai:"Hurricanes are cyclonic systems that derive their energy from warm ocean water. As moist air rises and condenses, it releases latent heat…", acts:true}]}, "banner", "Some apps warn you when a conversation gets very long. Even without a warning, if replies start drifting (like this one, written far above 3rd grade), restate the key details or start a new chat with a short summary."]
+  ]},
+  "newchat": {title:"Starting a new chat", steps:[
+    [{msgs:insects}, "feed", "You've been chatting about your insect unit. Everything here is on the model's \"whiteboard.\""],
+    [{msgs:insects}, "new", "Click <b>New chat</b>."],
+    [{empty:true, histOn:-1, hist:["Insect unit ideas","Fraction practice ideas","Parent newsletter draft","Butterfly unit vocab"]}, "hist-0", "You get a clean screen. The old conversation is still saved under <b>Recent</b>, and you can click it to go back. But this new chat can't see it."],
+    [{histOn:-1, hist:["New chat","Insect unit ideas","Fraction practice ideas","Parent newsletter draft"], msgs:[{you:"Give me 3 fun facts for my class."},{ai:"Happy to! What grade do you teach, and what topic are you studying?", acts:true, k:"reply"}]}, "reply", "Ask the same question here and it has to ask you for the grade and topic again. Unless saved memory is on, each new chat starts from nothing."]
+  ]},
+  "search": {title:"When the app searches the web", steps:[
+    [{msgs:[{you:"When is this year's state science test for 5th grade?"},{ai:"According to the state education department's testing calendar, the 5th-grade science test window opens in early May.[1] Schools choose dates within that window.[2]", searched:true, chips:["state-ed.example.gov","district.example.org"], acts:true}]}, "searched", "Some apps show when they've searched the web. Without a search, an answer about \"this year\" comes only from training, and it may be out of date."],
+    [{msgs:[{you:"When is this year's state science test for 5th grade?"},{ai:"According to the state education department's testing calendar, the 5th-grade science test window opens in early May.[1] Schools choose dates within that window.[2]", searched:true, chips:["state-ed.example.gov","district.example.org"], acts:true}]}, "chips", "The numbered <b>sources</b> are links. Click each one and make sure the page really says what the answer claims."]
+  ]},
+  "privacy": {title:"Finding the privacy settings", steps:[
+    [A({}), "settings", "Settings are usually behind your name or a <b>gear</b> in a corner of the screen."],
+    [A({dialog:{tab:"Data controls", train:true}}), "train", "Look for a data or privacy section. Many apps have a switch like <b>\"Use my chats to improve the model.\"</b> The exact name is different in every app."],
+    [A({dialog:{tab:"Data controls", train:false}}), "train", "Turn it off if your district asks you to. This switch doesn't make it OK to paste student records. Those still stay out."],
+    [A({dialog:{tab:"Data controls", train:false}}), "history", "You can usually delete your saved conversations here too."],
+    [A({dialog:{tab:"Personalization", memory:true}}), "manage", "Saved memory usually lives here. Click <b>Manage</b> to see what it has remembered about you, and delete anything you don't want carried into new chats."]
+  ]}
+};
+
+/* ---------- build each figure ---------- */
+function fit(box){
+  var fitEl = box.querySelector(".desk-fit"), mon = box.querySelector(".desk-mon");
+  var w = fitEl.clientWidth || 600, sc = Math.min(1, w / 1040);
+  mon.style.transform = "scale(" + sc + ")";
+  fitEl.style.height = Math.ceil(mon.offsetHeight * sc) + "px";
+}
+function place(box){
+  var scr = box.querySelector(".scr"), hl = scr.querySelector(".hl");
+  scr.querySelectorAll(".dk-badge,.dk-ptr").forEach(function(n){ n.remove(); });
+  if(!hl) return;
+  var r = hl.getBoundingClientRect(), b = scr.getBoundingClientRect(), sc = b.width / 1004 || 1;
+  var x = (r.left - b.left) / sc, y = (r.top - b.top) / sc, w = r.width / sc, h = r.height / sc;
+  var badge = document.createElement("span"); badge.className = "dk-badge"; badge.textContent = box._i + 1;
+  badge.style.left = Math.max(2, Math.min(1004 - 30, x - 14)) + "px"; badge.style.top = Math.max(2, y - 14) + "px";
+  scr.appendChild(badge);
+  var tmp = document.createElement("div"); tmp.innerHTML = I.ptr; var p = tmp.firstChild;
+  var px = x + Math.min(w * 0.6, w - 6), py = y + Math.min(h * 0.6, h - 4);
+  if(w > 400 || h > 200){ px = x + w * 0.5; py = y + Math.min(h * 0.4, 120); }
+  else if(w > 220 && h < 80){ px = x + w - 34; py = y + h * 0.55; }
+  p.style.left = Math.min(1004 - 26, px) + "px"; p.style.top = Math.min(600 - 26, py) + "px";
+  scr.appendChild(p);
+}
+document.querySelectorAll(".desk[data-scene]").forEach(function(box){
+  var sc = SCENES[box.dataset.scene]; if(!sc) return;
+  box.setAttribute("role", "group"); box.setAttribute("aria-label", sc.title);
+  box.innerHTML = '<p class="dt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>' + esc(sc.title) + '</p>' +
+    '<div class="desk-fit"><div class="desk-mon"><div class="desk-bezel"><div class="scr-host"></div></div><div class="desk-stand"></div><div class="desk-base"></div></div></div>' +
+    '<div class="dk-cap"><span class="n"></span><p aria-live="polite"></p></div>' +
+    '<div class="dk-nav"><button class="btn alt dk-prev" type="button">← Previous step</button><span class="dk-dots"></span><button class="btn teal dk-next" type="button">Next step →</button></div>' +
+    '<p class="small">This is a generic example screen, not a real product. Your school\'s tool will look a little different, but you\'ll find the same parts.</p>';
+  box._i = 0;
+  var host = box.querySelector(".scr-host"), cap = box.querySelector(".dk-cap p"), n = box.querySelector(".dk-cap .n"), dots = box.querySelector(".dk-dots");
+  var prev = box.querySelector(".dk-prev"), next = box.querySelector(".dk-next");
+  sc.steps.forEach(function(){ dots.appendChild(document.createElement("i")); });
+  if(sc.steps.length < 2){ prev.hidden = next.hidden = true; dots.hidden = true; }
+  function show(){
+    var st = sc.steps[box._i];
+    host.innerHTML = screen(st[0]);
+    var t = host.querySelector('[data-k="' + st[1] + '"]'); if(t) t.classList.add("hl");
+    host.querySelector(".scr").setAttribute("aria-hidden", "true");
+    cap.innerHTML = st[2];
+    n.textContent = sc.steps.length > 1 ? "Step " + (box._i + 1) + " of " + sc.steps.length : "Look";
+    [].forEach.call(dots.children, function(d, i){ d.classList.toggle("on", i === box._i); });
+    prev.disabled = box._i === 0; next.disabled = box._i === sc.steps.length - 1;
+    fit(box);
+    requestAnimationFrame(function(){ place(box); });
+  }
+  prev.addEventListener("click", function(){ if(box._i > 0){ box._i--; show(); } });
+  next.addEventListener("click", function(){ if(box._i < sc.steps.length - 1){ box._i++; show(); } });
+  box._show = show;
+  show();
+});
+function refit(){ document.querySelectorAll(".desk[data-scene]").forEach(function(b){ if(b._show && b.offsetParent){ fit(b); place(b); } }); }
+window.addEventListener("resize", refit);
+document.addEventListener("click", function(e){ if(e.target.closest("[data-go]")) setTimeout(refit, 30); });
+window.addEventListener("popstate", function(){ setTimeout(refit, 30); });
+window.DeskRefit = refit;
+})();
+
+</script>
+</body>
+</html>
