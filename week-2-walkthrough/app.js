@@ -291,6 +291,10 @@
     for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
     return "W2-" + out.slice(0,4) + "-" + out.slice(4);
   }
+  function countLine(){
+    var n = W.stamps.filter(function(s){ return done[s[0]]; }).length;
+    return n + " of " + W.stamps.length + " stamps completed";
+  }
   function renderCert(fresh){
     var all = W.stamps.every(function(s){ return done[s[0]]; });
     $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
@@ -307,7 +311,7 @@
     $("#cert-name").textContent = nm || "Add your name below";
     $("#cert-date").textContent = store.get("finished","");
     $("#cert-code").textContent = code();
-    $("#cert-count").textContent = W.stamps.length;
+    $("#cert-count").textContent = countLine();
     if(!fixIn.value) fixIn.value = nm;
   }
   function confetti(){
@@ -343,7 +347,7 @@
     var nm = store.get("name", "") || "Name not entered";
     line(nm, 535, "900 86px " + serif);
     line("The copy desk confirmed that this reporter finished every stop of the Week 2 walkthrough: CRAFT prompts, examples and constraints, context windows, grounding with guardrails, and catching confabulations before they reached print.", 625, "32px " + sans, INK, W2-360);
-    line("All " + W.stamps.length + " stamps earned", 820, "bold 34px " + sans);
+    line(countLine(), 820, "bold 34px " + sans);
     // stamp
     x.save(); x.translate(W2-260, H2-200); x.rotate(-0.15);
     x.strokeStyle = RED; x.lineWidth = 6; x.strokeRect(-150, -50, 300, 100);

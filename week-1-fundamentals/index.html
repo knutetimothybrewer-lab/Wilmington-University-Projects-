@@ -1699,7 +1699,7 @@ function drawCert(){
     x.fillText("Large language models  ·  training  ·  model vs. app  ·  prompts  ·  outputs  ·  tokens", W/2, 720);
     x.fillText("context windows  ·  memory and new chats  ·  knowledge cutoff  ·  confabulation", W/2, 760);
     x.fillText("the chat screen  ·  protecting student privacy  ·  practice chat", W/2, 800);
-    x.fillStyle = "#2f6b3a"; x.font = "700 30px " + body; x.fillText("All 14 stops complete", W/2, 875);
+    x.fillStyle = "#2f6b3a"; x.font = "700 30px " + body; x.fillText(countDone() + " of " + stops.length + " stops completed", W/2, 875);
     var d = new Date(); x.fillStyle = "#55402f"; x.font = "28px " + body;
     x.fillText(d.toLocaleDateString("en-US", {year:"numeric", month:"long", day:"numeric"}), W/2, 935);
     x.font = "20px " + body; x.fillStyle = "#6f5b4a"; x.fillText("Submit this certificate (download or screenshot) to the Week 1 assignment in Canvas.", W/2, H-108);

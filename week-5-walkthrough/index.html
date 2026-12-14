@@ -785,7 +785,7 @@ body.calm .gym-stage .kbell,body.calm .gym-stage .crowd .fg{animation:none}
         <p style="margin:0">This certifies that</p>
         <div class="who" id="cert-name">Your name</div>
         <p style="max-width:60ch;margin:.4em auto">completed <b>The Swole Academy</b>, the Week 5 walkthrough: checking AI-suggested grades and feedback, designing a study buddy, responding fairly to detector reports, aligning and checking assessments, and reading progress-monitoring data with human judgment.</p>
-        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> sets complete</b> · <span id="cert-date"></span></p>
+        <p style="margin:.3em 0"><b id="cert-count"></b> · <span id="cert-date"></span></p>
         <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
         <p class="small" style="margin:4px 0 0">Completion code</p>
       </div>
@@ -1626,6 +1626,10 @@ window.W5 = {
     for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
     return C.code + "-" + out.slice(0,4) + "-" + out.slice(4);
   }
+  function countLine(){
+    var n = C.stamps.filter(function(s){ return done[s[0]]; }).length;
+    return n + " of " + C.stamps.length + " " + (C.unit || "stops") + " completed";
+  }
   function renderCert(fresh){
     var all = C.stamps.every(function(s){ return done[s[0]]; });
     $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
@@ -1646,7 +1650,7 @@ window.W5 = {
     $("#cert-name").textContent = nm || "Add your name below";
     $("#cert-date").textContent = store.get("finished","");
     $("#cert-code").textContent = code();
-    $("#cert-count").textContent = C.stamps.length;
+    $("#cert-count").textContent = countLine();
     if(!fixIn.value) fixIn.value = nm;
   }
   function confetti(){
@@ -1677,7 +1681,7 @@ window.W5 = {
     line(store.get("name", "") || "Name not entered", 465, "700 76px " + disp);
     x.fillStyle = "rgba(0,0,0,.2)"; x.fillRect(W2/2-420, 495, 840, 4);
     line(T.line, 560, "30px " + sans, INK, W2-440);
-    line("All " + C.stamps.length + " " + (C.unit || "stops") + " complete · " + store.get("finished", ""), 720, "bold 32px " + sans);
+    line(countLine() + " · " + store.get("finished", ""), 720, "bold 32px " + sans);
     var code2 = code();
     x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;
     x.fillStyle = INK; rr(W2/2 - cw/2, 765, cw, 76, 10); x.fill();
