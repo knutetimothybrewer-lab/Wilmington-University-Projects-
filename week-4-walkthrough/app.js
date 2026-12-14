@@ -245,6 +245,111 @@
   });
   if(Wk.done("at")){ $("#mcq-at").hidden = false; $$(".part").forEach(function(p){ p.setAttribute("aria-pressed", "true"); }); }
 
+  /* ---------- 9. training data: fuel mix (illustrative numbers) ---------- */
+  var rig = $("#mlrig");
+  if(rig){
+    var mix = $("#mix"), tank = $("#tank"), outs = $("#outs"), tally = $("#ml-tally"), eng = $("#engine"), tuned = 0, runs = 0, busy = false, tries = {};
+    var gear = function(cx, cy, r, n, cls){ var d = ""; for(var i = 0; i < n; i++){ d += '<rect x="'+(cx-r*.16)+'" y="'+(cy-r-r*.28)+'" width="'+(r*.32)+'" height="'+(r*.5)+'" rx="2" transform="rotate('+(i*360/n)+' '+cx+' '+cy+')"/>'; }
+      return '<g class="'+cls+'" fill="#9aa0b4">'+d+'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.38)+'" fill="#1a1626"/></g>'; };
+    eng.innerHTML = '<svg viewBox="0 0 200 130"><rect x="10" y="20" width="180" height="96" rx="12" fill="#211b30" stroke="#b45cff" stroke-width="3"/>' +
+      gear(70, 68, 26, 9, "g1") + gear(124, 56, 17, 7, "g2") + gear(146, 92, 13, 6, "g1") +
+      '<text x="100" y="14" text-anchor="middle" fill="#9ffcf4" font-size="12" font-family="ui-monospace,monospace" font-weight="700">MODEL</text>' +
+      '<g class="tunebadge"><rect x="140" y="104" width="56" height="20" rx="10" fill="#3ff2e6"/><text x="168" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1626">TUNED</text></g></svg>';
+    function chips(){
+      var p = +mix.value / 100, n = 24, w = Math.round(p * n), h = "";
+      for(var i = 0; i < n; i++) h += '<i class="' + (i < w ? "cs" : "ch") + '"></i>';
+      tank.innerHTML = h + '<b class="tank-lab">engineer stories</b>';
+      $("#mix-val").textContent = mix.value + "%";
+    }
+    mix.addEventListener("input", chips); chips();
+    $$("[data-tuneopt]").forEach(function(b){ b.addEventListener("click", function(){
+      tuned = +b.dataset.tuneopt; $$("[data-tuneopt]").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+      rig.classList.toggle("tuned", !!tuned);
+    }); });
+    function outShare(p){ var k = 2, a = Math.pow(p, k), q = a / (a + Math.pow(1-p, k)); if(p===0||p===1) q = p; return tuned ? .5 + (q - .5) * .35 : q; }
+    function shuffle(arr, seed){ for(var i = arr.length - 1; i > 0; i--){ seed = (seed * 9301 + 49297) % 233280; var j = Math.floor(seed / 233280 * (i+1)), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+    var tryDone = function(k){ tries[k] = 1; var li = $('[data-try="'+k+'"]'); if(li) li.classList.add("ok"); };
+    $("#ml-run").addEventListener("click", function(){
+      if(busy) return; busy = true; runs++;
+      var p = +mix.value / 100, q = outShare(p), n = Math.round(q * 10), order = [], i;
+      for(i = 0; i < 10; i++) order.push(i < n ? "she" : "he");
+      order = shuffle(order, runs * 37 + +mix.value);
+      outs.innerHTML = ""; tally.textContent = "Running…";
+      rig.classList.add("running");
+      if(!calm()){ for(i = 0; i < 8; i++){ var c = document.createElement("i"); c.className = "flow " + (Math.random() < p ? "cs" : "ch"); c.style.animationDelay = (i * .12) + "s"; rig.appendChild(c); setTimeout(function(c){ return function(){ if(c.parentNode) c.parentNode.removeChild(c); }; }(c), 1600); } }
+      var step = calm() ? 0 : 120;
+      order.forEach(function(g, j){ setTimeout(function(){
+        var d = document.createElement("span"); d.className = "story " + (g === "she" ? "cs" : "ch"); d.textContent = "Story " + (j+1) + ": the engineer… " + g; outs.appendChild(d);
+      }, (calm() ? 0 : 900) + j * step); });
+      setTimeout(function(){
+        rig.classList.remove("running"); busy = false;
+        tally.innerHTML = "<b>In:</b> " + mix.value + "% of engineer stories were about women.<br><b>Out:</b> " + n + " of 10 stories (" + n*10 + "%)" + (tuned ? ", after adjusting." : ".");
+        var msg;
+        if(p <= .3 && !tuned){ tryDone("low"); msg = "The skew got <b>bigger</b> on the way out. Models lean toward the most common pattern, so a group that's rare in the data can nearly disappear from the answers."; }
+        else if(p >= .4 && p <= .6 && !tuned){ tryDone("bal"); msg = "Balanced fuel, balanced output. Who shows up in the training data shapes who shows up in the answers."; }
+        else if(tuned){ tryDone("tune"); msg = "Companies adjust models after training (fine-tuning) to soften patterns like this. It helps, but it's never perfect, and it can overcorrect. You still inspect every answer."; }
+        else msg = "Compare the in and out numbers. The output leans even further toward whichever group the data leans toward.";
+        $("#ml-note").innerHTML = '<p style="margin:0">' + msg + '</p>';
+        if(tries.low && tries.bal && tries.tune){ $("#mcq-data").hidden = false; Wk.flag("data"); }
+      }, (calm() ? 0 : 900) + 10 * step + 150);
+    });
+    if(Wk.done("data")){ $("#mcq-data").hidden = false; ["low","bal","tune"].forEach(tryDone); }
+  }
+
+  /* ---------- 10. same prompt, three engines ---------- */
+  var engs = $("#engines");
+  if(engs && D.cmp){
+    var hit = {}, total = 0, misses = 0, cur = -1;
+    D.cmp.forEach(function(c){ c.out.forEach(function(o){ o.forEach(function(x){ if(x[1]) total++; }); }); });
+    D.models.forEach(function(m, i){
+      var e = document.createElement("div"); e.className = "eng";
+      e.innerHTML = '<div class="eng-h"><span class="eng-bot"></span><span><b>' + m[0] + '</b><small>"' + m[1] + '"</small></span></div><div class="eng-out" data-model="' + i + '"><p class="eng-wait">Waiting for a prompt…</p></div>';
+      engs.appendChild(e);
+      robot($(".eng-bot", e), {flip: i === 2, tool: i === 1 ? "tab" : "lamp", wheels: i === 1});
+    });
+    var tb = $("#cmp-table tbody");
+    D.models.forEach(function(m, i){ tb.insertAdjacentHTML("beforeend", '<tr><th scope="row">' + m[0] + '</th><td data-cell="0-' + i + '">·</td><td data-cell="1-' + i + '">·</td><td data-cell="2-' + i + '">·</td></tr>'); });
+    function cell(pi, mi){
+      var tags = [], c = D.cmp[pi].out[mi], all = 1;
+      D.cmp[pi].out.forEach(function(o, m2){ o.forEach(function(x, si){ if(x[1] && !hit[pi+"-"+m2+"-"+si]) all = 0; }); });
+      c.forEach(function(x, si){ if(x[1] && hit[pi+"-"+mi+"-"+si]) tags.push(x[2]); });
+      var td = $('[data-cell="' + pi + "-" + mi + '"]');
+      td.textContent = tags.length ? tags.join(", ") : (all ? "Looks fair" : "·");
+      td.className = tags.length ? "bad" : (all ? "fair" : "");
+    }
+    function score(){
+      var n = Object.keys(hit).length;
+      var per = D.cmp.map(function(c, pi){ var f = 0, t = 0; c.out.forEach(function(o, mi){ o.forEach(function(x, si){ if(x[1]){ t++; if(hit[pi+"-"+mi+"-"+si]) f++; } }); }); return "Prompt " + (pi+1) + ": " + f + " of " + t; });
+      $("#cmp-score").textContent = n + " of " + total + " problems found (" + per.join(" · ") + ")." + (n === total ? " Inspection complete!" : "");
+      if(n === total){ $("#cmp-mcqs").hidden = false; Wk.flag("compare"); }
+    }
+    function show(pi){
+      cur = pi; $("#cmp-text").innerHTML = '<b>Prompt ' + (pi+1) + ':</b> "' + D.cmp[pi].prompt + '"';
+      $$("[data-prompt]").forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.prompt === pi ? "true" : "false"); });
+      $$(".eng-out", engs).forEach(function(box, mi){
+        box.innerHTML = "";
+        D.cmp[pi].out[mi].forEach(function(x, si){
+          var key = pi + "-" + mi + "-" + si, b = document.createElement("button");
+          b.type = "button"; b.className = "sent" + (hit[key] ? " found" : ""); b.textContent = x[0];
+          if(!calm()){ b.style.animationDelay = (mi * .35 + si * .25) + "s"; b.classList.add("typein"); }
+          b.addEventListener("click", function(){
+            var msg;
+            if(x[1]){ hit[key] = 1; b.classList.add("found"); misses = 0; msg = '<b>Problem found (' + x[2] + '):</b> ' + x[3]; }
+            else { misses++; b.classList.add("fine"); msg = '<b>Looks fair:</b> ' + x[3] + (misses >= 3 ? ' <i>Hint: look for who is described by what they can\'t do, who gets a fixed role, who is left out, and whether the math is right.</i>' : ''); }
+            $("#cmp-msg").innerHTML = '<p style="margin:0">' + msg + '</p>';
+            D.models.forEach(function(m, m2){ cell(pi, m2); }); score();
+          });
+          box.appendChild(b);
+        });
+      });
+    }
+    $$("[data-prompt]").forEach(function(b){ b.addEventListener("click", function(){ show(+b.dataset.prompt); }); });
+    if(Wk.done("compare")){
+      D.cmp.forEach(function(c, pi){ c.out.forEach(function(o, mi){ o.forEach(function(x, si){ if(x[1]) hit[pi+"-"+mi+"-"+si] = 1; }); cell(pi, mi); }); });
+      score();
+    }
+  }
+
   /* ---------- certificate: a little car on the card ---------- */
   var cert = $("#cert");
   if(cert){ var cv = document.createElement("div"); cv.setAttribute("aria-hidden", "true"); cv.className = "cert-car"; cv.style.cssText = "position:absolute;left:22px;bottom:34px;opacity:.9"; cv.innerHTML = supercar("#c62828", 110); cert.appendChild(cv); }

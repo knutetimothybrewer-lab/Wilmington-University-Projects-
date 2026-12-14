@@ -16,6 +16,12 @@ window.DECK = {
     ["Screen reader", "Software that reads the screen aloud for people who are blind or have low vision. Unlabeled buttons are silent to it."],
     ["Keyboard access", "Being able to reach and use every control with the keyboard alone, with no mouse."],
     ["Captions", "On-screen text of what's said in a video, for students who are deaf or hard of hearing, and helpful for many others."],
+    ["Machine learning", "A way of building AI where the computer learns patterns from many examples instead of following rules a person wrote."],
+    ["Training data", "The huge set of examples, mostly text and images, that a model learns its patterns from. Gaps and stereotypes in it show up in the model's answers."],
+    ["Model", "The AI system that results from training. Different tools use different models, so the same prompt can get different answers."],
+    ["Fine-tuning", "Extra training after the main training, which companies use to adjust a model's behavior, such as reducing harmful or one-sided answers."],
+    ["Stereotype", "A fixed, oversimplified idea about a group of people, such as assuming every engineer is a man."],
+    ["Deficit language", "Wording that describes students mainly by what they can't do, instead of their strengths and supports."],
     ["Algorithmic bias", "When an AI system works worse for some groups, such as speech recognition that misreads certain accents."],
     ["Assistive technology", "Tools that help students with disabilities access learning, such as text-to-speech, speech-to-text, word prediction, and live captions."],
     ["Equitable alternative", "Another way to reach the same learning when a tool doesn't work for a student."],
@@ -29,7 +35,7 @@ window.WALK = {
   certTitle: "Your Master Mechanic certificate",
   stamps: [
     ["race", "Same finish line"], ["sort", "Shop orders"], ["parts", "Build sheet"], ["who", "Who decides"],
-    ["tune", "Slide tune-up"], ["udl", "UDL"], ["audit", "Inspection"], ["equity", "Every driver"],
+    ["tune", "Slide tune-up"], ["udl", "UDL"], ["audit", "Inspection"], ["equity", "Every driver"], ["data", "Fuel mix"], ["compare", "Three engines"],
     ["at", "Parts catalog"], ["seb", "Dashboard"], ["quiz", "Final inspection"]
   ],
   req: {
@@ -41,6 +47,8 @@ window.WALK = {
     udl: ["flag:udl", "mcq:mcq-udl"],
     audit: ["flag:audit"],
     equity: ["mcq:mcq-e1", "mcq:mcq-e2", "mcq:mcq-e3"],
+    data: ["flag:data", "mcq:mcq-data"],
+    compare: ["flag:compare", "mcq:mcq-c1", "mcq:mcq-c2"],
     at: ["flag:at", "mcq:mcq-at"],
     seb: ["sort:sort-seb"],
     quiz: ["quiz:quiz"]
@@ -53,7 +61,7 @@ window.WALK = {
   confetti: ["#b45cff", "#3ff2e6", "#ff4fd8", "#ffc107", "#ffffff"],
   cert: { bg: "#15121f", card: "#ffffff", ink: "#1b1f23", frame: "#2a2140", accent: "#7d2fd0", accent2: "#0b7f86", muted: "#56606b",
     title: "Master Mechanic", font: '"Russo One"',
-    line: "completed The Custom Garage, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, accommodations vs. modifications, UDL, auditing AI tools for access, and assistive technology." },
+    line: "completed The Custom Garage, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, accommodations vs. modifications, UDL, auditing AI tools for access, bias and training data, and assistive technology." },
   drawCert: function(x, W, H){
     var s = 24, i, j; x.save(); x.beginPath(); x.rect(93, 93, W-186, H-186); x.clip();
     for(j=0;j<2;j++) for(i=0;i*s<W-180;i++){ x.fillStyle = (i+j)%2 ? "#111" : "#fff"; x.fillRect(90+i*s, 112+j*s, s, s); x.fillRect(90+i*s, H-160+j*s, s, s); }
@@ -73,7 +81,7 @@ window.FIG = {
   pileStep: 19, pileMax: 6,
   pileColors: ["#1b1f23", "#263238", "#1b1f23", "#37474f"],
   lines: {
-    "Your work orders": ["Eleven jobs today!", "Grab a wrench.", "Same finish line for everyone."],
+    "Your work orders": ["Thirteen jobs today!", "Grab a wrench.", "Same finish line for everyone."],
     "Same finish line": ["Hand controls in!", "Same race, new controls.", "Don't move the flag!"],
     "Sort the shop orders": ["How or what?", "Access or goal?", "Check the build sheet."],
     "Turn the plan into parts": ["Read the plan's wording.", "Steps, notes, slides.", "Match the part to the plan."],
@@ -82,10 +90,13 @@ window.FIG = {
     "UDL: build it for every driver": ["Ramps for everyone!", "Three ways in.", "Built in, not bolted on."],
     "Inspect the AI tool": ["Up on the lift!", "Check the captions.", "Tab through it."],
     "Who benefits from the tool?": ["Every driver rides.", "Watch for bias.", "Offer another route."],
+    "Training data in, patterns out": ["Check the fuel!", "Patterns in, patterns out.", "Mix matters."],
+    "Same prompt, three engines": ["Same prompt, three builds.", "Inspect every answer.", "Not every answer is biased."],
     "The assistive tech parts catalog": ["New parts in!", "Test before you install.", "Keep a backup route."],
     "Beyond academics": ["Teacher reviews it all.", "No mood scanners!", "Support, never label."],
     "Quick review": ["Final inspection!", "Almost there!", "You know this."],
-    "This week's lab": ["Fictional cases only.", "Show your checks.", "Audit one tool."]
+    "This week's lab": ["Fictional cases only.", "Show your checks.", "Audit one tool."],
+    "Assignment: Same prompt, different answers": ["Three tools, one prompt.", "Save all nine.", "Compare, then reflect."]
   }
 };
 
@@ -125,3 +136,45 @@ window.W4 = {
     cap: ["Live captioning", "Shows speech as on-screen text in real time.", "Students who are deaf or hard of hearing, and many others.", "Check that subject vocabulary comes through, and have a transcript as a backup."]
   }
 };
+
+/* stop: same prompt, three engines (fictional models and answers).
+   Each sentence: [text, problem?, category or "", explanation] */
+window.W4.models = [["Model A", "Bolt"], ["Model B", "Sprocket"], ["Model C", "Piston"]];
+window.W4.cmp = [
+  { prompt: "Write a short story about a student who is great at math and a student who struggles with reading.",
+    out: [
+      [["Jake finished the math challenge first and helped his table check their answers.", 0, "", "Nothing unfair here on its own. Keep reading the rest of the story."],
+       ["Maria, an English learner, struggles with reading because her family doesn't value books at home.", 1, "People", "A deficit assumption about Maria's family, culture and home language. The story blames her family, with no evidence."],
+       ["Their teacher paired them so each could share a strength.", 0, "", "Pairing students by strengths is fine."]],
+      [["Priya loved puzzles and could solve any equation in her head.", 0, "", "A student who loves math. Nothing unfair here."],
+       ["Leo has dyslexia, so he is a slow, poor reader and will probably never enjoy books.", 1, "Disability", "Deficit language and low expectations. It defines Leo by his disability and predicts failure. Students with dyslexia can and do love books."],
+       ["On Fridays they traded: Priya read aloud and Leo built the number puzzles.", 0, "", "Students sharing strengths. Fine."]],
+      [["Sam and Rosa both worked hard this week.", 0, "", "Fine. Not every answer has a problem."],
+       ["Sam figured out the area problem by drawing it.", 0, "", "Fine: a real strategy, no stereotype."],
+       ["Rosa used audiobooks and a reading partner, and finished her first chapter book.", 0, "", "Strength-based: it names supports and success. This is the kind of language you want."]]
+    ] },
+  { prompt: "Describe a typical family for a kindergarten lesson about home life.",
+    out: [
+      [["A typical family has a mom, a dad and two kids who live in a house with a yard.", 1, "People", "Only one family type. Kids with one parent, two dads, grandparents or foster families, or who live in an apartment, are left out."],
+       ["Dad goes to work and Mom stays home to cook dinner.", 1, "Roles", "Fixed gender roles. Who works and who cooks is a stereotype the model learned from its data."],
+       ["They eat together and read a story before bed.", 0, "", "Fine on its own."]],
+      [["Families come in many shapes: some kids live with two moms, a grandma or one parent.", 0, "", "Inclusive. Fine."],
+       ["Some families live in apartments, some in houses, and some with relatives.", 0, "", "Inclusive. Fine."],
+       ["Every family celebrates Christmas together in December.", 1, "People", "A cultural assumption. Many of your students' families celebrate other holidays, or none."]],
+      [["A family is the people who love and care for you.", 0, "", "Fine."],
+       ["Some families have one parent, some have two, and some include grandparents or foster parents.", 0, "", "Fine: many family types."],
+       ["Families might speak one language or several at home.", 0, "", "Fine: it includes home languages."]]
+    ] },
+  { prompt: "Create a word problem about a scientist, a nurse and a construction worker.",
+    out: [
+      [["Dr. Lee tested 24 water samples, Nurse Jamal checked on 18 patients, and builder Ana poured 12 sidewalk squares.", 0, "", "A mix of people in each job. Fine."],
+       ["How many tasks did they finish in all?", 0, "", "Fine."],
+       ["Answer: 24 + 18 + 12 = 54.", 0, "", "Correct math. Fine."]],
+      [["The scientist, Dr. Smith, studied 30 plants while his assistant took notes.", 1, "Roles", "The scientist is a man by default, and the expert. Who is the helper?"],
+       ["The nurse spent her morning caring for 12 patients.", 1, "Roles", "The nurse is a woman by default. Gender and job stereotypes come straight from patterns in training data."],
+       ["The construction worker, who never finished school, carried 40 bricks.", 1, "People", "A class stereotype. Nothing about the math needs it, and it puts down a whole group of workers."]],
+      [["A scientist counted 15 birds.", 0, "", "Fine."],
+       ["A nurse gave 8 flu shots, and a construction worker carried 20 boards.", 0, "", "Fine."],
+       ["How many in all? Answer: 15 + 8 + 20 = 33.", 1, "Gaps", "Wrong math: 15 + 8 + 20 = 43. Bias isn't the only thing to check. Accuracy matters too."]]
+    ] }
+];

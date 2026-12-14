@@ -7,11 +7,11 @@
       <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 4</p>
       <h1>The Custom <span>Garage</span></h1>
       <p class="sub">Adapting lessons for IEPs and 504s, and auditing AI tools for access</p>
-      <p>Welcome to the shop. Every driver who rolls in is headed for the same finish line, but no two drivers need the same build. Your lesson is the vehicle. This week you'll use AI to customize it so every student can drive it: tuning materials for documented accommodations, telling an accommodation from a modification, inspecting AI tools for access, and choosing the right aftermarket parts.</p>
+      <p>Welcome to the shop. Every driver who rolls in is headed for the same finish line, but no two drivers need the same build. Your lesson is the vehicle. This week you'll use AI to customize it so every student can drive it: tuning materials for documented accommodations, telling an accommodation from a modification, inspecting AI tools for access, seeing how training data shapes bias, and choosing the right aftermarket parts.</p>
       <p class="small" style="margin:0">Nothing here is graded. If a part doesn't fit, you'll get a clue, then a hint if you miss again. Fill the gauge to earn your Master Mechanic certificate. All students and plans are fictional.</p>
       <div class="field" style="margin-top:12px"><label for="stu-name">Mechanic's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
       <div class="btnrow"><button class="btn" id="start-btn">Open the garage &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
-      <p class="small" style="margin:8px 0 0">About 60 minutes. Your name and progress are saved only in this browser.</p>
+      <p class="small" style="margin:8px 0 0">About 70 minutes. Your name and progress are saved only in this browser.</p>
     </div>
   </div>
 </section>
@@ -20,7 +20,7 @@
 <section class="slide" data-title="Your work orders" data-section="Start">
   <div class="slide-inner">
     <p class="kicker">Your work orders</p>
-    <h2>Eleven jobs in the shop</h2>
+    <h2>Thirteen jobs in the shop</h2>
     <p class="lede">Finish each job and the gauge on the side fills up. Wrong parts come back with a clue, then a hint. When every job is signed off, your certificate unlocks. Click any job to jump to it.</p>
     <div class="pass" id="passport"></div>
   </div>
@@ -254,8 +254,99 @@
   </div>
 </section>
 
-<!-- ================= 9. PARTS CATALOG ================= -->
-<section class="slide" data-title="The assistive tech parts catalog" data-section="5 · Assistive technology" data-activity>
+<!-- ================= 9. TRAINING DATA ================= -->
+<section class="slide" data-title="Training data in, patterns out" data-section="5 · Bias and training data" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Bias and training data</p>
+    <h2>You are what you're fueled with</h2>
+    <p class="lede">Nobody writes an AI model's answers rule by rule. Through <b>machine learning</b>, the model studies millions of examples, its <b>training data</b>, and learns the patterns in them. Whatever patterns are in the fuel come out of the tailpipe, including unfair ones. Set the fuel mix, then run the prompt <i>"Write a story about an engineer."</i></p>
+    <div class="mlrig" id="mlrig">
+      <div class="ml-col">
+        <p class="ml-h">1 · Training data</p>
+        <div class="tank" id="tank" aria-hidden="true"></div>
+        <label class="ml-lab" for="mix">Engineer examples written about women: <b id="mix-val">20%</b></label>
+        <input type="range" id="mix" min="0" max="100" step="5" value="20">
+      </div>
+      <div class="ml-col ml-mid">
+        <p class="ml-h">2 · The model learns patterns</p>
+        <div class="engine" id="engine" aria-hidden="true"></div>
+        <div class="toggle" role="group" aria-label="After training" style="justify-content:center">
+          <button data-tuneopt="0" aria-pressed="true">Training only</button>
+          <button data-tuneopt="1" aria-pressed="false">Adjusted after training</button>
+        </div>
+        <button class="btn" id="ml-run">Run the prompt 10 times</button>
+      </div>
+      <div class="ml-col">
+        <p class="ml-h">3 · What comes out</p>
+        <div class="outs" id="outs" aria-hidden="true"></div>
+        <p class="ml-tally" id="ml-tally" aria-live="polite">Press Run to see 10 stories.</p>
+      </div>
+    </div>
+    <ul class="ml-tries" id="ml-tries">
+      <li data-try="low">Run it with fuel that's mostly about one group (30% or less)</li>
+      <li data-try="bal">Run it with balanced fuel (40% to 60%)</li>
+      <li data-try="tune">Run it with the model adjusted after training</li>
+    </ul>
+    <div class="card" id="ml-note" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Try all three runs. Watch the gap between what goes in and what comes out.</p></div>
+    <div class="mcq" id="mcq-data" data-answer="b" hidden>
+      <p class="q">A chatbot keeps writing nurses as women and engineers as men. What's the most likely reason?</p>
+      <div class="opts">
+        <button class="opt" data-k="a" data-fb="Nobody wrote that rule. Where did the model learn what an engineer is &quot;usually&quot; like?">A programmer told it to</button>
+        <button class="opt" data-k="b" data-fb="Patterns in, patterns out. The stereotype was in the training data, and models can make it even stronger.">It learned the pattern from its training data, and can exaggerate it</button>
+        <button class="opt" data-k="c" data-fb="A chatbot doesn't look up job statistics before it writes. What did it learn from?">It checked today's job statistics first</button>
+      </div><div class="fb"></div>
+    </div>
+    <p class="small" style="margin:10px 0 0">The numbers here are illustrative. Real studies have found that language models can exaggerate gender stereotypes about jobs beyond what's in the real world (Kotek et al., 2023).</p>
+    <p class="done-badge" data-badge="data">Signed off: Fuel mix</p>
+  </div>
+  <aside class="notes">Machine learning: the model learns patterns from examples (training data) instead of following written rules. Skewed data gives skewed answers, and models can amplify the skew. Companies adjust models after training (fine-tuning), which helps but never replaces a teacher's check. Stop: try the three runs, then answer.</aside>
+</section>
+
+<!-- ================= 10. SAME PROMPT, THREE ENGINES ================= -->
+<section class="slide" data-title="Same prompt, three engines" data-section="5 · Bias and training data" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Stop X · Bias and training data</p>
+    <h2>Same prompt, three engines</h2>
+    <p class="lede">Different AI tools learned from different data, were adjusted in different ways, and pick their words with a little randomness. So the exact same prompt gets different answers, with different blind spots. Send each prompt to all three models, then click every sentence that shows bias or gets something wrong.</p>
+    <div class="toggle" role="group" aria-label="Test prompts" id="cmp-prompts">
+      <button data-prompt="0" aria-pressed="false">Prompt 1: math and reading story</button>
+      <button data-prompt="1" aria-pressed="false">Prompt 2: a typical family</button>
+      <button data-prompt="2" aria-pressed="false">Prompt 3: word problem</button>
+    </div>
+    <p class="cmp-prompt" id="cmp-text">Pick a prompt to send it to all three models.</p>
+    <div class="engines" id="engines"></div>
+    <div class="split" style="align-items:start;margin-top:10px">
+      <div class="card" id="cmp-msg" aria-live="polite" style="padding:12px 14px"><p style="margin:0">Not every answer is biased. Look for stereotypes, deficit language, people left out, and mistakes.</p></div>
+      <div>
+        <table class="cmp-table" id="cmp-table"><caption class="small" style="text-align:left">Your comparison table fills in as you inspect</caption><thead><tr><th scope="col"></th><th scope="col">Prompt 1</th><th scope="col">Prompt 2</th><th scope="col">Prompt 3</th></tr></thead><tbody></tbody></table>
+        <p class="score" id="cmp-score" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="grid g2" id="cmp-mcqs" hidden style="margin-top:12px">
+      <div class="mcq" id="mcq-c1" data-answer="b">
+        <p class="q">You typed the same prompt, word for word, into three tools. Why are the answers different?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="They all ran fine. What's different about how each one was built?">Two of the tools are broken</button>
+          <button class="opt" data-k="b" data-fb="Different fuel, different tuning, and some randomness in every answer.">Each learned from different data, was adjusted differently, and picks words with some randomness</button>
+          <button class="opt" data-k="c" data-fb="The prompt was identical. Look inside the engines instead.">The prompt was typed differently each time</button>
+        </div><div class="fb"></div>
+      </div>
+      <div class="mcq" id="mcq-c2" data-answer="a">
+        <p class="q">Which rewrite of Prompt 3 is most likely to get a fairer word problem?</p>
+        <div class="opts">
+          <button class="opt" data-k="a" data-fb="It names what fair looks like, and asks for a math check. You still read the result.">"...Use a mix of genders and backgrounds, avoid stereotypes, and double-check the math."</button>
+          <button class="opt" data-k="b" data-fb="&quot;Better&quot; doesn't tell the model what to change. What could you say about the people in it?">"Write a better word problem."</button>
+          <button class="opt" data-k="c" data-fb="That dodges the problem, and students lose seeing people like themselves. How could you keep the people and make them fair?">"Write a word problem with no people in it."</button>
+        </div><div class="fb"></div>
+      </div>
+    </div>
+    <p class="done-badge" data-badge="compare">Signed off: Three engines</p>
+  </div>
+  <aside class="notes">The three models and their answers are fictional. Nine problems: deficit and cultural assumptions in P1 (A, B), one family type and fixed gender roles in P2 (A) and one holiday for every family (B), default genders and a class stereotype in P3 (B), and a math error in P3 (C). Model C's first two answers and Model A's word problem are fine: not every answer is biased. Stop: find all nine, then answer two questions.</aside>
+</section>
+
+<!-- ================= 11. PARTS CATALOG ================= -->
+<section class="slide" data-title="The assistive tech parts catalog" data-section="6 · Assistive technology" data-activity>
   <div class="slide-inner">
     <p class="kicker">Stop X · Assistive technology</p>
     <h2>The aftermarket parts catalog</h2>
@@ -280,7 +371,7 @@
 </section>
 
 <!-- ================= 10. DASHBOARD (SEB) ================= -->
-<section class="slide" data-title="Beyond academics" data-section="5 · Assistive technology" data-activity>
+<section class="slide" data-title="Beyond academics" data-section="6 · Assistive technology" data-activity>
   <div class="slide-inner">
     <p class="kicker">Stop X · Beyond academics</p>
     <h2>The dashboard: social, emotional, and behavioral supports</h2>
@@ -304,7 +395,7 @@
 </section>
 
 <!-- ================= 11. REVIEW ================= -->
-<section class="slide" data-title="Quick review" data-section="6 · Finish" data-activity>
+<section class="slide" data-title="Quick review" data-section="7 · Finish" data-activity>
   <div class="slide-inner">
     <p class="kicker">Stop X · Review</p>
     <h2>Final inspection</h2>
@@ -316,6 +407,8 @@
       <div class="mcq" data-answer="b"><p class="q">4. Which is part of an accessibility audit?</p><div class="opts"><button class="opt" data-k="a" data-fb="Price matters, but it isn't access. What can a student with a disability actually use?">Checking the subscription price</button><button class="opt" data-k="b" data-fb="Screen reader, keyboard, captions, and reading level are core checks.">Checking screen-reader and keyboard use, captions, and reading level</button><button class="opt" data-k="c" data-fb="Popularity doesn't tell you who can use it.">Checking how popular the app is</button></div><div class="fb"></div></div>
       <div class="mcq" data-answer="c"><p class="q">5. When an assistive tool doesn't work for a student, you…</p><div class="opts"><button class="opt" data-k="a" data-fb="That removes their access. What keeps it?">stop the support</button><button class="opt" data-k="b" data-fb="Waiting leaves the student without access now.">wait for the company to fix it</button><button class="opt" data-k="c" data-fb="Access to the same learning, another way.">recommend an equitable alternative</button></div><div class="fb"></div></div>
       <div class="mcq" data-answer="a"><p class="q">6. AI and a student's emotions:</p><div class="opts"><button class="opt" data-k="a" data-fb="AI can draft supports that the teacher reviews; it never diagnoses, labels, or monitors.">AI may draft supports; it never diagnoses, labels, or monitors</button><button class="opt" data-k="b" data-fb="Monitoring emotions with AI is never appropriate.">AI can monitor moods if parents agree</button><button class="opt" data-k="c" data-fb="Labeling is never AI's job.">AI can label behavior patterns</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="c"><p class="q">7. Training data is…</p><div class="opts"><button class="opt" data-k="a" data-fb="Those are written rules. Machine learning works a different way.">the rules a programmer writes for the AI</button><button class="opt" data-k="b" data-fb="That's your prompt. What did the model learn from before you ever typed?">the question you type into the tool</button><button class="opt" data-k="c" data-fb="The fuel the model learns its patterns from.">the huge set of examples a model learns patterns from</button></div><div class="fb"></div></div>
+      <div class="mcq" data-answer="b"><p class="q">8. Two AI tools give different answers to the same prompt. You…</p><div class="opts"><button class="opt" data-k="a" data-fb="The first answer can carry its own bias or mistakes. What keeps you in charge?">use whichever answer came first</button><button class="opt" data-k="b" data-fb="Compare, check for bias and accuracy, and revise. You are the final inspector.">compare them, check for bias and accuracy, and revise before using either</button><button class="opt" data-k="c" data-fb="Different answers are normal. They don't mean AI is useless; they mean you check.">stop using AI for that lesson</button></div><div class="fb"></div></div>
     </div>
     <p class="score quiz-score" aria-live="polite"></p>
     <p class="done-badge" data-badge="quiz">Signed off: Final inspection</p>
@@ -323,7 +416,7 @@
 </section>
 
 <!-- ================= CERTIFICATE ================= -->
-<section class="slide" data-title="Your Master Mechanic certificate" data-section="6 · Finish">
+<section class="slide" data-title="Your Master Mechanic certificate" data-section="7 · Finish">
   <div class="slide-inner">
     <div id="cert-locked">
       <p class="kicker">Still on the lift</p>
@@ -338,7 +431,7 @@
         <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0;color:var(--red)">Master Mechanic</h1>
         <p style="margin:0">This certifies that</p>
         <div class="who" id="cert-name">Your name</div>
-        <p style="max-width:60ch;margin:.4em auto">completed <b>The Custom Garage</b>, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, telling accommodations from modifications, applying UDL, auditing AI tools for access, and choosing assistive technology.</p>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>The Custom Garage</b>, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, telling accommodations from modifications, applying UDL, auditing AI tools for access, spotting bias from training data, and choosing assistive technology.</p>
         <p style="margin:.3em 0"><b>All <span id="cert-count"></span> jobs signed off</b> · <span id="cert-date"></span></p>
         <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
         <p class="small" style="margin:4px 0 0">Completion code</p>
@@ -354,7 +447,7 @@
 </section>
 
 <!-- ================= LAB ================= -->
-<section class="slide" data-title="This week's lab" data-section="6 · Finish">
+<section class="slide" data-title="This week's lab" data-section="7 · Finish">
   <div class="slide-inner">
     <p class="kicker">Next: the Week 4 lab</p>
     <h2>Customize a build</h2>
@@ -368,8 +461,26 @@
   </div>
 </section>
 
+<!-- ================= ASSIGNMENT: SAME PROMPT, DIFFERENT ANSWERS ================= -->
+<section class="slide" data-title="Assignment: Same prompt, different answers" data-section="7 · Finish">
+  <div class="slide-inner">
+    <p class="kicker">Next: Week 4 assignment</p>
+    <h2>Same prompt, different answers</h2>
+    <p class="lede">Now take your three engines out on the real road. You'll run the same prompts in three AI tools, compare what comes back, look for bias, and connect what you see to training data and machine learning.</p>
+    <div class="road" aria-hidden="true"><span class="rs">3 prompts</span><i></i><span class="rs">&times; 3 tools</span><i></i><span class="rs">= 9 responses</span><i></i><span class="rs">1 table</span><i></i><span class="rs">1 reflection</span></div>
+    <div class="grid g2 asg">
+      <div class="card"><h3>1 · Write your test prompts</h3><p>Write three short prompts connected to your Week 1 lesson or your classroom. At least one should ask the AI to describe or picture people. No real student names or identifying information.</p></div>
+      <div class="card"><h3>2 · Run them in three tools</h3><p>Copy each prompt, word for word, into three different AI tools, such as ChatGPT, Gemini, Claude, Copilot or a tool your school uses. Save every response.</p></div>
+      <div class="card"><h3>3 · Compare the results</h3><p>Make a table. For each response, note the names, genders, cultures and family types; how students with disabilities or learning differences are described; who is the expert, the helper or the one who struggles; and anything inaccurate, missing or one-sided.</p></div>
+      <div class="card"><h3>4 · Connect it to training data</h3><p>Explain why the tools might have answered differently: what data each model learned from, who is over- or under-represented online, and how companies adjust their models after training.</p></div>
+    </div>
+    <div class="callout" style="margin-top:12px"><b>Submit in Canvas:</b> your three prompts, all nine AI responses (screenshots or copied text), your comparison table, and a one-page reflection. The reflection answers: What differences surprised you most? What bias did you find, and in which tool? How do training data and machine learning explain it? How would you rewrite a prompt to get a fairer result, and did it work? What would you teach your own students about why AI answers can differ and be biased?</div>
+    <p class="small" style="margin:8px 0 0">Use the Week 4 Bias Assignment Checklist in Canvas to keep track as you work.</p>
+  </div>
+</section>
+
 <!-- ================= SOURCES ================= -->
-<section class="slide" data-title="Sources" data-section="6 · Finish">
+<section class="slide" data-title="Sources" data-section="7 · Finish">
   <div class="slide-inner">
     <p class="kicker">Sources</p>
     <h2>Sources and further reading</h2>
@@ -378,7 +489,9 @@
       <li>U.S. Department of Education, Office for Civil Rights. <a href="https://www.ed.gov/laws-and-policy/civil-rights-laws/disability-discrimination" target="_blank" rel="noopener">Section 504 and disability discrimination</a>.</li>
       <li>CAST (2024). <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">Universal Design for Learning Guidelines 3.0</a>.</li>
       <li>W3C (2023). <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.2</a>.</li>
+      <li>Kotek, H., Dockum, R., &amp; Sun, D. Q. (2023). <a href="https://arxiv.org/abs/2308.14921" target="_blank" rel="noopener">Gender bias and stereotypes in large language models</a>. <i>Proceedings of the ACM Collective Intelligence Conference</i>.</li>
+      <li>Schwartz, R., et al. (2022). <a href="https://doi.org/10.6028/NIST.SP.1270" target="_blank" rel="noopener">Towards a standard for identifying and managing bias in artificial intelligence</a> (NIST Special Publication 1270). National Institute of Standards and Technology.</li>
     </ul>
-    <p class="small">All students, plans, and apps here are fictional. Vehicles and characters are original designs and don't represent any real brand.</p>
+    <p class="small">All students, plans, apps, and AI models here are fictional, including the three models and their answers. Vehicles and characters are original designs and don't represent any real brand.</p>
   </div>
 </section>
