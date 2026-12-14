@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  OPENING NIGHT: Week 7 micro-lecture, "AI Literacy for Educators" (Wilmington University)
+  Presenter deck for recording the weekly micro-lecture. Built from src.html with tools/lecture-kit/build.py:
+    python3 tools/lecture-kit/build.py week-7-lecture/src.html week-7-lecture/index.html
+  One self-contained file; the only external request is the optional Google Fonts stylesheet. No tracking.
+  Keys: arrows / space / clicker, F full screen, S speaker view, N notes, O overview, B black, ? help.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening Night · Week 7 micro-lecture · AI Literacy for Educators</title>
+<meta name="description" content="Week 7 micro-lecture slides: the complete AI-generated lesson capstone.">
+<meta name="theme-color" content="#8e1023">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600;700&family=Abril+Fatface&display=swap">
+<style>
+/* =========================================================
+   LECTURE KIT: presenter engine for the weekly micro-lectures
+   A fixed 1920x1080 stage scaled to the window, slide builds,
+   transitions, speaker view, overview, black screen.
+   Themes set colours and fonts with the --lk-* variables.
+   ========================================================= */
+:root{
+  --lk-letterbox:#000; --lk-ink:#111; --lk-bg:#fff; --lk-accent:#d94f3d;
+  --lk-font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --lk-display:Georgia,"Times New Roman",serif;
+  --lk-ease:cubic-bezier(.2,.75,.2,1);
+  --lk-dur:.9s;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--lk-letterbox)}
+body{font-family:var(--lk-font);color:var(--lk-ink);-webkit-font-smoothing:antialiased}
+body.lk-idle,body.lk-idle *{cursor:none!important}
+
+/* ---------- stage ---------- */
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:50% 50%;overflow:hidden;background:var(--lk-bg)}
+.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0;
+  transform:translateX(70px) scale(.985);
+  transition:opacity var(--lk-dur) var(--lk-ease),transform calc(var(--lk-dur) * 1.15) var(--lk-ease),visibility 0s linear var(--lk-dur)}
+.slide.lk-past{transform:translateX(-70px) scale(.985)}
+.slide.lk-on{visibility:visible;opacity:1;transform:none;transition-delay:0s;z-index:2}
+/* transition styles a slide can ask for with data-tr */
+.slide[data-tr="fade"],.slide[data-tr="fade"].lk-past{transform:none}
+.slide[data-tr="rise"]{transform:translateY(80px)} .slide[data-tr="rise"].lk-past{transform:translateY(-80px)}
+.slide[data-tr="zoom"]{transform:scale(1.08)} .slide[data-tr="zoom"].lk-past{transform:scale(.94)}
+.slide[data-tr="zoom"].lk-on,.slide[data-tr="rise"].lk-on{transform:none}
+.slide .notes{display:none}
+
+/* ---------- builds (fragments) ---------- */
+.f{opacity:0;transform:translateY(26px);transition:opacity .6s var(--lk-ease),transform .75s var(--lk-ease),filter .6s}
+.f.lk-show{opacity:1;transform:none}
+.f-fade{transform:none}
+.f-left{transform:translateX(-40px)} .f-right{transform:translateX(40px)}
+.f-zoom{transform:scale(.8)}
+.f-pop{transform:scale(.4) rotate(-8deg);transition:opacity .4s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.f-grow{transform:scaleY(0);transform-origin:bottom;transform-box:fill-box}
+.f-growx{transform:scaleX(0);transform-origin:left;transform-box:fill-box}
+.f-left.lk-show,.f-right.lk-show,.f-zoom.lk-show,.f-pop.lk-show,.f-grow.lk-show,.f-growx.lk-show{transform:none}
+/* draw an SVG stroke: give the path pathLength="1" */
+.f-draw{opacity:1;transform:none;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s var(--lk-ease)}
+.f-draw.lk-show{stroke-dashoffset:0}
+/* fade an earlier build back when a later one arrives: data-dim="3" dims at step 3 */
+.lk-dim{opacity:.28!important;filter:saturate(.4)}
+/* hide a build at a later step: data-out="3" */
+.lk-out{opacity:0!important;pointer-events:none}
+
+/* ---------- chrome ---------- */
+.lk-bar{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:40;background:rgba(255,255,255,.08)}
+.lk-bar i{display:block;height:100%;width:0;background:var(--lk-accent);transition:width .6s var(--lk-ease)}
+body.lk-nobar .lk-bar{display:none}
+.lk-black{position:fixed;inset:0;background:#000;z-index:60;opacity:0;pointer-events:none;transition:opacity .4s}
+.lk-black.on{opacity:1;pointer-events:auto}
+.lk-notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;z-index:50;background:rgba(12,14,24,.94);color:#f4f2ea;
+  font:18px/1.55 var(--lk-font);padding:14px 26px 22px;border-top:3px solid var(--lk-accent);backdrop-filter:blur(6px)}
+.lk-notes header{display:flex;justify-content:space-between;gap:20px;font-size:14px;opacity:.8;margin-bottom:6px}
+.lk-notes p{margin:.3em 0}
+.lk-notes-body li{margin:.2em 0}
+.lk-overview,.lk-help{position:fixed;inset:0;z-index:55;background:rgba(8,10,20,.9);color:#fff;display:grid;place-items:center;font-family:var(--lk-font);backdrop-filter:blur(4px)}
+.lk-overview[hidden],.lk-help[hidden],.lk-notes[hidden]{display:none}
+.lk-ov-inner,.lk-help-inner{width:min(1100px,92vw);max-height:90vh;overflow:auto}
+.lk-overview h2,.lk-help h2{font-family:var(--lk-display);margin:0 0 14px;font-size:28px}
+.lk-overview ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lk-overview button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);cursor:pointer;font-size:16px;line-height:1.3}
+.lk-overview button:hover,.lk-overview button:focus-visible{background:rgba(255,255,255,.18);outline:2px solid var(--lk-accent)}
+.lk-overview button.cur{border-color:var(--lk-accent);background:rgba(255,255,255,.16)}
+.lk-overview b{font-size:22px;min-width:28px;color:var(--lk-accent)}
+.lk-help dl{display:grid;grid-template-columns:200px 1fr;gap:10px 18px;font-size:17px;margin:0}
+.lk-help dt{font-weight:700;color:var(--lk-accent)} .lk-help dd{margin:0}
+.lk-hint{opacity:.7;font-size:14px;margin-top:16px}
+.lk-toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-30px);opacity:0;z-index:70;background:rgba(12,14,24,.92);color:#fff;font:600 15px/1 var(--lk-font);padding:12px 18px;border-radius:30px;transition:.35s;pointer-events:none}
+.lk-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* visible controls: show on mouse move, hide when idle or in full screen */
+.lk-ctrls{position:fixed;top:14px;right:14px;z-index:45;display:flex;gap:8px;transition:opacity .4s}
+.lk-btn{display:inline-flex;align-items:center;gap:8px;font:700 15px var(--lk-font);color:#fff;background:rgba(12,14,24,.78);border:1px solid rgba(255,255,255,.25);border-radius:30px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(6px)}
+.lk-btn:hover,.lk-btn:focus-visible{background:rgba(12,14,24,.95);outline:2px solid var(--lk-accent)}
+.lk-btn svg{width:18px;height:18px}
+body.lk-idle .lk-ctrls{opacity:0;pointer-events:none}
+body.lk-fs .lk-ctrls{opacity:0}
+body.lk-fs:not(.lk-idle) .lk-ctrls:hover{opacity:1}
+body.lk-speaker .lk-ctrls{display:none}
+@media print{.lk-ctrls{display:none}}
+
+/* ---------- speaker view (?speaker) ---------- */
+body.lk-speaker{background:#101320;color:#eceaf4;overflow:auto}
+body.lk-speaker #deck{position:relative;left:auto;top:auto;margin:0;transform-origin:0 0}
+.lk-sp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px;padding:18px;height:100vh;font-family:var(--lk-font)}
+.lk-sp-top{grid-column:1/-1;display:flex;align-items:center;gap:22px;font-size:18px}
+.lk-sp-top .tm{font:700 34px/1 ui-monospace,Menlo,Consolas,monospace;color:#fff}
+.lk-sp-top .clk{opacity:.7}
+.lk-sp-top button{font:600 15px var(--lk-font);background:#2a3050;color:#fff;border:1px solid #4a5280;border-radius:8px;padding:8px 14px;cursor:pointer}
+.lk-sp-top button:hover{background:#3a4270}
+.lk-sp-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lk-sp-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;box-shadow:0 0 0 2px #3a4270}
+.lk-sp-meta{display:flex;justify-content:space-between;font-size:17px}
+.lk-sp-meta b{color:#fff}
+.lk-sp-next{background:#1a1e33;border-radius:10px;padding:12px 16px;font-size:17px}
+.lk-sp-next small{display:block;opacity:.6;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.lk-sp-notes{background:#1a1e33;border-radius:10px;padding:18px 22px;overflow:auto;font-size:var(--lk-sp-fs,22px);line-height:1.5}
+.lk-sp-notes h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}
+.lk-sp-notes p{margin:.35em 0}
+.lk-sp-notes li{margin:.25em 0}
+.lk-sp-steps{display:flex;gap:6px}
+.lk-sp-steps i{width:14px;height:14px;border-radius:50%;background:#3a4270}
+.lk-sp-steps i.on{background:var(--lk-accent)}
+
+/* calm motion */
+body.lk-calm *,body.lk-calm *::before,body.lk-calm *::after{animation-duration:.001s!important;animation-iteration-count:1!important}
+body.lk-calm .slide,body.lk-calm .f{transition-duration:.25s!important;transform:none!important}
+@media (prefers-reduced-motion:reduce){
+  .slide,.f{transform:none!important;transition-duration:.25s!important}
+}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  #deck{position:static;margin:0;transform:none!important;height:auto;width:1920px}
+  .slide{position:relative;visibility:visible;opacity:1;transform:none;height:1080px;page-break-after:always}
+  .f{opacity:1;transform:none}
+  .lk-bar,.lk-notes,.lk-overview,.lk-help,.lk-toast,.lk-black{display:none!important}
+}
+</style>
+<style>
+/* =========================================================
+   LECTURE KIT · base components for the weekly lecture decks
+   Each week's theme sets the variables below; components stay the same.
+   ========================================================= */
+:root{
+  --bg:#f6f3ec; --fg:#1b1d22; --muted:#5b606b; --line:rgba(0,0,0,.14);
+  --card:#ffffff; --card-line:rgba(0,0,0,.12); --shadow:0 18px 40px -22px rgba(0,0,0,.45);
+  --acc:#c0281f; --acc2:#1f4e79; --acc3:#c9962b; --acc4:#2e6b4f;
+  --good:#2e7d32; --good-bg:#e3f2e4; --bad:#c62828; --bad-bg:#fbe3e1; --warn:#b7791f; --warn-bg:#fdf1d8;
+  --alt-bg:#16181d; --alt-fg:#f4f2ec; --alt-muted:#b9bcc6; --alt-card:rgba(255,255,255,.07); --alt-line:rgba(255,255,255,.18);
+  --display:Georgia,serif; --body:"Atkinson Hyperlegible",system-ui,sans-serif; --hand:"Caveat",cursive; --mono:ui-monospace,Menlo,Consolas,monospace;
+  --kicker:var(--acc); --title-size:78px; --title-case:none; --title-weight:800; --title-track:-.01em; --radius:20px;
+  --lk-font:var(--body); --lk-display:var(--display); --lk-ink:var(--fg); --lk-bg:var(--bg);
+}
+.slide{background:var(--bg);color:var(--fg);font:30px/1.35 var(--body)}
+.slide.alt{background:var(--alt-bg);color:var(--alt-fg)}
+.pad{position:absolute;inset:84px 120px 120px;z-index:2;pointer-events:none}
+.pad *{pointer-events:auto}
+.kicker{display:inline-flex;align-items:center;gap:12px;font:700 22px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--kicker);margin-bottom:16px}
+.kicker .kn{display:inline-grid;place-items:center;min-width:40px;height:34px;padding:0 8px;border-radius:8px;background:currentColor}
+.kicker .kn b{color:var(--bg);font-size:17px;letter-spacing:0}
+.alt .kicker .kn b{color:var(--alt-bg)}
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:var(--title-weight);letter-spacing:var(--title-track);line-height:1.04}
+h2.title{font-size:var(--title-size);text-transform:var(--title-case);max-width:1560px}
+.sub{font-size:32px;color:var(--muted);margin:14px 0 0;max-width:1400px}
+.alt .sub{color:var(--alt-muted)}
+.abs{position:absolute}
+.card{background:var(--card);border:1px solid var(--card-line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 30px}
+.alt .card{background:var(--alt-card);border-color:var(--alt-line);box-shadow:0 24px 50px -28px rgba(0,0,0,.8)}
+.card h3{font-size:38px;margin-bottom:8px}
+.card p{margin:6px 0 0;font-size:25px;color:var(--muted)}
+.alt .card p{color:var(--alt-muted)}
+.lbl{display:block;font:700 17px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.alt .lbl{color:var(--alt-muted)}
+.src{position:absolute;left:120px;right:120px;bottom:68px;font-size:17px;line-height:1.35;color:var(--muted);z-index:3}
+.alt .src{color:var(--alt-muted)}
+.illus{display:inline-block;font:700 15px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:30px;border:2px dashed currentColor;color:var(--muted);vertical-align:middle}
+.alt .illus{color:var(--alt-muted)}
+.big{font:var(--title-weight) 96px/1 var(--display)}
+.mono{font-family:var(--mono)}
+.hand{font-family:var(--hand);font-weight:700;color:var(--acc);font-size:40px;line-height:1.05}
+.tag{display:inline-block;font:800 17px var(--body);letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:8px;color:#fff;background:var(--acc)}
+.tag.good{background:var(--good)} .tag.bad{background:var(--bad)} .tag.warn{background:var(--warn)}
+.stamp{position:absolute;font:800 28px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--bad);border:5px solid currentColor;border-radius:12px;padding:8px 18px;rotate:-6deg;background:rgba(255,255,255,.75);z-index:4}
+.stamp.good{color:var(--good)} .stamp.warn{color:var(--warn)}
+.quote{position:absolute;left:120px;right:120px;bottom:150px;text-align:center;font:italic 600 44px/1.2 var(--display);z-index:3}
+.quote b{color:var(--acc);font-style:normal}
+.alt .quote b{color:var(--acc3)}
+
+/* backdrop image with slow drift */
+.bgimg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+.slide.lk-on .bgimg.drift{animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.09) translate(-1%,-1%)}}
+.shade{position:absolute;inset:0;z-index:1;pointer-events:none}
+
+/* ---------- horizontal bar chart ---------- */
+.hbars{display:grid;gap:14px}
+.hb{display:grid;grid-template-columns:var(--hb-label,300px) 1fr var(--hb-val,110px);gap:18px;align-items:center;font-size:26px;font-weight:700}
+.hb .tr{height:var(--hb-h,34px);background:rgba(0,0,0,.07);border-radius:10px;overflow:hidden;display:flex}
+.alt .hb .tr{background:rgba(255,255,255,.09)}
+.hb .tr i{display:block;height:100%;width:0;background:var(--c,var(--acc));transition:width 1.3s var(--lk-ease)}
+.hb .v{text-align:right;font-family:var(--mono);font-size:26px}
+.slide.lk-on .hb .tr i{width:var(--w)}
+.slide.lk-on .f:not(.lk-show) .hb .tr i,.slide.lk-on .hb.f:not(.lk-show) .tr i{width:0}
+/* stacked segments */
+.stack{display:flex;height:var(--hb-h,64px);border-radius:12px;overflow:hidden}
+.stack i{display:grid;place-items:center;font:800 24px var(--body);font-style:normal;color:#fff;width:0;transition:width 1.3s var(--lk-ease);overflow:hidden;white-space:nowrap}
+.slide.lk-on .stack i{width:var(--w)}
+.slide.lk-on .f:not(.lk-show) .stack i{width:0}
+
+/* ---------- vertical columns ---------- */
+.cols{display:flex;align-items:flex-end;gap:var(--col-gap,48px);height:var(--col-h,420px);border-bottom:3px solid currentColor;padding:0 20px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.col .b{width:100%;max-width:var(--col-w,170px);height:0;border-radius:14px 14px 3px 3px;background:var(--c,var(--acc));transition:height 1.3s var(--lk-ease);position:relative}
+.slide.lk-on .col .b{height:var(--h)}
+.slide.lk-on .f:not(.lk-show) .col .b,.slide.lk-on .col.f:not(.lk-show) .b{height:0}
+.col .b .v{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-8px);font:var(--title-weight) 40px var(--display);white-space:nowrap}
+.col .n{position:absolute;top:100%;margin-top:12px;font:700 24px var(--body);text-align:center;white-space:nowrap}
+.col .n small{display:block;font-size:19px;font-weight:600;color:var(--muted)}
+.alt .col .n small{color:var(--alt-muted)}
+
+/* ---------- data table ---------- */
+.dt{width:100%;border-collapse:collapse;font-size:24px}
+.dt th{font:700 16px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:3px solid currentColor}
+.alt .dt th{color:var(--alt-muted)}
+.dt td{padding:14px;border-bottom:2px solid var(--line);vertical-align:top;line-height:1.3}
+.alt .dt td{border-color:var(--alt-line)}
+.dt td:first-child{font-weight:700}
+.dt tr.f{transform:translateY(14px)} .dt tr.f.lk-show{transform:none}
+
+/* ---------- process flow ---------- */
+.flow{display:flex;align-items:stretch;gap:0}
+.flow .st{flex:1;position:relative;padding:22px 20px 20px;border-radius:16px;background:var(--card);border:2px solid var(--card-line);box-shadow:var(--shadow);font-size:24px;line-height:1.3}
+.alt .flow .st{background:var(--alt-card);border-color:var(--alt-line)}
+.flow .st b.no{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--acc);color:#fff;font:800 24px var(--display);margin-bottom:10px}
+.flow .ar{flex:none;width:46px;display:grid;place-items:center;font-size:34px;color:var(--muted)}
+.flow .st.hot{border-color:var(--acc)}
+
+/* ---------- versus columns ---------- */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+
+/* ---------- progress rail ---------- */
+.rail{position:absolute;left:0;right:0;bottom:0;height:56px;z-index:20;pointer-events:none;color:var(--muted);transition:color .5s}
+#deck[data-tone="dark"] .rail{color:var(--alt-muted)}
+.rail svg{width:100%;height:100%;display:block;overflow:visible}
+.rail .trk{stroke:currentColor;stroke-width:4;opacity:.35;stroke-linecap:round}
+.rail .trk.done{stroke:var(--rail-done,var(--acc));opacity:1;transition:x2 1s var(--lk-ease)}
+.rail .stn circle{fill:var(--bg);stroke:currentColor;stroke-width:3}
+#deck[data-tone="dark"] .rail .stn circle{fill:var(--alt-bg)}
+.rail .stn.done circle{fill:var(--rail-done,var(--acc));stroke:var(--rail-done,var(--acc))}
+.rail .stn text{font:700 13px var(--body);fill:currentColor;letter-spacing:.1em;text-transform:uppercase}
+.rail .mk{transition:transform 1.1s var(--lk-ease)}
+body.lk-calm .rail .mk{transition:none}
+
+/* last slide: takeaways and assignment */
+.take{list-style:none;margin:0;padding:0;counter-reset:t}
+.take li{counter-increment:t;display:flex;gap:20px;align-items:flex-start;font-size:29px;margin:0 0 20px;line-height:1.3}
+.take li::before{content:counter(t);flex:none;width:50px;height:50px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 26px var(--display);margin-top:-6px}
+.assign .lbl{color:var(--acc)}
+.assign h3{font-size:46px;margin:8px 0 10px}
+.assign p{font-size:24px}
+.assign ul{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:3px dashed var(--line);display:grid;gap:8px;font-size:22px;font-weight:700}
+.assign li::before{content:"\25A1  ";color:var(--acc)}
+</style>
+<style>
+/* WEEK 7 LECTURE THEME: "Opening Night": crimson curtains, gold trim, playbill cream, a dark stage */
+:root{
+  --bg:#f7f0e2; --fg:#1d1416; --muted:#6a5a52; --line:rgba(29,20,22,.16);
+  --card:#fffaf0; --card-line:rgba(142,16,35,.3); --shadow:0 18px 34px -20px rgba(60,10,20,.55);
+  --acc:#8e1023; --acc2:#c9971c; --acc3:#f2d27a; --acc4:#2f5d50;
+  --good:#2f6e4a; --good-bg:#e4f0e6; --bad:#a3192c; --bad-bg:#f8e1e1; --warn:#9a6a12; --warn-bg:#fbf0d2;
+  --alt-bg:#121014; --alt-fg:#f7f0e2; --alt-muted:#c9b9a3; --alt-card:rgba(247,240,226,.06); --alt-line:rgba(242,210,122,.3);
+  --display:"Abril Fatface",Georgia,"Times New Roman",serif;
+  --title-weight:400; --title-size:74px; --radius:6px; --kicker:var(--acc);
+  --lk-letterbox:#0a0809; --lk-accent:#c9971c;
+}
+.slide{background:radial-gradient(ellipse 90% 70% at 50% 40%,#fbf6ea,#efe3cb)}
+.slide:not(.alt):not(.notrim)::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 0,var(--acc) 0 20px,transparent 20.5px) 0 0/50px 30px repeat-x,linear-gradient(var(--acc) 0 8px,transparent 8px);filter:drop-shadow(0 3px 0 var(--acc2))}
+.slide.alt{background:radial-gradient(ellipse 50% 70% at 50% 0%,rgba(242,210,122,.22),transparent 70%),linear-gradient(90deg,#3a0610 0 70px,transparent 70px calc(100% - 70px),#3a0610 calc(100% - 70px)),var(--alt-bg)}
+.kicker{font-family:var(--body);letter-spacing:.24em;font-size:20px;color:var(--acc)}
+.alt .kicker{color:var(--acc2)}
+.kicker .kn{background:var(--acc2)!important;border-radius:50%;min-width:40px;height:40px;padding:0}
+.kicker .kn b{color:#1d1416!important}
+h2.title{color:var(--acc)}
+.alt h2.title{color:var(--acc3)}
+.pad::after{content:"";display:block;width:260px;height:3px;margin-top:20px;background:var(--acc2);box-shadow:0 7px 0 -1px var(--acc2)}
+.card{border:1px solid var(--card-line);border-top:6px solid var(--acc)}
+.alt .card{border-color:var(--alt-line);border-top-color:var(--acc2)}
+.dt th{color:var(--acc)}
+.alt .dt th{color:var(--acc2)}
+.note{font-family:var(--hand);font-size:34px;line-height:1.05;color:var(--acc)}
+.badge{display:inline-block;font:700 17px var(--body);letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;border-radius:30px;color:#fff}
+.badge.k{background:var(--good)} .badge.c{background:var(--acc2);color:#1d1416} .badge.r{background:var(--bad)} .badge.w{background:var(--good)}
+
+/* 1. title: stage */
+.stage{position:absolute;inset:0;background:radial-gradient(ellipse 40% 60% at 50% 45%,rgba(242,210,122,.35),transparent 70%),linear-gradient(#1a1216,#0b0809)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:230px;background:repeating-linear-gradient(90deg,#3b2618 0 90px,#46301f 90px 180px);transform-origin:bottom;transform:perspective(500px) rotateX(30deg)}
+.floor::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.spot{position:absolute;left:50%;top:-60px;width:900px;height:1100px;margin-left:-450px;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(255,240,200,.28),transparent 70%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);opacity:0}
+.slide.lk-on .spot{animation:spoton 1.2s ease 1.6s forwards}
+@keyframes spoton{to{opacity:1}}
+.curtain{position:absolute;top:0;bottom:0;width:52%;z-index:4;background:repeating-linear-gradient(90deg,#6e0b1a 0 30px,#8e1023 30px 62px,#a8152b 62px 80px,#8e1023 80px 100px);box-shadow:inset 0 -60px 80px rgba(0,0,0,.5)}
+.curtain.l{left:0;transform-origin:left} .curtain.r{right:0;transform-origin:right}
+.slide.lk-on .curtain.l{animation:openl 2s cubic-bezier(.6,0,.25,1) .4s forwards}
+.slide.lk-on .curtain.r{animation:openr 2s cubic-bezier(.6,0,.25,1) .4s forwards}
+@keyframes openl{to{transform:scaleX(.16)}} @keyframes openr{to{transform:scaleX(.16)}}
+.valance{position:absolute;left:0;right:0;top:0;height:110px;z-index:5;background:radial-gradient(ellipse 60px 40px at 50% 0,#a8152b 98%,transparent 100%) 0 70px/120px 40px repeat-x,linear-gradient(#8e1023 0 74px,transparent 74px);filter:drop-shadow(0 6px 0 var(--acc2))}
+.marquee{position:absolute;left:50%;top:250px;transform:translateX(-50%);width:1240px;z-index:3;text-align:center;padding:40px 50px 46px;background:#1d1416;border:6px solid var(--acc2);border-radius:18px;box-shadow:0 0 60px rgba(242,210,122,.35)}
+.marquee .bulbs{position:absolute;inset:-22px;border-radius:26px;pointer-events:none;background:radial-gradient(circle,#fff3c4 0 6px,rgba(242,210,122,.0) 7px) 0 0/46px 46px;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;padding:14px;animation:twinkle 1.2s steps(2) infinite}
+@keyframes twinkle{50%{filter:brightness(.6)}}
+.marquee .lbl{color:var(--acc2);font-size:22px;letter-spacing:.3em}
+.marquee h1{font:400 136px/1 var(--display);color:var(--acc3);margin:14px 0 10px;text-shadow:0 0 30px rgba(242,210,122,.5)}
+.marquee p{font-size:34px;color:#f7f0e2;margin:0}
+.slide.lk-on .marquee{animation:mq 1s ease 2s both}
+@keyframes mq{from{opacity:0;transform:translateX(-50%) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+
+/* 2. one sentence */
+.onesent{position:absolute;left:120px;right:120px;top:330px;font:400 56px/1.2 var(--display);color:var(--fg);max-width:1500px}
+.onesent b{font-weight:400;color:var(--acc)}
+.rules2{position:absolute;left:120px;right:120px;top:560px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px}
+.rules2 .card{padding:26px 30px}
+.rules2 .big{font-size:64px;color:var(--acc);margin-bottom:8px}
+.rules2 p{font-size:26px;color:var(--fg);margin:0}
+
+/* 3. playbill cast */
+.playbill{position:absolute;left:330px;right:330px;top:300px;background:#fffaf0;border:2px solid var(--acc2);outline:8px solid #fffaf0;box-shadow:0 0 0 10px var(--acc2),var(--shadow);padding:26px 46px}
+.playbill .hd{text-align:center;font:400 34px var(--display);color:var(--acc);margin-bottom:10px}
+.cast{display:grid;grid-template-columns:240px 1fr;gap:4px 22px;font-size:23px;line-height:1.3}
+.cast > b{font:400 24px var(--display);color:var(--acc);text-align:right;border-bottom:1px dotted var(--line);padding:8px 0}
+.cast > span{border-bottom:1px dotted var(--line);padding:8px 0}
+.cast .f{transform:none}
+
+/* 4. director's notes */
+.script{position:absolute;left:120px;top:310px;width:1680px}
+.sl{display:grid;grid-template-columns:1fr 560px;gap:40px;align-items:start;padding:14px 22px;margin-bottom:10px;background:#fffaf0;border-left:8px solid #d8ccb4;font:24px/1.4 var(--mono)}
+.sl .nt{font:700 36px/1.05 var(--hand);color:var(--acc);font-family:var(--hand)}
+.sl .nt small{display:block;font:600 21px/1.3 var(--body);color:var(--fg);margin-top:4px}
+.sl.ok{border-left-color:var(--good)} .sl.ok .nt{color:var(--good)}
+.sl.fix{border-left-color:var(--acc)}
+.sl .wrong{text-decoration:underline wavy var(--acc);text-underline-offset:6px}
+
+/* 5. timing */
+.timing{position:absolute;left:120px;right:120px;top:340px}
+.tbar{position:relative;height:120px;display:flex}
+.tbar i{display:grid;place-items:center;font:700 24px var(--body);font-style:normal;color:#fff;text-align:center;line-height:1.1;border-right:3px solid #f7f0e2;width:0;transition:width 1s var(--lk-ease);overflow:hidden;white-space:nowrap}
+.tbar i small{display:block;font-size:18px;font-weight:600;opacity:.9}
+.slide.lk-on .tbar i{width:var(--w)}
+.bell{position:absolute;top:-40px;bottom:-40px;width:6px;background:var(--fg);left:66.67%}
+.bell b{position:absolute;top:-44px;left:50%;transform:translateX(-50%);font:400 28px var(--display);white-space:nowrap;color:var(--fg)}
+.over{position:absolute;top:-30px;bottom:-30px;left:66.67%;right:0;background:repeating-linear-gradient(-45deg,rgba(163,25,44,.18) 0 14px,transparent 14px 28px);border:3px dashed var(--bad);border-left:0}
+.timing .ax{display:flex;justify-content:space-between;font-size:20px;color:var(--muted);margin-top:46px}
+.tsum{position:absolute;left:120px;right:120px;top:640px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.tsum .card{padding:20px 26px}
+.tsum .big{font-size:76px}
+
+/* 6. package */
+.pkg{position:absolute;left:120px;right:120px;top:310px;display:grid;grid-template-columns:1.6fr 1fr;gap:50px}
+.req .it{display:flex;gap:16px;align-items:center;font-size:27px;padding:12px 0;border-bottom:1px dotted var(--line)}
+.req .it i{font-style:normal;flex:none;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:20px}
+.req .it.plus i{background:var(--acc2);color:#1d1416}
+.notreq .it{font-size:27px;padding:12px 0;border-bottom:1px dotted var(--line);color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(142,16,35,.5)}
+.pkg h3{font:400 38px var(--display);color:var(--acc);margin:0 0 10px}
+
+/* 7. log */
+.log{position:absolute;left:120px;top:310px;width:1100px}
+.le{display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:center;padding:12px 18px;margin-bottom:10px;background:#fffaf0;border:1px solid var(--line);font-size:22px;line-height:1.3}
+.le .badge{justify-self:end}
+.tmpl{position:absolute;left:1290px;right:120px;top:320px;background:#1d1416;color:#f7f0e2;padding:26px 30px;border:3px solid var(--acc2)}
+.tmpl .lbl{color:var(--acc2)}
+.tmpl div{font-size:22px;line-height:1.35;padding:10px 0;border-bottom:1px solid rgba(242,210,122,.25)}
+.tmpl div:last-child{border:0}
+.tmpl b{color:var(--acc3)}
+.tmpl .ex{margin-top:16px;font:700 30px/1.1 var(--hand);color:var(--acc3)}
+
+/* 8. agency */
+.ag{position:absolute;left:120px;right:120px;top:320px;display:grid;grid-template-columns:220px 1fr 1fr;gap:20px 24px}
+.ag .hd{font:700 18px var(--body);letter-spacing:.14em;text-transform:uppercase}
+.ag .hd.y{color:var(--good)} .ag .hd.n{color:var(--bad)}
+.ag .rh{font:400 32px var(--display);color:var(--acc);align-self:center}
+.ag .y,.ag .n{font-size:25px;line-height:1.35}
+.ag div.y{background:var(--good-bg);border-left:8px solid var(--good);padding:18px 22px}
+.ag div.n{background:#efe6d6;border-left:8px solid #b9a98f;padding:18px 22px;color:var(--muted)}
+
+/* 9. peer cycle */
+.cycle{position:absolute;left:120px;top:300px;width:900px;height:640px}
+.cycle svg{width:100%;height:100%;overflow:visible}
+.cycle .ring{fill:none;stroke:var(--acc2);stroke-width:4;stroke-dasharray:6 12}
+.cycle .nd circle{fill:#fffaf0;stroke:var(--acc);stroke-width:5}
+.cycle .nd text{font:400 44px var(--display);fill:var(--acc);text-anchor:middle}
+.cycle .nd .t{font:700 24px var(--body);fill:var(--fg)}
+.cycside{position:absolute;left:1100px;right:120px;top:340px}
+.cycside .card{padding:22px 28px;margin-bottom:22px;font-size:25px;line-height:1.35}
+
+/* 10. plan */
+.plan{position:absolute;left:120px;right:120px;top:310px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.plan .card{padding:24px 24px;min-height:470px}
+.plan .ic{font-size:54px;line-height:1}
+.plan h3{font:400 32px/1.1 var(--display);color:var(--acc3);margin:12px 0 10px}
+.plan p{font-size:22px;line-height:1.35}
+.plan .ck{font-size:21px;color:var(--acc2);border-top:1px solid var(--alt-line);padding-top:12px;margin-top:14px}
+
+/* 11. policy gap */
+.gapbars{position:absolute;left:120px;top:330px;width:1120px}
+.gapbars .hb{--hb-label:520px;--hb-val:90px;--hb-h:44px;font-size:24px;margin-bottom:16px}
+.gapbars .hb .tr{background:rgba(142,16,35,.08)}
+.states{position:absolute;left:1340px;right:120px;top:330px;text-align:center}
+.states .big{font-size:180px;color:var(--acc)}
+.states p{font-size:26px;margin:4px 0 0}
+
+/* 12. recs */
+.recs{position:absolute;left:120px;right:120px;top:310px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.recs h3{font:400 36px var(--display);margin:0 0 14px}
+.rec{font-size:24px;line-height:1.3;padding:14px 18px;margin-bottom:12px;background:#fffaf0;border:1px solid var(--line)}
+.rec small{display:block;font-size:19px;color:var(--muted);margin-top:4px}
+.recs .s .rec{border-left:8px solid var(--good)}
+.recs .w .rec{border-left:8px solid var(--bad)}
+
+/* 13. PL plan */
+.unesco{position:absolute;left:120px;top:320px;width:1080px}
+.un{display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--alt-line);font-size:23px;line-height:1.3}
+.un b{font:400 27px var(--display);color:var(--acc3)}
+.plside{position:absolute;left:1280px;right:120px;top:320px}
+.plside .card{padding:22px 26px;margin-bottom:22px;font-size:24px;line-height:1.35}
+.plside s{color:var(--alt-muted);text-decoration-color:var(--bad);text-decoration-thickness:3px}
+
+/* 14. reviews */
+.rev{position:absolute;left:120px;right:120px;top:310px;display:grid;grid-template-columns:1.4fr 1fr;gap:50px}
+.stars{color:var(--acc2);font-size:40px;letter-spacing:6px}
+.rv{font-size:28px;padding:16px 0;border-bottom:1px dotted var(--line);display:flex;gap:16px;align-items:center}
+.rv i{font-style:normal;color:var(--acc2);font-size:30px}
+.ng .rv{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--bad)}
+.rev h3{font:400 38px var(--display);color:var(--acc);margin:0 0 10px}
+.critic{position:absolute;left:120px;right:120px;bottom:130px;text-align:center;font:400 44px var(--display);color:var(--acc)}
+
+/* 15. final curtain */
+.lastgrid{position:absolute;left:120px;right:120px;top:300px;display:grid;grid-template-columns:1fr 1fr;gap:50px}
+.take li::before{background:var(--acc2);color:#1d1416;font-family:var(--display);font-weight:400}
+.take li{font-size:26px;color:var(--alt-fg)}
+.asg{background:#f7f0e2;color:var(--fg);padding:28px 32px;border:3px solid var(--acc2);box-shadow:0 0 0 8px #f7f0e2,0 0 0 11px var(--acc2)}
+.asg .lbl{color:var(--acc)}
+.asg h3{font:400 38px/1.1 var(--display);color:var(--acc);margin:6px 0 10px}
+.asg .pt{font:700 18px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-top:12px}
+.asg ul{margin:4px 0 0;padding-left:24px;font-size:21px;line-height:1.4}
+.bravo{position:absolute;right:120px;bottom:120px;font:700 46px var(--hand);color:var(--acc3)}
+/* revisions */
+.marquee .bulbs{inset:-26px;padding:0;mask:none;-webkit-mask:none;background:none;border:12px dotted #fff3c4;border-radius:30px;filter:drop-shadow(0 0 8px #f2d27a)}
+.cast{font-size:28px;grid-template-columns:200px 1fr} .cast > b{font-size:30px;padding:12px 0} .cast > span{padding:12px 0}
+.playbill{left:260px;right:260px}
+.sl{font-size:27px;padding:16px 24px;margin-bottom:14px} .sl .nt{font-size:40px} .sl .nt small{font-size:22px}
+.le{font-size:25px;padding:16px 20px;margin-bottom:14px} .tmpl div{font-size:24px}
+.req .it,.notreq .it{font-size:29px}
+.ag .y,.ag .n{font-size:28px}
+.cycside .card{font-size:28px}
+.plan p{font-size:25px} .plan .ck{font-size:23px} .plan h3{font-size:36px}
+.gapbars .hb{font-size:27px;--hb-label:600px;margin-bottom:22px}
+.gapbars{width:1180px}
+.rec{font-size:27px;padding:18px 22px;margin-bottom:16px} .rec small{font-size:21px}
+.un{font-size:26px;padding:18px 0} .un b{font-size:30px} .unesco{width:1120px}
+.plside .card{font-size:27px}
+.rv{font-size:31px;padding:20px 0}
+.take li{font-size:29px}
+.asg ul{font-size:23px}
+.over{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 14px,transparent 14px 28px)}
+.sl{margin-bottom:10px;padding:13px 24px} .script{top:296px}
+
+</style>
+</head>
+<body>
+<main id="deck" aria-label="Week 7 micro-lecture slides">
+<!-- 1. TITLE -->
+<section class="slide alt notrim" data-title="Opening Night" data-tr="fade">
+  <div class="stage"></div><div class="spot"></div><div class="floor"></div>
+  <div class="marquee"><div class="bulbs"></div><span class="lbl">Week 7 · Micro-lecture · The capstone</span><h1>Opening Night</h1><p>Your complete AI-generated lesson, directed by you</p></div>
+  <div class="curtain l"></div><div class="curtain r"></div><div class="valance"></div>
+  <aside class="notes">
+    <p><b>Open (30 sec).</b> Curtain up. This is the week everything comes together: the lesson you started in Week 1 goes on stage.</p>
+    <p>All term you've been learning to direct AI rather than follow it. Tonight you prove it.</p>
+  </aside>
+</section>
+
+<!-- 2. ONE SENTENCE -->
+<section class="slide" data-title="The capstone in one sentence">
+  <div class="pad"><div class="kicker"><span class="kn"><b>1</b></span>The premise</div><h2 class="title">The capstone in one sentence</h2></div>
+  <p class="onesent f">AI writes the <b>first draft</b> of your lesson. You <b>verify</b> it, <b>revise</b> it and make the <b>final teaching decisions</b>.</p>
+  <div class="rules2">
+    <div class="card f"><div class="big">Must</div><p>You <b>must use AI</b> to build the lesson.</p></div>
+    <div class="card f"><div class="big">Optional</div><p>Your students <b>don't have to use AI</b> during it.</p></div>
+    <div class="card f"><div class="big">Graded</div><p>Your <b>judgment as a designer</b>, not your students' AI use.</p></div>
+  </div>
+  <p class="src">Week 7 reading, section 1.</p>
+  <aside class="notes">
+    <p><b>The premise (1 min).</b> One sentence, then three rules, one per click. You must use AI to build it. Students don't have to use AI during it. And we grade your judgment as the designer.</p>
+  </aside>
+</section>
+
+<!-- 3. PLAYBILL -->
+<section class="slide" data-title="Six weeks, one show">
+  <div class="pad"><div class="kicker"><span class="kn"><b>2</b></span>The company</div><h2 class="title">Every week has a part in the show</h2></div>
+  <div class="playbill">
+    <div class="hd">— The Company —</div>
+    <div class="cast">
+      <b class="f" data-f="1">Week 1</b><span class="f" data-f="1">Your lesson outline; why models err; tool, access and privacy choices</span>
+      <b class="f" data-f="2">Week 2</b><span class="f" data-f="2">CRAFT prompts, grounding guardrails, the verification routine</span>
+      <b class="f" data-f="3">Week 3</b><span class="f" data-f="3">Materials made, polished, compared across models, tested on devices</span>
+      <b class="f" data-f="4">Week 4</b><span class="f" data-f="4">Accommodations, UDL and accessibility checks</span>
+      <b class="f" data-f="5">Week 5</b><span class="f" data-f="5">An aligned assessment with a verified key or rubric</span>
+      <b class="f" data-f="6">Week 6</b><span class="f" data-f="6">Room for student thinking; AI rules, disclosure, rights checks</span>
+    </div>
+  </div>
+  <p class="src">Week 7 reading, Table 1.</p>
+  <aside class="notes">
+    <p><b>The company (1 min).</b> Nothing in the capstone is new. Every week built a piece. One per click: the outline from Week 1, CRAFT and verification from Week 2, materials from Week 3, accommodations from Week 4, the assessment from Week 5, and the AI rules from Week 6.</p>
+  </aside>
+</section>
+
+<!-- 4. DIRECTOR'S NOTES -->
+<section class="slide" data-title="The first read-through">
+  <div class="pad"><div class="kicker"><span class="kn"><b>3</b></span>First read-through</div><h2 class="title">Read the AI draft like a director</h2></div>
+  <div class="script">
+    <div class="sl fix f"><span>Objective: Students will <span class="wrong">understand</span> the water cycle.</span><span class="nt">Make it measurable.<small>"Understand" can't be observed. Try: "model how water moves through evaporation, condensation and precipitation."</small></span></div>
+    <div class="sl ok f"><span>Warm-up (5 min): a quick-write on where rain comes from.</span><span class="nt">Works.<small>Quick, low-stakes, tied to experience.</small></span></div>
+    <div class="sl fix f"><span>Mini-lesson (15 min): Evaporation happens <span class="wrong">only when water boils at 100°C.</span></span><span class="nt">Fix the science.<small>Evaporation happens at any temperature.</small></span></div>
+    <div class="sl ok f"><span>Activity (20 min): pairs build a water-cycle diagram and choose how to present it.</span><span class="nt">Works.<small>A model plus a choice builds agency.</small></span></div>
+    <div class="sl fix f"><span>Lab (25 min) and exit ticket (10 min).</span><span class="nt">Check the timing.<small>It totals 75 minutes for a 50-minute class.</small></span></div>
+  </div>
+  <p class="src"><span class="illus">Fictional AI draft</span> Grade 8 science, 50-minute class. Week 7 reading, Table 2.</p>
+  <aside class="notes">
+    <p><b>The read-through (2 min).</b> Generate the draft with a CRAFT prompt, grounded in your sources. Then read it like a director: notes, line by line. One line per click.</p>
+    <p>Three problems, each caught by an earlier week: a measurable objective (Week 5), fact-checking (Week 2), and arithmetic the model didn't do (Week 3's answer key). AI states all three with the same confidence as the lines that work.</p>
+  </aside>
+</section>
+
+<!-- 5. TIMING -->
+<section class="slide" data-title="Check the timing">
+  <div class="pad"><div class="kicker"><span class="kn"><b>4</b></span>The run time</div><h2 class="title">The show runs 25 minutes over</h2></div>
+  <div class="timing">
+    <div class="tbar">
+      <i style="--w:6.67%;background:#c9971c;color:#1d1416">5<small>warm</small></i>
+      <i style="--w:20%;background:#8e1023">15 min<small>Mini-lesson</small></i>
+      <i style="--w:26.67%;background:#2f5d50">20 min<small>Activity</small></i>
+      <i style="--w:33.33%;background:#5c0a16">25 min<small>Lab</small></i>
+      <i style="--w:13.33%;background:#6a5a52">10 min<small>Exit ticket</small></i>
+      <div class="over f"></div>
+      <div class="bell f"><b>&#128276; Bell: 50 min</b></div>
+    </div>
+    <div class="ax"><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span>75 min</span></div>
+  </div>
+  <div class="tsum">
+    <div class="card f"><span class="lbl">The AI's plan</span><div class="big" style="color:var(--bad)">75 min</div></div>
+    <div class="card f"><span class="lbl">The class period</span><div class="big">50 min</div></div>
+    <div class="card f"><span class="lbl">The fix</span><p style="font-size:25px;color:var(--fg);margin-top:10px">Add it up yourself. Cut or move the lab, or split it across two days.</p></div>
+  </div>
+  <p class="src"><span class="illus">Fictional AI draft</span> Week 7 reading, Figure 1. Adding the segments is a check the AI didn't do.</p>
+  <aside class="notes">
+    <p><b>Timing (1 min).</b> The sequence looks reasonable until you add it up: 5 + 15 + 20 + 25 + 10 is 75 minutes for a 50-minute class. <b>Click:</b> the bell rings two-thirds of the way through the lab.</p>
+    <p>It's Week 3's answer-key lesson again: a model predicts plausible text; it doesn't do arithmetic unless the tool runs it.</p>
+  </aside>
+</section>
+
+<!-- 6. PACKAGE -->
+<section class="slide" data-title="The lesson package">
+  <div class="pad"><div class="kicker"><span class="kn"><b>5</b></span>The program</div><h2 class="title">What goes in the lesson package</h2></div>
+  <div class="pkg">
+    <div class="req"><h3>In the package</h3>
+      <div class="it f" data-f="1"><i>&#10003;</i>Standards-aligned learning objectives</div>
+      <div class="it f" data-f="1"><i>&#10003;</i>A timed lesson sequence</div>
+      <div class="it f" data-f="1"><i>&#10003;</i>Slides or instructional materials</div>
+      <div class="it f" data-f="2"><i>&#10003;</i>A student activity that builds agency</div>
+      <div class="it f" data-f="2"><i>&#10003;</i>Accessibility supports</div>
+      <div class="it f" data-f="2"><i>&#10003;</i>An assessment with an answer key or rubric</div>
+      <div class="it plus f" data-f="3"><i>+</i>A prompt-and-revision log</div>
+      <div class="it plus f" data-f="3"><i>+</i>A walkthrough of your design (Kaltura video)</div></div>
+    <div class="notreq f" data-f="4"><h3 style="color:var(--muted)">Not required</h3>
+      <div class="it">A live presentation to the class</div><div class="it">A classroom pilot with real students</div><div class="it">Students using AI</div></div>
+  </div>
+  <p class="src">Week 7 reading, Table 3 and the Week 7 assignment checklist.</p>
+  <aside class="notes">
+    <p><b>The package (1 min).</b> Six classroom-ready pieces, in two clicks. Then two pieces that show your thinking: the prompt-and-revision log, and a walkthrough video.</p>
+    <p><b>Click:</b> what's not required: no live presentation, no pilot with real students, and students don't have to use AI.</p>
+  </aside>
+</section>
+
+<!-- 7. LOG -->
+<section class="slide" data-title="The prompt-and-revision log">
+  <div class="pad"><div class="kicker"><span class="kn"><b>6</b></span>The prompt book</div><h2 class="title">The log is the evidence of your judgment</h2></div>
+  <div class="log">
+    <div class="le f"><span>"AI's exit ticket matched my objective. I checked the key and used it as written."</span><span class="badge k">Kept</span></div>
+    <div class="le f"><span>"AI's timeline said 1914 for the Lusitania. I checked a museum source and corrected it to 1915."</span><span class="badge c">Changed</span></div>
+    <div class="le f"><span>"AI's reading was grade 11. I asked for grade 7, then edited it for accuracy."</span><span class="badge c">Changed</span></div>
+    <div class="le f"><span>"AI suggested a role-play of a traumatic event. I cut it as inappropriate for my students."</span><span class="badge r">Rejected</span></div>
+    <div class="le f"><span>"AI cited a study I couldn't find anywhere. I removed it and used our district's source."</span><span class="badge r">Rejected</span></div>
+  </div>
+  <div class="tmpl f"><span class="lbl">Log entry template</span>
+    <div><b>Prompt or material:</b> what you asked for, or which part</div>
+    <div><b>Decision:</b> kept, changed or rejected</div>
+    <div><b>How I checked:</b> the source, test or review</div>
+    <div><b>Why:</b> tied to your objective, students or accuracy</div>
+    <p class="ex">Name the check, not just the decision.</p></div>
+  <p class="src">Week 7 reading, Table 4 and the log template. Examples are fictional.</p>
+  <aside class="notes">
+    <p><b>The log (1.5 min).</b> For each significant piece of AI output: kept, changed or rejected, and how you checked. One entry per click.</p>
+    <p><b>Click:</b> the template. "Kept the quiz" tells a reader nothing. "Kept the quiz after working every answer and confirming each item matches objective 2" shows judgment.</p>
+  </aside>
+</section>
+
+<!-- 8. AGENCY -->
+<section class="slide" data-title="Every student has a part">
+  <div class="pad"><div class="kicker"><span class="kn"><b>7</b></span>Casting</div><h2 class="title">Every student has a part</h2></div>
+  <div class="ag">
+    <span></span><span class="hd y">Builds agency or access</span><span class="hd n">Does not</span>
+    <span class="rh f">Student activity</span><div class="y f">Students pick a local water question, choose sources and decide how to present findings</div><div class="n f">Everyone copies the teacher's notes, or follows AI's step-by-step instructions exactly</div>
+    <span class="rh f" data-f="2">Accessibility</span><div class="y f" data-f="2">Captioned video, high-contrast slides with alt text, a choice of written or spoken responses</div><div class="n f" data-f="2">All directions on one dense slide; supports added only if a student asks</div>
+  </div>
+  <p class="quote f" style="bottom:140px;font-size:34px">Plan supports from the start: that's <b>UDL</b> (Week 4).</p>
+  <p class="src">Week 7 reading, Table 5. Show how your fictional case's accommodations appear in the materials.</p>
+  <aside class="notes">
+    <p><b>Casting (1 min).</b> The package needs an activity with real choice and voice, and accessibility supports so every student can take part. Two rows, one per click.</p>
+    <p><b>Click:</b> planned from the start, that's UDL from Week 4. And show where your fictional case's accommodations show up in the materials.</p>
+  </aside>
+</section>
+
+<!-- 9. PEER FEEDBACK -->
+<section class="slide" data-title="Peer feedback">
+  <div class="pad"><div class="kicker"><span class="kn"><b>8</b></span>Preview night</div><h2 class="title">Peer feedback, then revise and log it</h2></div>
+  <div class="cycle"><svg viewBox="0 0 900 640">
+    <circle class="ring" cx="450" cy="330" r="240"/>
+    <g class="nd f"><circle cx="450" cy="90" r="62"/><text x="450" y="106">1</text><text class="t" x="590" y="80" style="text-anchor:start">Read it all</text></g>
+    <g class="nd f"><circle cx="678" cy="256" r="62"/><text x="678" y="272">2</text><text class="t" x="760" y="262" style="text-anchor:start">Name a strength</text></g>
+    <g class="nd f"><circle cx="591" cy="524" r="62"/><text x="591" y="540">3</text><text class="t" x="672" y="590" style="text-anchor:start">Ask a question</text></g>
+    <g class="nd f"><circle cx="309" cy="524" r="62"/><text x="309" y="540">4</text><text class="t" x="228" y="590" style="text-anchor:end">Suggest one revision</text></g>
+    <g class="nd f"><circle cx="222" cy="256" r="62" style="fill:#8e1023"/><text x="222" y="272" style="fill:#f2d27a">5</text><text class="t" x="140" y="262" style="text-anchor:end">Revise and log it</text></g>
+  </svg></div>
+  <div class="cycside">
+    <div class="card f">Asynchronous: colleagues review your package <b>on their own time</b>.</div>
+    <div class="card f">No live presentation. No classroom pilot.</div>
+    <div class="card f">Step 5 closes the loop: <b>every revision goes in the log.</b></div>
+  </div>
+  <p class="src">Week 7 reading, Figure 2.</p>
+  <aside class="notes">
+    <p><b>Preview night (1 min).</b> A short structured cycle keeps feedback useful. Five steps, one per click: read it all, name a strength, ask a question, suggest <em>one</em> revision, then the author revises and logs it.</p>
+  </aside>
+</section>
+
+<!-- 10. PLAN -->
+<section class="slide alt" data-title="The advocacy plan">
+  <div class="pad"><div class="kicker"><span class="kn"><b>9</b></span>Beyond your classroom</div><h2 class="title">Four parts of the advocacy plan</h2></div>
+  <div class="plan">
+    <div class="card f"><div class="ic">&#9993;</div><h3>Family letter</h3><p>Plain language: what AI does and doesn't do in class, which tool, how data is protected.</p><div class="ck">AI translation? A fluent speaker checks it first.</div></div>
+    <div class="card f"><div class="ic">&#129309;</div><h3>Protected collaboration</h3><p>Share the lesson, prompts and log with colleagues. Use approved, protected channels for specific students.</p><div class="ck">No student work, grades or plan details.</div></div>
+    <div class="card f"><div class="ic">&#9878;</div><h3>Policy recommendations</h3><p>Three specific, evidence-based recommendations for your school or district.</p><div class="ck">Specific, protective, doable.</div></div>
+    <div class="card f"><div class="ic">&#127891;</div><h3>Learning plan</h3><p>Two goals for the next year, and how you'll keep current as tools change.</p><div class="ck">Dates, people, next steps.</div></div>
+  </div>
+  <p class="src">Week 7 reading, Table 6 and the Week 7 checklist: a 2–3 page plan.</p>
+  <aside class="notes">
+    <p><b>The plan (1.5 min).</b> The capstone ends by taking your work beyond your classroom. Four parts, one per click.</p>
+    <p>Family letter: plain language, and the AI doesn't grade or decide anything about their child. Collaboration: share lessons and logs, never student data. Policy: specific and doable. Learning plan: dated and concrete, because the tools change every term.</p>
+  </aside>
+</section>
+
+<!-- 11. POLICY GAP -->
+<section class="slide" data-title="Policy lags practice">
+  <div class="pad"><div class="kicker"><span class="kn"><b>10</b></span>Reviews are in</div><h2 class="title">Use is ahead of guidance</h2></div>
+  <div class="gapbars">
+    <span class="lbl" style="margin-bottom:20px">U.S. schools, 2025</span>
+    <div class="hb"><span>Students using AI for school</span><div class="tr"><i style="--w:54%;--c:var(--acc)"></i></div><span class="v">54%</span></div>
+    <div class="hb"><span>ELA, math and science teachers using AI</span><div class="tr"><i style="--w:53%;--c:var(--acc)"></i></div><span class="v">53%</span></div>
+    <div class="hb f"><span>Principals reporting AI policies or guidance</span><div class="tr"><i style="--w:45%;--c:var(--acc2)"></i></div><span class="v">45%</span></div>
+    <div class="hb f"><span>District leaders providing student AI training</span><div class="tr"><i style="--w:35%;--c:var(--acc2)"></i></div><span class="v">35%</span></div>
+    <div class="hb f"><span>Teachers reporting AI integrity policies</span><div class="tr"><i style="--w:34%;--c:var(--acc2)"></i></div><span class="v">34%</span></div>
+  </div>
+  <div class="states f"><div class="big">27</div><p>state education departments had issued K-12 AI guidance (as of August 2025)</p></div>
+  <p class="src">RAND Corporation (2025), RR-A4180-1, nationally representative surveys; Ballotpedia (2025). State counts change quickly; recheck each term.</p>
+  <aside class="notes">
+    <p><b>Why advocacy (1 min).</b> About half of students and teachers use AI for school. <b>Clicks:</b> fewer than half of principals report policies or guidance; about a third of districts train students; a third of teachers report integrity policies.</p>
+    <p>27 states had issued guidance by August 2025. Policy is being written now, often behind practice. That's why your recommendations matter.</p>
+  </aside>
+</section>
+
+<!-- 12. RECS -->
+<section class="slide" data-title="Strong policy recommendations">
+  <div class="pad"><div class="kicker"><span class="kn"><b>11</b></span>Notes for the producers</div><h2 class="title">Recommend what's specific and fair</h2></div>
+  <div class="recs">
+    <div class="s"><h3 style="color:var(--good)">Strong</h3>
+      <div class="rec f">Keep a list of approved AI tools that meet student-privacy requirements</div>
+      <div class="rec f">One student AI-disclosure format for every course</div>
+      <div class="rec f">Sample AI output or school devices for students without access</div>
+      <div class="rec f">Detector scores are never the sole evidence of misconduct</div></div>
+    <div class="w"><h3 style="color:var(--bad)">Rewrite</h3>
+      <div class="rec f" data-f="5">Ban AI everywhere in the district<small>Not enforceable; blocks teaching responsible use</small></div>
+      <div class="rec f" data-f="5">Let each teacher figure it out alone<small>Inconsistent for students, unsupported for teachers</small></div>
+      <div class="rec f" data-f="5">Allow any free AI app, including with student data<small>Violates student privacy (Week 1)</small></div></div>
+  </div>
+  <p class="src">Week 7 reading, Table 7.</p>
+  <aside class="notes">
+    <p><b>Recommendations (1 min).</b> Four strong ones, each drawn from a week of this course: privacy, disclosure, access, detectors. <b>Click:</b> three to rewrite: a ban, a shrug, and a privacy violation.</p>
+  </aside>
+</section>
+
+<!-- 13. PL PLAN -->
+<section class="slide alt" data-title="Keep learning">
+  <div class="pad"><div class="kicker"><span class="kn"><b>12</b></span>The next season</div><h2 class="title">Plan the next season</h2></div>
+  <div class="unesco">
+    <span class="lbl" style="margin-bottom:6px">UNESCO AI Competency Framework for Teachers: a possible next step</span>
+    <div class="un f"><b>Human-centred mindset</b><span>A paragraph on when you will and won't use AI with students</span></div>
+    <div class="un f"><b>Ethics of AI</b><span>Review your district's privacy agreements for your tools</span></div>
+    <div class="un f"><b>AI foundations</b><span>Compare each new model against your Week 3 comparison</span></div>
+    <div class="un f"><b>AI pedagogy</b><span>Pilot one AI-supported assignment against the AI-resistant one</span></div>
+    <div class="un f"><b>Professional growth</b><span>Join or start a PLC; share prompts and revision logs</span></div>
+  </div>
+  <div class="plside">
+    <div class="card f" data-f="6"><span class="lbl">Vague</span><s>"I'll keep learning about AI."</s></div>
+    <div class="card f" data-f="6" style="border-top-color:var(--acc3)"><span class="lbl">Specific</span>"In spring, I'll lead three PLC sessions on student AI-disclosure rules, collect colleague feedback, and revise our template by May."</div>
+  </div>
+  <p class="src">UNESCO (2024), <i>AI competency framework for teachers</i>: five dimensions, three levels (acquire, deepen, create). Week 7 reading, Table 8.</p>
+  <aside class="notes">
+    <p><b>Learning plan (1 min).</b> AI tools change every term, so the plan matters as much as anything you've learned. UNESCO's framework is a map; one possible step per dimension, one per click.</p>
+    <p><b>Click:</b> vague versus specific. Dates, people, next steps, and how you'll know it worked.</p>
+  </aside>
+</section>
+
+<!-- 14. REVIEWS -->
+<section class="slide" data-title="How the capstone is graded">
+  <div class="pad"><div class="kicker"><span class="kn"><b>13</b></span>The reviews</div><h2 class="title">The critics judge the show</h2></div>
+  <div class="rev">
+    <div><h3>On the rubric <span class="stars">&#9733;&#9733;&#9733;&#9733;</span></h3>
+      <div class="rv f"><i>&#9733;</i>Alignment of objectives, activities and assessment</div>
+      <div class="rv f"><i>&#9733;</i>Evidence of student thinking</div>
+      <div class="rv f"><i>&#9733;</i>Quality of verification and revision of AI output</div>
+      <div class="rv f"><i>&#9733;</i>Accessibility and responsible AI use</div></div>
+    <div class="ng f"><h3 style="color:var(--muted)">Not graded</h3>
+      <div class="rv">The percentage of the lesson AI wrote</div>
+      <div class="rv">Which AI company's tool you used</div></div>
+  </div>
+  <p class="critic f">Not how many lines the script doctor wrote.</p>
+  <p class="src">Week 7 reading, Tables 9 and 10. The advocacy plan has its own rubric.</p>
+  <aside class="notes">
+    <p><b>Grading (1 min).</b> Four criteria, one per click: alignment, evidence of student thinking, the quality of your verification and revision, and accessibility and responsible use.</p>
+    <p><b>Click:</b> not graded: how much AI wrote, or whose tool. The critics judge the show.</p>
+  </aside>
+</section>
+
+<!-- 15. FINAL CURTAIN -->
+<section class="slide alt" data-title="Curtain call">
+  <div class="pad"><div class="kicker"><span class="kn"><b>&#9733;</b></span>Curtain call</div><h2 class="title">You direct. AI drafts.</h2></div>
+  <div class="lastgrid">
+    <ol class="take">
+      <li class="f">Use AI to draft; students don't have to use it.</li>
+      <li class="f">Read like a director: objectives, facts, timing.</li>
+      <li class="f">The log is your evidence. Name every check.</li>
+      <li class="f">Agency and access from the start; refine with peers.</li>
+      <li class="f">Advocate without exposing student data.</li>
+    </ol>
+    <div class="asg f"><span class="lbl">Week 7 capstone</span><h3>Bring It All Together</h3>
+      <div class="pt">Part 1: Your capstone lesson</div>
+      <ul><li>Your Week 1 lesson, classroom-ready, with Weeks 3–6 built in and an "AI used here" note</li><li>A 5–8 minute Kaltura video: one choice you made, one thing AI got wrong</li></ul>
+      <div class="pt">Part 2: Advocacy plan (2–3 pages)</div>
+      <ul><li>Family letter · protected collaboration · three policy recommendations · two learning goals</li></ul>
+      <div class="pt">Plus a one-page reflection</div></div>
+  </div>
+  <p class="bravo f">Bravo. Take a bow.</p>
+  <p class="src">Details on the Week 7 assignment checklist. No real student data anywhere in the package.</p>
+  <aside class="notes">
+    <p><b>Curtain call (1.5 min).</b> Five takeaways, one per click.</p>
+    <p><b>Capstone:</b> Part 1 is your Week 1 lesson, now classroom-ready, with your Week 3 materials, Week 4 accommodations, Week 5 assessment and Week 6 assignment, plus an "AI used here" note. Record a 5 to 8 minute Kaltura walkthrough: explain one choice and one thing AI got wrong that you fixed. Part 2 is the 2 to 3 page advocacy plan. Then a one-page reflection.</p>
+    <p>Thank you for a great term. Take a bow.</p>
+  </aside>
+</section>
+
+</main>
+<div class="lk-ctrls" id="lk-ctrls"><button type="button" class="lk-btn" id="lk-fs" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lk-fs-lbl">Full screen</span></button><button type="button" class="lk-btn" id="lk-sp" title="Speaker view (S)">Speaker view</button><button type="button" class="lk-btn" id="lk-hp" title="Presenter keys (?)">?</button></div>
+<div class="lk-bar" aria-hidden="true"><i id="lk-bar"></i></div>
+<div class="lk-black" id="lk-black" aria-hidden="true"></div>
+<aside class="lk-notes" id="lk-notes" aria-label="Speaker notes" hidden>
+  <header><b id="lk-notes-title"></b><span id="lk-notes-meta"></span></header>
+  <div class="lk-notes-body" id="lk-notes-body"></div>
+</aside>
+<div class="lk-overview" id="lk-overview" hidden>
+  <div class="lk-ov-inner"><h2>Slides</h2><ol id="lk-ov-list"></ol><p class="lk-hint">Click a slide or press its number then Enter. Esc closes.</p></div>
+</div>
+<div class="lk-help" id="lk-help" hidden>
+  <div class="lk-help-inner">
+    <h2>Presenter keys</h2>
+    <dl>
+      <dt>&rarr; Space Page&nbsp;Down</dt><dd>Next build or slide (works with a clicker)</dd>
+      <dt>&larr; Page&nbsp;Up</dt><dd>Back</dd>
+      <dt>Shift + &rarr; / &larr;</dt><dd>Skip the builds: next or previous slide</dd>
+      <dt>Home / End</dt><dd>First or last slide</dd>
+      <dt>3 then Enter</dt><dd>Jump to slide 3</dd>
+      <dt>S</dt><dd>Open the speaker view in a second window (notes, timer, next slide). Move it to another screen; both stay in sync.</dd>
+      <dt>N</dt><dd>Show or hide notes on this screen</dd>
+      <dt>O</dt><dd>Slide overview</dd>
+      <dt>F</dt><dd>Full screen</dd>
+      <dt>B or .</dt><dd>Black screen (press again to return)</dd>
+      <dt>M</dt><dd>Calm motion on or off</dd>
+      <dt>?</dt><dd>This help</dd>
+    </dl>
+    <p class="lk-hint">Esc closes this panel.</p>
+  </div>
+</div>
+<div class="lk-toast" id="lk-toast" role="status" aria-live="polite"></div>
+<script>window.LK_RAIL = { stations: [["Curtain",0],["Premise",1],["Read-through",3],["Package",5],["Preview",8],["Advocacy",9],["Bow",14]], marker: '<g transform="translate(-16,2)"><path d="M16 0 L20 11 L32 11 L22 18 L26 30 L16 23 L6 30 L10 18 L0 11 L12 11 Z" fill="#c9971c" stroke="#5c0a16" stroke-width="1.5"/></g>' };</script>
+<script>
+/* LECTURE KIT · base helpers for the weekly lecture decks (runs before lecture.js)
+   window.LK_RAIL = { stations: [["Label", slideIndex], ...], marker: "<g>...</g>" }  (marker drawn around x=0, y=0..40)
+   LKX.onStep(id, fn(step, dir, slide)), LKX.tween(ms, fn(t), done), LKX.el(tag, attrs, parent) */
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var deck = document.getElementById("deck");
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(":scope > .slide"));
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function onStep(id, fn) {
+    var s = document.getElementById(id);
+    if (s) s.addEventListener("lk:step", function (e) { fn(e.detail.step, e.detail.dir, s); });
+  }
+  function tween(ms, fn, done) {
+    if (document.body.classList.contains("lk-calm")) { fn(1); if (done) done(); return; }
+    var t0 = performance.now();
+    (function f(now) {
+      var t = Math.min(1, (now - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      fn(e);
+      if (t < 1) requestAnimationFrame(f); else if (done) done();
+    })(t0);
+  }
+  window.LKX = { el: el, onStep: onStep, tween: tween };
+
+  /* count-up numbers: <b data-count="45000" data-dec="0">0</b> counts when its slide or build appears */
+  function runCounts(scope) {
+    scope.querySelectorAll("[data-count]").forEach(function (n) {
+      var f = n.closest(".f");
+      if (f && !f.classList.contains("lk-show")) { n.textContent = fmt(0, n); n._done = false; return; }
+      if (n._done) return;
+      n._done = true;
+      var to = +n.dataset.count;
+      tween(1300, function (t) { n.textContent = fmt(to * t, n); });
+    });
+  }
+  function fmt(v, n) {
+    var d = +(n.dataset.dec || 0);
+    return (n.dataset.pre || "") + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) + (n.dataset.suf || "");
+  }
+
+  /* progress rail */
+  var cfg = window.LK_RAIL || {};
+  var N = slides.length, X0 = 70, X1 = 1850;
+  var xOf = function (i) { return X0 + (X1 - X0) * (N > 1 ? i / (N - 1) : 0); };
+  var rail = document.createElement("div");
+  rail.className = "rail"; rail.setAttribute("aria-hidden", "true");
+  var svg = '<svg viewBox="0 0 1920 56"><line class="trk" x1="' + X0 + '" y1="43" x2="' + X1 + '" y2="43"/><line class="trk done" id="rail-done" x1="' + X0 + '" y1="43" x2="' + X0 + '" y2="43"/>';
+  (cfg.stations || []).forEach(function (st, k, all) {
+    if (st[1] >= N) return;
+    var sx = xOf(st[1]);
+    svg += '<g class="stn" data-i="' + st[1] + '"><circle cx="' + sx + '" cy="43" r="7"/><text x="' + sx + '" y="16" text-anchor="' + (k === 0 ? "start" : k === all.length - 1 ? "end" : "middle") + '">' + st[0] + "</text></g>";
+  });
+  svg += '<g class="mk" id="rail-mk">' + (cfg.marker || '<circle cx="0" cy="43" r="11" fill="var(--rail-done,var(--acc))"/>') + "</g></svg>";
+  rail.innerHTML = svg;
+  deck.appendChild(rail);
+  document.body.classList.add("lk-nobar");
+  document.addEventListener("lk:change", function (e) {
+    var d = e.detail;
+    deck.dataset.tone = d.slide.classList.contains("alt") ? "dark" : "light";
+    document.getElementById("rail-mk").style.transform = "translateX(" + xOf(d.index) + "px)";
+    document.getElementById("rail-done").setAttribute("x2", xOf(d.index));
+    rail.querySelectorAll(".stn").forEach(function (g) { g.classList.toggle("done", +g.dataset.i <= d.index); });
+    requestAnimationFrame(function () { runCounts(d.slide); });
+  });
+})();
+</script>
+<script>
+/* WEEK 7 LECTURE: no script-driven builds; CSS handles the curtains and marquee. */
+
+</script>
+<script>
+/* =========================================================
+   LECTURE KIT engine (no dependencies)
+   Markup: <main id="deck"><section class="slide" data-title="..."> ... <aside class="notes">...</aside></section></main>
+   Builds: add class "f" (plus f-fade, f-left, f-zoom, f-pop, f-grow, f-draw ...). Order = DOM order,
+           or set data-f="2" to group builds. data-dim="n" dims an element at step n, data-out="n" hides it.
+           A slide can declare data-steps="n" for script-driven steps; it gets data-step="k" on every change.
+   Events: each slide receives "lk:step" {step, dir}; document receives "lk:change" {index, step, total, slide}.
+   ========================================================= */
+(function () {
+  "use strict";
+  var deck = document.getElementById("deck");
+  if (!deck) return;
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(":scope > .slide"));
+  var params = new URLSearchParams(location.search);
+  var SPEAKER = params.has("speaker");
+  var W = 1920, H = 1080;
+  var idx = 0, step = 0, chan = null, quiet = false;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- build lists ---------- */
+  slides.forEach(function (sl, i) {
+    var n = 0;
+    sl.querySelectorAll(".f").forEach(function (el) {
+      if (el.dataset.f) { el._f = +el.dataset.f; n = Math.max(n, el._f); }
+      else { n += 1; el._f = n; }
+    });
+    sl.querySelectorAll("[data-dim],[data-out]").forEach(function (el) {
+      n = Math.max(n, +(el.dataset.dim || 0), +(el.dataset.out || 0));
+    });
+    sl._steps = Math.max(n, +(sl.dataset.steps || 0));
+    sl._notes = sl.querySelector(".notes");
+    if (!sl.id) sl.id = "s" + (i + 1);
+    sl.setAttribute("aria-roledescription", "slide");
+    sl.setAttribute("aria-label", (i + 1) + " of " + slides.length + ": " + (sl.dataset.title || ""));
+  });
+
+  /* ---------- core ---------- */
+  function apply(dir) {
+    slides.forEach(function (sl, i) {
+      sl.classList.toggle("lk-on", i === idx);
+      sl.classList.toggle("lk-past", i < idx);
+      sl.setAttribute("aria-hidden", i === idx ? "false" : "true");
+      if ("inert" in sl) sl.inert = i !== idx;
+    });
+    var sl = slides[idx];
+    sl.dataset.step = step;
+    sl.querySelectorAll(".f").forEach(function (el) { el.classList.toggle("lk-show", el._f <= step); });
+    sl.querySelectorAll("[data-dim]").forEach(function (el) { el.classList.toggle("lk-dim", step >= +el.dataset.dim); });
+    sl.querySelectorAll("[data-out]").forEach(function (el) { el.classList.toggle("lk-out", step >= +el.dataset.out); });
+    sl.dispatchEvent(new CustomEvent("lk:step", { detail: { step: step, dir: dir } }));
+    document.dispatchEvent(new CustomEvent("lk:change", { detail: { index: idx, step: step, total: slides.length, steps: sl._steps, slide: sl, dir: dir } }));
+    var bar = $("lk-bar");
+    if (bar) bar.style.width = (slides.length > 1 ? (idx + (sl._steps ? step / (sl._steps + 1) : 0)) / (slides.length - 1) * 100 : 100) + "%";
+    if (!SPEAKER) {
+      var h = "#" + (idx + 1) + (step ? "." + step : "");
+      if (location.hash !== h) history.replaceState(null, "", h);
+      document.title = (sl.dataset.title ? sl.dataset.title + " · " : "") + baseTitle;
+    }
+    renderNotes();
+    if (chan && !quiet) chan.postMessage({ type: "go", i: idx, s: step });
+  }
+  var baseTitle = document.title;
+
+  function go(i, s, dir) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    var max = slides[i]._steps;
+    s = s === "end" ? max : Math.max(0, Math.min(max, s || 0));
+    var d = dir || (i > idx || (i === idx && s > step) ? 1 : -1);
+    idx = i; step = s;
+    apply(d);
+  }
+  function next() {
+    startTimer();
+    if (step < slides[idx]._steps) go(idx, step + 1, 1);
+    else if (idx < slides.length - 1) go(idx + 1, 0, 1);
+  }
+  function prev() {
+    if (step > 0) go(idx, step - 1, -1);
+    else if (idx > 0) go(idx - 1, "end", -1);
+  }
+
+  /* ---------- scale ---------- */
+  function fit() {
+    if (SPEAKER) {
+      var fr = document.querySelector(".lk-sp-frame");
+      if (fr) deck.style.transform = "scale(" + fr.clientWidth / W + ")";
+      return;
+    }
+    var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    deck.style.transform = "scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit);
+
+  /* ---------- notes ---------- */
+  function notesHTML(i) {
+    var n = slides[i] && slides[i]._notes;
+    return n ? n.innerHTML : "<p><em>No notes for this slide.</em></p>";
+  }
+  function renderNotes() {
+    var sl = slides[idx];
+    if ($("lk-notes-body")) {
+      $("lk-notes-body").innerHTML = notesHTML(idx);
+      $("lk-notes-title").textContent = (idx + 1) + ". " + (sl.dataset.title || "");
+      $("lk-notes-meta").textContent = sl._steps ? "Build " + step + " of " + sl._steps : "";
+    }
+    if (SPEAKER) renderSpeaker();
+  }
+  function toggle(id, force) {
+    var el = $(id); if (!el) return;
+    var show = force === undefined ? el.hidden : force;
+    el.hidden = !show;
+    return show;
+  }
+
+  /* ---------- overview ---------- */
+  function buildOverview() {
+    var ol = $("lk-ov-list"); if (!ol) return;
+    ol.innerHTML = "";
+    slides.forEach(function (sl, i) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = "<b>" + (i + 1) + "</b><span></span>";
+      b.querySelector("span").textContent = sl.dataset.title || "Slide " + (i + 1);
+      if (i === idx) b.className = "cur";
+      b.addEventListener("click", function () { toggle("lk-overview", false); go(i, 0); });
+      li.appendChild(b); ol.appendChild(li);
+    });
+  }
+
+  /* ---------- toast ---------- */
+  var toastT;
+  function toast(msg) {
+    var t = $("lk-toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 1800);
+  }
+
+  /* ---------- timer ---------- */
+  var t0 = 0, tAcc = 0, running = false;
+  function startTimer() { if (!running) { running = true; t0 = Date.now(); } }
+  function elapsed() { return tAcc + (running ? Date.now() - t0 : 0); }
+  function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+  /* ---------- speaker view ---------- */
+  function openSpeaker() {
+    var u = location.pathname + "?speaker#" + (idx + 1) + (step ? "." + step : "");
+    var w = window.open(u, "lk-speaker", "width=1280,height=800");
+    if (!w) toast("Allow pop-ups to open the speaker view");
+  }
+  function setupSpeaker() {
+    document.body.classList.add("lk-speaker");
+    var sp = document.createElement("div");
+    sp.className = "lk-sp";
+    sp.innerHTML =
+      '<div class="lk-sp-top"><span class="tm" id="sp-tm">0:00</span>' +
+      '<button type="button" id="sp-start">Start / pause timer</button><button type="button" id="sp-reset">Reset</button>' +
+      '<button type="button" id="sp-prev">&larr; Back</button><button type="button" id="sp-next">Next &rarr;</button>' +
+      '<button type="button" id="sp-smaller">A&minus;</button><button type="button" id="sp-bigger">A+</button>' +
+      '<span class="clk" id="sp-clk"></span></div>' +
+      '<div class="lk-sp-left"><div class="lk-sp-frame"></div>' +
+      '<div class="lk-sp-meta"><span><b id="sp-title"></b></span><span class="lk-sp-steps" id="sp-steps"></span><span id="sp-count"></span></div>' +
+      '<div class="lk-sp-next"><small>Next slide</small><span id="sp-next-title"></span></div></div>' +
+      '<div class="lk-sp-notes"><h3>Speaker notes</h3><div id="sp-notes"></div></div>';
+    document.body.insertBefore(sp, document.body.firstChild);
+    sp.querySelector(".lk-sp-frame").appendChild(deck);
+    $("sp-start").onclick = function () { if (running) { tAcc = elapsed(); running = false; } else startTimer(); };
+    $("sp-reset").onclick = function () { tAcc = 0; running = false; $("sp-tm").textContent = "0:00"; };
+    $("sp-prev").onclick = prev; $("sp-next").onclick = next;
+    var fs = 22;
+    $("sp-bigger").onclick = function () { fs = Math.min(40, fs + 2); sp.style.setProperty("--lk-sp-fs", fs + "px"); };
+    $("sp-smaller").onclick = function () { fs = Math.max(14, fs - 2); sp.style.setProperty("--lk-sp-fs", fs + "px"); };
+    setInterval(function () {
+      $("sp-tm").textContent = fmt(elapsed());
+      $("sp-clk").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }, 500);
+    document.title = "Speaker view · " + baseTitle;
+  }
+  function renderSpeaker() {
+    if (!$("sp-notes")) return;
+    var sl = slides[idx], nx = slides[idx + 1];
+    $("sp-title").textContent = (idx + 1) + ". " + (sl.dataset.title || "");
+    $("sp-count").textContent = (idx + 1) + " / " + slides.length;
+    $("sp-notes").innerHTML = notesHTML(idx);
+    $("sp-next-title").textContent = step < sl._steps ? "More builds on this slide (" + (sl._steps - step) + " left)" : (nx ? (idx + 2) + ". " + (nx.dataset.title || "") : "End of the lecture");
+    var dots = "";
+    for (var k = 1; k <= sl._steps; k++) dots += '<i class="' + (k <= step ? "on" : "") + '"></i>';
+    $("sp-steps").innerHTML = dots;
+  }
+
+  /* ---------- sync between audience and speaker windows ---------- */
+  if ("BroadcastChannel" in window) {
+    chan = new BroadcastChannel("lk:" + location.pathname);
+    chan.onmessage = function (e) {
+      var m = e.data || {};
+      if (m.type === "go" && (m.i !== idx || m.s !== step)) { quiet = true; go(m.i, m.s); quiet = false; startTimer(); }
+      if (m.type === "hello" && !SPEAKER) chan.postMessage({ type: "go", i: idx, s: step });
+      if (m.type === "black" && !SPEAKER) $("lk-black").classList.toggle("on");
+    };
+  }
+
+  /* ---------- input ---------- */
+  var numBuf = "";
+  document.addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key;
+    if (/^[0-9]$/.test(k)) { numBuf += k; toast("Go to slide " + numBuf); return; }
+    if (k === "Enter" && numBuf) { go(+numBuf - 1, 0); numBuf = ""; e.preventDefault(); return; }
+    numBuf = "";
+    if (k === "Escape") { toggle("lk-overview", false); toggle("lk-help", false); $("lk-black") && $("lk-black").classList.remove("on"); return; }
+    if (e.shiftKey && (k === "ArrowRight" || k === "ArrowDown")) { go(idx + 1, 0, 1); e.preventDefault(); return; }
+    if (e.shiftKey && (k === "ArrowLeft" || k === "ArrowUp")) { go(idx - 1, 0, -1); e.preventDefault(); return; }
+    switch (k) {
+      case "ArrowRight": case "ArrowDown": case "PageDown": case " ": case "Enter": next(); break;
+      case "ArrowLeft": case "ArrowUp": case "PageUp": case "Backspace": prev(); break;
+      case "Home": go(0, 0, -1); break;
+      case "End": go(slides.length - 1, "end", 1); break;
+      case "f": case "F": fullscreen(); break;
+      case "n": case "N": if (!SPEAKER) toggle("lk-notes"); break;
+      case "s": case "S": if (!SPEAKER) openSpeaker(); break;
+      case "o": case "O": if (toggle("lk-overview")) { buildOverview(); var c = document.querySelector(".lk-overview .cur"); c && c.focus(); } break;
+      case "b": case "B": case ".":
+        if (SPEAKER) { chan && chan.postMessage({ type: "black" }); toast("Black screen toggled on the audience window"); }
+        else $("lk-black").classList.toggle("on");
+        break;
+      case "m": case "M": document.body.classList.toggle("lk-calm"); toast(document.body.classList.contains("lk-calm") ? "Calm motion on" : "Calm motion off"); break;
+      case "?": case "h": case "H": toggle("lk-help"); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+  function fullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {});
+    else document.exitFullscreen && document.exitFullscreen();
+  }
+  function syncFs() {
+    var on = !!document.fullscreenElement;
+    document.body.classList.toggle("lk-fs", on);
+    var l = $("lk-fs-lbl"); if (l) l.textContent = on ? "Exit full screen" : "Full screen";
+    setTimeout(fit, 60);
+  }
+  document.addEventListener("fullscreenchange", syncFs);
+  if ($("lk-fs")) $("lk-fs").addEventListener("click", function (e) { e.currentTarget.blur(); fullscreen(); });
+  if ($("lk-sp")) $("lk-sp").addEventListener("click", function (e) { e.currentTarget.blur(); openSpeaker(); });
+  if ($("lk-hp")) $("lk-hp").addEventListener("click", function (e) { e.currentTarget.blur(); toggle("lk-help"); });
+  deck.addEventListener("click", function (e) {
+    if (e.target.closest("a,button,input,select,textarea,label,[data-noclick]")) return;
+    next();
+  });
+  var tx = null;
+  deck.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  deck.addEventListener("touchend", function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+  });
+  var idleT;
+  function wake() { document.body.classList.remove("lk-idle"); clearTimeout(idleT); if (!SPEAKER) idleT = setTimeout(function () { document.body.classList.add("lk-idle"); }, 2200); }
+  document.addEventListener("mousemove", wake);
+  window.addEventListener("hashchange", function () { var p = parseHash(); if (p) go(p[0], p[1]); });
+  function parseHash() {
+    var m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash);
+    return m ? [+m[1] - 1, +(m[2] || 0)] : null;
+  }
+
+  /* ---------- start ---------- */
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) document.body.classList.add("lk-calm");
+  if (SPEAKER) setupSpeaker();
+  var p = parseHash();
+  if (p) { idx = Math.max(0, Math.min(slides.length - 1, p[0])); step = Math.min(slides[idx]._steps, p[1]); }
+  apply(1);
+  fit();
+  wake();
+  if (SPEAKER && chan) chan.postMessage({ type: "hello" });
+  if (!SPEAKER && !sessionStorage.getItem("lk-helped")) { sessionStorage.setItem("lk-helped", "1"); setTimeout(function () { toast("Press ? for presenter keys · S for speaker view"); }, 900); }
+
+  window.LK = { go: go, next: next, prev: prev, slides: slides, toast: toast,
+    get index() { return idx; }, get step() { return step; } };
+})();
+</script>
+</body>
+</html>
