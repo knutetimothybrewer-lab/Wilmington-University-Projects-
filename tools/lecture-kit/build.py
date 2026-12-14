@@ -15,7 +15,8 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parent
 
-CHROME = '''<div class="lk-bar" aria-hidden="true"><i id="lk-bar"></i></div>
+CHROME = '''<div class="lk-ctrls" id="lk-ctrls"><button type="button" class="lk-btn" id="lk-fs" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lk-fs-lbl">Full screen</span></button><button type="button" class="lk-btn" id="lk-sp" title="Speaker view (S)">Speaker view</button><button type="button" class="lk-btn" id="lk-hp" title="Presenter keys (?)">?</button></div>
+<div class="lk-bar" aria-hidden="true"><i id="lk-bar"></i></div>
 <div class="lk-black" id="lk-black" aria-hidden="true"></div>
 <aside class="lk-notes" id="lk-notes" aria-label="Speaker notes" hidden>
   <header><b id="lk-notes-title"></b><span id="lk-notes-meta"></span></header>
