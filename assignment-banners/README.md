@@ -4,7 +4,7 @@ Wide, short (1000 x 300) animated banners for the top of each assignment and dis
 
 | File | Assignment | What happens |
 |---|---|---|
-| `week-1.html` | Week 1: Teach Your Students What AI Is | A young Wildcat records a lesson at a chalkboard ("REC" timer), teaching all 8 video topics one by one while the topic badges check off, then the reflection, ending with "READY TO TEACH!" |
+| `week-1.html` | Week 1: Teach Your Students What AI Is | The WU Wildcat (fierce face, green WU sweater, big fists) records a lesson at a chalkboard ("REC" timer), teaching all 8 video topics one by one while the topic badges check off, then the reflection, ending with "READY TO TEACH!" |
 
 The Week 7 capstone banner lives at `week-7-wildcat/banner.html`.
 
