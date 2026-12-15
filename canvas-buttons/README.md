@@ -28,3 +28,7 @@ A second, different-looking button for the weekly micro-lectures, so students do
 <p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/canvas-buttons/lecture.html?week=1" width="640" height="300" style="border: 0; max-width: 100%;" title="Week 1 Micro-Lecture: click here to go through the lecture on your own" loading="lazy"></iframe></p>
 <p><a href="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-lecture/" target="_blank" rel="noopener">Go through the Week 1 Micro-Lecture on your own</a></p>
 ```
+
+## LLM Fundamentals badge (`fundamentals.html`)
+
+A third look, for the Week 1 LLM basics primer (`week-1-fundamentals/`): a round green-and-gold badge with a baby Wildcat cub reading a storybook under the Story Tree, and a cream ribbon banner reading "Week 1 · Start here / LLM Fundamentals / The Story Tree Classroom". The cub blinks, tilts its head, wags its tail and turns a page. On hover, focus or tap it bounces, mews and leaves fall. Embed it at 640 x 300, the same way as the other buttons.
