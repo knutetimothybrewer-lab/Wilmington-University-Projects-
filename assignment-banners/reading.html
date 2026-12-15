@@ -39,20 +39,59 @@ document.title="Week "+week+" Reading: "+title;
 
 /* split the title onto two lines for the big left page */
 function wrap(t,max){var w=t.split(" "),l=[""];w.forEach(function(x){var c=l[l.length-1];if((c+" "+x).trim().length>max&&c)l.push(x);else l[l.length-1]=(c+" "+x).trim()});return l}
-var lines=wrap(title,17).slice(0,3);
-var tSize=lines.length>2?25:30;
+var lines=wrap(title,21);
+var longest=Math.max.apply(null,lines.map(function(l){return l.length}));
+var tSize=Math.min(lines.length>2?25:30,Math.floor(262/(longest*.57)));
 /* text that bends with the curve of the open pages (pages bow up in the middle) */
 var arcN=0;
 function arc(cx,y,attrs,txt,len){var id="arc"+(arcN++);
   return '<path id="'+id+'" d="M'+(cx-160)+' '+y+' Q'+cx+' '+(y-22)+' '+(cx+160)+' '+y+'" fill="none"/>'+
     '<text '+attrs+'><textPath href="#'+id+'" startOffset="50%" text-anchor="middle"'+(len?' textLength="'+len+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+txt+'</textPath></text>'}
-var titleSvg=lines.map(function(l,i){return arc(468,150+i*(tSize+6)+10,'font-family="\'Atkinson Hyperlegible\',Arial,sans-serif" font-weight="700" font-size="'+tSize+'" fill="#0e6b34"',l,l.length*tSize*.55>270?270:0)}).join("");
+var titleSvg=lines.map(function(l,i){return arc(468,150+i*(tSize+6)+10,'font-family="\'Atkinson Hyperlegible\',Arial,sans-serif" font-weight="700" font-size="'+tSize+'" fill="#0e6b34"',l)}).join("");
 
 var fake='';for(var i=0;i<4;i++){var fy=106+i*14;fake+=(i%3===2?'<path d="M674 '+fy+' Q760 '+(fy-14)+' 850 '+(fy-6)+'"':'<path d="M674 '+fy+' Q793 '+(fy-16)+' 912 '+fy+'"')+' fill="none" stroke="#d6cfb8" stroke-width="4" stroke-linecap="round"/>';}
+
+/* the library behind everything: it reaches past the edges so a full-width embed has no bars */
+function n(v){return Math.round(v*10)/10}
+var library=(function(){
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+  var cols=["#1f6b3a","#c9a227","#7a2b25","#24395e","#d8cba4","#2f6f6a","#6b4a2b","#0e5a2e","#a8741a","#4b2f5e"];
+  var o='<rect x="-1500" y="-800" width="4000" height="1080" fill="#24150b"/>';
+  /* shelf rows: books standing and leaning, a few lying flat */
+  var rows=[-220,-140,-60,20,100,180,260];
+  rows.forEach(function(base){
+    var x=-1500;
+    while(x<2500){
+      if(rnd()<.06){x+=30+rnd()*40;continue}
+      if(rnd()<.05){var sh=10;for(var k=0;k<3;k++){var lw=46+rnd()*14;o+='<rect x="'+n(x)+'" y="'+n(base-sh*(k+1))+'" width="'+n(lw)+'" height="'+(sh-1)+'" fill="'+cols[(rnd()*cols.length)|0]+'"/>'}x+=62;continue}
+      var w=9+rnd()*10, h=44+rnd()*22, c=cols[(rnd()*cols.length)|0];
+      o+='<rect x="'+n(x)+'" y="'+n(base-h)+'" width="'+n(w)+'" height="'+n(h)+'" fill="'+c+'"/>'+
+         '<rect x="'+n(x+1.5)+'" y="'+n(base-h+6)+'" width="'+n(w-3)+'" height="2.5" fill="#f2d27a" opacity=".55"/>'+
+         '<rect x="'+n(x+1.5)+'" y="'+n(base-12)+'" width="'+n(w-3)+'" height="2.5" fill="#f2d27a" opacity=".45"/>';
+      x+=w+1;
+    }
+    o+='<rect x="-1500" y="'+base+'" width="4000" height="9" fill="#6b4020"/><rect x="-1500" y="'+base+'" width="4000" height="2.5" fill="#a26a35"/>';
+  });
+  /* upright posts of the shelving */
+  for(var px=-1500;px<2500;px+=330)o+='<rect x="'+px+'" y="-800" width="16" height="1080" fill="#4f2e15"/><rect x="'+px+'" y="-800" width="4" height="1080" fill="#7a4a22"/>';
+  /* soft dark wash so the Wildcat and the book stand out, warm light pools from the lamps */
+  o+='<rect x="-1500" y="-800" width="4000" height="1080" fill="url(#dim)"/>';
+  o+='<ellipse cx="250" cy="120" rx="330" ry="210" fill="url(#lampGlow)"/><ellipse cx="660" cy="130" rx="420" ry="220" fill="url(#lampGlow)"/>';
+  /* a gold plaque over the reading table */
+  o+='<g filter="url(#drop)"><rect x="572" y="-1" width="176" height="34" rx="7" fill="#f9c31d" stroke="#1d1a16" stroke-width="3"/>'+
+     '<text x="660" y="23" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="17" letter-spacing="2" fill="#07421f">WILDCAT LIBRARY</text></g>';
+  /* wood floor with planks and a green-and-gold rug under the Wildcat */
+  o+='<rect x="-1500" y="266" width="4000" height="800" fill="url(#floor)"/><rect x="-1500" y="266" width="4000" height="5" fill="#2b170a"/>';
+  for(var fx=-1500;fx<2500;fx+=90)o+='<path d="M'+fx+' 271 V1066" stroke="#5a3519" stroke-width="2" opacity=".6"/>';
+  o+='<ellipse cx="128" cy="286" rx="150" ry="20" fill="#0e6b34" stroke="#f9c31d" stroke-width="4"/><ellipse cx="128" cy="286" rx="128" ry="13" fill="none" stroke="#f9c31d" stroke-width="2" stroke-dasharray="6 5"/>';
+  return o;
+})();
 
 document.body.insertAdjacentHTML("beforeend",
 '<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Week '+week+' Reading banner"><defs>'+
 '<radialGradient id="bg" gradientUnits="userSpaceOnUse" cx="560" cy="170" r="900"><stop offset="0" stop-color="#16743c"/><stop offset=".65" stop-color="#0a4724"/><stop offset="1" stop-color="#052614"/></radialGradient>'+
+'<radialGradient id="dim" gradientUnits="userSpaceOnUse" cx="560" cy="150" r="760"><stop offset="0" stop-color="#120a04" stop-opacity=".38"/><stop offset=".6" stop-color="#0a0502" stop-opacity=".55"/><stop offset="1" stop-color="#050201" stop-opacity=".8"/></radialGradient>'+
+'<radialGradient id="lampGlow"><stop offset="0" stop-color="#ffd76a" stop-opacity=".32"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>'+
 '<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#4a2c12"/></linearGradient>'+
 '<linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset="1" stop-color="#f1b414"/></linearGradient>'+
 '<linearGradient id="sweater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c9a4c"/><stop offset="1" stop-color="#0b5a2b"/></linearGradient>'+
@@ -62,8 +101,7 @@ document.body.insertAdjacentHTML("beforeend",
 '<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>'+
 '<filter id="drop" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".4"/></filter>'+
 '</defs>'+
-'<rect x="-1500" y="-800" width="4000" height="1100" fill="url(#bg)"/><rect x="-1500" y="270" width="4000" height="800" fill="url(#floor)"/><rect x="-1500" y="266" width="4000" height="6" fill="#f9c31d"/>'+
-'<rect x="-1500" y="-800" width="4000" height="801" fill="#0c6a33"/><path d="M-1500 0 H2500 V14 Q2250 36 2000 20 Q1750 36 1500 14 Q1250 36 1000 20 Q750 36 500 14 Q250 36 0 20 Q-250 36 -500 14 Q-750 36 -1000 20 Q-1250 36 -1500 14 Z" fill="#0c6a33"/><path d="M-1500 14 Q-1250 36 -1000 20 Q-750 36 -500 14 Q-250 36 0 20 Q250 36 500 14 Q750 36 1000 20 Q1250 36 1500 14 Q1750 36 2000 20 Q2250 36 2500 14" stroke="#f9c31d" stroke-width="4" fill="none"/>'+
+  library +
 '<g id="sparks"></g>'+
 /* the giant book */
 '<g id="book" filter="url(#drop)" transform="translate(962 272) scale(.93) translate(-962 -272)">'+
@@ -106,7 +144,6 @@ var hot=false, heat=0, t0=performance.now();
 a.addEventListener("mouseenter",function(){hot=true});a.addEventListener("mouseleave",function(){hot=false});
 a.addEventListener("focus",function(){hot=true});a.addEventListener("blur",function(){hot=false});
 a.addEventListener("touchstart",function(){hot=true;setTimeout(function(){hot=false},1200)},{passive:true});
-function n(v){return Math.round(v*10)/10}
 function frame(now){
   var t=now-t0;
   /* talk in bursts, as if saying the line in the bubble */
