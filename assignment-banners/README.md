@@ -38,5 +38,7 @@ Change the file name in `src` (and the title) for other banners.
 The Wildcat points at a giant open book. The left page shows that week's reading title, and a speech bubble says "Click here for Week N's reading!". The whole right page of the book is the link ("Click this page to start reading!"): it opens the reading PDF (`readings/week-N.pdf`) in a new tab. To send the click somewhere else, such as a Canvas file link, add `&url=` with that address. The right page glows softly, its corner curls and a page flutters now and then, sparkles drift, and the Wildcat points and talks. On hover or keyboard focus the right page lifts, glows bright and curls its corner, and the Wildcat talks and jabs at it.
 
 ```html
-<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/assignment-banners/reading.html?week=1" width="1000" height="300" style="border: 0; max-width: 100%;" title="Week 1 Reading: click here to open this week's reading" loading="lazy"></iframe></p>
+<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/assignment-banners/reading.html?week=1" width="100%" height="460" style="border: 0; width: 100%;" title="Week 1 Reading: click here to open this week's reading" loading="lazy"></iframe></p>
+
+The scene background reaches past the edges, so the banner can fill the full page width (as above) with no bars on any screen size.
 ```
