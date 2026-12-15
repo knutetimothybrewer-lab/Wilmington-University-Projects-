@@ -70,7 +70,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .tbtn:hover{border-color:var(--cyan)}
 .tbtn[aria-pressed="true"]{background:var(--cyan);color:#06122a;border-color:var(--cyan)}
 @media (max-width:1020px){.tbtn .lbl{display:none}.deck-title small{display:none}}
-@media (max-width:640px){.deck-title{display:none}.wordmark span{display:none}.mclock{margin-left:auto}}
+.mclock b,.mclock small{white-space:nowrap}
+@media (max-width:640px){.deck-title{display:none}.wordmark span{display:none}.mclock{margin-left:auto;padding:6px 10px}.mclock b{font-size:1.1rem}.mclock small{display:none}}
 
 /* ---------- mission control: camera + console ---------- */
 .mc{position:fixed;inset:var(--top) 0 var(--bot) 0;overflow:hidden}

@@ -3,31 +3,58 @@
 <head>
 <meta charset="utf-8">
 <!--
-  OPENING NIGHT: Week 7 micro-lecture, "AI Literacy for Educators" (Wilmington University)
+  GO FOR LAUNCH: Week 7 micro-lecture, "AI Literacy for Educators" (Wilmington University)
   Presenter deck for recording the weekly micro-lecture. Built from src.html with tools/lecture-kit/build.py:
     python3 tools/lecture-kit/build.py week-7-lecture/src.html week-7-lecture/index.html
+  The launch pad scene is shared with the Week 7 module (week-7-walkthrough/scene.html and scene.css).
   One self-contained file; the only external request is the optional Google Fonts stylesheet. No tracking.
+  The mission, vehicle and patch are original designs; no real agency names, logos or insignia are used.
   Keys: arrows / space / clicker, F full screen, S speaker view, N notes, O overview, B black, ? help.
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opening Night · Week 7 micro-lecture · AI Literacy for Educators</title>
+<title>Go for Launch · Week 7 micro-lecture · AI Literacy for Educators</title>
 <meta name="description" content="Week 7 micro-lecture slides: the complete AI-generated lesson capstone.">
-<meta name="theme-color" content="#8e1023">
+<meta name="theme-color" content="#081226">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600;700&family=Abril+Fatface&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600;700&family=Saira+Condensed:wght@600;700;800&family=Share+Tech+Mono&display=swap">
 <!--LK:CSS-->
 <!--LK:BASECSS-->
 <style>
+<!--INCLUDE:../week-7-walkthrough/scene.css-->
 <!--INCLUDE:theme.css-->
 </style>
 </head>
 <body>
-<main id="deck" aria-label="Week 7 micro-lecture slides">
+<main id="deck" aria-label="Week 7 micro-lecture slides" data-cam="full">
+<div class="padcam" aria-hidden="true">
+<!--INCLUDE:../week-7-walkthrough/scene.html-->
+  <div class="pc-frame"><span class="pc-live"><i></i>PAD 7 · LIVE</span><span class="pc-clock" id="pc-clock">T-00:14:00</span></div>
+  <div class="pc-title">
+    <span class="tg"><i></i>WEEK 7 · MICRO-LECTURE · THE CAPSTONE</span>
+    <h1>Go for <em>Launch</em></h1>
+    <p>Your complete AI-generated lesson, with you as Flight Director</p>
+  </div>
+  <svg class="pc-patch" viewBox="0 0 250 250">
+    <defs><path id="pt-top" d="M125 125 m-98 0 a98 98 0 0 1 196 0"/><path id="pt-bot" d="M125 125 m-112 0 a112 112 0 0 0 224 0"/></defs>
+    <circle cx="125" cy="125" r="122" fill="#081226" stroke="#ffb53c" stroke-width="5"/>
+    <circle cx="125" cy="125" r="84" fill="#0e2a5c" stroke="#6fe0ff" stroke-width="2.5"/>
+    <path d="M44 150a84 84 0 0 0 162 0c-40-22-120-22-162 0z" fill="#00693C"/>
+    <g fill="#fff"><circle cx="78" cy="88" r="2.2"/><circle cx="170" cy="74" r="2.6"/><circle cx="186" cy="112" r="1.8"/><circle cx="96" cy="62" r="1.8"/><circle cx="62" cy="120" r="1.6"/></g>
+    <path d="M112 190c-6-30 10-64 46-98" fill="none" stroke="#ffb53c" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+    <g transform="translate(160 90) rotate(42)"><path d="M0-34c7 8 9 20 9 34v22h-18V0c0-14 2-26 9-34z" fill="#fff"/><path d="M-9 6l-17 20h17zM9 6l17 20H9z" fill="#dfe7f5"/><rect x="-4" y="-18" width="8" height="7" rx="2" fill="#081226"/><path d="M-7 22h14l-3 7h-8z" fill="#ff8a3c"/></g>
+    <text font-family="'Saira Condensed','Arial Narrow',Arial,sans-serif" font-weight="800" font-size="18" fill="#fff" letter-spacing="1.6" text-anchor="middle"><textPath href="#pt-top" startOffset="50%">MISSION WU-7 · GO FOR LAUNCH</textPath></text>
+    <text font-family="'Saira Condensed','Arial Narrow',Arial,sans-serif" font-weight="700" font-size="17" fill="#ffd98a" letter-spacing="2.5" text-anchor="middle"><textPath href="#pt-bot" startOffset="50%">AI LITERACY FOR EDUCATORS</textPath></text>
+  </svg>
+  <span class="pc-hint">CLICK TO LIGHT THE PAD</span>
+  <span class="pc-count" id="pc-count">T-00:00:10</span>
+  <span class="pc-cap" id="pc-cap"></span>
+  <div class="pc-final"><b>You direct.<br><em>AI drafts.</em></b><span>Thank you for a great term.</span></div>
+</div>
 <!--INCLUDE:slides.html-->
 </main>
 <!--LK:CHROME-->
-<script>window.LK_RAIL = { stations: [["Curtain",0],["Premise",1],["Read-through",3],["Package",5],["Preview",8],["Advocacy",9],["Bow",14]], marker: '<g transform="translate(-16,2)"><path d="M16 0 L20 11 L32 11 L22 18 L26 30 L16 23 L6 30 L10 18 L0 11 L12 11 Z" fill="#c9971c" stroke="#5c0a16" stroke-width="1.5"/></g>' };</script>
+<script>window.LK_RAIL = { stations: [["Pad",0],["Mission",1],["Inspection",3],["Payload",5],["Sim run",8],["Comms",9],["Launch",14]], marker: '<g transform="translate(-26,17)"><path d="M0 22c9-1 20-3 27-9l-12-3z" fill="#ff8a3c" opacity=".9"/><path d="M10 6h28c8 0 14 4 18 10 1 2 0 4-2 4H10z" fill="#fff"/><path d="M10 6V-6l9 12zM18 20h22l-16 7h-8z" fill="#dfe7f5"/><rect x="41" y="10" width="7" height="4" rx="1.5" fill="#081226"/><rect x="6" y="6" width="5" height="14" rx="1" fill="#5b6f94"/></g>' };</script>
 <!--LK:BASEJS-->
 <script>
 <!--INCLUDE:theme.js-->
