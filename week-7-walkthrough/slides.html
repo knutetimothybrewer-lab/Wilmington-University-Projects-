@@ -1,67 +1,66 @@
 <!-- ================= TITLE ================= -->
-<section class="slide stagetitle" data-title="Opening Night" data-section="Start" data-activity>
+<section class="slide" data-title="Go for Launch" data-section="Briefing" data-cam="hero">
   <div class="slide-inner">
-    <div class="theater" id="theater" aria-hidden="true">
-      <div class="spot s1"></div><div class="spot s2"></div>
-      <div class="boards"></div>
-      <div class="curtain left"></div><div class="curtain right"></div>
-      <div class="valance"></div>
-    </div>
-    <div class="marquee title-card">
-      <div class="bulbs" aria-hidden="true"></div>
-      <p class="kicker" style="margin:0 0 6px">Wilmington University · AI Literacy for Educators · Week 7 · Capstone</p>
-      <h1>Opening <span>Night</span></h1>
+    <div class="brief">
+      <p class="kicker">Wilmington University · AI Literacy for Educators · Week 7 · Capstone</p>
+      <h1>Go for <span>Launch</span></h1>
       <p class="sub">Generate, verify, and refine a complete lesson with AI, and plan how you'll lead</p>
-      <p>Seven weeks of rehearsal, and tonight your lesson premieres. AI writes the first draft of the script, but you're the director: you verify every line, revise the show, and make the final calls. Your <b>revision log</b> is the rehearsal notes, the <b>rubric</b> is the critics' review, and your <b>advocacy plan</b> is the curtain speech.</p>
-      <p class="small" style="margin:0">Nothing here is graded. If a scene isn't working, you'll get a clue, then a hint if you miss again. Earn every round of applause for your Standing Ovation certificate. All lessons and students are fictional.</p>
-      <div class="field" style="margin-top:12px"><label for="stu-name">Director's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
-      <div class="btnrow"><button class="btn" id="start-btn">Raise the curtain &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
+      <p>Houston, this is the big one. Seven weeks of training come down to one mission: launching the lesson you've been building all course. AI supplies the thrust for the first draft, but you're the <b>Flight Director</b>. You inspect every line, order the fixes, and nothing leaves the pad without your GO. Your <b>revision log</b> is the flight log, the <b>rubric</b> is the Flight Readiness Review, and your <b>advocacy plan</b> is the message you send home.</p>
+      <p class="small">Nothing here is graded. If a check comes back NO-GO, you'll get a clue, then a hint if you miss again. Clear all ten flight checks to launch and earn your Mission Accomplished certificate. The orbiter Wildcat, its crew, and all lessons and students are fictional.</p>
+      <div class="field"><label for="stu-name">Flight Director's name (it goes on your certificate)</label><input id="stu-name" autocomplete="name" placeholder="First and last name" maxlength="60"></div>
+      <div class="btnrow"><button class="btn" id="start-btn">Take the console &rarr;</button><button class="btn ghost" data-fs>Full screen</button></div>
       <p class="small" style="margin:8px 0 0">About 50 minutes. Your name and progress are saved only in this browser.</p>
     </div>
   </div>
 </section>
 
-<!-- ================= PROGRAM ================= -->
-<section class="slide" data-title="Tonight's program" data-section="Start">
+<!-- ================= FLIGHT PLAN ================= -->
+<section class="slide" data-title="The flight plan" data-section="Briefing">
   <div class="slide-inner">
-    <p class="kicker">Tonight's program</p>
-    <h2>Ten scenes to a standing ovation</h2>
-    <p class="lede">Finish each scene and the applause meter climbs. If a scene isn't working, you'll get a clue, then a hint. Finish all ten to unlock your certificate. Click a scene to jump to it.</p>
-    <div class="pass" id="passport"></div>
-  </div>
-</section>
-
-<!-- ================= 1. FIRST READ-THROUGH ================= -->
-<section class="slide" data-title="The first read-through" data-section="Act 1 · The premiere" data-activity>
-  <div class="slide-inner">
-    <p class="kicker">Stop X · Act 1: The premiere</p>
-    <h2>The first read-through</h2>
-    <p class="lede">For the capstone, <b>you</b> must use AI to generate a complete first draft of the lesson you've built all course. (Your students don't have to use AI during it.) Generate the draft, then give director's notes: click each line that needs fixing. <b>Three</b> lines need notes.</p>
-    <div class="btnrow"><button class="btn" id="gen-draft">Generate the first draft</button></div>
-    <div class="script" id="script" hidden>
-      <p class="script-head">AI DRAFT · Grade 8 Science · The Water Cycle · 50-minute class</p>
-      <button class="line" data-l="obj">Objective: Students will understand the water cycle.</button>
-      <button class="line" data-l="ok1">Warm-up (5 min): Students describe where rain comes from in a quick-write.</button>
-      <button class="line" data-l="fact">Mini-lesson (15 min): Evaporation happens only when water boils at 100°C.</button>
-      <button class="line" data-l="ok2">Activity (20 min): In pairs, students build a water-cycle diagram and choose how to present it.</button>
-      <button class="line" data-l="time">Lab (25 min) and exit ticket (10 min).</button>
+    <p class="kicker">Mission briefing</p>
+    <h2>Ten flight checks to liftoff</h2>
+    <p class="lede">Each check you clear takes a minute off the countdown clock and moves the pad one step closer to launch. Watch the <b>pad camera</b>: something changes out there every time a station calls GO. A check has to be GO before the next one opens.</p>
+    <div class="callout"><b>Know your vehicle.</b> Every part of this mission stands for something in your capstone. Pick a part to find it on the pad camera.</div>
+    <div class="tour" id="tour">
+      <div class="tour-tabs" role="tablist" aria-label="Parts of the mission"></div>
+      <div class="tour-panel" id="tour-panel" role="tabpanel" aria-live="polite"><p>Pick a part above. There are six.</p></div>
+      <p class="score" id="tour-score" aria-live="polite"></p>
     </div>
-    <div class="card" id="note-msg" aria-live="polite" style="padding:12px 14px;margin-top:10px" hidden><p style="margin:0">Click a line to give a note.</p></div>
-    <p class="score" id="note-score" aria-live="polite"></p>
-    <p class="done-badge" data-badge="draft">Scene complete: Read-through</p>
   </div>
 </section>
 
-<!-- ================= 2. PACK THE SHOW ================= -->
-<section class="slide" data-title="Pack the show" data-section="Act 1 · The premiere" data-activity>
+<!-- ================= 1. PREFLIGHT INSPECTION ================= -->
+<section class="slide" data-title="Preflight inspection" data-section="Phase 1 · Build the vehicle" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop X · Act 1: The premiere</p>
-    <h2>Pack the show for opening night</h2>
-    <p class="lede">Your final submission is a classroom-ready lesson package. Sort what goes in the trunk, and what the capstone doesn't require.</p>
+    <p class="kicker">Flight check X · Phase 1: Build the vehicle</p>
+    <h2>Preflight inspection: the AI's first draft</h2>
+    <p class="lede">For the capstone, <b>you</b> must use AI to generate a complete first draft of the lesson you've built all course. (Your students don't have to use AI during it.) Ask the flight computer for the draft, then inspect it like a Flight Director: click each line to check it. <b>Three</b> lines are NO-GO and need a fix.</p>
+    <div class="btnrow"><button class="btn" id="gen-draft">Generate the first draft</button></div>
+    <div class="console" id="script" hidden>
+      <p class="console-head"><span class="led"></span>AI DRAFT · Grade 8 Science · The Water Cycle · 50-minute class</p>
+      <button class="line" data-l="obj"><span class="ln">01</span><span class="tx">Objective: Students will understand the water cycle.</span></button>
+      <button class="line" data-l="ok1"><span class="ln">02</span><span class="tx">Warm-up (5 min): Students describe where rain comes from in a quick-write.</span></button>
+      <button class="line" data-l="fact"><span class="ln">03</span><span class="tx">Mini-lesson (15 min): Evaporation happens only when water boils at 100°C.</span></button>
+      <button class="line" data-l="ok2"><span class="ln">04</span><span class="tx">Activity (20 min): In pairs, students build a water-cycle diagram and choose how to present it.</span></button>
+      <button class="line" data-l="time"><span class="ln">05</span><span class="tx">Lab (25 min) and exit ticket (10 min).</span></button>
+    </div>
+    <div class="card note" id="note-msg" aria-live="polite" hidden><p style="margin:0">Click a line to inspect it.</p></div>
+    <p class="score" id="note-score" aria-live="polite"></p>
+    <p class="done-badge" data-badge="draft">GO: Preflight inspection</p>
+  </div>
+</section>
+
+<!-- ================= 2. PAYLOAD BAY ================= -->
+<section class="slide" data-title="Load the payload bay" data-section="Phase 1 · Build the vehicle" data-activity>
+  <div class="slide-inner">
+    <p class="kicker">Flight check X · Phase 1: Build the vehicle</p>
+    <h2>Load the payload bay</h2>
+    <p class="lede">Your final submission is a classroom-ready lesson package. Load what flies in the payload bay, and leave on the ground what the capstone doesn't require.</p>
+    <div class="bay" id="bay" role="img" aria-label="Payload bay: 0 of 8 items loaded"><span class="bay-lbl">PAYLOAD BAY</span><span class="cells"></span><span class="bay-n" id="bay-n">0 / 8</span></div>
     <div class="sorter" id="sort-pack">
       <div class="pool">
         <button class="chip" data-bin="in" data-clue="Does every lesson need clear targets?" data-hint="Standards-aligned objectives are required.">Standards-aligned learning objectives</button>
-        <button class="chip" data-bin="in" data-clue="Does the show need a run sheet?" data-hint="A timed lesson sequence is required.">A timed lesson sequence</button>
+        <button class="chip" data-bin="in" data-clue="Does the mission need a timeline?" data-hint="A timed lesson sequence is required.">A timed lesson sequence</button>
         <button class="chip" data-bin="in" data-clue="What will students see and use?" data-hint="Slides or instructional materials are required.">Slides or instructional materials</button>
         <button class="chip" data-bin="in" data-clue="Do students get choice or voice?" data-hint="A student activity that builds agency is required.">A student activity that builds agency</button>
         <button class="chip" data-bin="in" data-clue="Can every student access the lesson?" data-hint="Accessibility supports are required.">Accessibility supports</button>
@@ -72,21 +71,21 @@
         <button class="chip" data-bin="out" data-clue="Do you have to try it with real students first?" data-hint="No classroom pilot is required.">A classroom pilot with real students</button>
         <button class="chip" data-bin="out" data-clue="Must students use AI in the lesson?" data-hint="You must use AI to build it; students don't have to use AI.">A requirement that students use AI</button>
       </div>
-      <div class="bins"><div class="bin" data-bin="in"><h4><span>In the lesson package</span></h4><div class="chips"></div></div><div class="bin" data-bin="out"><h4><span>Not required</span></h4><div class="chips"></div></div></div>
+      <div class="bins"><div class="bin" data-bin="in"><h4><span>In the payload bay (the lesson package)</span></h4><div class="chips"></div></div><div class="bin" data-bin="out"><h4><span>Stays on the ground (not required)</span></h4><div class="chips"></div></div></div>
       <p class="sr-only sorter-status" aria-live="polite"></p>
       <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
-    <p class="done-badge" data-badge="pack">Scene complete: Show packed</p>
+    <p class="done-badge" data-badge="pack">GO: Payload bay loaded</p>
   </div>
 </section>
 
-<!-- ================= 3. REHEARSAL NOTES ================= -->
-<section class="slide" data-title="Rehearsal notes: the revision log" data-section="Act 2 · Rehearsal" data-activity>
+<!-- ================= 3. FLIGHT LOG ================= -->
+<section class="slide" data-title="The flight log: your revision log" data-section="Phase 2 · Test and train" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop X · Act 2: Rehearsal</p>
-    <h2>Rehearsal notes: the revision log</h2>
-    <p class="lede">Your prompt-and-revision log shows what you <b>kept</b>, <b>changed</b>, or <b>rejected</b> from AI, and <b>how you checked</b>. Sort each rehearsal note.</p>
+    <p class="kicker">Flight check X · Phase 2: Test and train</p>
+    <h2>The flight log: your revision log</h2>
+    <p class="lede">Every mission keeps a log. Your prompt-and-revision log shows what you <b>kept</b>, <b>changed</b>, or <b>rejected</b> from AI, and <b>how you checked</b>. File each log entry.</p>
     <div class="sorter" id="sort-log">
       <div class="pool">
         <button class="chip" data-bin="kept" data-clue="Did the teacher use it as written?" data-hint="It matched the objective and was used as is: kept.">"AI's exit ticket matched my objective. I checked the key and used it as written."</button>
@@ -101,16 +100,16 @@
       <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
-    <p class="done-badge" data-badge="log">Scene complete: Rehearsal notes</p>
+    <p class="done-badge" data-badge="log">GO: Flight log</p>
   </div>
 </section>
 
-<!-- ================= 4. AGENCY AND ACCESS ================= -->
-<section class="slide" data-title="Give the cast a voice" data-section="Act 2 · Rehearsal" data-activity>
+<!-- ================= 4. CREW ================= -->
+<section class="slide" data-title="A seat for every crew member" data-section="Phase 2 · Test and train" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop X · Act 2: Rehearsal</p>
-    <h2>Give the cast a voice</h2>
-    <p class="lede">The best shows give every cast member a part they can play. Your lesson needs a student activity that builds <b>agency</b> (real choice and voice) and <b>accessibility supports</b> so every student can take part.</p>
+    <p class="kicker">Flight check X · Phase 2: Test and train</p>
+    <h2>A seat for every crew member</h2>
+    <p class="lede">A mission flies with its whole crew, and every crew member has a real job. Your lesson needs a student activity that builds <b>agency</b> (real choice and voice) and <b>accessibility supports</b> so every student can take part.</p>
     <div class="grid g2">
       <div class="mcq" id="mcq-agency" data-answer="c">
         <p class="q">Which activity builds student agency?</p>
@@ -129,19 +128,19 @@
         </div><div class="fb"></div>
       </div>
     </div>
-    <p class="done-badge" data-badge="voice">Scene complete: Every voice</p>
+    <p class="done-badge" data-badge="voice">GO: Crew seats</p>
   </div>
 </section>
 
-<!-- ================= 5. PREVIEW NIGHT ================= -->
-<section class="slide" data-title="Preview night: peer feedback" data-section="Act 2 · Rehearsal" data-activity>
+<!-- ================= 5. SIMULATOR ================= -->
+<section class="slide" data-title="Simulator run: peer feedback" data-section="Phase 2 · Test and train" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop X · Act 2: Rehearsal</p>
-    <h2>Preview night: peer feedback</h2>
-    <p class="lede">Before opening night, a preview audience gives notes. You'll refine the lesson with <b>asynchronous peer feedback</b>; no live presentation or classroom pilot is required. Put the feedback cycle in order.</p>
+    <p class="kicker">Flight check X · Phase 2: Test and train</p>
+    <h2>Simulator run: peer feedback</h2>
+    <p class="lede">No crew flies before a run in the simulator. You'll refine the lesson with <b>asynchronous peer feedback</b>; no live presentation or classroom pilot is required. Put the feedback cycle in order.</p>
     <div class="orderer" id="ord-peer" data-explain="Read it all, name a strength, ask a question, suggest one revision, then the author revises and logs it.">
       <ol>
-        <li data-pos="1" data-hint="You can't give notes on a show you haven't seen.">Read the peer's lesson package and walkthrough</li>
+        <li data-pos="1" data-hint="You can't debrief a flight you haven't watched.">Read the peer's lesson package and walkthrough</li>
         <li data-pos="2" data-hint="Start with what's working.">Name one strength tied to a rubric criterion</li>
         <li data-pos="3" data-hint="Next, ask something you wondered about.">Ask one question about a design choice</li>
         <li data-pos="4" data-hint="After the question, offer a concrete idea.">Suggest one specific revision</li>
@@ -150,40 +149,40 @@
       <div class="btnrow"><button class="btn" data-order-check>Check</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
-    <p class="done-badge" data-badge="peer">Scene complete: Preview night</p>
+    <p class="done-badge" data-badge="peer">GO: Simulator run</p>
   </div>
 </section>
 
-<!-- ================= 6. CURTAIN SPEECH ================= -->
-<section class="slide" data-title="The curtain speech: your advocacy plan" data-section="Act 3 · The curtain speech" data-activity>
+<!-- ================= 6. MESSAGE HOME ================= -->
+<section class="slide" data-title="Message home: your advocacy plan" data-section="Phase 3 · Call home" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop X · Act 3: The curtain speech</p>
-    <h2>The curtain speech: your advocacy plan</h2>
-    <p class="lede">After the show, the director steps out to speak. Your <b>Responsible AI Implementation and Advocacy Plan</b> has four parts. Flip each one.</p>
+    <p class="kicker">Flight check X · Phase 3: Call home</p>
+    <h2>Message home: your advocacy plan</h2>
+    <p class="lede">A mission isn't only for the people on board. The folks back home need to hear from you. Your <b>Responsible AI Implementation and Advocacy Plan</b> has four parts. Open each transmission.</p>
     <div class="grid g4" id="adv">
-      <button class="flip"><span class="fi"><span class="ff"><b>Family letter</b><span class="small">Flip</span></span><span class="fbk"><span>Plain language about how AI is used in your class and how student data is protected. If you translate it, a fluent speaker checks the translation.</span></span></span></button>
-      <button class="flip"><span class="fi"><span class="ff"><b>Protected collaboration</b><span class="small">Flip</span></span><span class="fbk"><span>Share lessons, prompts, and tool reviews with colleagues, without sharing student data.</span></span></span></button>
-      <button class="flip"><span class="fi"><span class="ff"><b>Policy recommendations</b><span class="small">Flip</span></span><span class="fbk"><span>Two or three specific, evidence-based recommendations for your school or district.</span></span></span></button>
-      <button class="flip"><span class="fi"><span class="ff"><b>Professional learning plan</b><span class="small">Flip</span></span><span class="fbk"><span>How you'll keep learning and help colleagues use AI responsibly, with dates and next steps.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><span class="ch">CH 1</span><b>Family letter</b><span class="small">Open</span></span><span class="fbk"><span>Plain language about how AI is used in your class and how student data is protected. If you translate it, a fluent speaker checks the translation.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><span class="ch">CH 2</span><b>Protected collaboration</b><span class="small">Open</span></span><span class="fbk"><span>Share lessons, prompts, and tool reviews with colleagues, without sharing student data.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><span class="ch">CH 3</span><b>Policy recommendations</b><span class="small">Open</span></span><span class="fbk"><span>Two or three specific, evidence-based recommendations for your school or district.</span></span></span></button>
+      <button class="flip"><span class="fi"><span class="ff"><span class="ch">CH 4</span><b>Professional learning plan</b><span class="small">Open</span></span><span class="fbk"><span>How you'll keep learning and help colleagues use AI responsibly, with dates and next steps.</span></span></span></button>
     </div>
     <div class="mcq" id="mcq-letter" data-answer="b" hidden>
-      <p class="q">You use AI to translate your family letter into Spanish. What next?</p>
+      <p class="q">Comm check: you use AI to translate your family letter into Spanish. What next?</p>
       <div class="opts">
         <button class="opt" data-k="a" data-fb="AI translations can sound wrong or miss meaning. Who should check it?">Send it; AI translations are reliable</button>
         <button class="opt" data-k="b" data-fb="A fluent speaker catches errors and tone that AI misses.">Have a fluent Spanish speaker check it before sending</button>
         <button class="opt" data-k="c" data-fb="Families deserve the letter in their language. How can you make the translation trustworthy?">Send only the English version</button>
       </div><div class="fb"></div>
     </div>
-    <p class="done-badge" data-badge="speech">Scene complete: Curtain speech</p>
+    <p class="done-badge" data-badge="speech">GO: Message home</p>
   </div>
 </section>
 
-<!-- ================= 7. POLICY ================= -->
-<section class="slide" data-title="Recommendations for the house" data-section="Act 3 · The curtain speech" data-activity>
+<!-- ================= 7. MISSION RULES ================= -->
+<section class="slide" data-title="Mission rules: policy recommendations" data-section="Phase 3 · Call home" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop X · Act 3: The curtain speech</p>
-    <h2>Recommendations for the house</h2>
-    <p class="lede">Strong policy recommendations are specific, protect students, and can actually be carried out. Sort each draft recommendation.</p>
+    <p class="kicker">Flight check X · Phase 3: Call home</p>
+    <h2>Mission rules: policy recommendations</h2>
+    <p class="lede">Mission rules are written before launch, and the good ones are specific, protect the crew, and can actually be followed. Strong policy recommendations work the same way. Sort each draft recommendation.</p>
     <div class="sorter" id="sort-policy">
       <div class="pool">
         <button class="chip" data-bin="strong" data-clue="Is it specific and protective?" data-hint="A vetted tool list protects privacy and is actionable.">Maintain a list of approved AI tools that meet student-privacy requirements</button>
@@ -199,16 +198,16 @@
       <div class="btnrow"><button class="btn" data-sort-check>Check</button><button class="btn ghost" data-sort-reset>Start over</button></div>
       <p class="score" aria-live="polite"></p>
     </div>
-    <p class="done-badge" data-badge="policy">Scene complete: Recommendations</p>
+    <p class="done-badge" data-badge="policy">GO: Mission rules</p>
   </div>
 </section>
 
-<!-- ================= 8. ENCORE ================= -->
-<section class="slide" data-title="The encore: keep learning" data-section="Act 3 · The curtain speech" data-activity>
+<!-- ================= 8. NEXT MISSION ================= -->
+<section class="slide" data-title="The next mission: keep learning" data-section="Phase 3 · Call home" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop X · Act 3: The curtain speech</p>
-    <h2>The encore: keep learning</h2>
-    <p class="lede">AI tools change every term. Your professional learning plan is the encore: what you'll do next, with whom, and by when.</p>
+    <p class="kicker">Flight check X · Phase 3: Call home</p>
+    <h2>The next mission: keep learning</h2>
+    <p class="lede">AI tools change every term. Your professional learning plan is the next mission on the schedule: what you'll do next, with whom, and by when.</p>
     <div class="grid g2">
       <div class="mcq" id="mcq-pl" data-answer="b">
         <p class="q">Which professional learning plan is strongest?</p>
@@ -227,16 +226,16 @@
         </div><div class="fb"></div>
       </div>
     </div>
-    <p class="done-badge" data-badge="encore">Scene complete: Encore</p>
+    <p class="done-badge" data-badge="encore">GO: Next mission</p>
   </div>
 </section>
 
-<!-- ================= 9. CRITICS' REVIEW ================= -->
-<section class="slide" data-title="The critics' review: the capstone rubric" data-section="Act 4 · Reviews" data-activity>
+<!-- ================= 9. FLIGHT READINESS REVIEW ================= -->
+<section class="slide" data-title="Flight Readiness Review: the capstone rubric" data-section="Phase 4 · Go or no-go" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop X · Act 4: The reviews</p>
-    <h2>The critics' review</h2>
-    <p class="lede">The critics judge the show, not how many lines the script doctor wrote. The capstone rubric grades the <b>finished lesson and your judgment</b>, not how much AI wrote. Sort each criterion.</p>
+    <p class="kicker">Flight check X · Phase 4: Go or no-go</p>
+    <h2>Flight Readiness Review: the capstone rubric</h2>
+    <p class="lede">Before launch, a review board decides whether the vehicle is ready. The board judges the vehicle, not who turned the wrenches. The capstone rubric grades the <b>finished lesson and your judgment</b>, not how much AI wrote. Sort each criterion.</p>
     <div class="sorter" id="sort-rubric">
       <div class="pool">
         <button class="chip" data-bin="on" data-clue="Do objectives, activities, and assessment fit together?" data-hint="Alignment is on the rubric.">Alignment of objectives, activities, and assessment</button>
@@ -252,16 +251,17 @@
       <p class="score" aria-live="polite"></p>
     </div>
     <div class="reviews" id="reviews" hidden aria-live="polite"></div>
-    <p class="done-badge" data-badge="critics">Scene complete: Critics' review</p>
+    <p class="done-badge" data-badge="critics">GO: Readiness review</p>
   </div>
 </section>
 
-<!-- ================= 10. REVIEW ================= -->
-<section class="slide" data-title="Quick review" data-section="Finale" data-activity>
+<!-- ================= 10. FINAL POLL ================= -->
+<section class="slide" data-title="Final go or no-go poll" data-section="Phase 4 · Go or no-go" data-activity>
   <div class="slide-inner">
-    <p class="kicker">Stop X · Finale</p>
-    <h2>Final bow</h2>
-    <p class="lede">Not graded. If an answer isn't right, you'll see why and try again.</p>
+    <p class="kicker">Flight check X · Phase 4: Go or no-go</p>
+    <h2>Final go or no-go poll</h2>
+    <p class="lede">Not graded. The Flight Director polls every station before launch. If an answer isn't right, you'll see why and try again. Each right answer turns a station GO.</p>
+    <div class="poll" id="poll" role="img" aria-label="Stations reporting GO: 0 of 6"></div>
     <div class="grid g2" id="quiz" data-quizbox>
       <div class="mcq" data-answer="a"><p class="q">1. In the capstone, who must use AI?</p><div class="opts"><button class="opt" data-k="a" data-fb="You build the lesson with AI; students don't have to use it.">The teacher, to generate the first draft</button><button class="opt" data-k="b" data-fb="Students don't have to use AI during the lesson.">The students, during the lesson</button><button class="opt" data-k="c" data-fb="The teacher must use AI for the first draft.">No one</button></div><div class="fb"></div></div>
       <div class="mcq" data-answer="c"><p class="q">2. A strong revision-log entry includes…</p><div class="opts"><button class="opt" data-k="a" data-fb="Which tool matters less than what you did with it.">only the tool's name</button><button class="opt" data-k="b" data-fb="Raw output isn't the log.">the full AI output</button><button class="opt" data-k="c" data-fb="What you kept, changed, or rejected, and how you checked.">what you kept, changed, or rejected, and how you checked</button></div><div class="fb"></div></div>
@@ -271,30 +271,52 @@
       <div class="mcq" data-answer="b"><p class="q">6. The capstone rubric grades…</p><div class="opts"><button class="opt" data-k="a" data-fb="The share of AI writing isn't graded.">how much AI wrote</button><button class="opt" data-k="b" data-fb="Alignment, student thinking, verification, accessibility, and responsible AI.">the finished lesson and the teacher's judgment</button><button class="opt" data-k="c" data-fb="Tool choice isn't graded.">which AI tool was used</button></div><div class="fb"></div></div>
     </div>
     <p class="score quiz-score" aria-live="polite"></p>
-    <p class="done-badge" data-badge="quiz">Scene complete: Final bow</p>
+    <p class="done-badge" data-badge="quiz">GO: Final poll</p>
+  </div>
+</section>
+
+<!-- ================= LAUNCH ================= -->
+<section class="slide" data-title="Launch" data-section="Launch" data-cam="launch">
+  <div class="slide-inner">
+    <div class="launchcard" id="launch-card" data-gate="launch">
+      <p class="kicker">All ten stations report GO</p>
+      <h2>Flight Director, the call is yours</h2>
+      <p>The draft is inspected, the bay is loaded, the crew is aboard, and the folks back home are watching. AI did the heavy lifting. The judgment was yours the whole way.</p>
+      <div class="btnrow"><button class="btn launchbtn" id="launch-btn"><span class="guard" aria-hidden="true"></span>Start the countdown</button></div>
+      <p class="small" style="margin:10px 0 0">The launch takes about 35 seconds. Calm mode shows it without motion.</p>
+    </div>
+    <div class="countnum" id="countnum" aria-hidden="true"></div>
+    <button class="btn ghost skipbtn" id="launch-skip" hidden>Skip to orbit</button>
+    <div class="capbar" id="capbar" hidden><span class="capwho">MISSION CONTROL</span><span id="capline" aria-live="polite"></span></div>
+    <div class="launchcard orbitcard" id="orbit-card" hidden>
+      <p class="kicker">Mission WU-7 · On orbit</p>
+      <h2>Welcome to orbit, <span id="orbit-name">Flight Director</span></h2>
+      <p>The boosters are gone and the tank is gone. What's left is the part that mattered all along: the orbiter, its crew, and the lesson in the payload bay. Your certificate is waiting.</p>
+      <div class="btnrow"><button class="btn" id="orbit-next">Collect my certificate &rarr;</button><button class="btn ghost" id="launch-again">Watch the launch again</button></div>
+    </div>
   </div>
 </section>
 
 <!-- ================= CERTIFICATE ================= -->
-<section class="slide" data-title="Your Standing Ovation certificate" data-section="Finale">
+<section class="slide" data-title="Your Mission Accomplished certificate" data-section="Launch">
   <div class="slide-inner">
     <div id="cert-locked">
-      <p class="kicker">Intermission</p>
-      <h2>A few scenes to go</h2>
-      <p>Finish these to bring the house to its feet:</p>
+      <p class="kicker">Countdown holding</p>
+      <h2>A few flight checks to go</h2>
+      <p>Clear these to pick up the count:</p>
       <ul class="missing" id="missing"></ul>
     </div>
     <div id="cert-open" hidden>
       <div class="cert" id="cert">
-        <div class="bulbs" aria-hidden="true"></div>
+        <div class="cert-patch" aria-hidden="true"></div>
         <p class="kicker" style="margin:0">Wilmington University · AI Literacy for Educators</p>
-        <h1 style="font-size:clamp(1.8rem,1rem + 3vw,3rem);margin:.2em 0;color:var(--crimson)">Standing Ovation</h1>
-        <p style="margin:0">This certifies that</p>
+        <h1>Mission Accomplished</h1>
+        <p style="margin:0">This certifies that Flight Director</p>
         <div class="who" id="cert-name">Your name</div>
-        <p style="max-width:60ch;margin:.4em auto">completed <b>Opening Night</b>, the Week 7 capstone walkthrough: generating a complete lesson with AI, verifying and revising it, documenting a prompt-and-revision log, using peer feedback, and planning responsible AI leadership and advocacy.</p>
-        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> scenes complete</b> · <span id="cert-date"></span></p>
-        <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
-        <p class="small" style="margin:4px 0 0">Completion code</p>
+        <p style="max-width:60ch;margin:.4em auto">completed <b>Go for Launch</b>, the Week 7 capstone Digital Learning Module: generating a complete lesson with AI, verifying and revising it, keeping a prompt-and-revision log, using peer feedback, and planning responsible AI leadership and advocacy.</p>
+        <p style="margin:.3em auto"><b><span id="cert-count"></span> flight checks completed</b> · <span id="cert-date"></span></p>
+        <p style="margin:.5em auto 0"><span class="code" id="cert-code"></span></p>
+        <p class="small" style="margin:4px auto 0">Completion code</p>
       </div>
       <div class="btnrow" style="justify-content:center"><button class="btn" id="cert-dl">Download my certificate (PNG)</button></div>
       <p class="small" id="cert-dl-msg" aria-live="polite" style="text-align:center;margin:6px auto 0"></p>
@@ -306,30 +328,30 @@
 </section>
 
 <!-- ================= CAPSTONE ================= -->
-<section class="slide" data-title="Your capstone" data-section="Finale">
+<section class="slide" data-title="Your mission: the capstone" data-section="Launch">
   <div class="slide-inner">
     <p class="kicker">Next: the capstone</p>
-    <h2>Opening night is yours</h2>
+    <h2>Now fly the real mission</h2>
     <div class="grid g3">
-      <div class="card" style="padding:14px"><h3>1 · The show</h3><p>Use AI to generate a complete first draft of your lesson, then verify, revise, and make the final decisions. Submit the full lesson package.</p></div>
-      <div class="card" style="padding:14px"><h3>2 · The notes</h3><p>Include your prompt-and-revision log and a short written or recorded walkthrough. Refine the lesson with asynchronous peer feedback.</p></div>
-      <div class="card" style="padding:14px"><h3>3 · The curtain speech</h3><p>Write your advocacy plan: a family letter, protected collaboration, two or three policy recommendations, and a professional learning plan.</p></div>
+      <div class="card"><h3>1 · The vehicle</h3><p>Use AI to generate a complete first draft of your lesson, then verify, revise, and make the final decisions. Submit the full lesson package.</p></div>
+      <div class="card"><h3>2 · The flight log</h3><p>Include your prompt-and-revision log and a short written or recorded walkthrough. Refine the lesson with asynchronous peer feedback.</p></div>
+      <div class="card"><h3>3 · The message home</h3><p>Write your advocacy plan: a family letter, protected collaboration, two or three policy recommendations, and a professional learning plan.</p></div>
     </div>
-    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the walkthrough over (clears this browser's progress)</button></div>
+    <div class="btnrow"><button class="btn ghost" id="restart-all">Start the module over (clears this browser's progress)</button></div>
   </div>
 </section>
 
 <!-- ================= SOURCES ================= -->
-<section class="slide" data-title="Sources" data-section="Finale">
+<section class="slide" data-title="Sources" data-section="Launch">
   <div class="slide-inner">
     <p class="kicker">Sources</p>
     <h2>Sources and further reading</h2>
-    <ul class="clean" style="font-size:1rem">
+    <ul class="clean">
       <li>UNESCO (2024). <a href="https://www.unesco.org/en/articles/ai-competency-framework-teachers" target="_blank" rel="noopener">AI competency framework for teachers</a>.</li>
       <li>ISTE. <a href="https://iste.org/standards/educators" target="_blank" rel="noopener">ISTE Standards for Educators</a>.</li>
       <li>CAST (2024). <a href="https://udlguidelines.cast.org/" target="_blank" rel="noopener">Universal Design for Learning Guidelines 3.0</a>.</li>
       <li>U.S. Department of Education. <a href="https://studentprivacy.ed.gov/" target="_blank" rel="noopener">Protecting Student Privacy</a>.</li>
     </ul>
-    <p class="small">All lessons, students, and AI drafts here are fictional. Characters are original designs.</p>
+    <p class="small">All lessons, students, and AI drafts here are fictional. The shuttle, its crew, the launch pad, and Mission WU-7 are original designs for this course and are not connected to any real space agency or mission.</p>
   </div>
 </section>
