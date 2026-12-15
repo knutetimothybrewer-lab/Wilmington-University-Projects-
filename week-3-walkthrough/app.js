@@ -282,6 +282,10 @@
     for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
     return "W3-" + out.slice(0,4) + "-" + out.slice(4);
   }
+  function countLine(){
+    var n = W.stamps.filter(function(s){ return done[s[0]]; }).length;
+    return n + " of " + W.stamps.length + " bricks completed";
+  }
   function renderCert(fresh){
     var all = W.stamps.every(function(s){ return done[s[0]]; });
     $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
@@ -302,7 +306,7 @@
     $("#cert-name").textContent = nm || "Add your name below";
     $("#cert-date").textContent = store.get("finished","");
     $("#cert-code").textContent = code();
-    $("#cert-count").textContent = W.stamps.length;
+    $("#cert-count").textContent = countLine();
     if(!fixIn.value) fixIn.value = nm;
   }
   function confetti(){
@@ -341,7 +345,7 @@
     line(nm, 490, "700 78px " + disp);
     x.fillStyle = "rgba(29,31,36,.25)"; x.fillRect(W2/2-420, 520, 840, 4);
     line("completed The Build Yard, the Week 3 walkthrough: building classroom materials with AI, comparing models on the same brief, and checking every build before it reaches students.", 585, "30px " + sans, INK, W2-420);
-    line("All " + W.stamps.length + " bricks placed · " + store.get("finished", ""), 735, "bold 32px " + sans);
+    line(countLine() + " · " + store.get("finished", ""), 735, "bold 32px " + sans);
     var code2 = code();
     x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;
     x.fillStyle = INK; x.beginPath(); x.roundRect ? x.roundRect(W2/2 - cw/2, 775, cw, 76, 10) : x.rect(W2/2 - cw/2, 775, cw, 76); x.fill();
