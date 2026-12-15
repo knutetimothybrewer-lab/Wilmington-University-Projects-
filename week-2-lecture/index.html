@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <!--
-  THE DAILY PROMPT: Week 2 micro-lecture, "AI Literacy for Educators" (Wilmington University)
+  THE GAME PLAN: Week 2 micro-lecture, "AI Literacy for Educators" (Wilmington University)
+  Theme: Wildcat football, matching the Week 2 Digital Learning Module. Original artwork only.
   Presenter deck for recording the weekly micro-lecture. Built from src.html with tools/lecture-kit/build.py:
     python3 tools/lecture-kit/build.py week-2-lecture/src.html week-2-lecture/index.html
   One self-contained file; the only external request is the optional Google Fonts stylesheet. No tracking.
   Keys: arrows / space / clicker, F full screen, S speaker view, N notes, O overview, B black, ? help.
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Daily Prompt · Week 2 micro-lecture · AI Literacy for Educators</title>
+<title>The Game Plan · Week 2 micro-lecture · AI Literacy for Educators</title>
 <meta name="description" content="Week 2 micro-lecture slides: prompt design with CRAFT, examples and constraints, lost in the middle, grounding with three guardrails, confabulation and the verification routine.">
-<meta name="theme-color" content="#161412">
+<meta name="theme-color" content="#0b3d22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Permanent+Marker&display=swap">
 <style>
 /* =========================================================
    LECTURE KIT: presenter engine for the weekly micro-lectures
@@ -267,302 +268,352 @@ body.lk-calm .rail .mk{transition:none}
 .assign li::before{content:"\25A1  ";color:var(--acc)}
 </style>
 <style>
-/* WEEK 2 LECTURE THEME: "The Daily Prompt" newsroom: newsprint cream, ink black, red pencil, wire-service blue */
+/* GAME PLAN KIT · shared styles for the Wildcat coach and the stadium (Week 2 module and micro-lecture) */
+.gp-stadium{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gp-glow{animation:gp-glow 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes gp-glow{from{opacity:.72;transform:scale(.96)}to{opacity:1;transform:scale(1.05)}}
+.gp-beam{animation:gp-beam 7s ease-in-out infinite alternate}
+@keyframes gp-beam{from{opacity:.55}to{opacity:1}}
+.gp-lamp{animation:gp-lamp 6s steps(1) infinite}
+@keyframes gp-lamp{0%,93%{opacity:1}94%,96%{opacity:.55}97%,100%{opacity:1}}
+.gp-flash{opacity:0;animation:gp-flash 5s linear infinite}
+@keyframes gp-flash{0%,88%{opacity:0;r:1}90%{opacity:1}93%{opacity:.2}95%{opacity:.9}100%{opacity:0}}
+.gp-pennant{transform-box:fill-box;transform-origin:left center;animation:gp-wave 1.5s ease-in-out infinite alternate}
+@keyframes gp-wave{from{transform:skewY(-7deg) scaleX(1)}to{transform:skewY(8deg) scaleX(.9)}}
+.gp-led{animation:gp-led 3.2s steps(1) infinite}
+@keyframes gp-led{0%,91%{opacity:1}92%,94%{opacity:.6}95%,100%{opacity:1}}
+
+/* live Wildcat */
+.gp-cat{position:relative;display:block}
+.gp-cat-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
+.gp-cat-btn{position:absolute;inset:8% 14% 0;border:0;background:transparent;cursor:pointer;border-radius:40% 40% 20% 20%;padding:0}
+.gp-cat-btn:focus-visible{outline:4px solid #ffd400;outline-offset:4px}
+.gp-say{position:absolute;left:50%;bottom:100%;width:max-content;max-width:min(320px,78vw);transform:translate(-50%,10px) scale(.9);transform-origin:50% 100%;background:#fffdf2;color:#1d1a16;border:3px solid #1d1a16;border-radius:16px;padding:10px 14px;font:700 1rem/1.35 "Atkinson Hyperlegible",system-ui,sans-serif;box-shadow:4px 4px 0 #f2b705;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.3,1.5,.5,1);z-index:6;text-align:left}
+.gp-say::after{content:"";position:absolute;left:50%;top:100%;margin-left:-10px;border:10px solid transparent;border-top-color:#1d1a16}
+.gp-say.show{opacity:1;transform:translate(-50%,-6px) scale(1)}
+
+/* play diagrams */
+.gp-play{display:block;width:100%;height:auto;border-radius:10px}
+.gp-play .gp-route{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+
+body.calm .gp-glow,body.calm .gp-beam,body.calm .gp-lamp,body.calm .gp-flash,body.calm .gp-pennant,body.calm .gp-led,
+body.lk-calm .gp-glow,body.lk-calm .gp-beam,body.lk-calm .gp-lamp,body.lk-calm .gp-flash,body.lk-calm .gp-pennant,body.lk-calm .gp-led{animation:none!important}
+body.calm .gp-flash,body.lk-calm .gp-flash{opacity:0}
+@media (prefers-reduced-motion:reduce){.gp-glow,.gp-beam,.gp-lamp,.gp-flash,.gp-pennant,.gp-led{animation:none!important}}
+
+</style>
+<style>
+/* WEEK 2 LECTURE THEME: "The Game Plan", Wildcat football: Wilmington green and gold, turf, chalk, stadium lights */
 :root{
-  --bg:#f3ecdc; --fg:#161412; --muted:#5f574c; --line:rgba(22,20,18,.2);
-  --card:#fbf7ec; --card-line:rgba(22,20,18,.22); --shadow:0 16px 34px -20px rgba(22,20,18,.55);
-  --acc:#c0281f; --acc2:#1f4e79; --acc3:#c9962b; --acc4:#2e6b4f;
-  --good:#2e6b4f; --good-bg:#e1efe4; --bad:#c0281f; --bad-bg:#f8e1dc; --warn:#9a6a12;
-  --alt-bg:#161412; --alt-fg:#f3ecdc; --alt-muted:#b8ae9c; --alt-card:rgba(243,236,220,.06); --alt-line:rgba(243,236,220,.2);
-  --display:"Playfair Display",Georgia,"Times New Roman",serif; --type:"Special Elite","Courier New",monospace;
-  --title-weight:900; --radius:4px; --kicker:var(--acc);
-  --lk-letterbox:#0d0c0b; --lk-accent:#c0281f;
+  --bg:#fbf8ea; --fg:#16241b; --muted:#4a574e; --line:rgba(22,36,27,.2);
+  --card:#ffffff; --card-line:rgba(22,36,27,.85); --shadow:6px 7px 0 rgba(22,36,27,.85);
+  --acc:#0e6b34; --acc2:#1f5fa8; --acc3:#f2b705; --acc4:#b3261e;
+  --c1:#0e6b34; --c2:#1f5fa8; --c3:#b88600; --c4:#b3261e; --c5:#6d3fb0;
+  --gold:#f2b705; --gold2:#ffd84f; --deep:#0b3d22; --turf:#178443;
+  --good:#17703c; --good-bg:#e1f3e6; --bad:#b3261e; --bad-bg:#fbe6e2; --warn:#8a5a00;
+  --alt-bg:#062a1c; --alt-fg:#f4f7f2; --alt-muted:#b9cdbf; --alt-card:rgba(255,255,255,.07); --alt-line:rgba(255,255,255,.28);
+  --display:"Anton","Impact","Haettenschweiler","Arial Narrow",sans-serif; --hand:"Permanent Marker","Comic Sans MS",cursive; --type:ui-monospace,Menlo,Consolas,monospace;
+  --title-weight:400; --title-case:uppercase; --title-track:.01em; --radius:12px; --kicker:var(--acc);
+  --lk-letterbox:#03140c; --lk-accent:#f2b705; --rail-done:#f2b705;
 }
-.slide{background:var(--bg) radial-gradient(rgba(22,20,18,.05) 1px,transparent 1px) 0 0/5px 5px}
-.slide.alt{background:var(--alt-bg) radial-gradient(rgba(243,236,220,.05) 1px,transparent 1px) 0 0/5px 5px}
-.kicker{font-family:var(--type);letter-spacing:.12em}
-.kicker .kn{border-radius:2px}
-.pad::after{content:"";display:block;width:1680px;height:0;border-top:3px double currentColor;margin-top:18px;opacity:.5}
-h2.title{font-size:80px}
-.card{border-radius:3px}
-.typed{font-family:var(--type);font-size:26px;line-height:1.45}
-.pencil{font-family:var(--hand);font-weight:700;color:var(--acc);font-size:38px;line-height:1.05}
+/* light slides: a play sheet framed by turf and a white sideline */
+.slide{background:var(--bg);box-shadow:inset 0 0 0 16px var(--turf),inset 0 0 0 21px #fff,inset 0 0 0 24px var(--deep)}
+.slide::after{content:"";position:absolute;left:24px;right:24px;top:24px;height:14px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--deep) 0 3px,transparent 3px 46.8px);opacity:.55}
+.slide.alt{background:var(--alt-bg) radial-gradient(ellipse at 50% -10%,rgba(255,243,176,.16),transparent 55%);box-shadow:inset 0 0 0 16px #04150e,inset 0 0 0 19px var(--gold)}
+.slide.alt::after{display:none}
+.kicker{font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.1em;color:#fff;background:var(--acc);padding:6px 20px 4px 8px;border-radius:6px;transform:skewX(-8deg);box-shadow:5px 5px 0 var(--gold)}
+.kicker .kn{background:var(--gold);border-radius:4px;min-width:42px;height:38px}
+.kicker .kn b,.alt .kicker .kn b{color:var(--deep);font-family:var(--display);font-weight:400;font-size:24px}
+.alt .kicker{background:var(--gold);color:var(--deep);box-shadow:5px 5px 0 rgba(255,255,255,.35)}
+.alt .kicker .kn{background:var(--deep)} .alt .kicker .kn b{color:var(--gold2)}
+.pad::after{content:"";display:block;width:1680px;height:6px;margin-top:16px;background:var(--gold);border-radius:3px;box-shadow:0 9px 0 -2px rgba(22,36,27,.25)}
+h2.title{font-size:68px;color:var(--deep);line-height:1.04}
+.alt h2.title{color:#fff}
+h3{text-transform:uppercase;letter-spacing:.02em}
+.card{border-radius:12px;border:3px solid var(--fg)}
+.alt .card{border:2px solid var(--alt-line);box-shadow:none}
+.lbl{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.12em;color:var(--acc)}
+.alt .lbl{color:var(--gold2)}
+.typed{font-family:var(--hand);font-size:26px;line-height:1.4}
+.pencil{font-family:var(--hand);color:var(--bad);font-size:27px;line-height:1.2}
 .strike{position:relative}
-.strike::after{content:"";position:absolute;left:-4px;right:-4px;top:52%;height:5px;background:var(--acc);border-radius:4px;transform:rotate(-1.5deg) scaleX(0);transform-origin:left;transition:transform .7s var(--lk-ease) .2s}
+.strike::after{content:"";position:absolute;left:-4px;right:-4px;top:52%;height:5px;background:var(--bad);border-radius:4px;transform:rotate(-1.5deg) scaleX(0);transform-origin:left;transition:transform .7s var(--lk-ease) .2s}
 .lk-show .strike::after,.strike.lk-show::after{transform:rotate(-1.5deg) scaleX(1)}
-.clip{background:#fbf7ec;border:1px solid var(--card-line);box-shadow:var(--shadow);padding:26px 30px;position:relative}
-.clip::before{content:"";position:absolute;left:50%;top:-14px;width:110px;height:28px;margin-left:-55px;background:rgba(201,150,43,.35);rotate:-3deg}
+.clip{background:#fff;border:3px solid var(--fg);border-left:16px solid var(--gold);border-radius:8px;box-shadow:var(--shadow);padding:20px 28px;position:relative}
+.clip.bad{border-left-color:var(--bad)} .clip.good{border-left-color:var(--good)}
+.clip.bad .lbl{color:var(--bad)} .clip.good .lbl{color:var(--good)}
+.src{bottom:64px}
+.rail .stn text{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.12em}
 
-/* 1. title: front page */
-.press{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#2a2622,#0f0e0c 70%)}
-.press .rollers{position:absolute;left:0;right:0;bottom:0;height:200px;background:repeating-linear-gradient(90deg,#1d1b18 0 40px,#25221e 40px 80px);opacity:.6}
-.front{position:absolute;left:300px;top:70px;width:1320px;height:930px;background:#f3ecdc;color:#161412;padding:34px 56px;box-shadow:0 50px 100px -30px #000;rotate:-1.5deg;transform-origin:50% 100%}
-.slide.lk-on .front{animation:printin 1.4s var(--lk-ease) both}
-@keyframes printin{from{transform:translateY(260px) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
-.front .ear{display:flex;justify-content:space-between;font:16px var(--type);border-bottom:2px solid #161412;padding-bottom:8px}
-.front .mast{font:900 150px/1 var(--display);text-align:center;letter-spacing:-.02em;margin:14px 0 6px}
-.front .dateline{display:flex;justify-content:space-between;font:700 18px var(--body);letter-spacing:.14em;text-transform:uppercase;border-top:4px double #161412;border-bottom:4px double #161412;padding:8px 2px}
-.front .hed{font:900 84px/1.02 var(--display);text-align:center;margin:30px 0 12px;position:relative}
-.front .dek{font:italic 600 34px var(--display);text-align:center;color:#3a352f}
-.front .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:30px}
-.front .cols i{display:block;height:11px;background:#b7ad9b;margin:0 0 12px;border-radius:2px}
-.front .cols i:nth-child(5n){width:70%}
-.front .circle{position:absolute;left:150px;top:328px;width:1020px;height:250px;overflow:visible;pointer-events:none}
-.front .circle path{fill:none;stroke:var(--acc);stroke-width:7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
-.slide.lk-on .front .circle path{animation:drawc 1.6s var(--lk-ease) 1.3s forwards}
-@keyframes drawc{to{stroke-dashoffset:0}}
-.front .note{position:absolute;right:46px;top:250px;rotate:6deg;font-size:44px}
-.slide.lk-on .front .note{animation:fadein .6s 2.6s both}
-@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* 1. title: Wildcat Stadium */
+.scene{position:absolute;inset:0;overflow:hidden}
+.scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,13,10,.1),rgba(2,13,10,.15) 36%,rgba(2,13,10,.82) 62%,rgba(2,13,10,.9))}
+.kick{box-shadow:none!important}
+.k-cat{position:absolute;left:70px;bottom:40px;width:800px;height:644px;z-index:3}
+.k-lock{position:absolute;left:870px;right:70px;top:150px;z-index:3;color:#fff}
+.k-over{display:flex;gap:26px;font:700 22px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+.k-title{font:400 196px/.92 var(--display);text-transform:uppercase;color:var(--gold2);text-shadow:0 10px 0 #062a1c,0 22px 40px rgba(0,0,0,.6);margin-top:22px;letter-spacing:.005em}
+.k-title span{display:block;font-size:84px;color:#fff;letter-spacing:.24em}
+.slide.lk-on .k-title{animation:kslam 1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes kslam{0%{transform:scale(1.9) rotate(-5deg);opacity:0}55%{opacity:1}100%{transform:none}}
+.k-hed{font:400 47px/1.1 var(--hand);margin-top:34px;white-space:nowrap;transform:rotate(-2deg);transform-origin:0 50%}
+.k-dek{font:400 34px/1.2 var(--body);color:#d9e8dc;margin-top:24px}
+.k-tags{display:flex;gap:16px;margin-top:34px}
+.k-tags span{font:400 30px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--deep);background:var(--gold);padding:10px 22px 7px;border-radius:8px;transform:skewX(-8deg);box-shadow:5px 5px 0 rgba(0,0,0,.5)}
+.slide.lk-on .k-tags span{animation:fadeup .6s both} .slide.lk-on .k-tags span:nth-child(1){animation-delay:1s} .slide.lk-on .k-tags span:nth-child(2){animation-delay:1.25s} .slide.lk-on .k-tags span:nth-child(3){animation-delay:1.5s}
+@keyframes fadeup{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
+.k-chalk{position:absolute;left:96px;top:318px;z-index:4;font:400 46px var(--hand);color:#fff;background:#17402b;border:6px solid #c9a15a;border-radius:10px;padding:10px 24px;rotate:-7deg;box-shadow:0 18px 30px rgba(0,0,0,.5)}
+.slide.lk-on .k-chalk{animation:fadeup .6s 2s both}
 
-/* 2. index box */
-.index{position:absolute;left:120px;right:120px;top:330px;display:grid;grid-template-columns:repeat(4,1fr);border-top:6px solid var(--fg);border-bottom:2px solid var(--fg)}
-.index > div{padding:26px 26px 30px;border-right:1px solid var(--line)}
-.index > div:last-child{border-right:0}
-.index .sec{font:900 120px/1 var(--display);color:var(--acc)}
-.index h3{font-size:40px;margin:10px 0 8px}
-.index p{font-size:24px;color:var(--muted);margin:0}
-.index .pg{font:20px var(--type);margin-top:18px;color:var(--fg)}
+/* 2. four quarters */
+.index{position:absolute;left:120px;right:120px;top:320px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.index > div{position:relative;padding:150px 26px 30px;background:#fff;border:3px solid var(--fg);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;min-height:560px}
+.index > div::before{content:"";position:absolute;left:0;right:0;top:0;height:136px;background:var(--turf) repeating-linear-gradient(90deg,transparent 0 66px,rgba(255,255,255,.7) 66px 69px);border-bottom:6px solid var(--gold)}
+.index .sec{position:absolute;left:24px;top:8px;font:400 126px/1 var(--display);color:#fff;text-shadow:0 6px 0 var(--deep)}
+.index .qt{position:absolute;right:20px;top:18px;font:400 24px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--deep);background:var(--gold);padding:6px 14px 3px;border-radius:6px}
+.index h3{font-size:58px;margin:14px 0 10px;color:var(--deep)}
+.index p{font-size:28px;color:var(--muted);margin:0;line-height:1.3}
+.index .pg{position:absolute;left:26px;bottom:24px;font:400 24px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+
+/* 3. two play calls */
+.vs .typed{font-size:27px}
+.vs .card p{font-size:25px}
+.res{display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:stretch}
+.res .pd{border:3px solid var(--fg);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:var(--turf)}
+.res .pd svg{display:block;width:100%;height:100%}
+.res .card{padding:20px 24px}
+.gp-play .gp-route{opacity:1;transition:stroke-dashoffset 1.5s var(--lk-ease) .3s}
+.f.lk-show .gp-play .gp-route{stroke-dashoffset:0}
+.gp-play .gp-lab.res2{opacity:0;transition:opacity .5s 1.6s;paint-order:stroke;stroke:#0b3d22;stroke-width:4px}
+.f.lk-show .gp-play .gp-lab.res2{opacity:1}
 
 /* 4. guesses */
 .lad{position:absolute;left:120px;right:120px;top:300px;display:grid;gap:16px}
-.lad .rw{display:grid;grid-template-columns:1fr 560px;gap:24px;align-items:center;padding:18px 24px}
+.lad .rw{display:grid;grid-template-columns:1fr 640px;gap:24px;align-items:center;padding:22px 26px}
+.lad .typed{font-size:27px}
 .lad .chips{display:flex;flex-wrap:wrap;gap:8px}
-.lad .chips span{font:700 18px var(--body);padding:6px 12px;border-radius:30px;background:var(--bad-bg);color:var(--bad);border:2px solid currentColor}
+.lad .chips span{font:700 21px var(--body);padding:7px 13px;border-radius:8px;background:var(--bad-bg);color:var(--bad);border:2px solid currentColor}
 .lad .chips span.on{background:var(--good-bg);color:var(--good)}
 
-/* 5. mixer */
-.mixer{position:absolute;left:120px;top:300px;width:620px;display:grid;gap:18px}
-.knob{display:flex;align-items:center;gap:20px;padding:20px 24px;transition:opacity .4s,border-color .4s}
-.knob .sw{flex:none;width:84px;height:46px;border-radius:30px;background:#cfc6b4;position:relative;transition:background .4s}
-.knob .sw::after{content:"";position:absolute;left:5px;top:5px;width:36px;height:36px;border-radius:50%;background:#fff;transition:left .4s var(--lk-ease)}
-.knob.on .sw{background:var(--acc)} .knob.on .sw::after{left:43px}
-.knob h3{font-size:34px} .knob p{margin:2px 0 0;font-size:22px;color:var(--muted)}
-.mix-out{position:absolute;left:800px;right:120px;top:300px;height:620px;padding:30px 36px}
-.mix-out .pr{font:22px var(--type);color:var(--muted);border-bottom:2px dashed var(--line);padding-bottom:14px;min-height:76px}
-.mix-out ol{margin:20px 0 0;padding-left:34px;font-size:28px;line-height:1.4}
+/* 5. the huddle */
+.mixer{position:absolute;left:120px;top:300px;width:620px;display:grid;gap:24px}
+.knob{display:flex;align-items:center;gap:20px;padding:26px 28px;transition:opacity .4s,border-color .4s,background .4s}
+.knob .sw{flex:none;width:84px;height:46px;border-radius:30px;background:#c3c9c1;border:3px solid var(--fg);position:relative;transition:background .4s}
+.knob .sw::after{content:"";position:absolute;left:3px;top:3px;width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--fg);transition:left .4s var(--lk-ease)}
+.knob.on{background:#eef8f0}
+.knob.on .sw{background:var(--good)} .knob.on .sw::after{left:41px}
+.knob h3{font-size:40px;color:var(--deep)} .knob p{margin:2px 0 0;font-size:24px;color:var(--muted)}
+.mix-out{position:absolute;left:800px;right:120px;top:300px;height:620px;padding:30px 36px;border-left:16px solid var(--gold)}
+.mix-out .pr{font:24px/1.35 var(--hand);color:var(--fg);border-bottom:3px dashed var(--line);padding-bottom:14px;min-height:82px}
+.mix-out ol{margin:20px 0 0;padding-left:34px;font-size:31px;line-height:1.4}
 .mix-out li{margin-bottom:10px}
-.mix-out .verdict{position:absolute;left:36px;right:36px;bottom:26px;font-size:24px;font-weight:700;color:var(--acc2)}
+.mix-out .verdict{position:absolute;left:36px;right:36px;bottom:26px;font:26px/1.25 var(--hand);color:var(--acc)}
 
-/* 6. CRAFT type blocks */
-.type-row{position:absolute;left:120px;right:120px;top:300px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
-.tb{perspective:900px;height:420px}
+/* 6. CRAFT jerseys */
+.type-row{position:absolute;left:120px;right:120px;top:290px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.tb{perspective:900px;height:440px}
 .tb .in{position:relative;width:100%;height:100%;transition:transform .9s var(--lk-ease);transform-style:preserve-3d}
 .tb.lk-show .in{transform:rotateY(180deg)}
 .tb.f{opacity:1;transform:none}
-.tb .fa,.tb .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px}
-.tb .fa{background:linear-gradient(160deg,#3a342d,#1c1916);display:grid;place-items:center;font:900 230px/1 var(--display);color:#f3ecdc;box-shadow:inset 0 -14px 0 rgba(0,0,0,.35),0 20px 30px -16px #000}
-.tb .ba{transform:rotateY(180deg);background:var(--card);border:3px solid var(--fg);padding:22px 22px}
-.tb .ba b{display:block;font:900 64px/1 var(--display);color:var(--c)}
-.tb .ba h3{font-size:34px;margin:6px 0 10px}
-.tb .ba p{margin:0;font-size:21px;color:var(--muted);line-height:1.3}
-.tb .ba .ex{margin-top:12px;font:19px/1.35 var(--type);color:var(--fg);border-top:2px dashed var(--line);padding-top:10px}
-.whole{position:absolute;left:120px;right:120px;top:760px;padding:22px 30px;font:25px/1.5 var(--type)}
+.tb .fa,.tb .ba{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px}
+.tb .fa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.tb .fa i{font-style:normal;display:grid;place-items:center;width:300px;height:310px;font:400 190px/1 var(--display);color:#fff;text-shadow:0 8px 0 #062a1c;padding-top:34px;
+  clip-path:polygon(22% 0,36% 0,42% 9%,58% 9%,64% 0,78% 0,100% 16%,90% 36%,80% 30%,80% 100%,20% 100%,20% 30%,10% 36%,0 16%);
+  background-image:linear-gradient(transparent 0 80%,var(--gold) 80% 86%,transparent 86%),linear-gradient(160deg,#1c9a4c,#0b5a2b)}
+.tb .fa em{font:700 26px var(--body);font-style:normal;background:#fff;border:3px solid var(--fg);border-radius:999px;padding:4px 20px}
+.tb .ba{transform:rotateY(180deg);background:var(--card);border:3px solid var(--fg);border-top:14px solid var(--c);padding:20px 22px;box-shadow:var(--shadow)}
+.tb .ba b{display:block;font:400 64px/1 var(--display);color:var(--c)}
+.tb .ba h3{font-size:40px;margin:4px 0 10px}
+.tb .ba p{margin:0;font-size:23px;color:var(--muted);line-height:1.3}
+.tb .ba .ex{margin-top:12px;font:20px/1.35 var(--hand);color:var(--fg);border-top:3px dashed var(--line);padding-top:10px}
+.whole{position:absolute;left:120px;right:120px;top:762px;padding:20px 30px;font:23px/1.55 var(--hand);border-left:16px solid var(--gold)}
 .whole span{border-bottom:5px solid var(--c);padding-bottom:1px}
 
+/* 7. chalk talk */
+.board{background:#17402b;border:14px solid #c9a15a;border-radius:16px;box-shadow:0 0 0 3px var(--fg),8px 10px 0 rgba(22,36,27,.7);padding:14px 30px 20px;color:#f4f7f2}
+.board .dt{font-size:28px}
+.board .dt th{color:#ffe98a;border-bottom:3px solid rgba(244,247,242,.6);font:400 20px var(--display);letter-spacing:.14em}
+.board .dt td{padding:19px 14px;border-color:rgba(244,247,242,.22)}
+.board .dt td:first-child{font:400 34px var(--display);letter-spacing:.04em;text-transform:uppercase;color:#ffd84f}
+.board .dt .typed{font-size:26px;color:#f4f7f2}
+.board .dt .strike{color:#c9d6cc}
+.board .strike::after{background:#ff8a7a}
+.board .dt td:nth-child(3){color:#fff4a8}
+
 /* 8. loop */
-.loop{position:absolute;left:120px;top:300px;width:620px;height:620px}
+.loop{position:absolute;left:120px;top:296px;width:620px;height:620px}
 .loop svg{width:100%;height:100%;overflow:visible}
 .loop text{font:700 24px var(--body);fill:var(--fg);text-anchor:middle}
-.loop .ring{fill:none;stroke:var(--acc);stroke-width:6;stroke-dasharray:14 12;animation:spinring 14s linear infinite;transform-origin:310px 310px}
+.loop .ring{fill:none;stroke:var(--acc);stroke-width:7;stroke-dasharray:14 12;animation:spinring 14s linear infinite;transform-origin:310px 310px}
+.loop .ball{transform-origin:310px 310px;animation:spinring 7s linear infinite}
 @keyframes spinring{to{transform:rotate(360deg)}}
-.loop .nd rect{fill:var(--card);stroke:var(--fg);stroke-width:3}
-.loop .nd.you rect{fill:#fff3c9;stroke:var(--acc)}
-.fixes{position:absolute;left:800px;right:120px;top:300px;display:grid;gap:18px}
-.fixes .card{padding:20px 26px}
-.fixes .prob{font-size:23px;color:var(--muted)}
-.fixes .weak{font:22px var(--type);color:var(--muted);margin-top:8px}
-.fixes .strong{font:24px/1.35 var(--type);color:var(--fg);margin-top:8px;padding-left:14px;border-left:5px solid var(--good)}
+body.lk-calm .loop .ring,body.lk-calm .loop .ball{animation:none}
+.loop .nd rect{fill:var(--card);stroke:var(--fg);stroke-width:3.5}
+.loop .nd.you rect{fill:#fff1a8;stroke:var(--fg);stroke-width:5}
+.fixes{position:absolute;left:800px;right:120px;top:300px;display:grid;gap:22px}
+.fixes .card{padding:18px 26px}
+.fixes .prob{font-size:26px;color:var(--fg);font-weight:700}
+.fixes .weak{font:23px var(--hand);color:var(--muted);margin-top:8px;display:inline-block}
+.fixes .strong{font:24px/1.35 var(--hand);color:var(--fg);margin-top:8px;padding-left:14px;border-left:6px solid var(--good)}
 
 /* 9. lost in the middle */
-.litm{position:absolute;left:120px;top:290px;width:1160px;height:640px;padding:24px 30px}
+.litm{position:absolute;left:120px;top:290px;width:1160px;height:640px;padding:24px 30px;background:rgba(23,132,67,.35)!important}
 .litm svg{width:100%;height:100%;overflow:visible}
 .litm text{font:600 21px var(--body);fill:var(--alt-muted)}
 .litm .ax{stroke:var(--alt-muted);stroke-width:2}
-.litm .gl{stroke:rgba(243,236,220,.12)}
-.litm .curve{fill:none;stroke:var(--acc3);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.litm .pt circle{fill:var(--acc3);stroke:var(--alt-bg);stroke-width:4}
+.litm .gl{stroke:rgba(255,255,255,.16)}
+.litm .curve{fill:none;stroke:var(--gold2);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.litm .pt circle{fill:var(--gold2);stroke:var(--alt-bg);stroke-width:4}
 .litm .pt text{font:800 26px var(--mono);fill:#fff;text-anchor:middle}
 .litm .ref{stroke-width:3;stroke-dasharray:10 8}
 .litm-side{position:absolute;left:1330px;right:120px;top:300px;display:grid;gap:20px}
 .litm-side .card{padding:22px 26px}
-.litm-side .big{font-size:76px;color:var(--acc3)}
+.litm-side .big{font-size:84px;color:var(--gold2)}
 
 /* 10. helps / hurts */
 .hh{position:absolute;left:120px;top:300px;width:1180px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
-.hh h3{font-size:40px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hh h3{font-size:40px;display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .hh ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.hh li{background:var(--card);border:1px solid var(--card-line);padding:14px 18px;font-size:24px;line-height:1.3;box-shadow:var(--shadow)}
+.hh li{background:var(--card);border:3px solid var(--fg);border-radius:10px;padding:16px 20px;font-size:27px;line-height:1.3;box-shadow:4px 5px 0 rgba(22,36,27,.85)}
 .hh .ok h3{color:var(--good)} .hh .no h3{color:var(--bad)}
-.hh .ok li{border-left:8px solid var(--good)} .hh .no li{border-left:8px solid var(--bad)}
-.sticky{position:absolute;left:1360px;top:330px;width:440px;background:#fff1a8;padding:28px 30px;rotate:2deg;box-shadow:0 22px 40px -18px rgba(0,0,0,.45);font-size:25px;line-height:1.35}
-.sticky b{display:block;font:900 32px var(--display);margin-bottom:8px}
+.hh .ok li{border-left:14px solid var(--good)} .hh .no li{border-left:14px solid var(--bad)}
+.hh .chain{width:44px;height:44px;border-radius:50%;background:var(--good);position:relative;flex:none}
+.hh .chain::after{content:"";position:absolute;left:11px;top:9px;width:20px;height:20px;border-right:6px solid #fff;border-top:6px solid #fff;transform:rotate(45deg) translate(-4px,4px)}
+.hh .pf{width:46px;height:40px;flex:none;background:#ffd400;border:3px solid var(--fg);clip-path:polygon(8% 100%,26% 14%,100% 8%,70% 40%,100% 68%,40% 62%,24% 100%)}
+.sticky{position:absolute;left:1360px;top:330px;width:450px;background:#fff1a8;border:3px solid var(--fg);padding:28px 30px;rotate:2deg;box-shadow:8px 10px 0 rgba(22,36,27,.7);font-size:28px;line-height:1.35}
+.sticky b{display:block;font:400 36px var(--display);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;color:var(--deep)}
 
 /* 11. guardrails */
 .rails{position:absolute;left:120px;top:300px;width:620px;display:grid;gap:18px}
-.rails .gr{display:flex;gap:18px;align-items:center;padding:20px 24px;border:4px solid var(--fg);background:var(--card)}
-.rails .gr b{flex:none;width:58px;height:58px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font:900 30px var(--display)}
-.rails .gr span{font:26px/1.3 var(--type)}
-.rails .q{font-size:24px;color:var(--muted);margin-top:6px}
+.rails .gr{display:flex;gap:18px;align-items:center;padding:20px 24px;border:3px solid var(--fg);border-radius:12px;background:var(--card);box-shadow:4px 5px 0 rgba(22,36,27,.85)}
+.rails .gr b{flex:none;width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:400 32px var(--display)}
+.rails .gr span{font:27px/1.3 var(--hand)}
+.rails .q{font-size:26px;color:var(--muted);margin-top:6px}
 .rails .q b{color:var(--fg)}
-.mon{position:absolute;left:800px;right:120px;top:300px}
-.mon .rw{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start;padding:16px 0;border-bottom:2px solid var(--line)}
+.mon{position:absolute;left:800px;right:120px;top:292px}
+.mon .rw{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start;padding:20px 0;border-bottom:3px solid var(--line)}
 .mon .rw .on{display:flex;gap:6px;flex-wrap:wrap}
-.mon .rw .on i{width:34px;height:34px;border-radius:50%;border:3px solid var(--fg);display:grid;place-items:center;font:900 17px var(--display);font-style:normal}
-.mon .rw .on i.y{background:var(--fg);color:var(--bg)}
-.mon .ans{font:22px/1.4 var(--type)}
+.mon .rw .on i{width:38px;height:38px;border-radius:50%;border:3px solid var(--fg);display:grid;place-items:center;font:400 20px var(--display);font-style:normal}
+.mon .rw .on i.y{background:var(--acc);border-color:var(--acc);color:#fff}
+.mon .call{flex-basis:100%;margin-top:8px;font:400 19px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px 3px;border-radius:6px;text-align:center}
+.mon .call.oob{background:var(--bad-bg);color:var(--bad);border:2px solid var(--bad)}
+.mon .call.inb{background:var(--good-bg);color:var(--good);border:2px solid var(--good)}
+.mon .ans{font:25px/1.4 var(--body)}
 .mon .ans em{font-style:normal;background:var(--bad-bg);color:var(--bad);padding:0 4px}
 .mon .ans u{text-decoration:none;background:var(--good-bg);color:var(--good);padding:0 4px}
-.mon .why{font-size:21px;color:var(--muted);margin-top:6px}
+.mon .why{font-size:23px;color:var(--muted);margin-top:6px}
 
-/* 12. claims */
-.srcbox{position:absolute;left:120px;top:300px;width:620px;padding:24px 28px}
-.srcbox h3{font-size:30px;margin-bottom:10px}
-.srcbox p{margin:0 0 12px;font-size:21px;line-height:1.38;color:var(--fg)}
-.srcbox p b{color:var(--acc)}
-.claims{position:absolute;left:800px;right:120px;top:300px;display:grid;gap:14px}
-.claim{display:grid;grid-template-columns:1fr 200px;gap:18px;align-items:center;padding:16px 22px}
-.claim p{margin:0;font:23px/1.35 var(--type);color:var(--fg)}
+/* 12. film room */
+.srcbox{position:absolute;left:120px;top:300px;width:620px;padding:0 0 18px;overflow:hidden}
+.srcbox h3{font-size:28px;margin:0 0 14px;background:#101714;color:#fff;padding:14px 26px 10px;letter-spacing:.06em}
+.srcbox h3::before{content:"";display:inline-block;width:16px;height:16px;border-radius:50%;background:#ff4d3d;margin-right:12px}
+.srcbox p{margin:0 26px 12px;font:24px/1.38 Georgia,serif;color:var(--fg)}
+.srcbox p b{font:700 20px var(--body);color:#fff;background:var(--acc);border-radius:5px;padding:1px 7px;margin-right:6px}
+.claims{position:absolute;left:800px;right:120px;top:300px;display:grid;gap:16px}
+.claim{display:grid;grid-template-columns:1fr 220px;gap:18px;align-items:center;padding:16px 22px}
+.claim p{margin:0;font:25px/1.35 var(--body);color:var(--fg)}
 .claim small{display:block;font:700 16px var(--body);letter-spacing:.1em;color:var(--muted);margin-top:4px;text-transform:uppercase}
-.verd{font:800 19px var(--body);letter-spacing:.08em;text-transform:uppercase;text-align:center;border:4px solid currentColor;border-radius:8px;padding:8px 6px;rotate:-4deg;opacity:0;scale:1.8;transition:opacity .3s .5s,scale .45s cubic-bezier(.3,1.6,.5,1) .5s}
+.verd{font:400 24px var(--display);letter-spacing:.08em;text-transform:uppercase;text-align:center;border:4px solid currentColor;border-radius:8px;padding:8px 6px 4px;rotate:-4deg;opacity:0;scale:1.8;transition:opacity .3s .5s,scale .45s cubic-bezier(.3,1.6,.5,1) .5s;background:#fff}
 .claim.lk-show .verd{opacity:1;scale:1}
 .verd.v{color:var(--good)} .verd.c{color:var(--bad)} .verd.n{color:var(--warn)}
 
-/* 13. corrections column */
+/* 13. five fakes */
 .corr{position:absolute;left:120px;right:120px;top:300px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
-.corr .card{height:560px;padding:24px 22px;border-top:10px solid var(--acc)}
-.corr .card .no{font:900 60px/1 var(--display);color:var(--acc)}
-.corr .card h3{font-size:32px;margin:8px 0 12px}
-.corr .card .ex{font:20px/1.4 var(--type);background:#fff;border:1px dashed var(--line);padding:12px 14px;color:var(--fg)}
-.corr .card .chk{position:absolute;left:22px;right:22px;bottom:22px;font-size:20px;color:var(--good);font-weight:700}
-.corr .card{position:relative}
+.corr .card{position:relative;height:520px;padding:26px 24px;border-top:16px solid var(--acc)}
+.corr .card .no{font:400 30px var(--hand);color:var(--bad)}
+.corr .card .no::before{content:"Fake "}
+.corr .card h3{font-size:40px;margin:8px 0 14px;color:var(--deep)}
+.corr .card .ex{font:23px/1.4 var(--body);background:#fff8dc;border:2px dashed var(--fg);border-radius:8px;padding:12px 14px;color:var(--fg)}
+.corr .card .chk{position:absolute;left:22px;right:22px;bottom:22px;font-size:23px;color:var(--good);font-weight:700}
 
-/* 14. guardrail bars + routine */
-.gbars{position:absolute;left:120px;top:300px;width:760px;height:560px;padding:30px 34px}
-.routine{position:absolute;left:940px;right:120px;top:300px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.routine .st{padding:16px 18px;font-size:22px;line-height:1.3;background:var(--card);border:2px solid var(--card-line);box-shadow:var(--shadow)}
-.routine .st b{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--fg);color:var(--bg);font:900 20px var(--display);margin-right:10px;vertical-align:middle}
-.routine .st.key{border-color:var(--acc);background:#fff6f3}
-.routine .st.key b{background:var(--acc)}
+/* 14. bars + routine */
+.gbars{position:absolute;left:120px;top:300px;width:760px;height:560px;padding:30px 34px;background:var(--turf);color:#fff}
+.gbars .lbl{color:#fff} .gbars .illus{color:#fff}
+.gbars .col .b{border:3px solid #0b3d22}
+.routine{position:absolute;left:940px;right:120px;top:300px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.routine .st{padding:24px;font-size:26px;line-height:1.3;background:var(--card);border:3px solid var(--fg);border-radius:12px;box-shadow:4px 5px 0 rgba(22,36,27,.85)}
+.routine .st b{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--deep);color:#fff;font:400 24px var(--display);margin-right:10px;vertical-align:middle}
+.routine .st.key{background:#fff8dc;border-color:var(--fg);box-shadow:4px 5px 0 var(--gold)}
+.routine .st.key b{background:var(--gold);color:var(--deep)}
 
-/* 15. last */
-.last .front-sm{position:absolute;left:1080px;top:270px;width:720px;background:var(--bg);color:var(--fg);padding:32px 38px;rotate:-1.5deg;box-shadow:0 40px 70px -25px #000}
-.last .front-sm .ear{font:16px var(--type);border-bottom:2px solid var(--fg);padding-bottom:8px;display:flex;justify-content:space-between}
-
-/* ---------- revisions after first render ---------- */
-h2.title{font-size:68px}
-.front{height:900px}
-.front .hed{margin:34px 0 10px}
-.front .circle{left:140px;top:292px;width:1040px;height:236px}
-.front .note{right:40px;top:300px;rotate:8deg}
-.front .cols{margin-top:40px}
-.index{top:340px}
-.index .sec{font-size:150px}
-.index h3{font-size:50px}
-.index p{font-size:28px}
-.index .pg{font-size:24px}
-.vs .typed{font-size:28px!important}
-.vs .card p{font-size:28px}
-.lad .typed{font-size:28px}
-.lad .chips span{font-size:21px;padding:7px 13px}
-.lad .rw{grid-template-columns:1fr 640px;padding:22px 26px}
-.knob h3{font-size:38px}.knob p{font-size:24px}.knob{padding:26px 28px}
-.mixer{gap:24px}
-.mix-out ol{font-size:31px}
-.tb{height:430px}
-.tb .ba h3{font-size:38px}.tb .ba p{font-size:23px}.tb .ba .ex{font-size:21px}
-.whole{top:770px;font-size:24px}
-.dt{font-size:28px}
-.dt td{padding:20px 14px}
-.dt .typed{font-size:26px}
-.fixes .weak{display:inline-block}
-.fixes .prob{font-size:26px;color:var(--fg);font-weight:700}
-.fixes .strong{font-size:25px}
-.fixes{gap:24px}
-.hh li{font-size:28px;padding:18px 22px}
-.hh h3{font-size:46px}
-.sticky{font-size:28px;width:450px}
-.rails .gr span{font-size:28px}
-.rails .q{font-size:26px}
-.mon .ans{font-size:25px}.mon .why{font-size:23px}
-.mon .rw{padding:22px 0}
-.srcbox p{font-size:24px}
-.claim p{font-size:25px}
-.claims{gap:16px}
-.corr .card{height:520px;padding:26px 24px}
-.corr .card h3{font-size:38px}
-.corr .card .ex{font-size:23px}
-.corr .card .chk{font-size:23px}
-.routine{gap:18px}
-.routine .st{font-size:26px;padding:24px 24px;line-height:1.3}
-.routine .st b{width:46px;height:46px;font-size:24px}
-.last .take li{font-size:33px;margin-bottom:26px}
-.front .dek{margin-top:34px}
+/* 15. final whistle */
+.last .scrim{background:linear-gradient(rgba(2,13,10,.86),rgba(2,13,10,.8))}
+.last .pad::after{background:var(--gold)}
+.last .take li{font-size:32px;margin-bottom:24px;color:#fff}
+.last .take li::before{background:var(--gold);color:var(--deep);font-family:var(--display);font-weight:400}
+.last .front-sm{position:absolute;left:1060px;top:280px;width:740px;background:var(--bg);color:var(--fg);padding:30px 38px;border:4px solid var(--gold);border-radius:14px;rotate:-1.5deg;box-shadow:0 40px 70px -25px #000;z-index:3}
+.last .front-sm .ear{font:400 22px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--acc);border-bottom:4px solid var(--gold);padding-bottom:8px;display:flex;justify-content:space-between}
+.last .front-sm h3{font:400 46px/1.05 var(--display);margin:16px 0 8px;color:var(--deep)}
+.last .front-sm ol{margin:10px 0 0;padding-left:30px;font-size:24px;line-height:1.45}
+.last .front-sm p{font-size:23px;margin:14px 0 0;color:#2a3a30}
+.l-cat{position:absolute;left:690px;bottom:44px;width:380px;height:372px;z-index:4}
+.take{position:relative;z-index:3}
+.last .pad{z-index:3}
 
 </style>
 </head>
 <body>
 <main id="deck" aria-label="Week 2 micro-lecture slides">
 <!-- 1. TITLE -->
-<section class="slide alt" data-title="The Daily Prompt" data-tr="fade">
-  <div class="press"><div class="rollers"></div></div>
-  <div class="front">
-    <div class="ear"><span>Wilmington University</span><span>AI Literacy for Educators</span><span>Week 2 Edition · Micro-lecture</span></div>
-    <div class="mast">The Daily Prompt</div>
-    <div class="dateline"><span>Prompts</span><span>Grounding</span><span>Verification</span></div>
-    <div class="hed">Better Prompts,<br>Checked Answers</div>
-    <div class="dek">Prompt design, grounding and verification</div>
-    <svg class="circle" viewBox="0 0 1020 250" aria-hidden="true"><path pathLength="1" d="M520 14 C 860 6 1010 60 1000 128 C 990 210 720 242 470 236 C 200 230 20 200 18 124 C 16 52 230 18 560 22"/></svg>
-    <div class="note pencil">Check it!</div>
-    <div class="cols"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<section class="slide alt kick" data-title="The Game Plan" data-tr="fade">
+  <div class="scene" id="lec-scene"></div>
+  <div class="scrim"></div>
+  <div class="gp-cat k-cat" id="lec-cat-1"></div>
+  <div class="k-lock">
+    <div class="k-over"><span>Wilmington University</span><span>AI Literacy for Educators</span><span>Week 2 · Micro-lecture</span></div>
+    <div class="k-title"><span>The</span> Game Plan</div>
+    <div class="k-hed">Better Prompts, Checked Answers</div>
+    <div class="k-dek">Prompt design, grounding and verification</div>
+    <div class="k-tags"><span>Call the play</span><span>Ground it</span><span>Check the film</span></div>
   </div>
+  <div class="k-chalk">Check the film!</div>
   <aside class="notes">
-    <p><b>Open (30 sec).</b> Welcome to the newsroom. Last week: how a model writes. This week: how to get a good draft out of it, and how to check it before it reaches students.</p>
-    <p>Our motto for the week is the editor's: <em>nothing runs until it's checked.</em></p>
+    <p><b>Open (30 sec).</b> Welcome to Wildcat Stadium. Last week: how a model writes. This week: how to get a good draft out of it, and how to check it before it reaches students.</p>
+    <p>The picture for the week: you are the head coach. A model with a vague prompt is a team with no game plan. It will run <em>something</em> on every snap. Our rule is the coach's: <em>nothing reaches students until you've checked the film.</em></p>
   </aside>
 </section>
 
-<!-- 2. INDEX -->
-<section class="slide" data-title="In this edition">
-  <div class="pad"><div class="kicker"><span class="kn"><b>&#9998;</b></span>In this edition</div><h2 class="title">Four sections, one rule: check it</h2></div>
+<!-- 2. GAME PLAN -->
+<section class="slide" data-title="Today's game plan">
+  <div class="pad"><div class="kicker"><span class="kn"><b>&#9733;</b></span>Today's game plan</div><h2 class="title">Four quarters, one rule: check the film</h2></div>
   <div class="index">
-    <div class="f"><div class="sec">A</div><h3>Write it</h3><p>Why wording matters, and the CRAFT formula</p><div class="pg">Pages 3–8</div></div>
-    <div class="f"><div class="sec">B</div><h3>Feed it</h3><p>Big windows, buried facts: lost in the middle</p><div class="pg">Pages 9–10</div></div>
-    <div class="f"><div class="sec">C</div><h3>Ground it</h3><p>Three guardrails that tie answers to your source</p><div class="pg">Pages 11–12</div></div>
-    <div class="f"><div class="sec">D</div><h3>Check it</h3><p>Confabulations and the editor's routine</p><div class="pg">Pages 13–14</div></div>
+    <div class="f"><div class="sec">1</div><span class="qt">1st quarter</span><h3>Write it</h3><p>Why wording matters, and the CRAFT play call</p><div class="pg">Slides 3–8</div></div>
+    <div class="f"><div class="sec">2</div><span class="qt">2nd quarter</span><h3>Feed it</h3><p>A thick playbook, a buried play: lost in the middle</p><div class="pg">Slides 9–10</div></div>
+    <div class="f"><div class="sec">3</div><span class="qt">3rd quarter</span><h3>Ground it</h3><p>Three guardrails that tie answers to your source</p><div class="pg">Slide 11</div></div>
+    <div class="f"><div class="sec">4</div><span class="qt">4th quarter</span><h3>Check it</h3><p>Confabulations and the film review routine</p><div class="pg">Slides 12–14</div></div>
   </div>
   <aside class="notes">
-    <p><b>Roadmap (40 sec).</b> Four sections, one per click.</p>
-    <ol><li><b>Write it:</b> the prompt is most of what the model has to go on. CRAFT.</li>
+    <p><b>Roadmap (40 sec).</b> Four quarters, one per click.</p>
+    <ol><li><b>Write it:</b> the prompt is most of what the model has to go on. CRAFT is the play call.</li>
     <li><b>Feed it:</b> big context windows still bury facts in the middle.</li>
-    <li><b>Ground it:</b> make the model answer from your source.</li>
-    <li><b>Check it:</b> guardrails reduce errors; only you catch the rest.</li></ol>
+    <li><b>Ground it:</b> make the model answer from your source. That's the game plan.</li>
+    <li><b>Check it:</b> guardrails reduce errors; only you catch the rest. That's film review.</li></ol>
   </aside>
 </section>
 
 <!-- 3. TWO PROMPTS -->
-<section class="slide" data-title="Same topic, two prompts">
-  <div class="pad"><div class="kicker"><span class="kn"><b>A</b></span>Section A · Write it</div><h2 class="title">Same topic, two very different drafts</h2></div>
-  <div class="vs abs" style="left:120px;right:120px;top:320px">
+<section class="slide" data-title="Same topic, two play calls">
+  <div class="pad"><div class="kicker"><span class="kn"><b>1</b></span>1st quarter · Write it</div><h2 class="title">Same topic, two very different plays</h2></div>
+  <div class="vs abs" style="left:120px;right:120px;top:300px">
     <div>
-      <div class="clip f"><span class="lbl">Prompt A</span><div class="typed" style="font-size:34px;margin-top:8px">Make a quiz about the water cycle.</div></div>
-      <div class="card f" style="margin-top:26px"><span class="lbl">Typical result</span><p style="color:var(--fg)">Five open questions of mixed difficulty. No answer key. Grade level unclear.</p><div class="pencil" style="margin-top:12px">You still decide the level, rewrite most items, write a key, check facts.</div></div>
+      <div class="clip bad f"><span class="lbl">Play call A · vague</span><div class="typed" style="margin-top:8px">Make a quiz about the water cycle.</div></div>
+      <div class="res f" style="margin-top:22px"><div class="pd" id="lec-play-a"></div><div class="card"><span class="lbl">Typical result</span><p style="color:var(--fg)">Five open questions of mixed difficulty. No answer key. Grade level unclear.</p><div class="pencil" style="margin-top:10px">You still decide the level, rewrite most items, write a key, check facts.</div></div></div>
     </div>
     <div>
-      <div class="clip f"><span class="lbl">Prompt B</span><div class="typed" style="font-size:24px;margin-top:8px">You're a 4th-grade science teacher. Using the attached reading, write a 5-question multiple-choice quiz on the water cycle with an answer key. Use words my students know.</div></div>
-      <div class="card f" style="margin-top:26px;border-left:8px solid var(--good)"><span class="lbl">Typical result</span><p style="color:var(--fg)">Five 4th-grade items drawn from the reading, with a key you can check against it.</p><div class="pencil" style="margin-top:12px;color:var(--good)">You check each item and the key. Done.</div></div>
+      <div class="clip good f"><span class="lbl">Play call B · clear</span><div class="typed" style="margin-top:8px;font-size:23px!important">You're a 4th-grade science teacher. Using the attached reading, write a 5-question multiple-choice quiz on the water cycle with an answer key. Use words my students know.</div></div>
+      <div class="res f" style="margin-top:22px"><div class="pd" id="lec-play-b"></div><div class="card" style="border-left:8px solid var(--good)"><span class="lbl">Typical result</span><p style="color:var(--fg)">Five 4th-grade items drawn from the reading, with a key you can check against it.</p><div class="pencil" style="margin-top:10px;color:var(--good)">You check each item and the key. Done.</div></div></div>
     </div>
   </div>
-  <p class="src"><span class="illus">Illustrative outputs</span> Written to show typical behavior (Week 2 reading, Table 1).</p>
+  <p class="src"><span class="illus">Illustrative outputs</span> Written to show typical behavior (Week 2 reading, Table 1). The play diagrams are an analogy.</p>
   <aside class="notes">
     <p><b>Why wording matters (1.5 min).</b> Week 1 tie-in: the model predicts likely text from everything in front of it, so the prompt is most of what it has to go on.</p>
-    <p>A vague prompt leaves the model to fill every gap with the most <em>typical</em> answer. Prompt A: you rewrite most of it. Prompt B names a role, a source, a count, a format, a key and the audience: now your job shrinks to checking.</p>
+    <p>A vague prompt leaves the model to fill every gap with the most <em>typical</em> answer, like telling eleven players "go make a play." Prompt A: you rewrite most of it. Prompt B names a role, a source, a count, a format, a key and the audience: now everyone knows the job and your work shrinks to checking.</p>
   </aside>
 </section>
 
 <!-- 4. EVERY LINE REMOVES A GUESS -->
 <section class="slide" data-title="Every line removes a guess" id="s-lad">
-  <div class="pad"><div class="kicker"><span class="kn"><b>A</b></span>Section A · Write it</div><h2 class="title">Every line you add is one less guess</h2></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>1</b></span>1st quarter · Write it</div><h2 class="title">Every line you add is one less guess</h2></div>
   <div class="lad">
     <div class="card rw f"><div class="typed">Make a quiz.</div><div class="chips"><span>topic</span><span>level</span><span>length</span><span>type</span><span>source</span><span>key</span><span>check</span></div></div>
     <div class="card rw f"><div class="typed">Make a quiz about the water cycle.</div><div class="chips"><span class="on">topic</span><span>level</span><span>length</span><span>type</span><span>source</span><span>key</span><span>check</span></div></div>
@@ -571,23 +622,23 @@ h2.title{font-size:68px}
   </div>
   <p class="src">Red = the model has to guess. Green = you told it. Week 2 reading, Table 2.</p>
   <aside class="notes">
-    <p><b>Clarity is a matter of degree (1 min).</b> Four clicks. Watch the red chips turn green.</p>
+    <p><b>Clarity is a matter of degree (1 min).</b> Four clicks. Watch the red stickers turn green.</p>
     <p>Each step adds information the model would otherwise guess: topic, then level, length and type, then a source, a key and a built-in check. The last one is the only prompt where the result is checkable.</p>
   </aside>
 </section>
 
 <!-- 5. MIXER -->
 <section class="slide" data-title="Example, constraints, audience" data-steps="4" id="s-mix">
-  <div class="pad"><div class="kicker"><span class="kn"><b>A</b></span>Section A · Write it</div><h2 class="title">Three small additions do most of the work</h2></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>1</b></span>1st quarter · Write it</div><h2 class="title">The huddle: three adjustments do most of the work</h2></div>
   <div class="mixer">
     <div class="card knob" data-k="1"><span class="sw"></span><div><h3>Example</h3><p>Shows the style or level you want ("few-shot")</p></div></div>
     <div class="card knob" data-k="2"><span class="sw"></span><div><h3>Constraints</h3><p>Limits you can check: count, length, level</p></div></div>
     <div class="card knob" data-k="3"><span class="sw"></span><div><h3>Audience</h3><p>Who it's for changes words and support</p></div></div>
   </div>
   <div class="card mix-out"><span class="lbl">Prompt</span><div class="pr" id="mix-pr"></div><ol id="mix-q"></ol><div class="verdict" id="mix-v"></div></div>
-  <p class="src"><span class="illus">Illustrative outputs</span> Week 2 reading, Table 3 (the walkthrough's prompt mixer).</p>
+  <p class="src"><span class="illus">Illustrative outputs</span> Week 2 reading, Table 3 (the huddle in this week's Digital Learning Module).</p>
   <aside class="notes">
-    <p><b>Prompt mixer (1.5 min).</b> Start: "Write questions about photosynthesis." The level drifts to a college textbook.</p>
+    <p><b>The huddle (1.5 min).</b> Start: "Write questions about photosynthesis." The level drifts to a college textbook.</p>
     <ol><li><b>Example:</b> "What do plants take in through their leaves?" Now it copies that short, concrete style.</li>
     <li><b>Constraints:</b> exactly 5, under 15 words, no yes/no. Right count, easy to check, words still too hard.</li>
     <li><b>Audience:</b> 3rd graders who just planted bean seeds. Simpler words, tied to the class.</li>
@@ -597,27 +648,28 @@ h2.title{font-size:68px}
 
 <!-- 6. CRAFT -->
 <section class="slide" data-title="CRAFT: the course formula">
-  <div class="pad"><div class="kicker"><span class="kn"><b>A</b></span>Section A · Write it</div><h2 class="title">CRAFT: five parts of a complete prompt</h2></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>1</b></span>1st quarter · Write it</div><h2 class="title">CRAFT: the five-part play call</h2></div>
   <div class="type-row">
-    <div class="tb f" style="--c:var(--acc)"><div class="in"><div class="fa">C</div><div class="ba"><b>C</b><h3>Context</h3><p>Your situation: grade, subject, what students know</p><div class="ex">My 5th graders can add fractions with like denominators but mix up unlike ones.</div></div></div></div>
-    <div class="tb f" style="--c:var(--acc2)"><div class="in"><div class="fa">R</div><div class="ba"><b>R</b><h3>Role</h3><p>The expertise to use</p><div class="ex">Act as an experienced 5th-grade math teacher.</div></div></div></div>
-    <div class="tb f" style="--c:var(--acc3)"><div class="in"><div class="fa">A</div><div class="ba"><b>A</b><h3>Ask</h3><p>A clear verb and a clear product</p><div class="ex">Write a 10-minute warm-up review on adding unlike fractions.</div></div></div></div>
-    <div class="tb f" style="--c:var(--acc4)"><div class="in"><div class="fa">F</div><div class="ba"><b>F</b><h3>Format</h3><p>Shape, length, level, key</p><div class="ex">8 problems, easy to hard, answer key, 4th-grade reading level.</div></div></div></div>
-    <div class="tb f" style="--c:#7b4bb8"><div class="in"><div class="fa">T</div><div class="ba"><b>T</b><h3>Test</h3><p>A check, then your own review</p><div class="ex">Check each answer and list any problem you're unsure of.</div></div></div></div>
+    <div class="tb f" style="--c:var(--c1)"><div class="in"><div class="fa"><i>C</i><em>The situation</em></div><div class="ba"><b>C</b><h3>Context</h3><p>Your situation: grade, subject, what students know</p><div class="ex">My 5th graders can add fractions with like denominators but mix up unlike ones.</div></div></div></div>
+    <div class="tb f" style="--c:var(--c2)"><div class="in"><div class="fa"><i>R</i><em>The position</em></div><div class="ba"><b>R</b><h3>Role</h3><p>The expertise to use</p><div class="ex">Act as an experienced 5th-grade math teacher.</div></div></div></div>
+    <div class="tb f" style="--c:var(--c3)"><div class="in"><div class="fa"><i>A</i><em>The assignment</em></div><div class="ba"><b>A</b><h3>Ask</h3><p>A clear verb and a clear product</p><div class="ex">Write a 10-minute warm-up review on adding unlike fractions.</div></div></div></div>
+    <div class="tb f" style="--c:var(--c4)"><div class="in"><div class="fa"><i>F</i><em>The formation</em></div><div class="ba"><b>F</b><h3>Format</h3><p>Shape, length, level, key</p><div class="ex">8 problems, easy to hard, answer key, 4th-grade reading level.</div></div></div></div>
+    <div class="tb f" style="--c:var(--c5)"><div class="in"><div class="fa"><i>T</i><em>The film check</em></div><div class="ba"><b>T</b><h3>Test</h3><p>A check, then your own review</p><div class="ex">Check each answer and list any problem you're unsure of.</div></div></div></div>
   </div>
-  <div class="card whole f"><span style="--c:var(--acc)">My 5th graders can add fractions with like denominators but mix up unlike ones.</span> <span style="--c:var(--acc2)">Act as an experienced 5th-grade math teacher.</span> <span style="--c:var(--acc3)">Write a 10-minute warm-up review on adding fractions with unlike denominators.</span> <span style="--c:var(--acc4)">Give 8 problems, easy to hard, with an answer key, at a 4th-grade reading level.</span> <span style="--c:#7b4bb8">Check each answer and list any problem you're unsure of.</span></div>
+  <div class="card whole f"><span style="--c:var(--c1)">My 5th graders can add fractions with like denominators but mix up unlike ones.</span> <span style="--c:var(--c2)">Act as an experienced 5th-grade math teacher.</span> <span style="--c:var(--c3)">Write a 10-minute warm-up review on adding fractions with unlike denominators.</span> <span style="--c:var(--c4)">Give 8 problems, easy to hard, with an answer key, at a 4th-grade reading level.</span> <span style="--c:var(--c5)">Check each answer and list any problem you're unsure of.</span></div>
   <aside class="notes">
-    <p><b>CRAFT (2 min).</b> Flip each block. One task throughout: a fraction review for 5th graders.</p>
+    <p><b>CRAFT (2 min).</b> Flip each jersey. One task throughout: a fraction review for 5th graders. A full play call gives the situation, the position, the assignment, the formation and the film check.</p>
     <ul><li><b>Context:</b> what they can and can't do yet.</li><li><b>Role:</b> changes vocabulary and priorities.</li><li><b>Ask:</b> one verb, one product.</li><li><b>Format:</b> things you can check: count, order, key, reading level.</li><li><b>Test:</b> ask for a check, and plan your own.</li></ul>
     <p>Last click: the five lines make one complete prompt. Not every prompt needs all five; order matters less than whether each is there.</p>
   </aside>
 </section>
 
-<!-- 7. COPY DESK -->
+<!-- 7. CHALK TALK -->
 <section class="slide" data-title="Weak and strong CRAFT lines">
-  <div class="pad"><div class="kicker"><span class="kn"><b>A</b></span>Section A · Write it</div><h2 class="title">Copy desk: weak line out, strong line in</h2></div>
-  <table class="dt abs" style="left:120px;right:120px;top:300px;width:auto">
-    <thead><tr><th style="width:150px">Part</th><th style="width:520px">Weak</th><th>Stronger</th></tr></thead>
+  <div class="pad"><div class="kicker"><span class="kn"><b>1</b></span>1st quarter · Write it</div><h2 class="title">Chalk talk: weak line out, strong line in</h2></div>
+  <div class="board abs" style="left:120px;right:120px;top:292px">
+  <table class="dt">
+    <thead><tr><th style="width:150px">Part</th><th style="width:520px">Weak (draws a flag)</th><th>Stronger</th></tr></thead>
     <tbody>
       <tr class="f"><td>Context</td><td><span class="typed strike">My students are learning fractions.</span></td><td class="typed">My 5th graders can add like fractions but mix up unlike ones.</td></tr>
       <tr class="f"><td>Role</td><td><span class="typed strike">Be helpful.</span></td><td class="typed">Act as an experienced 5th-grade math teacher.</td></tr>
@@ -626,22 +678,24 @@ h2.title{font-size:68px}
       <tr class="f"><td>Test</td><td><span class="typed strike">Make sure it's perfect.</span></td><td class="typed">Check each answer and list any problem you're unsure of.</td></tr>
     </tbody>
   </table>
-  <p class="src">Week 2 reading, Table 5 (the walkthrough's copy desk).</p>
+  </div>
+  <p class="src">Week 2 reading, Table 5 (the chalk talk in this week's Digital Learning Module).</p>
   <aside class="notes">
-    <p><b>Copy desk (1.5 min).</b> Weak lines fail the same way: nothing specific to act on, nothing you can check.</p>
+    <p><b>Chalk talk (1.5 min).</b> Weak lines fail the same way: nothing specific to act on, nothing you can check.</p>
     <ul><li>"Be helpful": every model already tries to be.</li><li>"Help with fractions": names no product.</li><li>"Make it nice": can't be checked; no limit means a long draft to cut.</li><li>"Make sure it's perfect": the model can't promise that. Without a real test, errors reach students.</li></ul>
   </aside>
 </section>
 
 <!-- 8. TEST LOOP -->
 <section class="slide" data-title="T is for Test: a loop">
-  <div class="pad"><div class="kicker"><span class="kn"><b>A</b></span>Section A · Write it</div><h2 class="title">T is a loop: check, fix one thing, run again</h2></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>1</b></span>1st quarter · Write it</div><h2 class="title">T is a loop: check, fix one thing, run it again</h2></div>
   <div class="loop f f-zoom"><svg viewBox="0 0 620 620" aria-hidden="true">
     <circle class="ring" cx="310" cy="310" r="220"/>
-    <g class="nd"><rect x="190" y="40" width="240" height="96" rx="14"/><text x="310" y="84">Write the</text><text x="310" y="112">CRAFT prompt</text></g>
+    <g class="ball"><ellipse cx="310" cy="90" rx="26" ry="16" fill="#8a4b1d" stroke="#1d1a16" stroke-width="3"/><path d="M298 90 H322 M303 85 V95 M310 85 V95 M317 85 V95" stroke="#fff" stroke-width="2.4"/></g>
+    <g class="nd"><rect x="190" y="40" width="240" height="96" rx="14"/><text x="310" y="84">Call the</text><text x="310" y="112">CRAFT play</text></g>
     <g class="nd"><rect x="430" y="262" width="180" height="96" rx="14"/><text x="520" y="317">Run it</text></g>
-    <g class="nd you"><rect x="190" y="484" width="240" height="96" rx="14"/><text x="310" y="526">You check</text><text x="310" y="554">the draft</text></g>
-    <g class="nd"><rect x="10" y="262" width="180" height="96" rx="14"/><text x="100" y="304">Revise with</text><text x="100" y="332">one fix</text></g>
+    <g class="nd you"><rect x="190" y="484" width="240" height="96" rx="14"/><text x="310" y="526">You check</text><text x="310" y="554">the film</text></g>
+    <g class="nd"><rect x="10" y="262" width="180" height="96" rx="14"/><text x="100" y="304">Adjust with</text><text x="100" y="332">one fix</text></g>
   </svg></div>
   <div class="fixes">
     <div class="card f"><div class="prob">Key says 3/8 + 2/8 = 5/16</div><div class="weak strike">"Make it better."</div><div class="strong">"Recheck problem 4: add the numerators, keep the denominator, fix the key."</div></div>
@@ -650,14 +704,14 @@ h2.title{font-size:68px}
   </div>
   <p class="src">Week 2 reading, Figure 1 and Table 7.</p>
   <aside class="notes">
-    <p><b>Test (2 min).</b> The part most often skipped, and the one that protects students. The model's self-check helps, but <em>you</em> are the check.</p>
+    <p><b>Test (2 min).</b> The part most often skipped, and the one that protects students. The model's self-check helps, but <em>you</em> are the check. Think halftime adjustments: you don't throw out the game plan, you fix one thing.</p>
     <p>Good follow-ups name the problem <em>and</em> the fix, and keep what was working. Starting over throws away good material and gives the model a fresh chance at new mistakes.</p>
   </aside>
 </section>
 
 <!-- 9. LOST IN THE MIDDLE -->
 <section class="slide alt" data-title="Lost in the middle" data-steps="3" id="s-litm">
-  <div class="pad"><div class="kicker"><span class="kn"><b>B</b></span>Section B · Feed it</div><h2 class="title">Big windows, buried facts: lost in the middle</h2></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>2</b></span>2nd quarter · Feed it</div><h2 class="title">A thick playbook, a buried play: lost in the middle</h2></div>
   <div class="card litm"><svg viewBox="0 0 1100 590" id="litm-svg" aria-label="Accuracy by position of the answer document: 75.8, 57.2, 53.8, 55.4, 63.2 percent"></svg></div>
   <div class="litm-side">
     <div class="card"><span class="lbl">The test</span><p style="color:var(--alt-fg)">20 documents, one holds the answer. Move it from first to last.</p></div>
@@ -666,7 +720,7 @@ h2.title{font-size:68px}
   </div>
   <p class="src">Liu et al. (2024), "Lost in the middle," TACL 12. GPT-3.5-Turbo, 20-document setting, Tables 1 and 6.</p>
   <aside class="notes">
-    <p><b>Lost in the middle (2 min).</b> Windows are huge now, 128,000 to over a million tokens. Fitting is not the same as being noticed.</p>
+    <p><b>Lost in the middle (2 min).</b> Windows are huge now, 128,000 to over a million tokens. Fitting is not the same as being noticed. A playbook can be too thick to find the one play that matters.</p>
     <ol><li>Liu and colleagues gave a model 20 documents; only one held the answer. Accuracy was a U: 75.8% at the start, 63.2% at the end, about 54% in the middle.</li>
     <li>Dashed line: the same model with no documents, answering from memory: 56.1%. Dotted: only the right document: 88.3%.</li>
     <li>So in the middle it did slightly <em>worse</em> than closed-book. Caveat: 2023 models; newer handle long inputs better. The practice still holds: less, well-chosen material, key parts at the start or end.</li></ol>
@@ -675,10 +729,10 @@ h2.title{font-size:68px}
 
 <!-- 10. HABITS -->
 <section class="slide" data-title="Habits for long material">
-  <div class="pad"><div class="kicker"><span class="kn"><b>B</b></span>Section B · Feed it</div><h2 class="title">Give it less, and put the key part first</h2></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>2</b></span>2nd quarter · Feed it</div><h2 class="title">Give it less, and put the key part first</h2></div>
   <div class="hh">
-    <div class="ok f"><h3>&#10003; Helps</h3><ul><li>Paste only the chapter or section you need</li><li>Key instructions first, repeat the most important at the end</li><li>Break a big job into smaller requests</li><li>New chat when you switch topics</li></ul></div>
-    <div class="no f"><h3>&#10007; Hurts</h3><ul><li>A 400-page textbook plus "everything important"</li><li>Your main request buried mid-paste</li><li>One giant chat all year</li></ul></div>
+    <div class="ok f"><h3><i class="chain"></i>Helps: moves the chains</h3><ul><li>Paste only the chapter or section you need</li><li>Key instructions first, repeat the most important at the end</li><li>Break a big job into smaller requests</li><li>New chat when you switch topics</li></ul></div>
+    <div class="no f"><h3><i class="pf"></i>Hurts: draws a flag</h3><ul><li>A 400-page textbook plus "everything important"</li><li>Your main request buried mid-paste</li><li>One giant chat all year</li></ul></div>
   </div>
   <div class="sticky f f-pop"><b>Example</b>A 90-page curriculum guide, and you need one standard on page 47. Paste that section only, and put your question first.</div>
   <p class="src">Week 2 reading, Table 9.</p>
@@ -690,7 +744,7 @@ h2.title{font-size:68px}
 
 <!-- 11. GUARDRAILS -->
 <section class="slide" data-title="Three guardrails" data-steps="4" id="s-gr">
-  <div class="pad"><div class="kicker"><span class="kn"><b>C</b></span>Section C · Ground it</div><h2 class="title">Grounding: three guardrails together</h2></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>3</b></span>3rd quarter · Ground it</div><h2 class="title">Grounding is the game plan: three guardrails together</h2></div>
   <div class="rails">
     <div class="gr f" data-f="1"><b>1</b><span>Use only the attached reading.</span></div>
     <div class="gr f" data-f="1"><b>2</b><span>Point to the passage that supports each claim.</span></div>
@@ -698,23 +752,23 @@ h2.title{font-size:68px}
     <div class="q f" data-f="1">The question: <b>How far do monarchs travel, and why did their numbers drop in 2023?</b> The reading answers only the first part.</div>
   </div>
   <div class="mon">
-    <div class="rw f" data-f="2"><div class="on"><i>1</i><i>2</i><i>3</i></div><div><div class="ans">&hellip;up to 3,000 miles to Mexico. <em>Their numbers dropped in 2023 because of a cold snap.</em></div><div class="why">No guardrails: fills the gap from memory, states it as fact.</div></div></div>
-    <div class="rw f" data-f="3"><div class="on"><i>1</i><i class="y">2</i><i>3</i></div><div><div class="ans">&hellip;<em>dropped in 2023 because milkweed was scarce [&para;3].</em></div><div class="why">Citation only: &para;3 never mentions 2023. Looks better, isn't.</div></div></div>
-    <div class="rw f" data-f="4"><div class="on"><i class="y">1</i><i class="y">2</i><i class="y">3</i></div><div><div class="ans">&hellip;as far as 3,000 miles to central Mexico [&para;1]. <u>The reading doesn't say why numbers dropped in 2023.</u></div><div class="why">All three: grounded, cited, honest about the gap. Now you check the citation.</div></div></div>
+    <div class="rw f" data-f="2"><div class="on"><i>1</i><i>2</i><i>3</i><span class="call oob">Out of bounds</span></div><div><div class="ans">&hellip;up to 3,000 miles to Mexico. <em>Their numbers dropped in 2023 because of a cold snap.</em></div><div class="why">No guardrails: fills the gap from memory, states it as fact.</div></div></div>
+    <div class="rw f" data-f="3"><div class="on"><i>1</i><i class="y">2</i><i>3</i><span class="call oob">Out of bounds</span></div><div><div class="ans">&hellip;<em>dropped in 2023 because milkweed was scarce [&para;3].</em></div><div class="why">Citation only: &para;3 never mentions 2023. Looks better, isn't.</div></div></div>
+    <div class="rw f" data-f="4"><div class="on"><i class="y">1</i><i class="y">2</i><i class="y">3</i><span class="call inb">In bounds</span></div><div><div class="ans">&hellip;as far as 3,000 miles to central Mexico [&para;1]. <u>The reading doesn't say why numbers dropped in 2023.</u></div><div class="why">All three: grounded, cited, honest about the gap. Now you check the citation.</div></div></div>
   </div>
-  <p class="src"><span class="illus">Illustrative answers</span> Week 2 reading, Table 10.</p>
+  <p class="src"><span class="illus">Illustrative answers</span> Week 2 reading, Table 10. "In bounds" means the reading supports it.</p>
   <aside class="notes">
-    <p><b>Grounding (2 min).</b> The single most useful technique for classroom accuracy: it turns "Is this true?" into "Does my source say this?"</p>
+    <p><b>Grounding (2 min).</b> The single most useful technique for classroom accuracy: it turns "Is this true?" into "Does my source say this?" A grounded team runs the game plan; an ungrounded one makes it up as it goes.</p>
     <ol><li>The three guardrails, and the monarch question. The reading covers distance, not 2023.</li>
-    <li>No guardrails: a confident cold-snap story. A possible confabulation.</li>
+    <li>No guardrails: a confident cold-snap story. A possible confabulation. Out of bounds: the reading never said it.</li>
     <li>Citation only: it adds [¶3], but ¶3 never mentions 2023. One guardrail alone can make an answer <em>look</em> more trustworthy without making it more accurate.</li>
     <li>All three: grounded, cited, and it admits the gap.</li></ol>
   </aside>
 </section>
 
 <!-- 12. CHECK EACH CLAIM -->
-<section class="slide" data-title="Stamp each claim">
-  <div class="pad"><div class="kicker"><span class="kn"><b>D</b></span>Section D · Check it</div><h2 class="title">A citation shows where to look, not proof</h2></div>
+<section class="slide" data-title="Make the call on each claim">
+  <div class="pad"><div class="kicker"><span class="kn"><b>4</b></span>4th quarter · Check it</div><h2 class="title">Film room: a citation shows where to look, not proof</h2></div>
   <div class="card srcbox">
     <h3>The source: The Monarch's Long Journey</h3>
     <p><b>&para;1</b> Eastern monarchs travel as far as 3,000 miles to forests in the mountains of central Mexico.</p>
@@ -731,7 +785,7 @@ h2.title{font-size:68px}
   </div>
   <p class="src">Source facts from U.S. Forest Service and U.S. Fish and Wildlife Service monarch pages. AI claims illustrative. Week 2 reading, Tables 11 and 12.</p>
   <aside class="notes">
-    <p><b>Three verdicts (2 min).</b> Teach them by name:</p>
+    <p><b>Three calls (2 min).</b> Teach them by name, like a referee's signals:</p>
     <ul><li><b>Verified:</b> the cited passage says it.</li><li><b>Correction:</b> the passage addresses it but says something different.</li><li><b>Not in source:</b> the passage is silent. May be true, but this source can't support it.</li></ul>
     <p>Notice both corrections cite the right paragraph on the right topic and are still wrong. And the population claim cites a real paragraph that has no such number.</p>
   </aside>
@@ -739,7 +793,7 @@ h2.title{font-size:68px}
 
 <!-- 13. FIVE KINDS -->
 <section class="slide" data-title="Five kinds of confabulation">
-  <div class="pad"><div class="kicker"><span class="kn"><b>D</b></span>Section D · Check it</div><h2 class="title">Corrections: five kinds of confident error</h2></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>4</b></span>4th quarter · Check it</div><h2 class="title">Scouting report: five fakes a model can run</h2></div>
   <div class="corr">
     <div class="card f"><div class="no">1</div><h3>Phantom citation</h3><div class="ex">A real-looking article, book or case that doesn't exist</div><div class="chk">&#10003; Search for it. Open it.</div></div>
     <div class="card f"><div class="no">2</div><h3>Slipped number</h3><div class="ex">1789 for 1787. 30% for 13%.</div><div class="chk">&#10003; Check every number.</div></div>
@@ -750,20 +804,20 @@ h2.title{font-size:68px}
   <p class="src">NIST AI 600-1 (2024) names confabulation as a generative-AI risk. Week 2 reading, Table 13.</p>
   <aside class="notes">
     <p><b>Confabulation (1.5 min).</b> NIST's word for false content stated with confidence; most people say hallucination. It happens because the model predicts likely text; unless grounded or searching, it isn't looking facts up.</p>
-    <p>The shared feature: each looks <em>more</em> credible than an ordinary answer. Numbers, names, citations and quotes signal authority, which is exactly why they get checked first.</p>
+    <p>The shared feature: each looks <em>more</em> credible than an ordinary answer, the way a good fake looks like a real play. Numbers, names, citations and quotes signal authority, which is exactly why they get checked first.</p>
   </aside>
 </section>
 
 <!-- 14. BARS + ROUTINE -->
 <section class="slide" data-title="Guardrails reduce errors. Verification catches the rest.">
-  <div class="pad"><div class="kicker"><span class="kn"><b>D</b></span>Section D · Check it</div><h2 class="title">Guardrails shrink errors. You catch the rest.</h2></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>4</b></span>4th quarter · Check it</div><h2 class="title">Guardrails cut the flags. Film review catches the rest.</h2></div>
   <div class="card gbars f">
     <span class="lbl">Share of unsupported claims <span class="illus">Illustrative</span></span>
     <div class="cols" style="--col-h:380px;margin-top:70px;--col-gap:40px">
-      <div class="col"><div class="b" style="--h:100%;--c:#8a8174"><span class="v">30%</span></div><div class="n">None</div></div>
-      <div class="col"><div class="b" style="--h:50%;--c:#c98a7f"><span class="v">15%</span></div><div class="n">1 guardrail</div></div>
-      <div class="col"><div class="b" style="--h:26.7%;--c:#c4554a"><span class="v">8%</span></div><div class="n">2</div></div>
-      <div class="col"><div class="b" style="--h:13.3%;--c:var(--acc)"><span class="v">4%</span></div><div class="n">All 3</div></div>
+      <div class="col"><div class="b" style="--h:100%;--c:#7d8a80"><span class="v">30%</span></div><div class="n">None</div></div>
+      <div class="col"><div class="b" style="--h:50%;--c:#d9b84a"><span class="v">15%</span></div><div class="n">1 guardrail</div></div>
+      <div class="col"><div class="b" style="--h:26.7%;--c:#e9b910"><span class="v">8%</span></div><div class="n">2</div></div>
+      <div class="col"><div class="b" style="--h:13.3%;--c:#ffd400"><span class="v">4%</span></div><div class="n">All 3</div></div>
     </div>
   </div>
   <div class="routine">
@@ -776,15 +830,17 @@ h2.title{font-size:68px}
   </div>
   <p class="src">Figure: illustrative pattern, not a measurement of a specific model (Week 2 reading, Figure 3). Routine: Week 2 reading, Figure 4; steps 3 and 4 catch most errors.</p>
   <aside class="notes">
-    <p><b>Still not zero (2 min).</b> Each guardrail lowers the share of unsupported claims, but none reaches zero. In this illustration, about one claim in 25 survives all three. In a ten-question quiz, that's easily one error reaching students.</p>
-    <p>Regenerating doesn't fix it; a second answer can have different errors. The editor's routine does. Steps 3 and 4, the passage and the names/numbers/dates/quotes, are where most errors get caught.</p>
+    <p><b>Still not zero (2 min).</b> Each guardrail lowers the share of unsupported claims, but none reaches zero. A good game plan cuts penalties; it never ends them. In this illustration, about one claim in 25 survives all three. In a ten-question quiz, that's easily one error reaching students.</p>
+    <p>Regenerating doesn't fix it; a second answer can have different errors. The film review routine does. Steps 3 and 4, the passage and the names/numbers/dates/quotes, are where most errors get caught.</p>
   </aside>
 </section>
 
 <!-- 15. LAST -->
-<section class="slide alt last" data-title="This week's lab" data-tr="zoom">
-  <div class="pad"><div class="kicker" style="color:var(--acc3)"><span class="kn"><b>&#9998;</b></span>Going to press</div><h2 class="title">Three prompts, one check</h2></div>
-  <ol class="take abs f" style="left:120px;top:300px;width:880px">
+<section class="slide alt last" data-title="This week's assignment" data-tr="zoom">
+  <div class="scene" id="lec-scene-2"></div>
+  <div class="scrim"></div>
+  <div class="pad"><div class="kicker"><span class="kn"><b>&#9733;</b></span>Final whistle</div><h2 class="title">Three play calls, one film review</h2></div>
+  <ol class="take abs f" style="left:120px;top:290px;width:860px">
     <li>The prompt is most of what the model has to go on.</li>
     <li>Examples set style, constraints set limits, audience sets level.</li>
     <li>CRAFT, and treat Test as a loop.</li>
@@ -793,12 +849,13 @@ h2.title{font-size:68px}
   </ol>
   <div class="front-sm f f-right">
     <div class="ear"><span>Week 2 assignment</span><span>Prompt, Ground and Verify</span></div>
-    <h3 style="font:900 44px/1.05 var(--display);margin:16px 0 8px">One task from your Week 1 lesson, three ways</h3>
-    <ol style="margin:10px 0 0;padding-left:30px;font-size:24px;line-height:1.45">
+    <h3>One task from your Week 1 lesson, three ways</h3>
+    <ol>
       <li><b>Vague</b> prompt</li><li><b>CRAFT</b> prompt</li><li><b>Grounded</b>: CRAFT + your source + the three guardrails</li>
     </ol>
-    <p style="font-size:23px;margin:14px 0 0;color:#3a352f">Fact-check three claims from the grounded answer: <b>Verified, Needs correction, Not in source</b>. Then reflect in writing (one page) or in a 5–10 minute Kaltura video.</p>
+    <p>Fact-check three claims from the grounded answer: <b>Verified, Needs correction, Not in source</b>. Then reflect in writing (one page) or in a 5–10 minute Kaltura video.</p>
   </div>
+  <div class="gp-cat l-cat" id="lec-cat-15"></div>
   <aside class="notes">
     <p><b>Wrap (1.5 min).</b> Five takeaways.</p>
     <p>Assignment: pick one real teaching task from your Week 1 lesson outline and a short source your students would use. Same task, same tool, three prompts: vague, CRAFT, grounded. Then label three claims from the grounded answer (at least one with a citation). Reflect, written or on video: what improved, what still slipped through, and what you'd tell your students about checking AI answers.</p>
@@ -838,7 +895,7 @@ h2.title{font-size:68px}
   </div>
 </div>
 <div class="lk-toast" id="lk-toast" role="status" aria-live="polite"></div>
-<script>window.LK_RAIL = { stations: [["Front page",0],["A · Write it",2],["B · Feed it",8],["C · Ground it",10],["D · Check it",11],["Press",14]], marker: '<g transform="translate(-30,30)"><path d="M0 8 L48 8 L60 13 L48 18 L0 18 Z" fill="#c9962b"/><path d="M48 8 L60 13 L48 18Z" fill="#f3d9a6"/><path d="M56 11.4 L60 13 L56 14.6Z" fill="#161412"/><rect x="0" y="8" width="10" height="10" fill="#c0281f"/></g>' };</script>
+<script>window.LK_RAIL = { stations: [["Kickoff",0],["1st · Write it",2],["2nd · Feed it",8],["3rd · Ground it",10],["4th · Check it",11],["Final",14]], marker: '<g transform="translate(0,41) rotate(-18)"><ellipse rx="21" ry="12.5" fill="#8a4b1d" stroke="#1d1a16" stroke-width="2.5"/><path d="M-14 -8 Q-10 0 -14 8 M14 -8 Q10 0 14 8" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M-7 -1.5 H7 M-4 -5 V2 M0 -5 V2 M4 -5 V2" stroke="#fff" stroke-width="1.8"/></g>' };</script>
 <script>
 /* LECTURE KIT · base helpers for the weekly lecture decks (runs before lecture.js)
    window.LK_RAIL = { stations: [["Label", slideIndex], ...], marker: "<g>...</g>" }  (marker drawn around x=0, y=0..40)
@@ -912,11 +969,523 @@ h2.title{font-size:68px}
 })();
 </script>
 <script>
-/* Week 2 lecture: prompt mixer and the lost-in-the-middle chart */
+/* =========================================================
+   GAME PLAN KIT · the WU Wildcat as head coach (Week 2: module and micro-lecture)
+   Same original mascot drawing as assignment-banners/kit.js (fierce face, green WU sweater,
+   real paws with claws), plus coach gear: a headset, and props (clipboard, football,
+   whistle, penalty flag, play sheet). No real team or league marks.
+
+   GP.cat(o)            -> { svg, hand, mouth, top }   one frame, feet at (0,0)
+   GP.mount(el, opts)   -> live Wildcat in an element: blinks, watches the pointer, reacts to a press
+   GP.defs()            -> injects the shared gradients once (called automatically)
+   ========================================================= */
+(function(){
+"use strict";
+var GP = window.GP = window.GP || {};
+var INK = "#1d1a16";
+var SI = 'stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+function n(v){ return Math.round(v*10)/10; }
+
+GP.calm = function(){ var b = document.body.classList; return b.contains("calm") || b.contains("lk-calm") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); };
+
+/* ---------- shared gradients (one hidden-size svg at the top of <body>) ---------- */
+GP.defs = function(){
+  if(document.getElementById("gp-defs")) return;
+  var d = document.createElement("div");
+  d.setAttribute("aria-hidden", "true");
+  d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+  d.innerHTML = '<svg id="gp-defs" width="0" height="0" focusable="false"><defs>' +
+    '<linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset="1" stop-color="#f1b414"/></linearGradient>' +
+    '<linearGradient id="sweater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c9a4c"/><stop offset="1" stop-color="#0b5a2b"/></linearGradient>' +
+    '<radialGradient id="iris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8ff0b0"/><stop offset=".5" stop-color="#1fae57"/><stop offset="1" stop-color="#0a5e2c"/></radialGradient>' +
+    '<linearGradient id="gp-ball" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5622c"/><stop offset="1" stop-color="#6e3a14"/></linearGradient>' +
+    '</defs></svg>';
+  document.body.insertBefore(d, document.body.firstChild);
+};
+
+/* ---------- props, drawn around the fist at (0,0) ---------- */
+var BALL = '<ellipse cx="0" cy="0" rx="27" ry="16" fill="url(#gp-ball)" ' + SI + '/>' +
+  '<path d="M-18 -11 Q-13 0 -18 11 M18 -11 Q13 0 18 11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>' +
+  '<path d="M-9 -3 H9 M-6 -7 V1 M-2 -7 V1 M2 -7 V1 M6 -7 V1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>';
+GP.BALL = BALL;
+var PROPS = GP.PROPS = {
+  none: '',
+  football: '<g transform="translate(0 -22) rotate(-24)">' + BALL + '</g>',
+  clipboard: '<g transform="translate(4 -34) rotate(8)"><rect x="-27" y="-34" width="54" height="68" rx="5" fill="#a26b36" ' + SI + '/>' +
+    '<rect x="-22" y="-27" width="44" height="56" rx="2" fill="#fffdf2" stroke="' + INK + '" stroke-width="2"/>' +
+    '<rect x="-11" y="-40" width="22" height="11" rx="3" fill="#b8bcc2" ' + SI + '/>' +
+    '<g fill="none" stroke="#0e6b34" stroke-width="2.4" stroke-linecap="round"><circle cx="-12" cy="14" r="4"/><circle cx="0" cy="14" r="4"/><circle cx="12" cy="14" r="4"/>' +
+    '<path d="M-12 8 V-6 Q-12 -14 -2 -14"/><path d="M12 8 V-16"/><path d="M0 8 V0"/></g>' +
+    '<path d="M-16 -22 l6 6 m0 -6 l-6 6 M10 -24 l6 6 m0 -6 l-6 6" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M-5 -17 l3 3 l-4 1 z M9 -19 l3 3 l3 -3 z" fill="#0e6b34"/></g>',
+  whistle: '<g transform="translate(2 -18) rotate(-18)"><path d="M-20 -8 H6 Q20 -8 20 4 Q20 16 6 16 Q-6 16 -8 4 H-20 Z" fill="#f2b705" ' + SI + '/>' +
+    '<rect x="-25" y="-8" width="8" height="12" rx="2" fill="#d19a04" ' + SI + '/><circle cx="7" cy="4" r="4" fill="' + INK + '"/>' +
+    '<path d="M6 -8 Q8 -22 22 -24" fill="none" stroke="#0e6b34" stroke-width="3" stroke-linecap="round"/></g>',
+  flag: '<g transform="translate(0 -14)"><path d="M0 0 Q14 -34 34 -30 Q26 -18 38 -6 Q20 -8 10 6 Z" fill="#ffd400" ' + SI + '/>' +
+    '<path d="M8 -6 Q18 -18 30 -20" fill="none" stroke="#d19a04" stroke-width="2.4" stroke-linecap="round"/><circle cx="2" cy="2" r="6" fill="#f2b705" ' + SI + '/></g>',
+  sheet: '<g transform="translate(4 -34) rotate(-6)"><rect x="-30" y="-24" width="60" height="48" rx="4" fill="#fffdf2" ' + SI + '/>' +
+    '<path d="M-22 -14 H22 M-22 -5 H22 M-22 4 H10 M-22 13 H16" stroke="#0e6b34" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<rect x="-30" y="-24" width="60" height="8" rx="3" fill="#f2b705" stroke="' + INK + '" stroke-width="2"/></g>',
+  pointer: '<g transform="rotate(86)"><rect x="-3" y="-64" width="6" height="74" rx="3" fill="#a26b36" stroke="' + INK + '" stroke-width="2.5"/><circle cx="0" cy="-64" r="5" fill="#f9c31d" stroke="' + INK + '" stroke-width="2.5"/></g>',
+  magnifier: '<g transform="rotate(-30)"><rect x="-4" y="-6" width="8" height="34" rx="3" fill="#a26b36" stroke="' + INK + '" stroke-width="2.5"/><circle cx="0" cy="-22" r="17" fill="#cfe8ff" fill-opacity=".55" stroke="' + INK + '" stroke-width="5"/><circle cx="0" cy="-22" r="17" fill="none" stroke="#f9c31d" stroke-width="2.5"/></g>'
+};
+
+/* ---------- head parts (300-wide drawing) ---------- */
+var HEAD = (function(){
+  var I = 'stroke="' + INK + '"';
+  return {
+  back:'<path d="M92 78 L70 6 Q80 14 84 6 Q90 26 128 46 Z" fill="url(#fur)" '+I+' stroke-width="5" stroke-linejoin="round"/><path d="M96 66 L82 24 Q100 38 118 48 Z" fill="#2a1d0c"/>'+
+       '<path d="M208 78 L230 6 Q220 14 216 6 Q210 26 172 46 Z" fill="url(#fur)" '+I+' stroke-width="5" stroke-linejoin="round"/><path d="M204 66 L218 24 Q200 38 182 48 Z" fill="#2a1d0c"/>'+
+       '<path d="M150 34 Q206 32 222 74 L244 82 L228 94 L250 108 L228 114 L244 132 L220 134 L230 156 L70 156 L80 134 L56 132 L72 114 L50 108 L72 94 L56 82 L78 74 Q94 32 150 34 Z" fill="url(#fur)" '+I+' stroke-width="5" stroke-linejoin="round"/>'+
+       '<path d="M150 44 l0 12 M140 46 l3 10 M160 46 l-3 10" stroke="#c98a06" stroke-width="3" stroke-linecap="round"/>'+
+       '<path d="M86 118 q-8 6 -14 6 M214 118 q8 6 14 6 M82 100 q-8 2 -14 0 M218 100 q8 2 14 0" stroke="#c98a06" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+       '<path d="M96 64 Q118 56 142 74" stroke="#1d1a16" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M204 64 Q182 56 158 74" stroke="#1d1a16" stroke-width="7" fill="none" stroke-linecap="round"/>',
+  eyes:'<path d="M100 76 Q118 68 140 80 Q132 96 112 94 Q100 90 100 76 Z" fill="#fff" '+I+' stroke-width="3.5"/><path d="M200 76 Q182 68 160 80 Q168 96 188 94 Q200 90 200 76 Z" fill="#fff" '+I+' stroke-width="3.5"/>',
+  shut:'<path d="M100 78 Q118 90 140 80" fill="none" '+I+' stroke-width="4" stroke-linecap="round"/><path d="M200 78 Q182 90 160 80" fill="none" '+I+' stroke-width="4" stroke-linecap="round"/>',
+  muzzle:'<ellipse cx="132" cy="118" rx="22" ry="15" fill="#ffe48a"/><ellipse cx="168" cy="118" rx="22" ry="15" fill="#ffe48a"/>'+
+       '<g fill="#6b4a12"><circle cx="122" cy="113" r="1.6"/><circle cx="128" cy="119" r="1.6"/><circle cx="118" cy="121" r="1.6"/><circle cx="178" cy="113" r="1.6"/><circle cx="172" cy="119" r="1.6"/><circle cx="182" cy="121" r="1.6"/></g>',
+  jaw:'<path d="M122 120 Q150 114 178 120 Q174 146 150 148 Q126 146 122 120 Z" fill="#1d1010" '+I+' stroke-width="4" stroke-linejoin="round"/><path d="M134 140 Q150 134 166 140 Q160 147 150 147 Q140 147 134 140 Z" fill="#d9475a"/>'+
+       '<path d="M127 121 L131 136 L136 120 Z M173 121 L169 136 L164 120 Z" fill="#fff" '+I+' stroke-width="1.5" stroke-linejoin="round"/>',
+  nose:'<path d="M136 100 Q150 94 164 100 Q162 110 150 116 Q138 110 136 100 Z" fill="#4a4a52" '+I+' stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="145" cy="101" rx="5" ry="2.2" fill="#8d8d99"/>'+
+       '<g stroke="#3a2a10" stroke-width="1.6" stroke-linecap="round"><path d="M112 114 L40 98 M112 120 L36 122 M114 126 L44 144"/><path d="M188 114 L260 98 M188 120 L264 122 M186 126 L256 144"/></g>',
+  /* coach headset: band over the top, one ear cup, a boom mic toward the mouth */
+  bandBack:'<path d="M60 96 Q58 14 150 12 Q242 14 240 96" fill="none" '+I+' stroke-width="13" stroke-linecap="round"/><path d="M60 96 Q58 14 150 12 Q242 14 240 96" fill="none" stroke="#3b4048" stroke-width="7" stroke-linecap="round"/>',
+  headset:'<rect x="228" y="78" width="30" height="50" rx="12" fill="#23262b" '+I+' stroke-width="4"/><rect x="236" y="88" width="14" height="30" rx="6" fill="#f2b705"/>'+
+       '<rect x="44" y="84" width="20" height="34" rx="9" fill="#23262b" '+I+' stroke-width="4"/>'+
+       '<path d="M244 126 Q240 160 200 156" fill="none" '+I+' stroke-width="8" stroke-linecap="round"/><path d="M244 126 Q240 160 200 156" fill="none" stroke="#3b4048" stroke-width="4" stroke-linecap="round"/>'+
+       '<ellipse cx="196" cy="155" rx="10" ry="7" fill="#23262b" '+I+' stroke-width="3"/>'
+  };
+})();
+
+var FIST = (function(){
+  var I = 'stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"', f = '';
+  f += '<path d="M-15 -13 Q-4 -18 8 -15 L8 15 Q-4 18 -15 13 Z" fill="url(#fur)" ' + I + '/>';
+  [-11.3,-3.8,3.8,11.3].forEach(function(y){
+    f += '<path d="M16 '+(y-1.5)+' Q23 '+(y-1)+' 25 '+(y+2.2)+' Q22 '+(y+1.6)+' 17 '+(y+2.6)+' Z" fill="#fff6dc" stroke="' + INK + '" stroke-width="1.8" stroke-linejoin="round"/>';
+    f += '<rect x="2" y="'+(y-4.4)+'" width="17" height="8.8" rx="4.4" fill="url(#fur)" ' + I + '/>';
+    f += '<path d="M9 '+(y-2.4)+' Q11 '+y+' 9 '+(y+2.4)+'" fill="none" stroke="#c98a06" stroke-width="1.6" stroke-linecap="round"/>';
+  });
+  f += '<path d="M-6 9 Q2 21 14 14 Q16 10 12 9 Q3 13 -2 6 Z" fill="url(#fur)" ' + I + '/>';
+  f += '<path d="M-12 -6 Q-8 -8 -4 -6" fill="none" stroke="#c98a06" stroke-width="1.6" stroke-linecap="round"/>';
+  return f;
+})();
+
+/* o = { armR:[upper,fore], armL:[upper,fore] (degrees; 0 = straight out, 90 = down, negative = up),
+         talk 0..1, look [-1..1,-1..1], prop, propA, propHand "l"|"r", coach:true (headset), t (ms), still, bust:true (no legs) } */
+GP.cat = function(o){
+  var t = o.t || 0, out = '', hand = null;
+  var tw = o.still ? 0 : Math.sin(t/420)*10;
+  if(!o.bust){
+    var tail = 'M-30 -96 Q-92 -84 -96 '+n(-130+tw)+' Q-98 '+n(-150+tw)+' -84 '+n(-158+tw);
+    out += '<path d="'+tail+'" fill="none" stroke="'+INK+'" stroke-width="22" stroke-linecap="round"/><path d="'+tail+'" fill="none" stroke="#f6c21e" stroke-width="15" stroke-linecap="round"/>';
+    var L = {i:'', f:''};
+    [-1,1].forEach(function(s){
+      var d = 'x1="'+(s*22)+'" y1="-84" x2="'+(s*26)+'" y2="-16" stroke-linecap="round"';
+      L.i += '<line '+d+' stroke="'+INK+'" stroke-width="45"/>'; L.f += '<line '+d+' stroke="#f6c21e" stroke-width="38"/>';
+      var e = 'cx="'+(s*32)+'" cy="-10" rx="29" ry="13"';
+      L.i += '<ellipse '+e+' fill="'+INK+'" stroke="'+INK+'" stroke-width="7"/>'; L.f += '<ellipse '+e+' fill="url(#fur)"/>';
+      L.f += '<path d="M'+(s*30+s*12)+' -14 v8 M'+(s*30+s*2)+' -16 v8" stroke="'+INK+'" stroke-width="2" stroke-linecap="round"/>';
+    });
+    out += L.i + L.f;
+  }
+  /* sweater */
+  out += '<path d="M-48 -78 L48 -78 Q62 -130 66 -160 Q64 -184 38 -188 L-38 -188 Q-64 -184 -66 -160 Q-62 -130 -48 -78 Z" fill="url(#sweater)" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/>';
+  out += '<path d="M-50 -94 L50 -94 L48 -78 L-48 -78 Z" fill="#0b5a2b" stroke="'+INK+'" stroke-width="3.5" stroke-linejoin="round"/>';
+  var rib = ''; for(var x=-42;x<=42;x+=7) rib += 'M'+x+' -92 V-80 ';
+  out += '<path d="'+rib+'" stroke="#074a22" stroke-width="2"/>';
+  out += '<path d="M-30 -150 Q-24 -120 -36 -100 M30 -150 Q24 -120 36 -100" stroke="#0b5a2b" stroke-width="3" fill="none" opacity=".6"/>';
+  out += '<text x="0" y="-118" text-anchor="middle" transform="skewX(-8) translate(-16 0)" font-family="Anton,Impact,\'Arial Narrow\',sans-serif" font-size="40" letter-spacing="-1" fill="#fff" stroke="'+INK+'" stroke-width="5" paint-order="stroke">WU</text>';
+  /* arms */
+  var A = {i:'', f:'', d:''};
+  [[1, o.armR || [78,96]], [-1, o.armL || [78,96]]].forEach(function(pr){
+    var s = pr[0], a1 = pr[1][0]*Math.PI/180, a2 = pr[1][1]*Math.PI/180;
+    var Sx = s*56, Sy = -168, up = 50, fo = 44;
+    var Ex = Sx + s*Math.cos(a1)*up, Ey = Sy + Math.sin(a1)*up, Wx = Ex + s*Math.cos(a2)*fo, Wy = Ey + Math.sin(a2)*fo;
+    var Cx = Ex + (Wx-Ex)*.78, Cy = Ey + (Wy-Ey)*.78;
+    if((s>0) !== (o.propHand==="l")) hand = [Wx, Wy];
+    function ln(x1,y1,x2,y2,w,col){
+      A.i += '<line x1="'+n(x1)+'" y1="'+n(y1)+'" x2="'+n(x2)+'" y2="'+n(y2)+'" stroke="'+INK+'" stroke-width="'+(w+7)+'" stroke-linecap="round"/>';
+      A.f += '<line x1="'+n(x1)+'" y1="'+n(y1)+'" x2="'+n(x2)+'" y2="'+n(y2)+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+    }
+    A.i += '<circle cx="'+Sx+'" cy="'+Sy+'" r="25.5" fill="'+INK+'"/>'; A.f += '<circle cx="'+Sx+'" cy="'+Sy+'" r="22" fill="#14833f"/>';
+    ln(Sx,Sy,Ex,Ey,34,"#14833f"); ln(Ex,Ey,Cx,Cy,31,"#14833f");
+    var Dx = Ex + (Wx-Ex)*.92, Dy = Ey + (Wy-Ey)*.92;
+    A.d += '<line x1="'+n(Cx)+'" y1="'+n(Cy)+'" x2="'+n(Dx)+'" y2="'+n(Dy)+'" stroke="'+INK+'" stroke-width="35"/>' +
+           '<line x1="'+n(Cx)+'" y1="'+n(Cy)+'" x2="'+n(Dx)+'" y2="'+n(Dy)+'" stroke="#0b5a2b" stroke-width="28" stroke-dasharray="2 3"/>';
+    var deg = Math.atan2(Wy-Ey, Wx-Ex)*180/Math.PI;
+    A.d += '<g transform="translate('+n(Wx)+' '+n(Wy)+') rotate('+n(deg)+') scale(1.12 '+(s>0?-1.12:1.12)+')">'+FIST+'</g>';
+    A.d += '<path d="M'+n((Sx+Ex)/2-6)+' '+n((Sy+Ey)/2-4)+' q6 4 12 0" stroke="#0b5a2b" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  });
+  out += A.i + A.f + A.d;
+  var pa = o.propA === undefined ? 1 : o.propA;
+  if(o.prop && pa > .02 && PROPS[o.prop] && hand)
+    out += '<g opacity="'+n(pa)+'" transform="translate('+n(hand[0])+' '+n(hand[1]-6)+') scale(1.3)">'+PROPS[o.prop]+'</g>';
+  /* head */
+  var hs = .62, bob = o.still ? 0 : Math.sin(t/600)*1.5;
+  out += '<g transform="translate('+n(-150*hs)+' '+n(-180-156*hs+bob)+') scale('+hs+')">';
+  if(o.coach) out += HEAD.bandBack;
+  out += HEAD.back;
+  var blink = !o.still && (t%4300) < 140;
+  if(blink || o.shut) out += HEAD.shut; else {
+    var lx = (o.look ? o.look[0] : 0)*4, ly = (o.look ? o.look[1] : 0)*3;
+    out += HEAD.eyes + '<g transform="translate('+n(lx)+' '+n(ly)+')"><circle cx="122" cy="83" r="9" fill="url(#iris)"/><circle cx="123" cy="83" r="4.5" fill="#000"/><circle cx="119" cy="79.5" r="2.4" fill="#fff"/><circle cx="178" cy="83" r="9" fill="url(#iris)"/><circle cx="177" cy="83" r="4.5" fill="#000"/><circle cx="174" cy="79.5" r="2.4" fill="#fff"/></g>';
+  }
+  out += HEAD.muzzle;
+  var jy = .7 + .55*(o.talk || 0);
+  out += '<g transform="translate(0 120) scale(1 '+n(jy)+') translate(0 -120)">'+HEAD.jaw+'</g>'+HEAD.nose;
+  if(o.coach) out += HEAD.headset;
+  out += '</g>';
+  out += '<path d="M-40 -186 Q0 -170 40 -186 L44 -172 Q0 -154 -44 -172 Z" fill="#14833f" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/>';
+  out += '<path d="M-32 -180 l-1 9 M-20 -176 l-1 9 M-8 -174 v9 M4 -174 v9 M16 -176 l1 9 M28 -179 l1 9" stroke="#0b5a2b" stroke-width="2.5" stroke-linecap="round"/>';
+  return { svg: out, hand: hand, mouth: [0, -180-156*hs+125*hs], top: -180-156*hs };
+};
+
+/* a still Wildcat as a complete <svg> string (for static spots and the certificate image) */
+GP.catSvg = function(o, w, h, inline){
+  o = o || {}; o.still = true;
+  var vb = o.bust ? "-150 -292 300 216" : "-190 -296 380 306";
+  var defs = inline ? '<defs><linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset="1" stop-color="#f1b414"/></linearGradient><linearGradient id="sweater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c9a4c"/><stop offset="1" stop-color="#0b5a2b"/></linearGradient><radialGradient id="iris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8ff0b0"/><stop offset=".5" stop-color="#1fae57"/><stop offset="1" stop-color="#0a5e2c"/></radialGradient><linearGradient id="gp-ball" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5622c"/><stop offset="1" stop-color="#6e3a14"/></linearGradient></defs>' : '';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'"'+(w?' width="'+w+'" height="'+h+'"':'')+' aria-hidden="true">'+defs+GP.cat(o).svg+'</svg>';
+};
+
+/* ---------- a live Wildcat ----------
+   opts: { pose:{armR,armL}, prop, propHand, bust, coach (default true), say:[lines], label, viewBox, flip,
+           active:function(){...}  (defaults to "my slide is on screen") }
+   returns { set(pose/prop), cheer(), talk(ms), el } */
+var POSES = GP.POSES = {
+  rest:   { armR:[78,96],  armL:[78,96] },
+  hold:   { armR:[20,-30], armL:[78,96] },
+  point:  { armR:[-8,-4],  armL:[70,120] },
+  cheer:  { armR:[-62,-84],armL:[-62,-84] },
+  think:  { armR:[40,-70], armL:[78,96] },
+  hips:   { armR:[60,150], armL:[60,150] },
+  td:     { armR:[-80,-90],armL:[-80,-90] },
+  flag:   { armR:[-40,-70],armL:[78,96] }
+};
+var live = [], pointer = null, looping = false;
+function loop(now){
+  var calm = GP.calm();
+  for(var i=0;i<live.length;i++){
+    var c = live[i];
+    if(!c.el.isConnected){ live.splice(i--,1); continue; }
+    if(!c.isActive()){ c.wasOn = false; continue; }
+    if(calm && c.wasOn && !c.dirty) continue;
+    if(now - c.last < 42 && !c.dirty) continue;
+    c.last = now; c.wasOn = true; c.dirty = false;
+    /* ease the pose */
+    var k = calm ? 1 : .18;
+    ["armR","armL"].forEach(function(a){ c.cur[a][0] += (c.to[a][0]-c.cur[a][0])*k; c.cur[a][1] += (c.to[a][1]-c.cur[a][1])*k; });
+    var talk = 0;
+    if(now < c.talkEnd && !calm) talk = .5 + .5*Math.sin(now/55);
+    else if(now < c.roarEnd) talk = 1;
+    var look = [0,0];
+    if(pointer && !calm){
+      var r = c.el.getBoundingClientRect();
+      if(r.width){ var dx = (pointer[0] - (r.left+r.width/2)) / Math.max(120, r.width), dy = (pointer[1] - (r.top+r.height*.25)) / Math.max(120, r.height);
+        look = [Math.max(-1, Math.min(1, dx*(c.flip?-1:1))), Math.max(-1, Math.min(1, dy))]; }
+    }
+    c.g.innerHTML = GP.cat({ t: now + c.seed, armR: c.cur.armR, armL: c.cur.armL, talk: talk, look: look, prop: c.prop, propHand: c.propHand, coach: c.coach, bust: c.bust, still: calm }).svg;
+  }
+  if(live.length) requestAnimationFrame(loop); else looping = false;
+}
+document.addEventListener("pointermove", function(e){ pointer = [e.clientX, e.clientY]; }, {passive:true});
+
+GP.mount = function(el, opts){
+  opts = opts || {};
+  GP.defs();
+  var bust = !!opts.bust, vb = opts.viewBox || (bust ? "-150 -292 300 216" : "-190 -296 380 306");
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", vb); svg.setAttribute("class", "gp-cat-svg");
+  if(opts.label){ svg.setAttribute("role", "img"); svg.setAttribute("aria-label", opts.label); } else svg.setAttribute("aria-hidden", "true");
+  var g = document.createElementNS(NS, "g");
+  if(opts.flip) g.setAttribute("transform", "scale(-1 1)");
+  svg.appendChild(g); el.appendChild(svg);
+  var p0 = opts.pose || POSES.rest;
+  var c = { el: el, g: g, cur: { armR: p0.armR.slice(), armL: p0.armL.slice() }, to: { armR: p0.armR.slice(), armL: p0.armL.slice() }, base: p0,
+    prop: opts.prop || null, propHand: opts.propHand || "r", coach: opts.coach !== false, bust: bust, flip: !!opts.flip,
+    talkEnd: 0, roarEnd: 0, last: 0, dirty: true, wasOn: false, seed: Math.random()*4000,
+    isActive: opts.active || function(){ var s = el.closest(".slide"); return !s || s.classList.contains("active") || s.classList.contains("lk-on"); } };
+  live.push(c);
+  if(!looping){ looping = true; requestAnimationFrame(loop); }
+  var api = {
+    el: el,
+    set: function(p){ if(p.pose){ c.to = { armR: p.pose.armR.slice(), armL: p.pose.armL.slice() }; c.base = p.pose; } if("prop" in p) c.prop = p.prop; c.dirty = true; },
+    talk: function(ms){ c.talkEnd = performance.now() + (ms || 1200); c.dirty = true; },
+    cheer: function(ms){
+      var back = c.base; c.to = { armR: POSES.cheer.armR.slice(), armL: POSES.cheer.armL.slice() }; c.roarEnd = performance.now() + 700; c.dirty = true;
+      setTimeout(function(){ c.to = { armR: back.armR.slice(), armL: back.armL.slice() }; c.dirty = true; }, ms || 1400);
+    }
+  };
+  if(opts.say && opts.say.length){
+    var bub = document.createElement("div"); bub.className = "gp-say"; bub.setAttribute("role", "status"); el.appendChild(bub);
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "gp-cat-btn";
+    btn.setAttribute("aria-label", opts.btnLabel || "Coach Wildcat: press for a coaching tip");
+    el.appendChild(btn);
+    var k = -1, hideT = null;
+    btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      k = (k+1) % opts.say.length; bub.textContent = opts.say[k]; bub.classList.add("show");
+      api.cheer(1100); api.talk(1500);
+      clearTimeout(hideT); hideT = setTimeout(function(){ bub.classList.remove("show"); }, 6500);
+    });
+  }
+  return api;
+};
+})();
+
+</script>
+<script>
+/* =========================================================
+   GAME PLAN KIT · scenery for the Week 2 football theme (module and micro-lecture)
+   All original SVG art drawn in code. No photos, no real team or league marks.
+
+   GP.stadium(opts)        -> <svg> string: night stadium looking downfield (1600 x 900, covers its box)
+   GP.turf(w, h, opts)     -> <svg> inner markup for a top-down piece of field (yard lines, hashes)
+   GP.playSvg(spec)        -> <svg> string of a top-down play diagram (X's, O's, routes)
+   GP.runPlay(svgEl, opts) -> animates the routes of a play diagram
+   GP.ballSvg(size)        -> a football
+   ========================================================= */
+(function(){
+"use strict";
+var GP = window.GP = window.GP || {};
+function n(v){ return Math.round(v*10)/10; }
+function rng(seed){ var s = seed || 7; return function(){ s = (s*16807) % 2147483647; return (s-1)/2147483646; }; }
+
+GP.ballSvg = function(size){
+  size = size || 60;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -20 64 40" width="'+size+'" height="'+n(size*.625)+'" aria-hidden="true">' +
+    '<ellipse cx="0" cy="0" rx="29" ry="17" fill="#8a4b1d" stroke="#1d1a16" stroke-width="3"/>' +
+    '<path d="M-19 -12 Q-14 0 -19 12 M19 -12 Q14 0 19 12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<path d="M-10 -3 H10 M-7 -7 V1 M-2.5 -7 V1 M2.5 -7 V1 M7 -7 V1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+};
+
+/* ---------- a small football player seen from behind or in front (for the stadium) ---------- */
+function player(x, y, s, jersey, helmet, num, pants){
+  var o = '<g transform="translate('+n(x)+' '+n(y)+') scale('+n(s)+')">';
+  o += '<ellipse cx="0" cy="2" rx="15" ry="4" fill="#000" opacity=".28"/>';
+  o += '<path d="M-7 -22 L-9 -2 M7 -22 L9 -2" stroke="'+(pants||"#f2ead6")+'" stroke-width="8" stroke-linecap="round"/>';
+  o += '<path d="M-9 -2 h-3 M9 -2 h3" stroke="#1d1a16" stroke-width="5" stroke-linecap="round"/>';
+  o += '<path d="M-17 -48 Q0 -56 17 -48 L14 -22 Q0 -18 -14 -22 Z" fill="'+jersey+'" stroke="#0c1410" stroke-width="2"/>';
+  o += '<path d="M-17 -47 L-22 -32 M17 -47 L22 -32" stroke="'+jersey+'" stroke-width="7" stroke-linecap="round"/>';
+  if(num) o += '<text x="0" y="-29" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="15" fill="#fff">'+num+'</text>';
+  o += '<circle cx="0" cy="-60" r="10.5" fill="'+helmet+'" stroke="#0c1410" stroke-width="2"/>';
+  o += '<path d="M0 -70 V-50" stroke="#0e6b34" stroke-width="2.5"/>';
+  return o + '</g>';
+}
+
+/* ---------- the stadium ----------
+   opts: { board:[home, homeScore, away, awayScore, clock, quarter], ribbon:"text", players:true, id:"st" } */
+GP.stadium = function(opts){
+  opts = opts || {};
+  var id = opts.id || "st", R = rng(opts.seed || 11);
+  var W = 1600, H = 900, yH = 440, K = 4600, F = 1115, ZG = 70.8;
+  function py(z){ return yH + K/z; }
+  function px(yd, z){ return 800 + yd*F/z; }
+  var o = '<svg class="gp-stadium" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs>' +
+    '<linearGradient id="'+id+'-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020d0a"/><stop offset=".55" stop-color="#062a1c"/><stop offset="1" stop-color="#0f5a36"/></linearGradient>' +
+    '<radialGradient id="'+id+'-glow"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".18" stop-color="#fff3b0" stop-opacity=".5"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="'+id+'-turf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8a45"/><stop offset="1" stop-color="#0d5a2a"/></linearGradient>' +
+    '<linearGradient id="'+id+'-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8cf" stop-opacity=".2"/><stop offset="1" stop-color="#fff8cf" stop-opacity="0"/></linearGradient>' +
+    '<pattern id="'+id+'-crowd" width="34" height="22" patternUnits="userSpaceOnUse"><rect width="34" height="22" fill="#0c2a1c"/>' +
+      '<circle cx="5" cy="6" r="3.6" fill="#f2b705"/><circle cx="16" cy="5" r="3.6" fill="#e9efe9"/><circle cx="27" cy="6.5" r="3.6" fill="#17964a"/>' +
+      '<circle cx="10.5" cy="16.5" r="3.6" fill="#17964a"/><circle cx="22" cy="17" r="3.6" fill="#f6d04a"/><circle cx="33" cy="16" r="3.6" fill="#c9d6cc"/><circle cx="-1" cy="16" r="3.6" fill="#c9d6cc"/>' +
+      '<rect x="2" y="9" width="6" height="5" rx="2" fill="#0e6b34"/><rect x="13" y="8" width="6" height="5" rx="2" fill="#d9a514"/><rect x="24" y="9.5" width="6" height="5" rx="2" fill="#f4f1e4"/></pattern>' +
+    '<pattern id="'+id+'-crowd2" width="26" height="17" patternUnits="userSpaceOnUse"><rect width="26" height="17" fill="#08200f"/>' +
+      '<circle cx="4" cy="5" r="2.8" fill="#caa21a"/><circle cx="13" cy="4" r="2.8" fill="#b9c4bc"/><circle cx="22" cy="5" r="2.8" fill="#127a3b"/><circle cx="8.5" cy="13" r="2.8" fill="#127a3b"/><circle cx="18" cy="13" r="2.8" fill="#d8b638"/></pattern>' +
+    '</defs>';
+  o += '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+'-sky)"/>';
+  /* stars */
+  for(var i=0;i<46;i++){ o += '<circle cx="'+n(R()*W)+'" cy="'+n(R()*230)+'" r="'+n(.6+R()*1.3)+'" fill="#fff" opacity="'+n(.25+R()*.5)+'"/>'; }
+  /* light towers (behind the stands) */
+  [[150,60],[470,26],[1130,26],[1450,60]].forEach(function(t, k){
+    var x = t[0], y = t[1];
+    var tx = x + (800-x)*.62;
+    o += '<path d="M'+(x-70)+' '+(y+34)+' L'+(x+70)+' '+(y+34)+' L'+n(tx+330)+' 900 L'+n(tx-330)+' 900 Z" fill="url(#'+id+'-beam)" class="gp-beam" style="animation-delay:'+(k*-1.7)+'s"/>';
+    o += '<rect x="'+(x-5)+'" y="'+(y+30)+'" width="10" height="330" fill="#1a2a22"/><path d="M'+(x-5)+' '+(y+120)+' l-26 240 M'+(x+5)+' '+(y+120)+' l26 240" stroke="#1a2a22" stroke-width="5"/>';
+    o += '<rect x="'+(x-74)+'" y="'+(y-22)+'" width="148" height="62" rx="6" fill="#1b2620" stroke="#0a120e" stroke-width="3"/>';
+    for(var r=0;r<3;r++) for(var c=0;c<7;c++) o += '<circle cx="'+(x-60+c*20)+'" cy="'+(y-8+r*17)+'" r="6.6" fill="#fffbe0" class="gp-lamp" style="animation-delay:'+n(-R()*5)+'s"/>';
+    o += '<circle cx="'+x+'" cy="'+(y+9)+'" r="230" fill="url(#'+id+'-glow)" class="gp-glow" style="animation-delay:'+(k*-1.1)+'s"/>';
+  });
+  /* upper deck and far stands (a bowl behind the end zone) */
+  o += '<path d="M-20 250 Q800 150 1620 250 L1620 330 Q800 236 -20 330 Z" fill="url(#'+id+'-crowd2)"/>';
+  o += '<path d="M-20 250 Q800 150 1620 250" fill="none" stroke="#0a120e" stroke-width="10"/>';
+  o += '<path id="'+id+'-rib" d="M-20 334 Q800 240 1620 334 L1620 362 Q800 268 -20 362 Z" fill="#0b3d22" stroke="#f2b705" stroke-width="2.5"/>';
+  o += '<path id="'+id+'-ribp" d="M40 352 Q800 262 1560 352" fill="none"/>';
+  o += '<text font-family="Anton,Impact,sans-serif" font-size="19" letter-spacing="5" fill="#ffd84f"><textPath href="#'+id+'-ribp" startOffset="50%" text-anchor="middle">'+(opts.ribbon || "WILMINGTON WILDCATS  ★  AI LITERACY FOR EDUCATORS  ★  WEEK 2  ★  THE GAME PLAN  ★  WILMINGTON WILDCATS")+'</textPath></text>';
+  o += '<path d="M-20 362 Q800 268 1620 362 L1620 480 L-20 480 Z" fill="url(#'+id+'-crowd)"/>';
+  /* aisles */
+  for(var a=0;a<9;a++){ var ax = 80 + a*180; o += '<path d="M'+ax+' '+n(360 - 92*(1-Math.pow((ax-800)/820,2)) + 8)+' L'+n(800+(ax-800)*1.06)+' 480" stroke="#081a11" stroke-width="7" opacity=".85"/>'; }
+  /* side stands */
+  o += '<path d="M-20 330 L330 430 L250 520 L-20 620 Z" fill="url(#'+id+'-crowd)"/><path d="M-20 330 L330 430 L250 520 L-20 620 Z" fill="#03140c" opacity=".35"/>';
+  o += '<path d="M1620 330 L1270 430 L1350 520 L1620 620 Z" fill="url(#'+id+'-crowd)"/><path d="M1620 330 L1270 430 L1350 520 L1620 620 Z" fill="#03140c" opacity=".35"/>';
+  /* camera flashes in the crowd */
+  for(var f=0;f<26;f++){ var fx = R()*W, fy = 290 + R()*170; o += '<circle class="gp-flash" cx="'+n(fx)+'" cy="'+n(fy)+'" r="'+n(2.2+R()*2.4)+'" fill="#fff" style="animation-delay:'+n(-R()*7)+'s;animation-duration:'+n(3.4+R()*4)+'s"/>'; }
+  /* pennant flags on the rim */
+  for(var g=0;g<10;g++){ var gx = 60 + g*164, gy = 250 - 96*(1-Math.pow((gx-800)/820,2));
+    o += '<g transform="translate('+n(gx)+' '+n(gy)+')"><rect x="-1.5" y="-44" width="3" height="46" fill="#cfd8d2"/><path class="gp-pennant" style="animation-delay:'+n(-g*.37)+'s" d="M1 -44 L34 -36 L1 -27 Z" fill="'+(g%2?"#f2b705":"#17964a")+'" stroke="#0a120e" stroke-width="1.5"/></g>'; }
+  /* scoreboard */
+  var b = opts.board === false ? null : opts.board || ["GAME PLAN", "28", "GUESSWORK", "3", "2:00", "4TH"];
+  if(b) o += '<g transform="translate('+(opts.boardX || 800)+' '+(opts.boardY || 60)+')">' +
+    '<rect x="-270" y="-30" width="540" height="186" rx="12" fill="#0a1a12" stroke="#f2b705" stroke-width="5"/>' +
+    '<rect x="-256" y="-18" width="512" height="34" rx="6" fill="#0e6b34"/><text x="0" y="8" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="25" letter-spacing="5" fill="#fff">WILDCAT STADIUM</text>' +
+    '<text x="-140" y="48" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="22" letter-spacing="2" fill="#ffd84f">'+b[0]+'</text>' +
+    '<text x="140" y="48" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="22" letter-spacing="2" fill="#c9d6cc">'+b[2]+'</text>' +
+    '<rect x="-196" y="58" width="112" height="82" rx="6" fill="#020806"/><rect x="84" y="58" width="112" height="82" rx="6" fill="#020806"/>' +
+    '<text x="-140" y="124" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="68" fill="#ffd400" class="gp-led">'+b[1]+'</text>' +
+    '<text x="140" y="124" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="68" fill="#ff6b57" class="gp-led">'+b[3]+'</text>' +
+    '<rect x="-56" y="58" width="112" height="46" rx="6" fill="#020806"/><text x="0" y="93" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="34" fill="#8ff0b0">'+b[4]+'</text>' +
+    '<text x="0" y="132" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="20" letter-spacing="3" fill="#fff">'+b[5]+' QTR</text></g>';
+  /* back wall of the end zone */
+  o += '<rect x="-20" y="470" width="1640" height="22" fill="#0a3a20"/><rect x="-20" y="470" width="1640" height="5" fill="#f2b705"/>';
+  /* field: mowing stripes every 5 yards, looking toward the goal line */
+  o += '<path d="M-20 486 H1620 V900 H-20 Z" fill="url(#'+id+'-turf)"/>';
+  var zEnd = ZG + 10;
+  /* end zone */
+  o += '<path d="M'+n(px(-26.7,zEnd))+' '+n(py(zEnd))+' L'+n(px(26.7,zEnd))+' '+n(py(zEnd))+' L'+n(px(26.7,ZG))+' '+n(py(ZG))+' L'+n(px(-26.7,ZG))+' '+n(py(ZG))+' Z" fill="#0b5a2b"/>';
+  o += '<text x="800" y="'+n(py(ZG+4.4))+'" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="15" letter-spacing="14" fill="#f2b705" transform="translate(800 0) scale(1.6 1) translate(-800 0)">WILDCATS</text>';
+  for(var d=0; d<13; d++){
+    var z1 = ZG - d*5, z2 = Math.max(9.2, ZG - (d+1)*5);
+    if(z1 <= 9.2) break;
+    if(d%2===0) o += '<path d="M'+n(px(-40,z1))+' '+n(py(z1))+' L'+n(px(40,z1))+' '+n(py(z1))+' L'+n(px(40,z2))+' '+n(py(z2))+' L'+n(px(-40,z2))+' '+n(py(z2))+' Z" fill="#fff" opacity=".055"/>';
+  }
+  /* sidelines */
+  o += '<path d="M'+n(px(-26.7,zEnd))+' '+n(py(zEnd))+' L'+n(px(-26.7,9.2))+' '+n(py(9.2))+' M'+n(px(26.7,zEnd))+' '+n(py(zEnd))+' L'+n(px(26.7,9.2))+' '+n(py(9.2))+'" stroke="#fff" stroke-width="5" opacity=".9"/>';
+  o += '<path d="M'+n(px(-26.7,zEnd))+' '+n(py(zEnd))+' H'+n(px(26.7,zEnd))+'" stroke="#fff" stroke-width="2.5" opacity=".9"/>';
+  /* yard lines, hashes, numbers */
+  var nums = ["G","10","20","30","40","50"];
+  for(var yd=0; yd<=60; yd++){
+    var z = ZG - yd; if(z < 9.6) break;
+    var y = py(z), sw = Math.max(1.2, 46/z);
+    if(yd%5===0){
+      o += '<path d="M'+n(px(-26.7,z))+' '+n(y)+' H'+n(px(26.7,z))+'" stroke="#fff" stroke-width="'+n(yd===0?sw*2.2:sw)+'" opacity=".92"/>';
+      if(yd%10===0 && yd>0 && z>13){
+        var fs = 300/z*4.2;
+        [-1,1].forEach(function(sd){ o += '<text x="'+n(px(sd*17,z))+'" y="'+n(y - fs*.12)+'" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="'+n(fs)+'" fill="#fff" opacity=".9" transform="translate('+n(px(sd*17,z))+' '+n(y)+') scale(1.5 .5) translate('+n(-px(sd*17,z))+' '+n(-y)+')">'+nums[yd/10]+'</text>'; });
+      }
+    } else if(z < 52){
+      var hl = 0.7;
+      [-26.2,-6.2,6.2,26.2].forEach(function(hx){ o += '<path d="M'+n(px(hx-hl/2,z))+' '+n(y)+' H'+n(px(hx+hl/2,z))+'" stroke="#fff" stroke-width="'+n(sw*.8)+'" opacity=".85"/>'; });
+    }
+  }
+  /* goalpost at the back of the end zone */
+  var gy0 = py(zEnd), gs = F/zEnd;
+  o += '<g stroke="#ffd400" stroke-linecap="round" fill="none"><path d="M800 '+n(gy0)+' V'+n(gy0-3.3*gs)+'" stroke-width="7"/><path d="M'+n(800-3.1*gs)+' '+n(gy0-3.3*gs)+' H'+n(800+3.1*gs)+'" stroke-width="6"/>' +
+    '<path d="M'+n(800-3.1*gs)+' '+n(gy0-3.3*gs)+' V'+n(gy0-11*gs)+' M'+n(800+3.1*gs)+' '+n(gy0-3.3*gs)+' V'+n(gy0-11*gs)+'" stroke-width="5"/></g>';
+  o += '<path d="M'+n(800-3.1*gs)+' '+n(gy0-11*gs)+' l10 4 l-10 4 Z M'+n(800+3.1*gs)+' '+n(gy0-11*gs)+' l10 4 l-10 4 Z" fill="#ff6b57" class="gp-pennant"/>';
+  /* the teams: offense in green and gold (backs to us) at the 30, defense in white beyond */
+  if(opts.players !== false){
+    var zo = 41, zd = 44.5, so = F/zo/17.5, sd2 = F/zd/17.5;
+    [-9,-4.6,0,4.6,9,-16,16].forEach(function(xx, k2){ o += player(px(xx,zd), py(zd), sd2, "#eef1ec", "#c9d0cb", "", "#9aa5a0"); });
+    [-13,13,-5.5,5.5].forEach(function(xx){ o += player(px(xx,zd+6), py(zd+6), F/(zd+6)/17.5, "#eef1ec", "#c9d0cb", "", "#9aa5a0"); });
+    [[-8,0,"71"],[-4,0,"64"],[0,0,"55"],[4,0,"66"],[8,0,"78"],[-19,.6,"81"],[19,.6,"88"],[12.5,.2,"85"]].forEach(function(p){ o += player(px(p[0],zo-p[1]), py(zo-p[1]), F/(zo-p[1])/17.5, "#0e6b34", "#f2b705", p[2]); });
+    o += player(px(0,zo-4.2), py(zo-4.2), F/(zo-4.2)/17.5, "#0e6b34", "#f2b705", "12");
+    o += player(px(-3.2,zo-6.4), py(zo-6.4), F/(zo-6.4)/17.5, "#0e6b34", "#f2b705", "24");
+  }
+  /* soft vignette */
+  o += '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+'-vig)"/>';
+  o += '</svg>';
+  return o.replace('</defs>', '<radialGradient id="'+id+'-vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>');
+};
+
+/* ---------- top-down field for play diagrams ----------
+   spec: { w, h, chalk:true (chalkboard instead of turf), players:[[x,y,"o"|"x"|"q", label]], routes:[{d, cls, dash}], labels:[[x,y,text,cls]] } */
+GP.turf = function(w, h, chalk){
+  var o = '';
+  if(chalk){
+    o += '<rect width="'+w+'" height="'+h+'" rx="10" fill="#17402b"/><rect x="3" y="3" width="'+(w-6)+'" height="'+(h-6)+'" rx="8" fill="none" stroke="#c9a15a" stroke-width="6"/>';
+    o += '<g stroke="#e9f2ea" opacity=".2" stroke-width="1.5">'; for(var y=h*.2; y<h; y+=h*.2) o += '<path d="M10 '+n(y)+' H'+(w-10)+'"/>'; o += '</g>';
+  } else {
+    o += '<rect width="'+w+'" height="'+h+'" rx="10" fill="#178443"/>';
+    for(var k=0; k<5; k++) if(k%2===0) o += '<rect x="0" y="'+n(k*h/5)+'" width="'+w+'" height="'+n(h/5)+'" fill="#fff" opacity=".07"/>';
+    o += '<g stroke="#fff" opacity=".8" stroke-width="2">'; for(var y2=h/5; y2<h-1; y2+=h/5) o += '<path d="M0 '+n(y2)+' H'+w+'"/>'; o += '</g>';
+    o += '<g stroke="#fff" opacity=".7" stroke-width="1.5">'; for(var y3=h/25; y3<h; y3+=h/25){ o += '<path d="M'+n(w*.36)+' '+n(y3)+' h8 M'+n(w*.64-8)+' '+n(y3)+' h8"/>'; } o += '</g>';
+    o += '<rect x="1.5" y="1.5" width="'+(w-3)+'" height="'+(h-3)+'" rx="9" fill="none" stroke="#fff" stroke-width="3"/>';
+  }
+  return o;
+};
+GP.playSvg = function(spec){
+  var w = spec.w || 400, h = spec.h || 260, ink = spec.chalk ? "#f4f7f2" : "#fff";
+  var o = '<svg class="gp-play'+(spec.chalk?' chalk':'')+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" '+(spec.label?'role="img" aria-label="'+spec.label+'"':'aria-hidden="true"')+'><defs>' +
+    '<marker id="'+(spec.id||"pl")+'-ah" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker></defs>';
+  o += GP.turf(w, h, spec.chalk);
+  (spec.routes||[]).forEach(function(r, i){
+    o += '<path class="gp-route '+(r.cls||"")+'" data-i="'+i+'"'+(r.who!==undefined?' data-who="'+r.who+'"':'')+' d="'+r.d+'" fill="none" stroke="'+(r.color||"#ffd400")+'" stroke-width="'+(r.w||4)+'" stroke-linecap="round" stroke-linejoin="round" pathLength="1" marker-end="url(#'+(spec.id||"pl")+'-ah)"'+(r.dash?' data-dash="1"':'')+'/>';
+  });
+  (spec.players||[]).forEach(function(p, i){
+    var x = p[0], y = p[1], t = p[2];
+    o += '<g class="gp-pl '+t+'" data-i="'+i+'" transform="translate('+x+' '+y+')">';
+    if(t==="x") o += '<path d="M-8 -8 L8 8 M8 -8 L-8 8" stroke="'+(spec.chalk?"#ff9d8f":"#ffe1dc")+'" stroke-width="4.5" stroke-linecap="round"/>';
+    else o += '<circle r="10" fill="'+(t==="q"?"#f2b705":(spec.chalk?"none":"#0b5a2b"))+'" stroke="'+ink+'" stroke-width="3.5"/>';
+    if(p[3]) o += '<text y="4.5" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="12" fill="'+(t==="q"?"#1d1a16":ink)+'">'+p[3]+'</text>';
+    o += '</g>';
+  });
+  (spec.labels||[]).forEach(function(l){ o += '<text class="gp-lab '+(l[3]||"")+'" x="'+l[0]+'" y="'+l[1]+'" text-anchor="'+(l[4]||"middle")+'" font-family="\'Permanent Marker\',\'Comic Sans MS\',cursive" font-size="'+(l[5]||16)+'" fill="'+(l[6]||ink)+'">'+l[2]+'</text>'; });
+  if(spec.ball) o += '<g class="gp-ballg" transform="translate('+spec.ball[0]+' '+spec.ball[1]+')"><ellipse rx="9" ry="5.5" fill="#8a4b1d" stroke="#1d1a16" stroke-width="1.5"/><path d="M-4 0 H4" stroke="#fff" stroke-width="1.4"/></g>';
+  return o + '</svg>';
+};
+
+/* draw the routes one after another; players slide along their route.
+   opts: { stagger:ms, dur:ms, only:[indexes], done:fn } */
+GP.runPlay = function(svg, opts){
+  opts = opts || {};
+  var routes = Array.prototype.slice.call(svg.querySelectorAll(".gp-route"));
+  if(opts.only) routes = routes.filter(function(r){ return opts.only.indexOf(+r.dataset.i) > -1; });
+  var calm = GP.calm(), dur = opts.dur || 900, stag = opts.stagger === undefined ? 140 : opts.stagger;
+  routes.forEach(function(r, k){
+    r._run = (r._run||0) + 1; var run = r._run;
+    var who = r.dataset.who !== undefined ? svg.querySelector('.gp-pl[data-i="'+r.dataset.who+'"]') : null;
+    var len = r.getTotalLength ? r.getTotalLength() : 0;
+    r.style.transition = "none"; r.style.strokeDasharray = "1"; r.style.strokeDashoffset = "1"; r.style.opacity = calm ? "1" : "0";
+    if(who && !who._home) who._home = who.getAttribute("transform");
+    if(calm){ r.style.strokeDashoffset = "0"; if(who && len){ var e = r.getPointAtLength(len); who.setAttribute("transform", "translate("+n(e.x)+" "+n(e.y)+")"); } return; }
+    setTimeout(function(){
+      if(r._run !== run) return;
+      var t0 = performance.now(); r.style.opacity = "1";
+      (function step(now){
+        if(r._run !== run) return;
+        var t = Math.min(1, (now-t0)/dur), e2 = 1 - Math.pow(1-t, 3);
+        r.style.strokeDashoffset = String(1-e2);
+        if(who && len){ var p = r.getPointAtLength(len*e2); who.setAttribute("transform", "translate("+n(p.x)+" "+n(p.y)+")"); }
+        if(t < 1) requestAnimationFrame(step);
+        else if(k === routes.length-1 && opts.done) opts.done();
+      })(t0);
+    }, k*stag);
+  });
+  if(calm && opts.done) opts.done();
+  if(!routes.length && opts.done) opts.done();
+};
+GP.resetPlay = function(svg){
+  svg.querySelectorAll(".gp-route").forEach(function(r){ r._run = (r._run||0) + 1; r.style.transition = "none"; r.style.strokeDasharray = "1"; r.style.strokeDashoffset = "1"; r.style.opacity = "0"; });
+  svg.querySelectorAll(".gp-pl").forEach(function(p){ if(p._home) p.setAttribute("transform", p._home); });
+};
+})();
+
+</script>
+<script>
+/* Week 2 lecture, "The Game Plan": stadium, Coach Wildcat, play diagrams, the huddle and the lost-in-the-middle chart */
 (function () {
   "use strict";
-  var X = window.LKX;
-  /* 5. prompt mixer */
+  var X = window.LKX, GP = window.GP;
+  GP.defs();
+  /* 1 and 15: Wildcat Stadium and the coach */
+  document.getElementById("lec-scene").innerHTML = GP.stadium({ id: "ls1", boardX: 400, boardY: 54 });
+  document.getElementById("lec-scene-2").innerHTML = GP.stadium({ id: "ls2", players: false, board: false });
+  GP.mount(document.getElementById("lec-cat-1"), { pose: GP.POSES.hold, prop: "clipboard" });
+  GP.mount(document.getElementById("lec-cat-15"), { pose: GP.POSES.td, prop: "football", viewBox: "-190 -362 380 372" });
+
+  /* 3. two play diagrams (an analogy: a vague call leaves every player guessing) */
+  var OL = [[150,140,"o"],[175,140,"o"],[200,140,"o"],[225,140,"o"],[250,140,"o"],[200,166,"q"],[60,140,"o"],[340,140,"o"],[236,184,"o"],[282,140,"o"]];
+  var DEF = [[160,112,"x"],[200,110,"x"],[240,112,"x"],[96,84,"x"],[304,84,"x"],[200,56,"x"],[130,40,"x"]];
+  document.getElementById("lec-play-a").innerHTML = GP.playSvg({ id: "lpa", w: 400, h: 210, players: OL.concat(DEF),
+    routes: [{ d: "M60 132 Q24 104 66 100 Q112 96 84 168", color: "#ffd9d2" }, { d: "M340 132 Q372 96 322 96 Q284 96 312 172", color: "#ffd9d2" }, { d: "M236 184 Q206 150 168 186", color: "#ffd9d2" },
+      { d: "M200 166 Q246 196 176 198", color: "#ffd9d2" }, { d: "M282 132 Q300 160 336 158", color: "#ffd9d2" }, { d: "M175 132 Q192 110 216 124", color: "#ffd9d2" }, { d: "M225 132 Q208 106 184 120", color: "#ffd9d2" }],
+    labels: [[200, 32, "BROKEN PLAY", "res2", null, 24, "#ffe66b"]] });
+  document.getElementById("lec-play-b").innerHTML = GP.playSvg({ id: "lpb", w: 400, h: 210, players: OL.concat(DEF),
+    routes: [{ d: "M60 132 V74 L118 30" }, { d: "M340 132 V86 H278" }, { d: "M282 132 V104 L322 74" }, { d: "M236 184 Q274 180 304 152" }, { d: "M200 166 V190" }, { d: "M200 190 Q140 86 118 34", color: "#fff", w: 3 }],
+    labels: [[264, 32, "TOUCHDOWN!", "res2", null, 24, "#ffe66b"]] });
+
+  /* 5. the huddle (prompt mixer) */
   var mix = [
     ["Write questions about photosynthesis.", ["Explain the light-dependent reactions of photosynthesis.", "What is the role of chlorophyll in the thylakoid membrane?", "Is photosynthesis important?"], "Level drifts to a textbook. Mixed types, no set length."],
     ["+ Example: “What do plants take in through their leaves?”", ["What do plants take in through their roots?", "What gas do leaves give off?", "What do plants need from the sun?"], "Copies the short, concrete style it was shown."],
@@ -939,14 +1508,14 @@ h2.title{font-size:68px}
     var xs = [1, 5, 10, 15, 20], ys = [75.8, 57.2, 53.8, 55.4, 63.2];
     var px = function (p) { return L + (p - 1) / 19 * (R - L); }, py = function (v) { return B - (v - 40) / 55 * (B - T); };
     [40, 50, 60, 70, 80, 90].forEach(function (v) { X.el("line", { class: "gl", x1: L, x2: R, y1: py(v), y2: py(v) }, svg); var t = X.el("text", { x: L - 14, y: py(v) + 7, "text-anchor": "end" }, svg); t.textContent = v + "%"; });
-    xs.forEach(function (p) { var t = X.el("text", { x: px(p), y: B + 36, "text-anchor": "middle" }, svg); t.textContent = ["1st", "5th", "10th", "15th", "20th"][xs.indexOf(p)]; });
+    xs.forEach(function (p) { X.el("line", { x1: px(p), x2: px(p), y1: T, y2: B, stroke: "#fff", "stroke-width": 2, opacity: .28 }, svg); var t = X.el("text", { x: px(p), y: B + 36, "text-anchor": "middle" }, svg); t.textContent = ["1st", "5th", "10th", "15th", "20th"][xs.indexOf(p)]; });
     var cap = X.el("text", { x: (L + R) / 2, y: B + 70, "text-anchor": "middle" }, svg); cap.textContent = "Position of the document holding the answer (of 20)";
     X.el("line", { class: "ax", x1: L, x2: R, y1: B, y2: B }, svg);
     var closed = X.el("g", {}, svg), oracle = X.el("g", {}, svg);
-    X.el("line", { class: "ref", x1: L, x2: R, y1: py(56.1), y2: py(56.1), stroke: "#e0d6c2" }, closed);
-    var t1 = X.el("text", { x: R, y: py(56.1) + 34, "text-anchor": "end", style: "fill:#e0d6c2;font-weight:700" }, closed); t1.textContent = "No documents (closed book): 56.1%";
-    X.el("line", { class: "ref", x1: L, x2: R, y1: py(88.3), y2: py(88.3), stroke: "#7fd1a8", "stroke-dasharray": "3 8" }, oracle);
-    var t2 = X.el("text", { x: R, y: py(88.3) - 14, "text-anchor": "end", style: "fill:#7fd1a8;font-weight:700" }, oracle); t2.textContent = "Only the right document: 88.3%";
+    X.el("line", { class: "ref", x1: L, x2: R, y1: py(56.1), y2: py(56.1), stroke: "#f4f7f2" }, closed);
+    var t1 = X.el("text", { x: R, y: py(56.1) + 34, "text-anchor": "end", style: "fill:#f4f7f2;font-weight:700" }, closed); t1.textContent = "No documents (closed book): 56.1%";
+    X.el("line", { class: "ref", x1: L, x2: R, y1: py(88.3), y2: py(88.3), stroke: "#8ff0b0", "stroke-dasharray": "3 8" }, oracle);
+    var t2 = X.el("text", { x: R, y: py(88.3) - 14, "text-anchor": "end", style: "fill:#8ff0b0;font-weight:700" }, oracle); t2.textContent = "Only the right document: 88.3%";
     var d = xs.map(function (p, i) { return (i ? "L" : "M") + px(p) + " " + py(ys[i]); }).join(" ");
     var curve = X.el("path", { class: "curve", d: d, pathLength: 1 }, svg);
     curve.style.strokeDasharray = 1;
