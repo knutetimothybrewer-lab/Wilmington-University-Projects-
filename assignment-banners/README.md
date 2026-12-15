@@ -32,3 +32,11 @@ The Week 7 capstone growth banner lives at `week-7-wildcat/banner.html`.
 ```
 
 Change the file name in `src` (and the title) for other banners.
+
+## Weekly reading banners (`reading.html?week=N`)
+
+The Wildcat points at a giant open book with that week's reading title and a big "CLICK HERE TO READ" button, and a speech bubble says "Click here for Week N's reading!". The whole banner is a link that opens the reading PDF (`readings/week-N.pdf`) in a new tab. To send the click somewhere else, such as a Canvas file link, add `&url=` with that address. The book's pages flutter, sparkles drift, and on hover the Wildcat talks and the button pulses.
+
+```html
+<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/assignment-banners/reading.html?week=1" width="1000" height="300" style="border: 0; max-width: 100%;" title="Week 1 Reading: click here to open this week's reading" loading="lazy"></iframe></p>
+```

@@ -303,4 +303,5 @@ window.runBanner=function(cfg){
   }
   window.__ban={S:S,setStatic:setStatic,count:slides.length,go:function(k){token++;setStatic(k)},cheer:function(){S.f=1;S.propA=0}};
 };
+window.wuCat=wuCat;
 })();
