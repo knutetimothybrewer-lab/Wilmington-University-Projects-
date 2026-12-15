@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildcat course button</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#0e6b34; --green-d:#07421f; --green-l:#1c9a4c;
+    --gold:#f9c31d; --gold-d:#d99a0b; --gold-l:#ffe07a;
+    --ink:#141414;
+  }
+  html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+  body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+  a.btn{display:block;width:100%;max-width:640px;margin:0 auto;outline:none;-webkit-tap-highlight-color:transparent;text-decoration:none}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+
+  /* ---------- entrance ---------- */
+  .cat{transform-box:view-box;transform-origin:150px 150px;animation:rise .9s cubic-bezier(.2,1.4,.4,1) .15s both}
+  .paw{animation:slap .45s cubic-bezier(.3,1.6,.5,1) both}
+  .paw.l{animation-delay:.7s}.paw.r{animation-delay:.85s}
+  .scratch{opacity:0}
+  @keyframes rise{from{transform:translateY(120px)}to{transform:none}}
+  @keyframes slap{0%{transform:translateY(-70px);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+
+  /* ---------- idle life ---------- */
+  .head{transform-box:view-box;transform-origin:150px 140px;animation:breathe 3.6s ease-in-out 1.2s infinite}
+  @keyframes breathe{50%{transform:translateY(-3px) rotate(-1deg)}}
+  .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 5s 2s infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+  .ear.r{transform-box:view-box;transform-origin:205px 62px;animation:twitch 7s 3s infinite}
+  @keyframes twitch{0%,90%,100%{transform:none}93%{transform:rotate(9deg)}96%{transform:rotate(-3deg)}}
+  .jaw{transform-box:view-box;transform-origin:150px 118px;transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+  .claw{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.55);transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+  .pupil{transition:transform .08s linear}
+  .arrow{transition:transform .25s}
+  .face-btn{transition:filter .25s}
+  .shine{transform:translateX(-260px);opacity:.0}
+
+  /* ---------- hover / focus: the wildcat roars ---------- */
+  a.btn:hover .jaw, a.btn:focus-visible .jaw, a.btn.roar .jaw{transform:scaleY(1.4)}
+  a.btn:hover .claw, a.btn:focus-visible .claw, a.btn.roar .claw{transform:scaleY(1.15)}
+  a.btn:hover .head, a.btn:focus-visible .head{animation-duration:.5s}
+  a.btn:hover .scratch, a.btn:focus-visible .scratch{animation:scratch .4s .05s forwards}
+  a.btn:hover .arrow, a.btn:focus-visible .arrow{transform:translateX(10px)}
+  a.btn:hover .face-btn, a.btn:focus-visible .face-btn{filter:brightness(1.12)}
+  a.btn:hover .shine, a.btn:focus-visible .shine{animation:shine .9s ease-out}
+  a.btn:focus-visible .ring{stroke:var(--gold);stroke-width:6}
+  @keyframes scratch{from{opacity:0;stroke-dashoffset:40}to{opacity:.9;stroke-dashoffset:0}}
+  @keyframes shine{0%{transform:translateX(-260px);opacity:.0}20%{opacity:.5}100%{transform:translateX(700px);opacity:0}}
+  a.btn:active .cat{transform:translateY(4px)}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .scratch{opacity:0!important}
+  }
+  .sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<a class="btn" id="btn" href="#" target="_blank" rel="noopener">
+  <span class="sr" id="sr">Open</span>
+  <svg viewBox="0 0 640 290" aria-hidden="true">
+    <defs>
+      <linearGradient id="btnG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1a8f46"/><stop offset=".55" stop-color="#0e6b34"/><stop offset="1" stop-color="#074a22"/>
+      </linearGradient>
+      <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#f2b50f"/>
+      </linearGradient>
+      <radialGradient id="iris" cx=".4" cy=".35" r=".7">
+        <stop offset="0" stop-color="#8ff0b0"/><stop offset=".5" stop-color="#1fae57"/><stop offset="1" stop-color="#0a5e2c"/>
+      </radialGradient>
+      <clipPath id="btnClip"><rect x="14" y="150" width="612" height="124" rx="22"/></clipPath>
+      <filter id="drop" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter>
+    </defs>
+
+    <!-- ===== the wildcat (behind the button) ===== -->
+    <g class="cat">
+      <g class="head">
+        <!-- ears -->
+        <g class="ear l">
+          <path d="M92 78 L70 6 Q80 14 84 6 Q90 26 128 46 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M96 66 L82 24 Q100 38 118 48 Z" fill="#2a1d0c"/>
+        </g>
+        <g class="ear r">
+          <path d="M208 78 L230 6 Q220 14 216 6 Q210 26 172 46 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M204 66 L218 24 Q200 38 182 48 Z" fill="#2a1d0c"/>
+        </g>
+        <!-- head with ruff -->
+        <path d="M150 34 Q206 32 222 74 L244 82 L228 94 L250 108 L228 114 L244 132 L220 134 L230 156 L70 156 L80 134 L56 132 L72 114 L50 108 L72 94 L56 82 L78 74 Q94 32 150 34 Z"
+              fill="url(#fur)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+        <!-- fur strokes -->
+        <path d="M150 44 l0 12 M140 46 l3 10 M160 46 l-3 10" stroke="#c98a06" stroke-width="3" stroke-linecap="round"/>
+        <path d="M86 118 q-8 6 -14 6 M214 118 q8 6 14 6 M82 100 q-8 2 -14 0 M218 100 q8 2 14 0" stroke="#c98a06" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- brows -->
+        <path d="M96 64 Q118 56 142 74" stroke="var(--ink)" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M204 64 Q182 56 158 74" stroke="var(--ink)" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <!-- eyes -->
+        <g>
+          <path d="M100 76 Q118 68 140 80 Q132 96 112 94 Q100 90 100 76 Z" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/>
+          <path d="M200 76 Q182 68 160 80 Q168 96 188 94 Q200 90 200 76 Z" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/>
+          <g class="pupil" id="pl"><circle cx="122" cy="83" r="9" fill="url(#iris)"/><circle cx="123" cy="83" r="4.5" fill="#000"/><circle cx="119" cy="79.5" r="2.4" fill="#fff"/></g>
+          <g class="pupil" id="pr"><circle cx="178" cy="83" r="9" fill="url(#iris)"/><circle cx="177" cy="83" r="4.5" fill="#000"/><circle cx="174" cy="79.5" r="2.4" fill="#fff"/></g>
+          <path class="lid" d="M98 72 L142 72 L142 98 L98 98 Z" fill="#f4b80f" stroke="var(--ink)" stroke-width="3"/>
+          <path class="lid" d="M158 72 L202 72 L202 98 L158 98 Z" fill="#f4b80f" stroke="var(--ink)" stroke-width="3"/>
+        </g>
+        <!-- muzzle -->
+        <ellipse cx="132" cy="118" rx="22" ry="15" fill="#ffe48a"/>
+        <ellipse cx="168" cy="118" rx="22" ry="15" fill="#ffe48a"/>
+        <g fill="#6b4a12"><circle cx="122" cy="113" r="1.6"/><circle cx="128" cy="119" r="1.6"/><circle cx="118" cy="121" r="1.6"/><circle cx="178" cy="113" r="1.6"/><circle cx="172" cy="119" r="1.6"/><circle cx="182" cy="121" r="1.6"/></g>
+        <!-- open mouth (roars wider on hover) -->
+        <g class="jaw">
+          <path d="M122 120 Q150 114 178 120 Q174 146 150 148 Q126 146 122 120 Z" fill="#1d1010" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M134 140 Q150 134 166 140 Q160 147 150 147 Q140 147 134 140 Z" fill="#d9475a"/>
+          <path d="M127 121 L131 136 L136 120 Z M173 121 L169 136 L164 120 Z" fill="#fff" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- nose -->
+        <path d="M136 100 Q150 94 164 100 Q162 110 150 116 Q138 110 136 100 Z" fill="#4a4a52" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+        <ellipse cx="145" cy="101" rx="5" ry="2.2" fill="#8d8d99"/>
+        <!-- whiskers -->
+        <g stroke="#3a2a10" stroke-width="1.6" stroke-linecap="round">
+          <path d="M112 114 L40 98 M112 120 L36 122 M114 126 L44 144"/>
+          <path d="M188 114 L260 98 M188 120 L264 122 M186 126 L256 144"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- ===== the button ===== -->
+    <g class="face-btn" filter="url(#drop)">
+      <rect x="14" y="150" width="612" height="124" rx="22" fill="url(#btnG)"/>
+      <rect class="ring" x="14" y="150" width="612" height="124" rx="22" fill="none" stroke="var(--gold)" stroke-width="4"/>
+      <rect x="24" y="160" width="592" height="104" rx="16" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/>
+      <g clip-path="url(#btnClip)">
+        <rect class="shine" x="0" y="140" width="80" height="150" fill="#fff" transform="skewX(-20)"/>
+        <!-- scratch marks appear on hover -->
+        <g class="scratch" stroke="#ffe07a" stroke-width="4" stroke-linecap="round" stroke-dasharray="40" fill="none">
+          <path d="M62 224 l-3 30 M82 232 l-3 28 M104 228 l-3 28 M186 224 l-3 30 M206 232 l-3 28 M228 228 l-3 28"/>
+        </g>
+      </g>
+      <!-- label -->
+      <g transform="skewX(-9)">
+        <rect x="296" y="164" width="104" height="26" rx="5" fill="var(--ink)"/>
+        <text id="tWeek" x="348" y="184" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="19" letter-spacing="2" fill="#fff">WEEK 1</text>
+        <text id="tKind" x="300" y="232" font-family="Anton,Impact,sans-serif" font-size="33" letter-spacing=".5" textLength="282" lengthAdjust="spacingAndGlyphs" fill="#fff" stroke="var(--ink)" stroke-width="7" paint-order="stroke">DIGITAL LEARNING MODULE</text>
+      </g>
+      <text id="tSub" x="296" y="258" font-family="'Atkinson Hyperlegible',system-ui,sans-serif" font-weight="700" font-size="15" fill="var(--gold-l)">From Rules to Language</text>
+      <g class="arrow">
+        <circle cx="586" cy="212" r="22" fill="var(--gold)" stroke="var(--ink)" stroke-width="3.5"/>
+        <path d="M578 201 L593 212 L578 223" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+
+    <!-- ===== paws over the front edge ===== -->
+    <g class="paw l">
+      <path d="M56 154 Q54 128 82 124 Q112 122 120 146 Q124 170 112 182 Q100 192 86 188 Q72 192 62 182 Q52 172 56 154 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M78 186 L80 166 M98 188 L98 166" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
+      <g fill="#fff" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+        <path class="claw" d="M64 182 Q66 200 60 214 Q72 202 72 186 Z"/>
+        <path class="claw" d="M84 188 Q86 206 80 222 Q94 208 92 190 Z"/>
+        <path class="claw" d="M104 186 Q108 204 104 218 Q116 204 112 182 Z"/>
+      </g>
+    </g>
+    <g class="paw r">
+      <path d="M180 154 Q178 128 206 124 Q236 122 244 146 Q248 170 236 182 Q224 192 210 188 Q196 192 186 182 Q176 172 180 154 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M202 186 L204 166 M222 188 L222 166" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
+      <g fill="#fff" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+        <path class="claw" d="M188 182 Q190 200 184 214 Q196 202 196 186 Z"/>
+        <path class="claw" d="M208 188 Q210 206 204 222 Q218 208 216 190 Z"/>
+        <path class="claw" d="M228 186 Q232 204 228 218 Q240 204 236 182 Z"/>
+      </g>
+    </g>
+  </svg>
+</a>
+
+<script>
+(function(){
+  var BASE = "https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/";
+  var SUB = {
+    "1-walkthrough":"From Rules to Language", "1-fundamentals":"The Story Tree Classroom",
+    "2-walkthrough":"The Daily Prompt", "3-walkthrough":"The Build Yard",
+    "4-walkthrough":"The Custom Garage", "5-walkthrough":"The Swole Academy",
+    "6-walkthrough":"The Skyline Job", "7-walkthrough":"Opening Night"
+  };
+  var KIND = {walkthrough:"DIGITAL LEARNING MODULE", lecture:"MICRO-LECTURE", fundamentals:"LLM BASICS"};
+  var q = new URLSearchParams(location.search);
+  var w = (q.get("week")||"1").replace(/\D/g,"") || "1";
+  var k = (q.get("kind")||"walkthrough").toLowerCase();
+  if(!KIND[k]) k = "walkthrough";
+  var folder = k==="fundamentals" ? "week-1-fundamentals/" : "week-"+w+"-"+k+"/";
+  var sub = q.get("sub") || SUB[w+"-"+k] || (k==="lecture" ? "Watch this week's mini lesson" : "");
+  var btn = document.getElementById("btn");
+  btn.href = BASE + folder;
+  document.getElementById("tWeek").textContent = "WEEK " + w;
+  document.getElementById("tKind").textContent = KIND[k];
+  document.getElementById("tSub").textContent = sub;
+  var label = "Week " + w + " " + KIND[k].toLowerCase() + (sub ? ": " + sub : "") + " (opens in a new tab)";
+  document.getElementById("sr").textContent = label;
+  btn.setAttribute("aria-label", label);
+  document.title = label;
+
+  // eyes follow the pointer
+  var pl = document.getElementById("pl"), pr = document.getElementById("pr");
+  var svg = document.querySelector("svg");
+  function look(x,y){
+    var r = svg.getBoundingClientRect(), s = r.width/640;
+    [[pl,122],[pr,178]].forEach(function(p){
+      var dx = x - (r.left + p[1]*s), dy = y - (r.top + 83*s);
+      var d = Math.hypot(dx,dy)||1, m = Math.min(5, d/20);
+      p[0].style.transform = "translate("+(dx/d*m).toFixed(1)+"px,"+(dy/d*m*0.7).toFixed(1)+"px)";
+    });
+  }
+  document.addEventListener("pointermove", function(e){ look(e.clientX,e.clientY); });
+  document.addEventListener("pointerleave", function(){ pl.style.transform = pr.style.transform = ""; });
+  // tap on touch screens: quick roar before the link opens
+  btn.addEventListener("touchstart", function(){ btn.classList.add("roar"); setTimeout(function(){btn.classList.remove("roar");},600); }, {passive:true});
+})();
+</script>
+</body>
+</html>
