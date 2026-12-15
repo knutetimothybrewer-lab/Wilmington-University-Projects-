@@ -145,7 +145,7 @@
       <g transform="skewX(-9)">
         <rect x="296" y="164" width="104" height="26" rx="5" fill="var(--ink)"/>
         <text id="tWeek" x="348" y="184" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="19" letter-spacing="2" fill="#fff">WEEK 1</text>
-        <text id="tKind" x="296" y="236" font-family="Anton,Impact,sans-serif" font-size="46" letter-spacing="1.5" fill="#fff" stroke="var(--ink)" stroke-width="7" paint-order="stroke" textLength="300" lengthAdjust="spacingAndGlyphs">DIGITAL MODULE</text>
+        <text id="tKind" x="300" y="232" font-family="Anton,Impact,sans-serif" font-size="33" letter-spacing=".5" textLength="282" lengthAdjust="spacingAndGlyphs" fill="#fff" stroke="var(--ink)" stroke-width="7" paint-order="stroke">DIGITAL LEARNING MODULE</text>
       </g>
       <text id="tSub" x="296" y="258" font-family="'Atkinson Hyperlegible',system-ui,sans-serif" font-weight="700" font-size="15" fill="var(--gold-l)">From Rules to Language</text>
       <g class="arrow">
@@ -185,7 +185,7 @@
     "4-walkthrough":"The Custom Garage", "5-walkthrough":"The Swole Academy",
     "6-walkthrough":"The Skyline Job", "7-walkthrough":"Opening Night"
   };
-  var KIND = {walkthrough:"DIGITAL MODULE", lecture:"MICRO-LECTURE", fundamentals:"LLM BASICS"};
+  var KIND = {walkthrough:"DIGITAL LEARNING MODULE", lecture:"MICRO-LECTURE", fundamentals:"LLM BASICS"};
   var q = new URLSearchParams(location.search);
   var w = (q.get("week")||"1").replace(/\D/g,"") || "1";
   var k = (q.get("kind")||"walkthrough").toLowerCase();
