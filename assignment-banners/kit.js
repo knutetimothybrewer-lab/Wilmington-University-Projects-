@@ -62,6 +62,13 @@ var WU_HEAD=(function(){
        '<g stroke="#3a2a10" stroke-width="1.6" stroke-linecap="round"><path d="M112 114 L40 98 M112 120 L36 122 M114 126 L44 144"/><path d="M188 114 L260 98 M188 120 L264 122 M186 126 L256 144"/></g>'
   };
 })();
+var WU_THUMB=(function(){
+  var I='stroke="#1d1a16" stroke-width="3" stroke-linejoin="round"', f='';
+  f+='<path d="M-13 5 Q-10 17 2 18.5 Q13 19.5 17 15 Q18.5 11.5 15 10.5 Q6 11.5 -1 8 Q-6 5 -8 2 Z" fill="url(#fur)" '+I+'/>';
+  f+='<path d="M13.5 12.6 Q16.6 13.2 16 15.4" fill="none" stroke="#c98a06" stroke-width="1.5" stroke-linecap="round"/>';
+  f+='<path d="M17 13.6 Q21 14.6 22 17.4 Q19 16.6 16.6 16.8 Z" fill="#fff6dc" stroke="#1d1a16" stroke-width="1.6" stroke-linejoin="round"/>';
+  return f;
+})();
 var WU_FIST=(function(){
   var I='stroke="#1d1a16" stroke-width="3" stroke-linejoin="round"', f='';
   f+='<path d="M-15 -13 Q-4 -18 8 -15 L8 15 Q-4 18 -15 13 Z" fill="url(#fur)" '+I+'/>';
@@ -70,12 +77,13 @@ var WU_FIST=(function(){
     f+='<rect x="2" y="'+(y-4.4)+'" width="17" height="8.8" rx="4.4" fill="url(#fur)" '+I+'/>';
     f+='<path d="M9 '+(y-2.4)+' Q11 '+y+' 9 '+(y+2.4)+'" fill="none" stroke="#c98a06" stroke-width="1.6" stroke-linecap="round"/>';
   });
-  f+='<path d="M-6 9 Q2 21 14 14 Q16 10 12 9 Q3 13 -2 6 Z" fill="url(#fur)" '+I+'/>';
   f+='<path d="M-12 -6 Q-8 -8 -4 -6" fill="none" stroke="#c98a06" stroke-width="1.6" stroke-linecap="round"/>';
+  /* thumb: folded over the outside of the index finger, tip near the knuckles, like a real fist */
+  f+=WU_THUMB;
   return f;
 })();
 function wuCat(o){
-  var t=o.t||0, ink="#1d1a16", out='', hand=null, n=function(v){return Math.round(v*10)/10};
+  var t=o.t||0, ink="#1d1a16", out='', hand=null, thumbTop='', n=function(v){return Math.round(v*10)/10};
   var SW='fill="url(#sweater)"';
   /* tail */
   var tw=o.still?0:Math.sin(t/420)*10;
@@ -115,14 +123,17 @@ function wuCat(o){
          '<line x1="'+n(Cx)+'" y1="'+n(Cy)+'" x2="'+n(Dx)+'" y2="'+n(Dy)+'" stroke="#0b5a2b" stroke-width="28" stroke-dasharray="2 3"/>';
     /* fist: palm, four curled fingers with knuckles, a wrapped thumb and little claws */
     var deg=Math.atan2(Wy-Ey,Wx-Ex)*180/Math.PI;
-    A.d+='<g transform="translate('+n(Wx)+' '+n(Wy)+') rotate('+n(deg)+') scale(1.12 '+(s>0?-1.12:1.12)+')">'+WU_FIST+'</g>';
+    /* the thumb goes on the side of the fist that faces up, or toward the body when the arm hangs down */
+    var fl=Math.hypot(Wx-Ex,Wy-Ey)||1, tnx=-(Wy-Ey)/fl, tny=(Wx-Ex)/fl, tf=(-tny-.8*s*tnx)>=0?1:-1;
+    A.d+='<g transform="translate('+n(Wx)+' '+n(Wy)+') rotate('+n(deg)+') scale(1.12 '+(tf*1.12)+')">'+WU_FIST+'</g>';
+    if((s>0)!==(o.propHand==="l")) thumbTop='<g transform="translate('+n(Wx)+' '+n(Wy)+') rotate('+n(deg)+') scale(1.12 '+(tf*1.12)+')">'+WU_THUMB+'</g>';
     /* sleeve fold lines */
     A.d+='<path d="M'+n((Sx+Ex)/2-6)+' '+n((Sy+Ey)/2-4)+' q6 4 12 0" stroke="#0b5a2b" stroke-width="3" fill="none" stroke-linecap="round"/>';
   });
   out+=A.i+A.f+A.d;
   /* prop */
   if(o.prop&&o.propA>.02&&typeof PROPS!=="undefined"&&PROPS[o.prop]&&hand)
-    out+='<g opacity="'+n(o.propA)+'" transform="translate('+n(hand[0])+' '+n(hand[1]-6)+') scale(1.3)">'+PROPS[o.prop]+'</g>';
+    out+='<g opacity="'+n(o.propA)+'" transform="translate('+n(hand[0])+' '+n(hand[1]-6)+') scale(1.3)">'+PROPS[o.prop]+'</g>'+thumbTop;
   /* head (scale .62 of the 300-wide drawing), then the turtleneck in front */
   var hs=.62, bob=o.still?0:Math.sin(t/600)*1.5;
   out+='<g transform="translate('+n(-150*hs)+' '+n(-180-156*hs+bob)+') scale('+hs+')">';

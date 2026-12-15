@@ -280,7 +280,11 @@ function cat(g,f,roar,t){
     });
     /* bicep peak line and knuckles */
     if(g>.3) arms.line+='<path d="M'+n(Ex-s*Math.cos(a1)*up*.12)+' '+n(Ey-Math.sin(a1)*up*.12)+' Q'+n(bx-px*armT*.1)+' '+n(by-py*armT*.1)+' '+n(Sx+s*Math.cos(a1)*up*.3)+' '+n(Sy+Math.sin(a1)*up*.3)+'" fill="none" stroke="'+ink+'" stroke-width="2.5" stroke-linecap="round" opacity="'+n(sm(g,.3,.7))+'"/>';
-    arms.line+='<path d="M'+n(Wx-fist*.5)+' '+n(Wy-fist*.15)+' q'+n(fist*.25)+' '+n(fist*.25)+' '+n(fist*.5)+' 0 q'+n(fist*.25)+' '+n(fist*.25)+' '+n(fist*.5)+' 0" fill="none" stroke="'+ink+'" stroke-width="2" opacity=".7"/>';
+    arms.line+='<path d="M'+n(Wx-fist*.5)+' '+n(Wy-fist*.35)+' q'+n(fist*.25)+' '+n(fist*.25)+' '+n(fist*.5)+' 0 q'+n(fist*.25)+' '+n(fist*.25)+' '+n(fist*.5)+' 0" fill="none" stroke="'+ink+'" stroke-width="2" opacity=".7"/>';
+    /* thumb folded across the front of the fist, on the side toward the body */
+    var thx=Wx-s*fist*.28, thy=Wy+fist*.55;
+    arms.line+='<ellipse cx="'+n(thx)+'" cy="'+n(thy)+'" rx="'+n(fist*.56)+'" ry="'+n(fist*.27)+'" transform="rotate('+n(-s*12)+' '+n(thx)+' '+n(thy)+')" '+fur+' stroke="'+ink+'" stroke-width="2.5"/>'+
+      '<path d="M'+n(thx+s*fist*.28)+' '+n(thy-fist*.12)+' q'+n(s*fist*.14)+' '+n(fist*.06)+' '+n(s*fist*.12)+' '+n(fist*.2)+'" fill="none" stroke="#c98a06" stroke-width="1.6" stroke-linecap="round"/>';
   });
 
   /* medal (capstone) sits on the chest, under the arms */
