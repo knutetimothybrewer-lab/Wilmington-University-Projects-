@@ -235,7 +235,7 @@ window.runBanner=function(cfg){
   function boardSvg(k,t){
     var sl=slides[k], tw=F.tf.indexOf("Kaushan")>=0;
     return '<text x="14" y="'+(cfg.frame==="forum"?38:34)+'" font-family="'+F.tf+'" font-weight="700" font-size="'+F.ts+'" fill="'+F.G+'"'+fit(sl.t,F.ts,280,F.tw)+'>'+sl.t+'</text>'+
-      K.T(14,cfg.frame==="forum"?60:58,13.5,sl.a||"")+K.T(14,cfg.frame==="forum"?78:77,13.5,sl.b||"")+(sl.icon?sl.icon(K,t):"");
+      K.T(14,cfg.frame==="forum"?60:58,13.5,sl.a||"").replace("<text ","<text"+fit(sl.a||"",13.5,280,.53)+" ")+K.T(14,cfg.frame==="forum"?78:77,13.5,sl.b||"").replace("<text ","<text"+fit(sl.b||"",13.5,280,.53)+" ")+(sl.icon?sl.icon(K,t):"");
   }
   function frame(t){
     var talk=S.talk*(reduce?0:Math.max(0,Math.sin(t/95)));
