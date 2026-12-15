@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 5 Assignment, Coach, Don't Just Grade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 5 ASSIGNMENT", title:["COACH,","DON'T JUST GRADE"],
+  desc:"An animated banner: the WU Wildcat creates synthetic student work, gets AI scores and feedback on a rubric, checks the AI's grading against its own, and drafts a progress-monitoring tracker.",
+  bullets:["Synthetic student work only","Check AI grading against your own","Draft a progress-monitoring tool"],
+  frame:"paper", badge:"COACH MODE", chips:4, chipsTitle:"4 STEPS", extra:"+ REFLECTION", stamp:"COACHED!", prop:"dumbbell",
+  pose:{r:[20,-30],l:[50,128]},
+  slides:[
+    {t:"Coach, don't just grade", a:"Let AI help with feedback,", b:"then decide what's still yours to do", icon:function(K){return K.doc(70,100,60,80,6)+K.bubble(160,104,110,44)+K.T(215,131,12,"Try this next...",null,"middle")}},
+    {chip:1, t:"1. Synthetic student work", a:"Strong, middle and struggling samples.", b:"No real work, names or IEP details.", icon:function(K){return K.doc(30,104,60,72,5)+K.doc(120,104,60,72,5)+K.doc(210,104,60,72,5)+K.tag(30,186,"STRONG","#2f9e55",64)+K.tag(118,186,"MIDDLE","#d08a12",64)+K.tag(206,186,"STRUGGLING","#c0392b",86)}},
+    {chip:2, t:"2. Rubric + AI feedback", a:"3 to 4 criteria; AI scores each sample", b:"and writes feedback students can act on", icon:function(K){return K.table(30,100,4,4,50,18)+K.robot(260,150)}},
+    {chip:3, t:"3. Check the AI's grading", a:"Score them yourself first, then compare.", b:"Too harsh? Too generous? Vague?", icon:function(K){return K.box(40,108,90,50,"AI: 3/4",false,16)+K.box(170,108,90,50,"You: 2/4",true,16)+K.T(150,180,12,"rewrite one sample's feedback",null,"middle")}},
+    {chip:4, t:"4. Progress-monitoring tool", a:"A fictional, measurable IEP-style goal", b:"and an AI-made tracker you check", icon:function(K){return K.bars(70,180,[16,26,34,46,58],22)+'<path d="M70 150 L230 110" stroke="#e5322d" stroke-width="2" stroke-dasharray="6 4"/>'+K.T(244,114,11,"goal")}},
+    {extra:true, t:"+ Your reflection", a:"Would you let AI give feedback directly?", b:"What data never goes into AI?", icon:function(K){return K.lock(150,118)+K.T(150,176,12,"synthetic data keeps students safe",null,"middle")}},
+    {t:"Coached, checked, tracked", a:"Submit samples, rubric, scores,", b:"feedback, tracker and prompts", icon:function(K){return K.check(110,140,2)+K.check(190,140,2)}}
+  ]
+});
+</script>
+</body>
+</html>

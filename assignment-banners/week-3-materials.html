@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 3 Assignment, Build Your Lesson Materials Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 3 ASSIGNMENT", title:["BUILD YOUR LESSON","MATERIALS KIT"],
+  desc:"An animated banner: the WU Wildcat uses AI to build five materials for its Week 1 lesson, compares two AI models, then verifies and polishes everything.",
+  bullets:["5 materials for your Week 1 lesson","Compare 2 AI models on one of them","Verify and polish before you submit"],
+  frame:"monitor", badge:"BUILD MODE", chips:5, chipsTitle:"5 MATERIALS TO BUILD", extra:"2-MODEL COMPARE", stamp:"CLASSROOM READY!", prop:"brick",
+  pose:{r:[20,-30],l:[50,128]},
+  slides:[
+    {t:"Build a full materials kit", a:"Five materials, all for", b:"your Week 1 lesson", icon:function(K){var s='';for(var i=0;i<5;i++)s+=K.doc(22+i*56,108,44,56,4,i%2===0);return s}},
+    {chip:1, t:"1. A reading", a:"A short passage at your", b:"students' reading level", icon:function(K){return K.doc(110,96,80,90,8,true)}},
+    {chip:2, t:"2. Worksheet + answer key", a:"Questions that check", b:"understanding of the reading", icon:function(K){return K.doc(50,98,70,84,7)+K.doc(170,98,70,84,0,true)+K.check(190,118)+K.check(190,142)+K.check(190,166)+K.T(206,124,11,"KEY",K.g)}},
+    {chip:3, t:"3. A PowerPoint (.pptx)", a:"A real file you can open", b:"and present, not just slide text", icon:function(K){return '<rect x="70" y="100" width="150" height="80" rx="4" '+K.C+'/><rect x="84" y="112" width="70" height="8" fill="'+K.g+'"/><path d="M84 132 H200 M84 146 H180 M84 160 H190" stroke="'+K.c+'" stroke-width="2"/>'+K.T(250,150,16,".pptx",K.g,"middle")}},
+    {chip:4, t:"4. A data table", a:"Real or realistic data students", b:"read, compare or analyze", icon:function(K){return K.table(40,100,4,4,46,20)+K.bars(240,180,[20,36,50],12)}},
+    {chip:5, t:"5. An HTML activity", a:"An interactive page students", b:"open in a browser", icon:function(K){return K.screen(60,98,170,82)+K.T(145,150,26,"&lt;/&gt;",K.g,"middle")}},
+    {extra:true, t:"Compare two AI models", a:"Same prompt, two tools: accuracy,", b:"reading level, format, usefulness", icon:function(K){return K.screen(24,100,110,74)+K.screen(170,100,110,74)+K.T(79,145,22,"A",K.g,"middle")+K.T(225,145,22,"B",K.g,"middle")+K.T(152,145,14,"vs",null,"middle")}},
+    {t:"Verify and polish", a:"Fact-check, work the key, fix the slides,", b:"test on a Chromebook or tablet", icon:function(K){var s='';["facts","key","slides","device"].forEach(function(l,i){s+=K.check(36+i*70,120,1.3)+K.T(36+i*70,160,12,l,null,"middle")});return s}}
+  ]
+});
+</script>
+</body>
+</html>

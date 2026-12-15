@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 2 Assignment, Teaching Your Students to Prompt and Verify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 2 ASSIGNMENT", title:["TEACH STUDENTS TO","PROMPT & VERIFY"],
+  desc:"An animated banner: the WU Wildcat records a lesson at a chalkboard teaching the seven Week 2 video topics, from CRAFT prompts to checking AI answers, then adds a reflection.",
+  bullets:["A 5 to 10 minute video lesson","7 topics, plus a short reflection","Examples from the subject you teach"],
+  frame:"chalk", rec:true, chips:7, chipsTitle:"7 TOPICS TO TEACH", extra:"+ REFLECTION", stamp:"READY TO TEACH!",
+  slides:[
+    {t:"Today: prompt and verify", a:"Lights, camera, teach!", b:"", icon:function(K){return '<rect x="108" y="104" width="64" height="44" rx="8" '+K.C+'/><path d="M172 116 L196 104 V148 L172 136 Z" '+K.C+'/><circle cx="128" cy="126" r="9" '+K.G+'/><circle cx="152" cy="126" r="5" '+K.G+'/>'}},
+    {chip:1, t:"1. What a prompt is", a:"Your words, examples and limits", b:"change what you get back", icon:function(K){return '<rect x="20" y="110" width="120" height="30" rx="15" '+K.C+'/>'+K.T(80,130,13,"your prompt",null,"middle")+K.arrow(148,125,178)+K.bubble(186,104,100,44)+K.T(236,131,13,"answer",K.g,"middle")}},
+    {chip:2, t:"2. CRAFT", a:"Context, Role, Ask, Format, Test,", b:"with an example from your subject", icon:function(K){var L=["C","R","A","F","T"],s='';L.forEach(function(l,i){s+='<rect x="'+(24+i*54)+'" y="106" width="44" height="50" rx="8" '+K.G+'/>'+K.T(46+i*54,141,26,l,K.g,"middle")});return s}},
+    {chip:3, t:"3. A live comparison", a:"A vague prompt vs. a CRAFT prompt", b:"on the same task", icon:function(K){return K.box(20,108,110,56,"vague",false,15)+K.T(150,142,18,"vs.",null,"middle")+K.box(170,108,110,56,"CRAFT",true,15)}},
+    {chip:4, t:"4. Context windows", a:"Too much material can backfire;", b:"a big window isn't perfect recall", icon:function(K){var s='<rect x="40" y="100" width="150" height="70" rx="6" stroke="'+K.g+'" stroke-width="2" stroke-dasharray="6 4" fill="none"/>';for(var i=0;i<6;i++)s+=K.doc(20+i*24,108+(i%2)*10,22,30,2);return s+K.T(234,140,13,"lost in",null,"middle")+K.T(234,156,13,"the middle",null,"middle")}},
+    {chip:5, t:"5. Grounding", a:"Tie the answer to a source,", b:"with clear guardrails", icon:function(K){return K.doc(30,100,60,78,6,true)+'<path d="M96 140 C130 110 160 170 196 140" '+K.G+' stroke-dasharray="5 4"/>'+K.bubble(204,112,84,44,true)+K.T(246,139,12,"p. 3, ¶2",null,"middle")}},
+    {chip:6, t:"6. Confident errors", a:"Confabulations: guardrails reduce them,", b:"but don't remove them", icon:function(K){return K.robot(80,146)+K.bubble(128,100,150,46)+K.T(203,128,13,"Totally true! (it isn't)",null,"middle")}},
+    {chip:7, t:"7. Check the answer", a:"Verify at least one claim", b:"against the source", icon:function(K){return K.doc(40,100,60,78,6)+K.mag(150,136,24)+K.check(244,138,1.8)}},
+    {extra:true, t:"+ Your reflection", a:"Which concept was hardest to explain?", b:"What are you still working to understand?", icon:function(K){return K.doc(100,100,110,72,6)+K.pencil(232,128,35)}},
+    {t:"Upload your video + reflection", a:"Accurate, rigorous, clear,", b:"all seven topics covered", icon:function(K){return '<circle cx="153" cy="140" r="30" '+K.G+'/>'+K.check(153,140,1.6)}}
+  ]
+});
+</script>
+</body>
+</html>

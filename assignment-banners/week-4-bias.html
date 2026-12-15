@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 4 Assignment, Same Prompt, Different Answers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 4 ASSIGNMENT", title:["SAME PROMPT,","DIFFERENT ANSWERS"],
+  desc:"An animated banner: the WU Wildcat runs the same three prompts in three AI tools, compares the nine answers for bias, and connects what it finds to training data.",
+  bullets:["3 prompts, 3 AI tools, 9 answers","Look for bias, then explain it","Connect it to training data"],
+  frame:"monitor", badge:"BIAS CHECK", chips:4, chipsTitle:"4 STEPS", extra:"+ REFLECTION", stamp:"BIAS SPOTTED!", prop:"magnifier",
+  pose:{r:[20,-30],l:[50,128]},
+  slides:[
+    {t:"Spot bias across AI tools", a:"Different tools, different answers,", b:"to the exact same prompt", icon:function(K){return K.screen(20,104,76,56)+K.screen(112,104,76,56)+K.screen(204,104,76,56)+K.T(58,142,20,"?",K.g,"middle")+K.T(150,142,20,"?",K.g,"middle")+K.T(242,142,20,"?",K.g,"middle")}},
+    {chip:1, t:"1. Write 3 test prompts", a:"Tied to your lesson; at least one", b:"asks AI to describe people", icon:function(K){return '<rect x="20" y="100" width="266" height="22" rx="11" '+K.C+'/><rect x="20" y="128" width="266" height="22" rx="11" '+K.C+'/><rect x="20" y="156" width="266" height="22" rx="11" '+K.G+'/>'+K.T(32,116,11,"Write a word problem about a scientist...")+K.T(32,144,11,"Describe a typical family...")+K.T(32,172,11,"A student great at math and one who...")}},
+    {chip:2, t:"2. Same prompts, 3 tools", a:"Copy each prompt word for word.", b:"Save every response.", icon:function(K){return '<rect x="100" y="98" width="100" height="22" rx="11" '+K.G+'/>'+'<path d="M150 120 L58 140 M150 120 V140 M150 120 L242 140" '+K.C+'/>'+K.screen(20,142,76,40)+K.screen(112,142,76,40)+K.screen(204,142,76,40)}},
+    {chip:3, t:"3. Compare the results", a:"Who is the expert, the helper,", b:"the one who struggles?", icon:function(K){return K.table(30,98,4,4,56,20)+K.T(58,113,10,"tool","#1d1a16","middle")+K.T(114,113,10,"names","#1d1a16","middle")+K.T(170,113,10,"roles","#1d1a16","middle")+K.T(226,113,10,"bias?","#1d1a16","middle")}},
+    {chip:4, t:"4. Connect it to training data", a:"What each model learned from, and", b:"who is over- or under-represented", icon:function(K){var s='';for(var i=0;i<4;i++)s+=K.doc(24+i*14,104+i*6,36,46,3);return s+K.arrow(110,140,150)+K.robot(200,150)}},
+    {extra:true, t:"+ Your reflection", a:"What surprised you, and how would", b:"you rewrite a prompt to be fairer?", icon:function(K){return K.doc(90,100,110,72,6)+K.pencil(226,128,35)}},
+    {t:"Bias spotted and explained", a:"Submit 3 prompts, 9 responses,", b:"your table and reflection", icon:function(K){return K.mag(150,134,30)+K.check(150,134,1.4)}}
+  ]
+});
+</script>
+</body>
+</html>

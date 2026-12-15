@@ -1,0 +1,170 @@
+/* =========================================================
+   WEEK 7 LAUNCH PAD SCENE (pairs with scene.html, drawn by scene.py)
+   Shared by the Week 7 module and micro-lecture.
+   Classes on the root <svg class="w7scene">:
+     st1..st10  countdown stages, added one by one as stops are finished (set --dawn 0..1 alongside)
+     count      final countdown: water and igniter sparks
+     ignite     main engines start        liftoff  boosters light, the stack rises
+     ascent     the ground drops away     high     the sky turns to space
+     sep        booster separation        meco     engines off, tank released
+     orbit      the orbiter over the Earth, payload bay open
+     fresh4     plays the one-time crew arrival (the lecture sets it with st4)
+     still      no motion at all (calm mode, or restoring a saved state)
+     css-smoke  use the built-in smoke bank (the lecture); the module draws live smoke on a canvas instead
+   ========================================================= */
+.w7scene{display:block;width:100%;height:100%;--dawn:0;overflow:hidden}
+.w7scene .sky-dawn{opacity:var(--dawn);transition:opacity 2.6s ease}
+.w7scene .sky-day,.w7scene .sky-space{opacity:0;transition:opacity 4s ease}
+.w7scene .stars{opacity:calc(1 - var(--dawn) * .93);transition:opacity 2.6s ease}
+.w7scene .stars2{opacity:0;transition:opacity 4s ease}
+.w7scene .tw{animation:w7-tw 3.4s ease-in-out infinite}
+@keyframes w7-tw{50%{opacity:.15}}
+.w7scene .moon{opacity:calc(1 - var(--dawn) * .8);transition:opacity 2.6s ease}
+.w7scene .sunglow{opacity:calc(var(--dawn) * var(--dawn));transition:opacity 2.6s ease}
+.w7scene .cl-n{opacity:calc(1 - var(--dawn))} .w7scene .cl-d{opacity:var(--dawn)}
+.w7scene .sea-d,.w7scene .lagoon-d{opacity:var(--dawn)}
+.w7scene .ground-d{opacity:calc(var(--dawn) * .5)}
+.w7scene .glint{opacity:calc(var(--dawn) * var(--dawn))}
+.w7scene .cl-n,.w7scene .cl-d,.w7scene .sea-d,.w7scene .lagoon-d,.w7scene .ground-d,.w7scene .glint{transition:opacity 2.6s ease}
+.w7scene .clouds{animation:w7-drift 90s ease-in-out infinite alternate}
+@keyframes w7-drift{to{transform:translateX(-46px)}}
+.w7scene .blink{animation:w7-blink 1.6s steps(2,jump-none) infinite}
+.w7scene .blink.b2{animation-delay:-.8s}
+@keyframes w7-blink{50%{opacity:.12}}
+
+/* before the floodlights come on the pad sits in moonlight */
+.w7scene .tower,.w7scene .rss,.w7scene .stack,.w7scene .mlp,.w7scene .padhill,.w7scene .watertower,.w7scene .arm,.w7scene .holddown,.w7scene .dish,.w7scene .crawler{filter:brightness(.6) saturate(.8);transition:filter 1.8s ease}
+.w7scene.st1 .tower,.w7scene.st1 .rss,.w7scene.st1 .stack,.w7scene.st1 .mlp,.w7scene.st1 .padhill,.w7scene.st1 .watertower,.w7scene.st1 .arm,.w7scene.st1 .holddown,.w7scene.st1 .dish,.w7scene.st1 .crawler{filter:none}
+.w7scene .beams{opacity:0;transition:opacity 1.4s ease}
+.w7scene.st1 .beams{opacity:1}
+.w7scene.st1 .beam{animation:w7-beam 5s ease-in-out infinite alternate}
+.w7scene.st1 .beam:nth-child(2n){animation-delay:-2.5s}
+@keyframes w7-beam{from{opacity:.78}to{opacity:1}}
+.w7scene .lampset,.w7scene .padlights circle{opacity:.12;transition:opacity 1s ease}
+.w7scene.st1 .lampset,.w7scene.st1 .padlights circle{opacity:1}
+.w7scene .towerlights{opacity:.3;transition:opacity 1s ease}
+.w7scene.st1 .towerlights{opacity:1}
+
+/* 2. payload loaded: the service structure rolls back */
+.w7scene .rss{transform:translateX(150px);transition:transform 6s cubic-bezier(.45,0,.3,1),filter 1.8s ease}
+.w7scene.st2 .rss{transform:none}
+/* 3. flight log: the dish locks on */
+.w7scene .dishhead{transform-box:fill-box;transform-origin:50% 100%;transform:rotate(40deg);transition:transform 2.6s ease-in-out}
+.w7scene.st3 .dishhead{transform:rotate(-22deg)}
+.w7scene .ping path{opacity:0}
+.w7scene.st3 .ping path{animation:w7-ping 1.8s ease-out infinite}
+.w7scene.st3 .ping path:nth-child(2){animation-delay:.25s} .w7scene.st3 .ping path:nth-child(3){animation-delay:.5s}
+@keyframes w7-ping{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+/* 4. crew: the van arrives and the crew walks the arm */
+.w7scene .van{transform:translate(1980px,968px);opacity:0}
+.w7scene.st4 .van{opacity:1;transform:translate(1126px,950px)}
+.w7scene.st4.fresh4 .van{animation:w7-van 7s cubic-bezier(.2,.6,.3,1) both}
+@keyframes w7-van{from{transform:translate(1980px,968px)}to{transform:translate(1126px,950px)}}
+.w7scene .astro{opacity:0}
+.w7scene.fresh4 .astro{animation:w7-walk 8s linear both}
+.w7scene.fresh4 .astro.a1{animation-delay:7.4s} .w7scene.fresh4 .astro.a2{animation-delay:8.5s} .w7scene.fresh4 .astro.a3{animation-delay:9.6s}
+@keyframes w7-walk{0%{opacity:0;transform:translateX(0)}6%{opacity:1}25%{transform:translate(34px,-1.5px)}50%{transform:translate(68px,0)}75%{transform:translate(102px,-1.5px)}92%{opacity:1}100%{opacity:0;transform:translateX(136px)}}
+.w7scene .hatchlight{opacity:0;transition:opacity 1s ease}
+.w7scene.st4 .hatchlight{opacity:1;transition-delay:7s}
+/* 5. simulator run: range patrol, range light goes green */
+.w7scene .heli{transform:translate(-140px,270px)}
+.w7scene.st5 .heli{animation:w7-heli 30s linear infinite}
+@keyframes w7-heli{0%{transform:translate(-140px,280px)}46%{transform:translate(2060px,190px)}100%{transform:translate(2060px,190px)}}
+.w7scene .rotor{transform-box:fill-box;transform-origin:center;animation:w7-rotor .18s linear infinite}
+@keyframes w7-rotor{50%{transform:scaleX(.18)}}
+.w7scene .rangelight{fill:#ff5a4f;transition:fill .6s}
+.w7scene.st5 .rangelight{fill:#3ddc84}
+/* 6. the folks back home: the viewing stand fills, cameras flash */
+.w7scene .crowd{opacity:0;transform:translateY(46px);transition:opacity 1.6s ease,transform 1.6s ease}
+.w7scene.st6 .crowd{opacity:1;transform:none}
+.w7scene .flash{opacity:0}
+.w7scene.st6 .flash{animation:w7-flash 6s linear infinite}
+@keyframes w7-flash{0%,3%,100%{opacity:0}1.2%{opacity:1}}
+/* 7. tanking: frost on the tank, vapour venting */
+.w7scene .frost{opacity:0;transition:opacity 3s ease}
+.w7scene.st7 .frost{opacity:.17}
+.w7scene .vapor{opacity:0;transition:opacity 2s ease}
+.w7scene.st7 .vapor{opacity:1}
+.w7scene .puff{transform-box:fill-box;transform-origin:center;opacity:0}
+.w7scene.st7 .puff{animation:w7-puff 4.8s ease-out infinite}
+.w7scene.st7 .puff.low{animation-name:w7-puff2}
+@keyframes w7-puff{0%{transform:scale(.3);opacity:0}18%{opacity:.75}100%{transform:translate(120px,-34px) scale(2.6);opacity:0}}
+@keyframes w7-puff2{0%{transform:scale(.3);opacity:0}18%{opacity:.5}100%{transform:translate(-30px,-40px) scale(2.4);opacity:0}}
+/* 8. crew aboard: the access arm swings away   9. the vent hood lifts and its arm swings away */
+.w7scene .arm{transform-box:fill-box;transform-origin:0 50%}
+.w7scene .crewarm{transition:transform 5s cubic-bezier(.45,0,.3,1),filter 1.8s ease}
+.w7scene.st8 .crewarm{transform:scaleX(.15)}
+.w7scene.st8 .hatchlight{opacity:0;transition-delay:0s}
+.w7scene .hood{transition:transform 1.4s ease}
+.w7scene.st9 .hood{transform:translateY(-12px)}
+.w7scene .ventarm{transition:transform 5s cubic-bezier(.45,0,.3,1) 1.4s,filter 1.8s ease}
+.w7scene.st9 .ventarm{transform:scaleX(.13)}
+/* 10. sunrise: birds cross the sky, running lights on */
+.w7scene .birds{opacity:0;transform:translate(-80px,430px)}
+.w7scene.st10 .birds{opacity:.9;animation:w7-birds 26s linear infinite}
+@keyframes w7-birds{0%{transform:translate(-80px,470px)}60%{transform:translate(2000px,300px)}100%{transform:translate(2000px,300px)}}
+.w7scene .bird{animation:w7-flap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.w7scene .bird.b2{animation-delay:-.2s} .w7scene .bird.b3{animation-delay:-.35s}
+@keyframes w7-flap{to{transform:scaleY(.35)}}
+.w7scene .navlight{opacity:0}
+.w7scene.st10 .navlight{opacity:1;animation:w7-blink 1.1s steps(2,jump-none) infinite}
+
+/* ---------- final countdown ---------- */
+.w7scene .deluge,.w7scene .sparks{opacity:0;transition:opacity .8s ease}
+.w7scene.count .deluge{opacity:1}
+.w7scene .jet{stroke-dasharray:10 7;animation:w7-jet .35s linear infinite}
+@keyframes w7-jet{to{stroke-dashoffset:-17}}
+.w7scene.sparking .sparks{opacity:1}
+.w7scene .spk{animation:w7-spk .5s linear infinite}
+@keyframes w7-spk{0%{transform:translate(0,0);opacity:1}100%{transform:translate(-26px,20px);opacity:0}}
+.w7scene .spk:nth-child(2n){animation-name:w7-spk2}
+@keyframes w7-spk2{0%{transform:translate(0,0);opacity:1}100%{transform:translate(28px,18px);opacity:0}}
+.w7scene .flame{opacity:0;transform-box:fill-box;transform-origin:50% 0;transition:opacity .5s ease}
+.w7scene.ignite .fme{opacity:1;animation:w7-flick .11s linear infinite alternate}
+.w7scene.liftoff .fsrb{opacity:1;animation:w7-flick .09s linear infinite alternate}
+@keyframes w7-flick{from{transform:scale(.94,.93)}to{transform:scale(1.06,1.07)}}
+.w7scene .trenchglow{opacity:0;transition:opacity 1s ease}
+.w7scene.ignite .trenchglow{opacity:.75}
+.w7scene.liftoff .trenchglow{opacity:1}
+.w7scene.liftoff .tankarm{transform:scaleX(.12);transition:transform 1.2s ease-in}
+.w7scene .stack{transform-origin:1000px 630px;transition:transform 7s cubic-bezier(.5,0,.7,.6)}
+.w7scene.liftoff .stack{transform:translateY(-215px)}
+.w7scene .world{transition:transform 12s cubic-bezier(.55,0,.95,.6)}
+.w7scene .hiclouds{transition:transform 10s cubic-bezier(.4,0,.8,.7)}
+.w7scene.ascent .world{transform:translateY(2700px)}
+.w7scene.ascent .hiclouds{transform:translateY(5400px)}
+.w7scene.ascent .sky-day{opacity:1}
+.w7scene.ascent .deluge,.w7scene.ascent .sparks,.w7scene.ascent .trenchglow{opacity:0}
+.w7scene.high .sky-space{opacity:1}
+.w7scene.high .stars,.w7scene.high .stars2{opacity:1}
+.w7scene.high .moon{opacity:0}
+.w7scene .srb,.w7scene .et{transform-box:fill-box;transform-origin:50% 40%;transition:transform 4.5s cubic-bezier(.4,0,.9,.6),opacity 4.5s ease-in}
+.w7scene.sep .srb.l{transform:translate(-300px,460px) rotate(-46deg);opacity:0}
+.w7scene.sep .srb.r{transform:translate(300px,460px) rotate(46deg);opacity:0}
+.w7scene.sep .fsrb{opacity:0;animation:none}
+.w7scene.meco .fme{opacity:0;animation:none}
+.w7scene.meco .et{transform:translate(70px,700px) rotate(14deg);opacity:0}
+.w7scene .earth{transform:translateY(760px);opacity:0;transition:transform 8s cubic-bezier(.2,.7,.2,1),opacity 3s ease}
+.w7scene.orbit .earth{transform:none;opacity:1}
+.w7scene.orbit .stack{transition:transform 7s cubic-bezier(.4,0,.2,1);transform:translate(-30px,-250px) rotate(-62deg) scale(.86)}
+.w7scene.orbit .world,.w7scene.orbit .hiclouds{visibility:hidden}
+.w7scene .bayopen{opacity:0;transition:opacity 2.4s ease}
+.w7scene.orbit .bayopen{opacity:1;transition-delay:5s}
+.w7scene.orbit .navlight{opacity:1}
+.w7scene.orbit.settled .stack{animation:w7-float 14s ease-in-out infinite alternate}
+@keyframes w7-float{from{transform:translate(-30px,-250px) rotate(-62deg) scale(.86)}to{transform:translate(-4px,-268px) rotate(-57deg) scale(.86)}}
+.w7scene.orbit .fsrb,.w7scene.orbit .fme{opacity:0;animation:none}
+
+/* the lecture's built-in smoke */
+.w7scene .smokebank{opacity:0}
+.w7scene.css-smoke.ignite .smokebank{opacity:1}
+.w7scene .sb{transform-box:fill-box;transform-origin:center;opacity:0}
+.w7scene.css-smoke.ignite .sb{animation:w7-sb 6s cubic-bezier(.1,.7,.2,1) both}
+@keyframes w7-sb{0%{transform:scale(.3);opacity:0}12%{opacity:.96}100%{transform:translate(var(--dx),var(--dy)) scale(var(--sc));opacity:.82}}
+
+/* no motion: calm mode and restored states */
+.w7scene.still *,.w7scene.still{transition:none!important;animation:none!important}
+.w7scene.still.st5 .heli,.w7scene.still.st10 .birds{opacity:0}
+.w7scene.still.st7 .puff{opacity:.4;transform:scale(1.2)}
+.w7scene.still.ignite .sb{opacity:.82;transform:translate(var(--dx),var(--dy)) scale(var(--sc))}
+@media (prefers-reduced-motion:reduce){.w7scene *{animation:none!important}}

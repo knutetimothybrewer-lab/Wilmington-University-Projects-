@@ -1,0 +1,34 @@
+# Wildcat course buttons for Canvas
+
+One animated, interactive button page (`index.html`) that links to any week's Digital Learning Module (walkthrough), lecture, or the Week 1 LLM basics primer. The Wildcat rises up behind the button, grips the front edge with its paws, blinks, follows the mouse with its eyes, and roars (claws out, claw marks) on hover, keyboard focus, or tap. Clicking opens the target in a new tab. Motion turns off for people who set "reduce motion".
+
+Choose the target with query parameters:
+
+- `?week=1&kind=walkthrough` (default; the button says "Digital Learning Module")
+- `?week=3&kind=lecture`
+- `?kind=fundamentals` (Week 1 LLM basics)
+- optional `&sub=Your subtitle` to override the small line of text
+
+## Paste into a Canvas page (HTML editor)
+
+```html
+<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/canvas-buttons/?week=1&amp;kind=walkthrough" width="640" height="290" style="border: 0; max-width: 100%;" title="Start the Week 1 Digital Learning Module" loading="lazy"></iframe></p>
+<p><a href="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-walkthrough/" target="_blank" rel="noopener">Open the Week 1 Digital Learning Module in a new tab</a></p>
+```
+
+Canvas strips scripts and animations from page HTML, so the animation lives in this GitHub Pages page and Canvas shows it in an iframe. The plain text link underneath is a backup for screen readers or if the iframe is blocked.
+
+The Wildcat is an original drawing in school colors, styled after the university mascot.
+
+## Micro-lecture button (`lecture.html`)
+
+A second, different-looking button for the weekly micro-lectures, so students don't confuse it with the Digital Learning Module button. The Wildcat, in a green sweatsuit, jogs in and holds up a waving gold flag that reads "Click HERE to go through the lecture on your own". It blinks, follows the mouse with its eyes, and cheers and waves the flag hard on hover, focus or tap. Use `?week=N` to pick the week, which links to `week-N-lecture/`.
+
+```html
+<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/canvas-buttons/lecture.html?week=1" width="640" height="300" style="border: 0; max-width: 100%;" title="Week 1 Micro-Lecture: click here to go through the lecture on your own" loading="lazy"></iframe></p>
+<p><a href="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-lecture/" target="_blank" rel="noopener">Go through the Week 1 Micro-Lecture on your own</a></p>
+```
+
+## LLM Fundamentals badge (`fundamentals.html`)
+
+A third look, for the Week 1 LLM basics primer (`week-1-fundamentals/`): a round green-and-gold badge with a baby Wildcat cub reading a storybook under the Story Tree, and a cream ribbon banner reading "Week 1 · Start here / LLM Fundamentals / The Story Tree Classroom". The cub blinks, tilts its head, wags its tail and turns a page. On hover, focus or tap it bounces, mews and leaves fall. Embed it at 640 x 300, the same way as the other buttons.
