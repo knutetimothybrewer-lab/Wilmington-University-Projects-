@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  LLM VOCABULARY LAB (Week 1, AI Literacy for Educators, Wilmington University)
+  An animated chat screen that walks a first-time user through 20 words they will meet in any AI chat assistant.
+  The screen copies the layout that ChatGPT, Claude, Gemini and Copilot share (sidebar, message box, model picker,
+  response buttons) so the learning carries over. It is drawn in HTML: no logos, no real product, no real AI.
+  One self-contained file, no tracking. Progress is saved only in this browser. Made to be embedded in Canvas (iframe).
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Vocabulary Lab · Week 1 · AI Literacy for Educators</title>
+<meta name="description" content="An animated, hands-on lab that walks first-time users through the words they will meet in an AI chat assistant: prompt, response, LLM, token, context window, hallucination, and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{
+  --g:#1f6a43; --g2:#164f32; --g-lt:#e3f1e8; --gold:#f2b705; --gold-lt:#fff4cf;
+  --ink:#1f2a24; --muted:#5d6a62; --line:#d9e0db; --bg:#f3f5f2; --paper:#fff;
+  --hl:#f59e0b; --ok:#1f6a43; --ok-bg:#e3f1e8; --clue:#8a4b12; --clue-bg:#fdf0dc;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- lab frame ---------- */
+.top{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.55rem .9rem;background:var(--g);color:#fff}
+.top h1{margin:0;font-size:1.08rem;line-height:1.2;flex:1;min-width:180px}
+.top h1 small{display:block;font-weight:400;font-size:.8rem;opacity:.88}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:.2rem .75rem;font-size:.85rem;white-space:nowrap}
+.pill b{color:var(--gold)}
+.seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:99px;padding:3px}
+.seg button{border:0;background:none;color:#fff;border-radius:99px;padding:.2rem .7rem;font-size:.82rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--g2);font-weight:700}
+.tb{border:1px solid rgba(255,255,255,.45);background:none;color:#fff;border-radius:8px;padding:.25rem .65rem;font-size:.85rem;cursor:pointer}
+.tb:hover{background:rgba(255,255,255,.12)}
+.lab{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:.9rem;padding:.9rem;max-width:1400px;margin:0 auto}
+@media (max-width:860px){.lab{grid-template-columns:1fr}}
+.stage{min-width:0}
+.fit{position:relative;width:100%;overflow:hidden;border-radius:14px;box-shadow:0 10px 28px rgba(20,40,30,.16),0 0 0 1px rgba(20,40,30,.08)}
+.stagebar{display:flex;align-items:center;gap:.5rem;margin-top:.55rem;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:.42rem .9rem;cursor:pointer;font-weight:700;font-size:.92rem}
+.btn:hover{border-color:var(--g)}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.pri:hover{background:var(--g2)}
+.btn[disabled]{opacity:.45;cursor:default}
+.stagebar .note{font-size:.8rem;color:var(--muted);margin-left:auto}
+.status{font-size:.85rem;color:var(--muted);min-height:1.3em}
+
+/* ---------- term card ---------- */
+.card{background:var(--paper);border-radius:14px;border:1px solid var(--line);padding:1rem 1.1rem 1.1rem;display:flex;flex-direction:column;min-width:0}
+.card .kick{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--g);display:flex;gap:.5rem;align-items:center}
+.card .kick .done{color:#fff;background:var(--g);border-radius:99px;padding:0 .5rem;letter-spacing:0;text-transform:none}
+.card h2{margin:.15rem 0 .1rem;font-size:1.45rem;line-height:1.2}
+.card .aka{margin:0 0 .5rem;color:var(--muted);font-size:.9rem}
+.card p{margin:.35rem 0}
+.box{border-radius:10px;padding:.55rem .75rem;margin:.55rem 0;font-size:.95rem}
+.box.ex{background:var(--gold-lt);border-left:4px solid var(--gold)}
+.box.turn{background:#eef4ff;border-left:4px solid #3b6fd8}
+.box b.lb{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.chk{margin-top:.6rem;border-top:1px dashed var(--line);padding-top:.6rem}
+.chk .qq{font-weight:700;margin:0 0 .45rem}
+.opts{display:flex;flex-direction:column;gap:.4rem}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:.45rem .7rem;cursor:pointer;font-size:.95rem;line-height:1.35}
+.opt:hover{border-color:var(--g)}
+.opt.no{border-color:#e0b07a;background:#fffaf2}
+.opt.yes{border-color:var(--g);background:var(--ok-bg);font-weight:700}
+.fb{margin-top:.5rem;border-radius:10px;padding:.5rem .7rem;font-size:.93rem}
+.fb.clue{background:var(--clue-bg);color:var(--clue)}
+.fb.yes{background:var(--ok-bg);color:var(--ok)}
+.fb:empty{display:none}
+.cnav{display:flex;justify-content:space-between;gap:.5rem;margin-top:auto;padding-top:.8rem}
+.tokin{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:.4rem .55rem;margin-top:.35rem}
+.toks{display:flex;flex-wrap:wrap;gap:3px;margin-top:.45rem}
+.toks span{border-radius:5px;padding:1px 4px;font-size:.88rem;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace}
+.tokct{font-size:.85rem;color:var(--muted);margin-top:.3rem}
+.intro-list{margin:.4rem 0 .2rem;padding-left:1.2rem}
+.intro-list li{margin:.2rem 0}
+
+/* ---------- term drawer ---------- */
+.drawer{position:fixed;inset:0 auto 0 0;width:min(380px,92vw);background:#fff;z-index:60;box-shadow:8px 0 30px rgba(0,0,0,.2);transform:translateX(-105%);transition:transform .3s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:1px solid var(--line)}
+.drawer header h2{margin:0;font-size:1.05rem}
+.drawer .list{overflow:auto;padding:.4rem .6rem 1rem}
+.drawer h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:.8rem .4rem .3rem}
+.ti{display:flex;gap:.55rem;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:.4rem .5rem;border-radius:8px;cursor:pointer}
+.ti:hover,.ti.cur{background:var(--g-lt)}
+.ti .n{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.72rem;font-weight:700;color:var(--muted)}
+.ti.ok .n{background:var(--g);border-color:var(--g);color:#fff}
+.ti small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:55;display:none}
+.scrim.on{display:block}
+
+/* =========================================================
+   THE MOCK CHAT APP (780 x 520, scaled to fit)
+   Two looks with the same parts: "warm" (cream, serif greeting, model picker in the message box)
+   and "clean" (white, model picker top-left, black send button). No logos.
+   ========================================================= */
+.app{position:absolute;left:0;top:0;width:780px;height:520px;transform-origin:0 0;display:flex;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.5;
+  --a-bg:#faf9f5;--a-side:#f3f1ea;--a-line:#e6e2d8;--a-ink:#2b2a27;--a-mut:#7b766c;--a-user:#efece4;--a-send:#c4693f;--a-send-off:#e3c3b1;--a-hover:#e9e5da;--a-greet:Georgia,"Times New Roman",serif;
+  background:var(--a-bg);color:var(--a-ink)}
+.app.clean{--a-bg:#ffffff;--a-side:#f9f9f9;--a-line:#ececec;--a-ink:#0d0d0d;--a-mut:#6b6b6b;--a-user:#f1f1f1;--a-send:#0d0d0d;--a-send-off:#d7d7d7;--a-hover:#ececec;--a-greet:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app svg{width:17px;height:17px;flex:none}
+.sb{width:178px;flex:none;background:var(--a-side);border-right:1px solid var(--a-line);display:flex;flex-direction:column;padding:10px 8px}
+.sb-top{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 8px;color:var(--a-mut)}
+.sb-mark{width:24px;height:24px;border-radius:7px;background:var(--a-ink);opacity:.85;display:grid;place-items:center;color:var(--a-bg)}
+.sb-mark svg{width:14px;height:14px}
+.it{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--a-ink)}
+.it.on{background:var(--a-hover)}
+.sb-h{font-size:12px;color:var(--a-mut);margin:12px 9px 3px}
+.sb-hist .it{display:block;font-size:13px}
+.sb-user{margin-top:auto;white-space:nowrap;display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;font-size:13px}
+.av{width:28px;height:28px;border-radius:50%;background:#3d6f8a;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.sb-user .gear{margin-left:auto;display:flex;padding:3px;border-radius:6px;color:var(--a-mut)}
+.mn{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.mn-top{height:48px;display:flex;align-items:center;gap:6px;padding:0 12px;flex:none}
+.mn-top .sp{flex:1}
+.model{display:inline-flex;gap:5px;align-items:center;padding:5px 9px;border-radius:8px;font-weight:600;font-size:15px}
+.model small{color:var(--a-mut);font-weight:400}
+.app .comp .model{font-size:12.5px;font-weight:500;color:var(--a-mut);padding:4px 8px}
+.app:not(.clean) .mn-top .model{display:none}
+.app.clean .comp .model{display:none}
+.ic{display:inline-flex;align-items:center;gap:5px;padding:6px;border-radius:8px;color:var(--a-mut);font-size:13px}
+.share{border:1px solid var(--a-line);border-radius:99px;padding:4px 11px;font-size:13px}
+.temp-on .ic[data-k="temp"]{background:var(--a-ink);color:var(--a-bg)}
+.feed{flex:1;overflow:hidden;position:relative}
+.col{width:500px;margin:0 auto;padding:8px 0 16px}
+.m-you{margin:10px 0 16px auto;max-width:400px;background:var(--a-user);border-radius:18px;padding:8px 14px;width:fit-content;white-space:pre-line}
+.m-file{margin:10px 0 -10px auto;width:fit-content;display:flex;gap:8px;align-items:center;border:1px solid var(--a-line);border-radius:10px;padding:6px 10px;font-size:12.5px;background:var(--a-bg)}
+.m-file i{width:26px;height:30px;border-radius:4px;background:#d9534f;display:grid;place-items:center;color:#fff;font-style:normal;font-size:9px;font-weight:700}
+.m-ai{margin:2px 0 4px;white-space:pre-line;transition:opacity .4s,filter .4s}
+.m-ai .cur{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--a-ink);margin-left:4px;vertical-align:0}
+.m-ai.gone,.m-you.gone{opacity:.25;filter:blur(1.2px)}
+.m-src{font-size:12.5px;color:var(--a-mut);display:flex;gap:6px;align-items:center;margin:6px 0 4px}
+.m-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.m-chip{font-size:11.5px;border:1px solid var(--a-line);border-radius:99px;padding:2px 9px;background:var(--a-side)}
+.m-acts{display:flex;gap:1px;align-items:center;margin:2px 0 10px -6px;color:var(--a-mut)}
+.m-acts .ic svg{width:15px;height:15px}
+.m-ver{font-size:12px;padding:2px 4px;margin-right:4px}
+.mark-bad{background:#fde2e1;border-bottom:2px solid #d93b30;border-radius:3px}
+.mark-note{background:#fff0c2;border-radius:3px;padding:0 2px}
+/* empty state: greeting with the message box in the middle (both big apps do this) */
+.greet{display:none;text-align:center;font-family:var(--a-greet);font-size:28px;color:var(--a-ink);margin:0 0 18px}
+.app.clean .greet{font-size:26px;font-weight:500}
+.mn.is-empty .feed{display:none}
+.mn.is-empty .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
+.mn.is-empty .greet{display:block}
+.mid{display:flex;flex-direction:column}
+.comp{width:520px;margin:0 auto 6px;border:1px solid var(--a-line);border-radius:22px;padding:10px 12px 8px;box-shadow:0 2px 10px rgba(0,0,0,.05);background:#fff;position:relative}
+.comp .in{min-height:22px;padding:2px 6px 8px;white-space:pre-wrap;font-size:14.5px}
+.comp .in.ph{color:var(--a-mut)}
+.comp .caret{display:inline-block;width:1.5px;height:17px;background:var(--a-ink);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.comp .row{display:flex;align-items:center;gap:4px}
+.comp .row .grow{flex:1}
+.pillbtn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--a-line);border-radius:99px;padding:3px 10px;font-size:12.5px;color:var(--a-mut)}
+.pillbtn.on{color:#1d63c9;border-color:#a9c6f0;background:#eef4ff}
+.send{width:32px;height:32px;border-radius:50%;background:var(--a-send-off);color:#fff;display:grid;place-items:center}
+.app:not(.clean) .send{border-radius:9px}
+.send.on{background:var(--a-send)}
+.send svg{width:16px;height:16px}
+.foot{text-align:center;font-size:11.5px;color:var(--a-mut);padding:2px 0 8px;width:fit-content;margin:0 auto}
+.tempbar{display:none;text-align:center;font-size:12.5px;color:var(--a-mut);margin:-4px 0 6px}
+.temp-on .tempbar{display:block}
+.banner{display:none;margin:0 auto 8px;width:520px;background:#fff6dc;border:1px solid #f0d98c;border-radius:10px;padding:7px 12px;font-size:12.5px}
+.banner.on{display:block}
+/* menus and dialog */
+.menu{position:absolute;z-index:8;background:#fff;border:1px solid var(--a-line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;min-width:250px;font-size:13.5px}
+.menu .mi{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px}
+.menu .mi.on{background:var(--a-hover)}
+.menu .mi small{display:block;color:var(--a-mut);font-size:12px}
+.menu .ck{margin-left:auto;color:#1d63c9}
+.dim{position:absolute;inset:0;background:rgba(20,18,15,.4);display:grid;place-items:center;z-index:9}
+.dlg{width:580px;height:380px;background:#fff;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;overflow:hidden}
+.dlg .tabs{width:170px;background:var(--a-side);padding:16px 8px;display:flex;flex-direction:column;gap:2px}
+.dlg .tabs b{font-size:16px;font-weight:600;padding:0 10px 12px}
+.dlg .tabs span{padding:7px 10px;border-radius:8px;font-size:13px}
+.dlg .tabs span.on{background:var(--a-hover);font-weight:600}
+.dlg .pane{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.dlg .pane h4{margin:0 0 6px;font-size:16px;font-weight:600}
+.set{display:flex;align-items:center;gap:16px;padding:10px 6px;border-bottom:1px solid var(--a-line);border-radius:8px}
+.set .lb{flex:1}.set .lb small{display:block;color:var(--a-mut);font-size:12px}
+.tg{width:40px;height:23px;border-radius:99px;background:#cfc9bf;position:relative;flex:none;transition:background .3s}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .3s}
+.tg.on{background:#2f7d4a}.tg.on::after{left:20px}
+.ta{border:1px solid var(--a-line);border-radius:10px;padding:8px 10px;min-height:70px;font-size:13px;white-space:pre-wrap}
+.memli{font-size:12.5px;border:1px solid var(--a-line);border-radius:8px;padding:5px 9px;margin:3px 0;display:flex;justify-content:space-between}
+
+/* ---------- lab overlays on top of the app ---------- */
+.app .hl{outline:3px solid var(--hl);outline-offset:3px;border-radius:10px;position:relative;z-index:6}
+.ovl{position:absolute;inset:0;pointer-events:none;z-index:20}
+.call{position:absolute;max-width:240px;background:#163b2a;color:#fff;font:600 13px/1.35 var(--body);padding:7px 11px;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.25);opacity:0;transition:opacity .35s}
+.call.on{opacity:1}
+.call::before{content:"";position:absolute;width:10px;height:10px;background:#163b2a;transform:rotate(45deg)}
+.call.b::before{top:-5px;left:18px}.call.t::before{bottom:-5px;left:18px}.call.r::before{left:-5px;top:12px}.call.l::before{right:-5px;top:12px}
+.xray{position:absolute;right:14px;top:56px;width:280px;background:rgba(255,255,255,.97);border:2px dashed #2f6fb0;border-radius:12px;padding:10px 12px;font:13px/1.4 var(--body);color:#1b2b3a;box-shadow:0 10px 26px rgba(0,0,0,.18);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;z-index:21}
+.xray.on{opacity:1;transform:none}
+.xray .xt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2f6fb0;margin-bottom:4px}
+.bars .br{display:grid;grid-template-columns:78px 1fr 36px;gap:6px;align-items:center;margin:4px 0;font-size:13px}
+.bars .br i{display:block;height:12px;border-radius:6px;background:#2f6fb0;width:0;transition:width .8s ease}
+.bars .br.pick{font-weight:700}.bars .br.pick i{background:var(--hl)}
+.xtoks{display:flex;flex-wrap:wrap;gap:3px}
+.xtoks span{border-radius:4px;padding:0 3px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:pre;opacity:0;transition:opacity .25s}
+.xtoks span.on{opacity:1}
+.meter{height:14px;border-radius:7px;background:#e4e9ef;overflow:hidden;margin:6px 0 4px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6fb0,#e07a2f);transition:width .7s ease}
+.flow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.flow .docs{display:grid;grid-template-columns:repeat(3,24px);gap:5px}
+.flow .docs span{width:24px;height:28px;border-radius:3px;background:#dfe9f4;border:1px solid #9fb8d4;font-size:8px;display:grid;place-items:center;color:#2f6fb0;opacity:0;transition:opacity .3s,transform .5s}
+.flow .docs span.on{opacity:1}
+.flow .docs span.in{transform:translateX(70px) scale(.3);opacity:0}
+.flow .arrow{font-size:20px;color:#2f6fb0}
+.flow .brain{width:70px;height:70px;border-radius:16px;background:#2f6fb0;color:#fff;display:grid;place-items:center;text-align:center;font-weight:700;font-size:12px;line-height:1.2;transition:background .6s}
+.flow .brain.frozen{background:#7d93ab}
+.stopx{color:#b3261e;font-weight:700}
+.goodx{color:#1f6a43;font-weight:700}
+.ptr{position:absolute;width:24px;height:24px;left:600px;top:500px;opacity:0;transition:left .6s ease,top .6s ease,opacity .3s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));z-index:30}
+.ptr.on{opacity:1}
+.ripple{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--hl);animation:rip .6s ease-out forwards;z-index:29}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.app .tryme{outline:3px solid #3b6fd8;outline-offset:3px;border-radius:10px;cursor:pointer;pointer-events:auto;position:relative;z-index:7;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(59,111,216,.45)}50%{box-shadow:0 0 0 9px rgba(59,111,216,0)}}
+@media (prefers-reduced-motion:reduce){
+  .app .tryme{animation:none}.ripple{display:none}.comp .caret{animation:none}
+  .call,.xray,.ptr,.bars .br i,.meter i,.flow .docs span,.m-ai,.drawer{transition:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>LLM Vocabulary Lab<small>Week 1 · Learn the words on a real-looking AI chat screen</small></h1>
+  <span class="pill" id="prog" aria-live="polite"><b>0</b> of 20 words checked</span>
+  <span class="seg" role="group" aria-label="Screen style">
+    <button type="button" id="sk-warm" aria-pressed="true" title="Cream, serif greeting, model picker in the message box (similar to Claude)">Look A</button>
+    <button type="button" id="sk-clean" aria-pressed="false" title="White, model picker at the top, black send button (similar to ChatGPT)">Look B</button>
+  </span>
+  <button class="tb" type="button" id="open-list" aria-expanded="false" aria-controls="drawer">&#9776; All words</button>
+  <a class="tb" id="newtab" href="./" target="_blank" rel="noopener" style="text-decoration:none">&#x2197; New tab</a>
+</header>
+
+<div class="lab">
+  <section class="stage" aria-label="Animated chat screen">
+    <div class="fit" id="fit">
+      <div class="app" id="app" aria-hidden="true"></div>
+    </div>
+    <div class="stagebar">
+      <button class="btn" type="button" id="replay">&#8634; Replay demo</button>
+      <span class="status" id="status" aria-live="polite"></span>
+      <span class="note">Practice screen, not a real AI. Replies are pre-written.</span>
+    </div>
+  </section>
+  <section class="card" id="card" aria-live="polite"></section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="All words" aria-hidden="true">
+  <header><h2>All 20 words</h2><button class="btn" type="button" id="close-list" aria-label="Close word list">&times;</button></header>
+  <div class="list" id="list"></div>
+</aside>
+
+<script>
+(function(){
+"use strict";
+var $ = function(s, r){ return (r || document).querySelector(s); };
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------------- icons ---------------- */
+var I = {
+  side:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>',
+  mark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 9h10M7 13h6"/><path d="M4 5h16v11H9l-5 4Z" stroke-width="2"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  ghost:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><path d="M4 5h16v11H9l-5 4Z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  stop:'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  regen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>',
+  tup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11v9H4v-9Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>',
+  tdn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="transform:scaleY(-1)"><path d="M7 11v9H4v-9Zm0 0 4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>',
+  ptr:'<svg viewBox="0 0 24 24" class="ptr" id="ptr"><path d="M5 2l14 11-6.5 1 3.8 7.4-2.6 1.3-3.8-7.4L5 20Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+};
+function K(k){ return ' data-k="' + k + '"'; }
+
+/* ---------------- build the mock app once ---------------- */
+var APP = $("#app");
+var HIST = ["Fraction exit tickets","Parent newsletter draft","Butterfly unit vocabulary","Field trip checklist","Morning meeting ideas"];
+APP.innerHTML =
+  '<aside class="sb"' + K("side") + '>' +
+    '<div class="sb-top"><span class="sb-mark">' + I.mark + '</span><span class="ic">' + I.side + '</span></div>' +
+    '<span class="it"' + K("new") + '>' + I.edit + 'New chat</span>' +
+    '<span class="it">' + I.search + 'Search chats</span>' +
+    '<div class="sb-h">Recents</div>' +
+    '<div class="sb-hist"' + K("hist") + '>' + HIST.map(function(t, i){ return '<span class="it' + (i === 0 ? ' on' : '') + '">' + esc(t) + '</span>'; }).join("") + '</div>' +
+    '<div class="sb-user"' + K("user") + '><span class="av">T</span>Your account<span class="gear"' + K("settings") + '>' + I.gear + '</span></div>' +
+  '</aside>' +
+  '<main class="mn">' +
+    '<div class="mn-top"><span class="model"' + K("model") + '>Assistant <small>Fast</small> ▾</span><span class="sp"></span><span class="share">Share</span><span class="ic"' + K("temp") + ' title="Temporary chat">' + I.ghost + '</span></div>' +
+    '<div class="feed"' + K("feed") + '><div class="col" id="col"></div></div>' +
+    '<div class="mid"><div class="greet">How can I help you today?</div>' +
+      '<div class="tempbar">Temporary chat: this chat won\'t appear in your history.</div>' +
+      '<div class="banner" id="banner"' + K("banner") + '>⚠ <b>This chat is getting long.</b> Start a new chat for best results.</div>' +
+      '<div class="comp"' + K("comp") + '><div class="in ph" id="in">How can I help you today?</div>' +
+        '<div class="row"><span class="ic"' + K("attach") + '>' + I.plus + '</span><span class="pillbtn"' + K("searchbtn") + '>' + I.globe.replace("<svg", '<svg style="width:14px;height:14px"') + 'Search</span><span class="grow"></span>' +
+        '<span class="model"' + K("model") + '>Assistant Fast ▾</span><span class="ic"' + K("mic") + '>' + I.mic + '</span><span class="send"' + K("send") + '>' + I.up + '</span></div>' +
+      '</div>' +
+      '<div class="foot"' + K("foot") + '>AI can make mistakes. Please double-check responses.</div>' +
+    '</div>' +
+  '</main>' +
+  '<div class="ovl" id="ovl">' + I.ptr + '</div>';
+var COL = $("#col"), FEED = APP.querySelector(".feed"), MN = APP.querySelector(".mn"), IN = $("#in"), OVL = $("#ovl"), PTR = $("#ptr"), SEND = APP.querySelector(".send");
+
+/* scale the 780x520 app to the space it has */
+var FIT = $("#fit"), SCALE = 1, AW = 780, AH = 520;
+function fit(){
+  SCALE = FIT.clientWidth / AW;
+  APP.style.transform = "scale(" + SCALE + ")";
+  FIT.style.height = Math.round(AH * SCALE) + "px";
+}
+window.addEventListener("resize", fit); fit();
+
+/* ---------------- look A / look B ---------------- */
+var ST = (function(){ try { return JSON.parse(localStorage.getItem("vocablab:v1")) || {}; } catch(e){ return {}; } })();
+ST.done = ST.done || {};
+function save(){ try { localStorage.setItem("vocablab:v1", JSON.stringify(ST)); } catch(e){} }
+function setSkin(s){
+  ST.skin = s; save();
+  APP.classList.toggle("clean", s === "clean");
+  $("#sk-warm").setAttribute("aria-pressed", s !== "clean");
+  $("#sk-clean").setAttribute("aria-pressed", s === "clean");
+  APP.querySelector(".greet").textContent = s === "clean" ? "What can I help with?" : "How can I help you today?";
+  if(IN.classList.contains("ph")) IN.textContent = s === "clean" ? "Ask anything" : "How can I help you today?";
+}
+$("#sk-warm").onclick = function(){ setSkin("warm"); };
+$("#sk-clean").onclick = function(){ setSkin("clean"); };
+setSkin(ST.skin || "warm");
+
+/* ---------------- scene engine ---------------- */
+var CANCEL = {}, TOK = null;
+var SPEED = REDUCED ? 0.15 : 1;
+function vis(k){
+  var els = APP.querySelectorAll('[data-k="' + k + '"]');
+  for(var i = 0; i < els.length; i++){ if(els[i].offsetParent !== null) return els[i]; }
+  return els[0] || null;
+}
+function box(el){
+  var a = APP.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return {x:(r.left - a.left) / SCALE, y:(r.top - a.top) / SCALE, w:r.width / SCALE, h:r.height / SCALE};
+}
+function phText(){ return APP.classList.contains("clean") ? "Ask anything" : "How can I help you today?"; }
+function setIn(t){
+  if(t){ IN.classList.remove("ph"); IN.innerHTML = esc(t) + '<span class="caret"></span>'; SEND.classList.add("on"); }
+  else { IN.classList.add("ph"); IN.textContent = phText(); SEND.classList.remove("on"); }
+}
+function scrollEnd(){ FEED.scrollTop = FEED.scrollHeight; }
+function clearOverlays(){
+  APP.querySelectorAll(".hl").forEach(function(e){ e.classList.remove("hl"); });
+  APP.querySelectorAll(".tryme").forEach(function(e){ e.classList.remove("tryme"); e.onclick = null; e.removeAttribute("role"); e.removeAttribute("tabindex"); });
+  OVL.querySelectorAll(".call,.xray,.ripple").forEach(function(e){ e.remove(); });
+  APP.querySelectorAll(".menu,.dim").forEach(function(e){ e.remove(); });
+  PTR.classList.remove("on");
+}
+function resetApp(o){
+  o = o || {};
+  clearOverlays();
+  COL.innerHTML = ""; SEND.innerHTML = I.up; SEND.removeAttribute("data-stop"); setIn("");
+  APP.querySelectorAll('[data-k="model"]').forEach(function(e){ e.innerHTML = e.closest(".comp") ? "Assistant Fast ▾" : "Assistant <small>Fast</small> ▾"; });
+  MN.classList.toggle("is-empty", !!o.empty);
+  APP.classList.toggle("temp-on", !!o.temp);
+  $("#banner").classList.remove("on");
+  vis("searchbtn") && APP.querySelector('[data-k="searchbtn"]').classList.toggle("on", !!o.search);
+  APP.querySelectorAll(".sb-hist .it").forEach(function(e, i){ e.classList.toggle("on", !o.empty && i === 0); });
+  (o.msgs || []).forEach(function(m){ addMsg(m); });
+  scrollEnd();
+}
+function actsHtml(ver){
+  return '<div class="m-acts"' + K("acts") + '>' + (ver ? '<span class="m-ver"' + K("ver") + '>‹ ' + ver + ' ›</span>' : '') +
+    '<span class="ic"' + K("copy") + '>' + I.copy + '</span><span class="ic">' + I.tup + '</span><span class="ic">' + I.tdn + '</span><span class="ic"' + K("regen") + '>' + I.regen + '</span></div>';
+}
+function addMsg(m){
+  var d = document.createElement("div");
+  if(m.file){ d.className = "m-file"; d.innerHTML = '<i>PDF</i>' + esc(m.file); COL.appendChild(d); return d; }
+  if(m.you != null){ d.className = "m-you"; d.textContent = m.you; if(m.k) d.setAttribute("data-k", m.k); COL.appendChild(d); return d; }
+  var wrap = document.createElement("div");
+  if(m.searched) wrap.innerHTML += '<div class="m-src"' + K("searched") + '>' + I.globe.replace("<svg", '<svg style="width:14px;height:14px"') + 'Searched the web</div>';
+  wrap.innerHTML += '<div class="m-ai"' + (m.k ? K(m.k) : "") + '></div>';
+  var ai = wrap.querySelector(".m-ai");
+  if(m.html) ai.innerHTML = m.html; else ai.textContent = m.ai || "";
+  if(m.src) wrap.innerHTML += '<div class="m-chips"' + K("chips") + '>' + m.src.map(function(c){ return '<span class="m-chip">' + esc(c) + '</span>'; }).join("") + '</div>';
+  if(m.acts !== false) wrap.innerHTML += actsHtml(m.ver);
+  while(wrap.firstChild) COL.appendChild(wrap.firstChild);
+  return COL.querySelectorAll(".m-ai")[COL.querySelectorAll(".m-ai").length - 1];
+}
+
+/* helpers handed to each scene, bound to that run so a replay cancels the old one */
+function ctx(tok){
+  function ok(){ if(tok.dead) throw CANCEL; }
+  function wait(ms){ return new Promise(function(res, rej){ setTimeout(function(){ tok.dead ? rej(CANCEL) : res(); }, ms * SPEED); }); }
+  var x = {
+    wait: wait,
+    reset: function(o){ ok(); resetApp(o); },
+    type: async function(t, sp){
+      ok(); MN.classList.contains("is-empty") || true;
+      var per = sp || 38;
+      for(var i = 1; i <= t.length; i++){ ok(); setIn(t.slice(0, i)); if(!REDUCED) await wait(per); }
+      await wait(250);
+    },
+    clearIn: function(){ ok(); setIn(""); },
+    send: async function(){
+      ok();
+      var t = IN.classList.contains("ph") ? "" : IN.textContent;
+      await x.point("send");
+      MN.classList.remove("is-empty");
+      addMsg({you:t}); setIn(""); scrollEnd();
+      await wait(450);
+    },
+    reply: async function(text, o){
+      ok(); o = o || {};
+      if(o.searched){ addMsg({searched:true, ai:"", acts:false}); COL.lastChild.remove(); }
+      var d = document.createElement("div"); d.className = "m-ai"; if(o.k) d.setAttribute("data-k", o.k);
+      COL.appendChild(d);
+      SEND.classList.add("on"); SEND.innerHTML = I.stop; SEND.setAttribute("data-stop", "1");
+      if(o.think){ d.innerHTML = '<span style="color:var(--a-mut)">' + esc(o.think) + '</span>'; await wait(1100); }
+      var words = text.split(/(\s+)/), out = "";
+      for(var i = 0; i < words.length; i++){
+        ok(); out += words[i];
+        if(!/^\s+$/.test(words[i])){ d.innerHTML = (o.fmt ? o.fmt(out) : esc(out)) + '<span class="cur"></span>'; scrollEnd(); await wait(o.per || 55); }
+      }
+      d.innerHTML = o.fmt ? o.fmt(out) : esc(out);
+      SEND.innerHTML = I.up; SEND.classList.remove("on"); SEND.removeAttribute("data-stop");
+      if(o.src){ var c = document.createElement("div"); c.className = "m-chips"; c.setAttribute("data-k", "chips"); c.innerHTML = o.src.map(function(s){ return '<span class="m-chip">' + esc(s) + '</span>'; }).join(""); COL.appendChild(c); }
+      if(o.acts !== false){ var a = document.createElement("div"); a.innerHTML = actsHtml(o.ver); COL.appendChild(a.firstChild); }
+      scrollEnd(); await wait(300);
+      return d;
+    },
+    hl: async function(k, label, where, el){
+      ok(); el = el || vis(k); if(!el) return;
+      APP.querySelectorAll(".hl").forEach(function(e){ e.classList.remove("hl"); });
+      OVL.querySelectorAll(".call").forEach(function(e){ e.remove(); });
+      el.classList.add("hl");
+      if(label){
+        var b = box(el), c = document.createElement("div");
+        where = where || "b";
+        c.className = "call " + where; c.textContent = label; OVL.appendChild(c);
+        var cw = c.offsetWidth, ch = c.offsetHeight, X, Y;
+        if(where === "b"){ X = b.x; Y = b.y + b.h + 12; }
+        else if(where === "t"){ X = b.x; Y = b.y - ch - 12; }
+        else if(where === "r"){ X = b.x + b.w + 14; Y = b.y; }
+        else { X = b.x - cw - 14; Y = b.y; }
+        X = Math.max(6, Math.min(AW - cw - 6, X)); Y = Math.max(6, Math.min(AH - ch - 6, Y));
+        c.style.left = X + "px"; c.style.top = Y + "px";
+        requestAnimationFrame(function(){ c.classList.add("on"); });
+      }
+      await wait(1900);
+    },
+    unhl: function(){ APP.querySelectorAll(".hl").forEach(function(e){ e.classList.remove("hl"); }); OVL.querySelectorAll(".call").forEach(function(e){ e.remove(); }); },
+    xray: function(title, html, pos){
+      ok(); OVL.querySelectorAll(".xray").forEach(function(e){ e.remove(); });
+      var d = document.createElement("div"); d.className = "xray";
+      d.innerHTML = '<div class="xt">Behind the screen · ' + esc(title) + '</div>' + html;
+      if(pos){ for(var p in pos) d.style[p] = pos[p]; }
+      OVL.appendChild(d); requestAnimationFrame(function(){ d.classList.add("on"); });
+      return d;
+    },
+    xoff: function(){ OVL.querySelectorAll(".xray").forEach(function(e){ e.remove(); }); },
+    point: async function(k, el){
+      ok(); el = el || vis(k); if(!el) return;
+      var b = box(el);
+      PTR.classList.add("on");
+      PTR.style.left = (b.x + b.w / 2 - 4) + "px"; PTR.style.top = (b.y + b.h / 2 - 2) + "px";
+      await wait(700);
+      var r = document.createElement("div"); r.className = "ripple"; r.style.left = (b.x + b.w / 2) + "px"; r.style.top = (b.y + b.h / 2) + "px";
+      OVL.appendChild(r); setTimeout(function(){ r.remove(); }, 700);
+      await wait(350);
+    },
+    hidePtr: function(){ PTR.classList.remove("on"); },
+    /* the student's turn: wait for a click on a part of the screen (or the matching card button) */
+    turn: function(k, msg, el){
+      ok(); el = el || vis(k); if(!el) return Promise.resolve();
+      PTR.classList.remove("on");
+      el.classList.add("tryme"); el.setAttribute("role", "button"); el.setAttribute("tabindex", "0");
+      status(msg || "Your turn: click the highlighted part of the screen.");
+      var alt = $("#alt-btn"); if(alt){ alt.disabled = false; }
+      return new Promise(function(res, rej){
+        function go(){ el.classList.remove("tryme"); el.onclick = null; el.onkeydown = null; el.removeAttribute("role"); el.removeAttribute("tabindex"); if(alt){ alt.disabled = true; alt.onclick = null; } status(""); tok.dead ? rej(CANCEL) : res(); }
+        el.onclick = go;
+        el.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } };
+        if(alt) alt.onclick = go;
+        tok.onCancel = function(){ rej(CANCEL); };
+      });
+    },
+    menu: function(k, html, where){
+      ok(); APP.querySelectorAll(".menu").forEach(function(e){ e.remove(); });
+      var el = vis(k), b = box(el), m = document.createElement("div"); m.className = "menu"; m.innerHTML = html;
+      APP.appendChild(m);
+      var mw = m.offsetWidth, mh = m.offsetHeight;
+      var X = Math.min(AW - mw - 8, b.x), Y = where === "up" ? b.y - mh - 8 : b.y + b.h + 6;
+      m.style.left = X + "px"; m.style.top = Y + "px";
+      return m;
+    },
+    menuOff: function(){ APP.querySelectorAll(".menu").forEach(function(e){ e.remove(); }); },
+    dialog: function(tab, html){
+      ok(); APP.querySelectorAll(".dim").forEach(function(e){ e.remove(); });
+      var tabs = ["General","Personalization","Data controls","Account"];
+      var d = document.createElement("div"); d.className = "dim";
+      d.innerHTML = '<div class="dlg"><div class="tabs"><b>Settings</b>' + tabs.map(function(t){ return '<span' + (t === tab ? ' class="on"' : '') + '>' + t + '</span>'; }).join("") + '</div><div class="pane">' + html + '</div></div>';
+      APP.appendChild(d); return d;
+    },
+    dialogOff: function(){ APP.querySelectorAll(".dim").forEach(function(e){ e.remove(); }); },
+    el: vis, ok: ok, addMsg: function(m){ ok(); var r = addMsg(m); scrollEnd(); return r; }
+  };
+  return x;
+}
+function status(t){ $("#status").textContent = t || ""; }
+
+var RUN = null;
+function play(term){
+  if(RUN){ RUN.dead = true; if(RUN.onCancel) RUN.onCancel(); }
+  var tok = RUN = {dead:false};
+  status("");
+  var x = ctx(tok);
+  if(!term.scene){ resetApp({empty:true}); return; }
+  term.scene(x).then(function(){ if(!tok.dead){ x.hidePtr(); if(!$("#status").textContent) status("Demo finished. Replay it any time."); } })
+    .catch(function(e){ if(e !== CANCEL) console.error(e); });
+}
+
+/* ---------------- tokens (simplified classroom version) ---------------- */
+var tokenize = (function(){
+  var suffixes = ["tion","sion","ness","ment","able","ible","ing","ous","ful","ity","ally","ly","ed","er","est"];
+  function splitWord(w){
+    if(w.length <= 7) return [w];
+    var suf = "", lw = w.toLowerCase();
+    for(var i = 0; i < suffixes.length; i++){ if(lw.length - suffixes[i].length >= 4 && lw.slice(-suffixes[i].length) === suffixes[i]){ suf = w.slice(-suffixes[i].length); w = w.slice(0, -suffixes[i].length); break; } }
+    var out = [], n = 5;
+    while(w.length){ out.push(w.slice(0, n)); w = w.slice(n); n = n === 5 ? 4 : 5; if(w.length && w.length < 3){ out[out.length - 1] += w; w = ""; } }
+    if(suf) out.push(suf);
+    return out;
+  }
+  return function(text){
+    var parts = text.match(/\s*[A-Za-zÀ-ɏ']+|\s*\d{1,3}|\s*[^\sA-Za-z\d]|\s+/g) || [];
+    var toks = [];
+    parts.forEach(function(p){
+      var m = p.match(/^(\s*)([A-Za-zÀ-ɏ']+)$/);
+      if(m){ var pieces = splitWord(m[2]); pieces[0] = m[1].replace(/\s+/, " ") + pieces[0]; toks = toks.concat(pieces); }
+      else if(!/^\s+$/.test(p)) toks.push(p.replace(/^\s+/, " "));
+    });
+    return toks;
+  };
+})();
+var TC = ["#ffd8a8","#c3e6cb","#bfd7f6","#f6c6de","#e2d5f7","#fff0a8"];
+function tokHtml(toks, cls){ return toks.map(function(t, i){ return '<span' + (cls ? ' class="' + cls + '"' : '') + ' style="background:' + TC[i % TC.length] + '">' + esc(t) + '</span>'; }).join(""); }
+
+/* ================================================================
+   THE 20 WORDS
+   Each: what it means, a classroom example, an optional "your turn",
+   a quick check (clue on a miss, stronger hint on a second miss, never the answer),
+   and an animated scene on the chat screen.
+   ================================================================ */
+var SAMPLE = [
+  {you:"Write 3 exit-ticket questions on equivalent fractions for 4th graders."},
+  {ai:"Here are 3 exit-ticket questions:\n1. Shade 2/4 of the bar. What fraction equals it with a denominator of 2?\n2. True or false: 3/6 = 1/2. Explain how you know.\n3. Write two fractions that are equal to 2/3."}
+];
+var T = [
+ {id:"assistant", g:"The screen", term:"Chat assistant", aka:"also called an AI chatbot or AI app",
+  def:"The app or website you type into. ChatGPT, Claude, Gemini, and Copilot are chat assistants. They look different, but they share the same parts: a sidebar of past chats, the conversation, and a message box at the bottom.",
+  ex:"When a colleague says \"I asked the chatbot,\" this is the screen they mean. Switch between Look A and Look B above: the parts stay in the same places.",
+  q:"Which part of the screen keeps a list of your earlier conversations?",
+  o:[["The sidebar (Recents)",1,"Yes. Each past chat is saved there, so you can reopen it later."],["The message box",0,"The message box is where you type something new. Where do older chats live?"],["The small note at the bottom",0,"That line is a reminder to check facts. Look along the left edge of the screen."]],
+  hint:"Watch the demo again and look for the word \"Recents.\"",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(500);
+    await x.hl("side", "Sidebar: start a new chat and reopen past chats (Recents)", "r");
+    await x.hl("comp", "Message box: where you type", "t");
+    await x.hl("model", "Model picker: which AI model answers", "t");
+    await x.hl("user", "Your account and Settings", "t");
+    await x.type(SAMPLE[0].you, 22); await x.send();
+    await x.reply(SAMPLE[1].ai, {per:30});
+    await x.hl("feed", "The conversation: your messages on the right, the AI's replies on the left", "l", COL);
+    x.unhl();
+  }},
+ {id:"prompt", g:"The screen", term:"Prompt", aka:"what you type and send",
+  def:"Anything you send to the AI: a question, a request, or instructions. Clear, specific prompts (who it's for, what you need, what format) get more useful answers.",
+  ex:"\"Write 3 exit-ticket questions on equivalent fractions for 4th graders\" is a prompt. So is \"Make it shorter.\"",
+  turn:"When the send button glows blue, click it on the screen to send the prompt.",
+  q:"Which prompt will likely get the most useful answer?",
+  o:[["\"fractions\"",0,"A single word leaves the AI guessing about grade, format, and length."],["\"Write 3 exit-ticket questions on equivalent fractions for 4th graders, with an answer key.\"",1,"Yes. It says who, what, how many, and what format."],["\"Help me with my class.\"",0,"Help with what, for whom? The AI can only work with what you tell it."]],
+  hint:"Pick the one that tells the AI the grade, the topic, and what to hand back.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(400);
+    await x.hl("comp", "Your prompt goes here", "t");
+    x.unhl();
+    await x.type("Write 3 exit-ticket questions on equivalent fractions for 4th graders, with an answer key.", 30);
+    await x.hl("comp", "This text is the prompt: who it's for, what you need, the format", "t");
+    x.unhl();
+    await x.turn("send", "Your turn: click the send button on the screen (or the button on the card).");
+    MN.classList.remove("is-empty"); x.addMsg({you:"Write 3 exit-ticket questions on equivalent fractions for 4th graders, with an answer key."}); x.clearIn();
+    await x.wait(400);
+    await x.reply("1. Shade 2/4 of a bar. Which fraction with a denominator of 2 is equal?\n2. True or false: 3/6 = 1/2. How do you know?\n3. Write two fractions equal to 2/3.\n\nAnswer key: 1) 1/2  2) True  3) e.g., 4/6, 6/9", {per:28});
+  }},
+ {id:"response", g:"The screen", term:"Response", aka:"also called the output or reply",
+  def:"What the AI sends back. It appears a few words at a time because the model writes it piece by piece. A response is a draft for you to check, not a final answer.",
+  ex:"You can press the stop button while it's writing if it's going the wrong way, then rephrase your prompt.",
+  q:"Why does a response appear a few words at a time?",
+  o:[["Your internet connection is slow",0,"It happens on fast connections too. Think about how the model makes text."],["The model writes it one small piece at a time",1,"Right. Each piece is chosen after the one before it, and the app shows them as they come."],["A person is typing it live",0,"No one is typing. The text is generated by the model."]],
+  hint:"The word \"generate\" is the clue: the text is made as you watch.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.type("Suggest a 5-minute warm-up for a 3rd-grade science class.", 26); await x.send();
+    var p = x.reply("Try \"Mystery Bag\": put a common object in a bag. Students ask yes-or-no questions using science words (hard, soft, magnetic, living) and record clues in their journals. After 5 minutes, reveal the object and connect it to today's lesson.", {per:120});
+    await x.wait(1300);
+    await x.hl("send", "While it writes, this becomes a Stop button", "t");
+    await p;
+    await x.hl("feed", "The response: a draft you read, check, and edit", "l", COL.querySelectorAll(".m-ai")[0]);
+    await x.hl("acts", "Response buttons: copy, thumbs up or down, try again", "b");
+    x.unhl();
+  }},
+ {id:"llm", g:"How it works", term:"Large language model (LLM)", aka:"and generative AI",
+  def:"The AI \"engine\" inside the app. It learned patterns from a huge amount of text and writes by predicting the next likely word (token), over and over. Generative AI is any AI that makes new text, images, or audio.",
+  ex:"The chat assistant is the car; the LLM is the engine. One app can offer several engines (models).",
+  q:"At its core, what does an LLM do?",
+  o:[["Looks up the right answer in a database of facts",0,"There's no answer table inside. It builds text from patterns it learned."],["Predicts the next likely word, again and again",1,"Yes. Everything it writes is built from those predictions, which is why it can sound right and still be wrong."],["Copies a matching web page",0,"It isn't copying a page. Watch the bars in the demo: what is it choosing between?"]],
+  hint:"Replay the demo and watch the blue bars: each bar is a guess about one thing.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.type("Finish this sentence: The students lined up for", 30); await x.send();
+    var xr = x.xray("Next-word guesses", '<div class="bars" id="bars"></div><p style="margin:.4rem 0 0">The model scores every possible next word, then picks a likely one.</p>', {top:"150px"});
+    var B = [["lunch",41],["recess",27],["the bus",14],["a photo",6],["pizza",3]];
+    var bars = xr.querySelector("#bars");
+    bars.innerHTML = B.map(function(b){ return '<div class="br"><span>' + b[0] + '</span><i></i><span>' + b[1] + '%</span></div>'; }).join("");
+    await x.wait(400);
+    bars.querySelectorAll("i").forEach(function(i, n){ i.style.width = (B[n][1] * 2.2) + "%"; });
+    await x.wait(1600);
+    bars.firstChild.classList.add("pick");
+    await x.wait(900);
+    var d = await x.reply("lunch", {acts:false, per:200});
+    var B2 = [["and",38],[".",30],["after",17],["quietly",8]];
+    bars.innerHTML = B2.map(function(b){ return '<div class="br"><span>' + b[0] + '</span><i></i><span>' + b[1] + '%</span></div>'; }).join("");
+    await x.wait(300);
+    bars.querySelectorAll("i").forEach(function(i, n){ i.style.width = (B2[n][1] * 2.2) + "%"; });
+    await x.wait(1400); bars.querySelectorAll(".br")[2].classList.add("pick"); await x.wait(800);
+    d.textContent = "lunch after"; await x.wait(600);
+    d.textContent = "lunch after the bell rang."; await x.wait(800);
+    xr.querySelector("p").textContent = "Word by word, guess by guess, a whole answer appears. The percentages here are made up to show the idea.";
+    await x.wait(2400);
+  }},
+ {id:"token", g:"How it works", term:"Token", aka:"the pieces a model reads and writes",
+  def:"Models don't read whole words. They read tokens: short words, parts of longer words, and punctuation. Limits and prices are counted in tokens. A rough rule: 100 tokens is about 75 English words.",
+  ex:"\"Photosynthesis\" might be split into 3 or 4 tokens, while \"cat\" is just one.",
+  turn:"Type your own sentence below and watch it split into tokens.",
+  tryTokens:true,
+  q:"About how many tokens is a 75-word paragraph?",
+  o:[["Exactly 75",0,"Close, but longer words get split into more than one piece."],["About 100",1,"Yes. Long words and punctuation add extra tokens, so 75 words is roughly 100 tokens."],["About 10",0,"That would mean many words per token. It's the other way around."]],
+  hint:"Tokens are usually smaller than words, so the number goes up, not down.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    var t = "Explain photosynthesis to my third graders.";
+    await x.type(t, 34);
+    var toks = tokenize(t);
+    var xr = x.xray("Tokens", '<div class="xtoks">' + tokHtml(toks) + '</div><p style="margin:.5rem 0 0" id="tkc"></p>', {top:"120px"});
+    var sp = xr.querySelectorAll(".xtoks span");
+    for(var i = 0; i < sp.length; i++){ x.ok(); sp[i].classList.add("on"); await x.wait(260); }
+    xr.querySelector("#tkc").textContent = "6 words became " + toks.length + " tokens. Long words split into pieces.";
+    await x.wait(2600);
+  }},
+ {id:"training", g:"How it works", term:"Training data", aka:"what the model learned from",
+  def:"The huge collection of text (books, websites, articles, code) a model learned its patterns from before it was released. What's in that data, and what's missing, shapes every answer.",
+  ex:"If most of the examples it saw describe classrooms one way, its answers will lean that way too.",
+  q:"When does a model learn from its training data?",
+  o:[["Before it's released, during training",1,"Right. Training happens first; then the model is frozen and put in the app."],["Every time you send a prompt",0,"Chatting doesn't retrain the model on the spot. It uses what it already learned."],["Only when you upload a file",0,"An uploaded file is something it reads in this chat, not something it trains on."]],
+  hint:"Watch what happens to the blue box at the end of the demo.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    var docs = ["BOOK","WEB","NEWS","CODE","WIKI","FORUM","BOOK","WEB","PAPER"];
+    var xr = x.xray("Training", '<div class="flow"><div class="docs">' + docs.map(function(d){ return '<span>' + d + '</span>'; }).join("") + '</div><span class="arrow">→</span><div class="brain">LLM<br>learning</div></div><p style="margin:.3rem 0 0" id="trp">Billions of pages of text go in…</p>', {top:"110px", width:"330px"});
+    var sp = xr.querySelectorAll(".docs span");
+    for(var i = 0; i < sp.length; i++){ x.ok(); sp[i].classList.add("on"); await x.wait(180); }
+    await x.wait(500);
+    for(i = 0; i < sp.length; i++){ x.ok(); sp[i].classList.add("in"); await x.wait(220); }
+    await x.wait(600);
+    var br = xr.querySelector(".brain"); br.classList.add("frozen"); br.innerHTML = "LLM<br>frozen ❄";
+    xr.querySelector("#trp").textContent = "Training ends. The model is frozen and put into the app. Your chats don't retrain it on the spot.";
+    await x.wait(1500);
+    await x.hl("model", "The model you pick here was trained before you ever opened the app", "t");
+  }},
+ {id:"cutoff", g:"How it works", term:"Knowledge cutoff", aka:"the date its training data ends",
+  def:"The model only knows what was in its training data, which stops at a certain date. Without a web search, it doesn't know about anything after that, and it may guess.",
+  ex:"Ask about a policy your district announced last week, and the model may not know it exists.",
+  q:"Web search is off. You ask about a state policy announced last week. What's most likely?",
+  o:[["It knows, because it's connected to the internet",0,"Search is off in this example, so it only has its training data."],["It may not know about it, or it may guess",1,"Yes. Anything after the cutoff is missing unless it searches the web."],["It refuses to answer any questions",0,"It will still answer. The question is whether the answer is current."]],
+  hint:"Think about the date the training data ends compared with last week.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.type("What did our state announce about AI in schools last week?", 28); await x.send();
+    var d = await x.reply("I don't have information about events after my training data ends, so I can't tell you what was announced last week. Try turning on Search, or check your state education department's website.", {per:45});
+    await x.hl("feed", "No search, so it can only use what it learned before its cutoff", "l", d);
+    x.unhl();
+  }},
+ {id:"search", g:"Using it wisely", term:"Web search and sources", aka:"also called citations",
+  def:"Many assistants can search the web and list the sources they used. Sources help you check claims, but open them: an AI summary can still get a source wrong.",
+  ex:"Before sharing a statistic from an AI answer with families, click the source and find the number yourself.",
+  q:"The AI's answer lists three sources. What's the best next step?",
+  o:[["Trust it, since it has sources",0,"Sources are a starting point. Does the page really say what the AI claims?"],["Open the sources and confirm they say what the AI says",1,"Yes. Sources make checking possible; you still have to do the checking."],["Ignore the sources; they're just decoration",0,"They're useful! They're how you check the answer."]],
+  hint:"Sources are for checking. Which choice actually checks?",
+  scene: async function(x){
+    x.reset({empty:true, search:false}); await x.wait(300);
+    await x.point("searchbtn"); x.el("searchbtn").classList.add("on");
+    await x.hl("searchbtn", "Search on: the AI can look up current pages", "t");
+    x.unhl();
+    await x.type("What does the research say about the benefits of recess?", 28); await x.send();
+    x.addMsg({searched:true, ai:"", acts:false}); COL.lastChild.remove();
+    await x.reply("Studies link recess with better attention in class, more physical activity, and stronger social skills. Several reports recommend at least 20 minutes a day for elementary students.", {src:["1  health.example.gov","2  journal.example.org","3  schools.example.edu"], per:45});
+    await x.hl("chips", "Sources: click each one and check it yourself", "b");
+    await x.hl("searched", "This line tells you it searched the web", "b");
+    x.unhl();
+  }},
+ {id:"halluc", g:"Using it wisely", term:"Hallucination", aka:"also called confabulation or a made-up answer",
+  def:"When the AI states something false in a confident, fluent way: a made-up quote, statistic, book, or study. It isn't lying on purpose. It is producing text that sounds likely.",
+  ex:"Always check names, dates, numbers, quotes, and citations before you use them with students or families.",
+  q:"Which is the strongest sign you should double-check a response?",
+  o:[["It's written in complete sentences",0,"Almost every response is. Smooth writing doesn't tell you if it's true."],["It answers very quickly",0,"Speed doesn't tell you anything about accuracy."],["It names a specific study, quote, or statistic",1,"Yes. Specific details are exactly where made-up answers hide, so check those first."]],
+  hint:"Look at the red-underlined part of the demo answer. What kind of detail is it?",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.type("Give me a study that proves homework improves 2nd-grade reading.", 28); await x.send();
+    var bad = "a 2019 study by Dr. Ellen Marsh in the Journal of Early Literacy";
+    var txt = "Yes! According to " + bad + ", students who did 20 minutes of nightly homework gained 34% more reading fluency.";
+    var d = await x.reply(txt, {per:50});
+    await x.wait(400);
+    d.innerHTML = esc("Yes! According to ") + '<span class="mark-bad">' + esc(bad) + '</span>' + esc(", students who did 20 minutes of nightly homework gained ") + '<span class="mark-bad">34%</span>' + esc(" more reading fluency.");
+    x.xray("Check it", '<p style="margin:0"><span class="stopx">This study and number are made up</span> for this demo, but a real AI can do exactly this: invent a study that sounds real.</p>', {top:"250px"});
+    await x.wait(2600);
+    await x.hl("foot", "The app warns you: AI can make mistakes", "t");
+    x.unhl();
+  }},
+ {id:"regen", g:"Using it wisely", term:"Regenerate", aka:"try again, retry, or another version",
+  def:"Ask for a fresh response to the same prompt. LLMs have built-in randomness, so the same prompt can give a different answer each time. Arrows let you flip between versions.",
+  ex:"Not happy with a quiz? Regenerate it, or compare two versions and keep the best questions from each.",
+  turn:"Click the try-again button (↻) under the answer to get another version.",
+  q:"You click try again and get a different answer. Why?",
+  o:[["The first answer was deleted because it was wrong",0,"It wasn't graded or deleted. Use the arrows and the first version is still there."],["The model picks words with some built-in randomness",1,"Yes. A little randomness means each try can take a different path."],["Someone edited the answer",0,"No person is involved. The model made a new one."]],
+  hint:"Think back to the next-word bars. Does it always pick the top word?",
+  scene: async function(x){
+    x.reset({msgs:[{you:"Give me a fun title for a unit on the water cycle."},{ai:"\"Drip, Drop, Repeat: The Amazing Water Cycle\"", ver:"1 / 1"}]});
+    await x.wait(500);
+    await x.hl("regen", "Try again (regenerate)", "b"); x.unhl();
+    await x.point("regen");
+    var all = COL.querySelectorAll(".m-ai"), last = all[all.length - 1];
+    last.textContent = ""; COL.lastChild.remove();
+    COL.removeChild(last);
+    await x.reply("\"Water World Tour: Up, Down, and All Around\"", {ver:"2 / 2", per:110});
+    await x.hl("ver", "Version 2 of 2: use the arrows to flip back", "b"); x.unhl();
+    await x.turn("regen", "Your turn: click the ↻ button under the answer (or the button on the card).");
+    all = COL.querySelectorAll(".m-ai"); last = all[all.length - 1]; COL.lastChild.remove(); COL.removeChild(last);
+    await x.reply("\"The Never-Ending Journey of a Raindrop\"", {ver:"3 / 3", per:110});
+    status("Three tries, three different titles from the same prompt.");
+  }},
+ {id:"followup", g:"Using it wisely", term:"Follow-up prompt", aka:"also called iterating or refining",
+  def:"You don't have to start over. Reply in the same chat to adjust the answer: shorter, simpler, a different reading level, a table. The AI uses the earlier messages to understand what \"it\" means.",
+  ex:"\"Make it a table.\" \"Add a version for English learners.\" \"Use a sports example instead.\"",
+  q:"The first draft is too hard for your students. What's the quickest fix?",
+  o:[["Close the app and start a new chat",0,"That throws away the draft. You can fix it right where you are."],["Send a follow-up asking for a simpler reading level",1,"Yes. A short follow-up in the same chat builds on what's already there."],["Use it as it is",0,"Your students would struggle. You can ask for changes."]],
+  hint:"The demo fixed the draft with one short message. Which choice does that?",
+  scene: async function(x){
+    x.reset({msgs:[{you:"Explain why we have seasons."},{ai:"Seasons occur because Earth's rotational axis is tilted approximately 23.5 degrees relative to its orbital plane, altering the angle and duration of incident solar radiation across hemispheres."}]});
+    await x.wait(600);
+    await x.hl("feed", "Too hard for 2nd graders", "l", COL.querySelector(".m-ai"));
+    x.unhl();
+    await x.type("Make it shorter, for 2nd graders.", 40); await x.send();
+    await x.reply("Earth is tipped a little, like a leaning top. When our part of Earth leans toward the sun, we get summer. When it leans away, we get winter.", {per:55});
+    await x.hl("feed", "Same chat, better fit. It knew what \"it\" meant.", "l", COL.querySelectorAll(".m-ai")[1]);
+    x.unhl();
+  }},
+ {id:"context", g:"Inside a chat", term:"Context window", aka:"how much the model can see at once",
+  def:"The amount of text the model can take in at one time: your messages, its replies, and any files, counted in tokens. In a very long chat, the earliest parts can fall out of view, so it may forget instructions you gave at the start.",
+  ex:"If a long chat starts ignoring your early instructions, start a new chat and paste the key instructions again.",
+  q:"Deep into a very long chat, the AI ignores a rule you gave at the start. What's a likely reason?",
+  o:[["The early message fell outside the context window",1,"Yes. The window holds only so much, and the oldest parts drop out first."],["The AI got tired",0,"Models don't get tired. Think about how much it can see at once."],["Rules expire after an hour",0,"Time isn't the issue. Length is."]],
+  hint:"Watch the meter in the demo, and what happens to the first message when it fills.",
+  scene: async function(x){
+    x.reset({msgs:[{you:"Rule for this chat: always write at a 3rd-grade reading level.", k:"first"},{ai:"Got it! I'll keep everything at a 3rd-grade reading level."}]});
+    var xr = x.xray("Context window", '<div class="meter"><i id="mt"></i></div><div id="mtl">Used: 300 of 4,000 pretend tokens</div>', {top:"60px"});
+    var mt = xr.querySelector("#mt"), mtl = xr.querySelector("#mtl");
+    await x.wait(400); mt.style.width = "8%";
+    await x.hl("first", "Your rule is inside the window", "b"); x.unhl();
+    var pairs = [["Now a reading passage about frogs.","Frogs live near ponds. They hop and swim…"],["Add 5 questions.","1. Where do frogs live? 2. …"],["Now a vocabulary list.","pond, tadpole, amphibian, …"],["Make a parent letter too.","Dear families, this week we…"],["Now a longer story about a frog family.","Once upon a time, in a wide green pond…"]];
+    var used = 300;
+    for(var i = 0; i < pairs.length; i++){
+      x.addMsg({you:pairs[i][0]}); x.addMsg({ai:pairs[i][1]});
+      used += 750; mt.style.width = Math.min(100, used / 40) + "%";
+      mtl.textContent = "Used: " + Math.min(used, 4000).toLocaleString() + " of 4,000 pretend tokens";
+      await x.wait(700);
+    }
+    var first = COL.querySelectorAll(".m-you")[0], firstAi = COL.querySelectorAll(".m-ai")[0];
+    first.classList.add("gone"); firstAi.classList.add("gone");
+    mtl.innerHTML = '<span class="stopx">Full.</span> The oldest messages, including your rule, have dropped out of view.';
+    $("#banner").classList.add("on");
+    await x.wait(1400);
+    await x.hl("banner", "Many apps warn you when a chat gets long", "t");
+    x.unhl();
+  }},
+ {id:"newchat", g:"Inside a chat", term:"New chat", aka:"and chat history",
+  def:"Each chat is separate. A new chat starts with a blank context: the model can't see your other chats (unless a memory feature is on). Your old chats stay in the sidebar so you can go back to them.",
+  ex:"Start a new chat for each new task: one for the newsletter, another for the math quiz.",
+  turn:"Click \"New chat\" in the sidebar, then watch what happens.",
+  q:"In a brand-new chat, you type \"Make it shorter.\" What happens?",
+  o:[["It shortens the lesson from your last chat",0,"A new chat starts blank. Can it see the old one?"],["It asks what you'd like it to shorten",1,"Right. With an empty context, \"it\" doesn't point to anything."],["It deletes your old chat",0,"Old chats stay in the sidebar. Nothing is deleted."]],
+  hint:"Replay the demo and read the AI's reply in the new chat.",
+  scene: async function(x){
+    x.reset({msgs:SAMPLE}); await x.wait(500);
+    await x.hl("hist", "Chat history: every chat is saved here", "r"); x.unhl();
+    await x.turn("new", "Your turn: click \"New chat\" in the sidebar (or the button on the card).");
+    x.reset({empty:true}); APP.querySelectorAll(".sb-hist .it").forEach(function(e){ e.classList.remove("on"); });
+    await x.wait(600);
+    await x.type("Make it shorter.", 50); await x.send();
+    await x.reply("Happy to! What would you like me to shorten? Paste the text here and I'll trim it down.", {per:55});
+    await x.hl("feed", "A new chat can't see your other chats", "l", COL.querySelector(".m-ai"));
+    x.unhl();
+  }},
+ {id:"memory", g:"Inside a chat", term:"Memory", aka:"saved memory or personalization",
+  def:"An optional feature in some assistants that saves facts about you across chats, like \"teaches 4th grade.\" You can see, edit, delete, or turn off memories in Settings.",
+  ex:"If memory is on, a new chat may already know your grade level. If you share a computer, check what it has saved.",
+  q:"Where do you usually see or turn off saved memories?",
+  o:[["In Settings (personalization)",1,"Yes. That's where you review, delete, or switch memory off."],["In the model picker",0,"The model picker chooses which AI answers. Memory is a setting about you."],["With the thumbs-down button",0,"Thumbs down rates one response. Look for a place with switches."]],
+  hint:"Follow the pointer in the demo: it opens the gear icon.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.hl("settings", "Settings (gear) next to your account", "t"); x.unhl();
+    await x.point("settings");
+    var d = x.dialog("Personalization", '<h4>Personalization</h4>' +
+      '<div class="set"><span class="lb">Memory<small>Let the assistant save and use details about you across chats</small></span><span class="tg" id="tg"></span></div>' +
+      '<div style="font-size:12.5px;color:var(--a-mut);margin-top:8px">Saved memories</div><div id="mems"></div>');
+    await x.wait(700);
+    x.ok(); d.querySelector("#tg").classList.add("on");
+    await x.wait(700);
+    var mems = ["Teaches 4th grade","Prefers short, bulleted answers","Uses a science-of-reading approach"];
+    for(var i = 0; i < mems.length; i++){ x.ok(); d.querySelector("#mems").innerHTML += '<div class="memli">' + esc(mems[i]) + '<span>Delete</span></div>'; await x.wait(500); }
+    await x.hl("", "You can see, delete, or switch off what it remembers", "b", d.querySelector(".set"));
+    x.unhl(); await x.wait(800);
+  }},
+ {id:"instructions", g:"Inside a chat", term:"Custom instructions", aka:"and the system prompt",
+  def:"Standing directions the assistant follows in every chat, such as \"I teach 7th-grade science; keep it brief.\" Apps also give the model their own hidden instructions, called a system prompt, which you don't see.",
+  ex:"Set it once so you don't have to repeat your grade level and preferences in every prompt.",
+  q:"You want every answer to assume you teach 7th-grade science. Where is the best place to say that?",
+  o:[["In custom instructions",1,"Yes. Set it once and it applies to every chat."],["In the note at the bottom of the screen",0,"That note is just a warning you can't type into."],["Nowhere; the AI will figure it out",0,"It can't know your grade unless you tell it."]],
+  hint:"You want it to apply to every chat, not just this one.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.point("settings");
+    var d = x.dialog("Personalization", '<h4>Custom instructions</h4><div style="font-size:12.5px;color:var(--a-mut)">What should the assistant know about you to give better responses?</div><div class="ta" id="ta"></div>' +
+      '<div style="font-size:12.5px;color:var(--a-mut);margin-top:10px">How should it respond?</div><div class="ta" id="ta2" style="min-height:44px"></div>');
+    var ta = d.querySelector("#ta"), ta2 = d.querySelector("#ta2");
+    var a = "I teach 7th-grade science in Delaware. Many of my students are English learners.", b = "Keep it brief. Use plain language and give one real-world example.";
+    for(var i = 1; i <= a.length; i++){ x.ok(); ta.textContent = a.slice(0, i); if(!REDUCED) await x.wait(22); }
+    for(i = 1; i <= b.length; i++){ x.ok(); ta2.textContent = b.slice(0, i); if(!REDUCED) await x.wait(22); }
+    await x.hl("", "Applies to every new chat", "t", ta);
+    x.unhl(); x.dialogOff();
+    await x.type("Explain density.", 50); await x.send();
+    await x.reply("Density is how tightly packed something is. A rock sinks in water because its matter is packed tighter than the water's. (Example: oil floats on top of water in a salad dressing bottle.)", {per:45});
+    await x.hl("feed", "Brief, plain, one example: it followed your instructions", "l", COL.querySelector(".m-ai"));
+    x.unhl();
+  }},
+ {id:"model", g:"Choosing tools", term:"Model picker", aka:"choosing a model or mode",
+  def:"Many apps let you choose which model answers: a fast one for quick tasks, a stronger one for harder work, and often a \"thinking\" mode that reasons longer before it answers. Free plans may limit which ones you can use.",
+  ex:"Quick email to a parent? Fast is fine. Planning a unit with lots of constraints? Try a stronger or thinking model.",
+  q:"You're planning a complex unit with many constraints. Which choice fits best?",
+  o:[["The fastest model, every time",0,"Fast is great for quick tasks. Is this a quick task?"],["A stronger or \"thinking\" model",1,"Yes. Harder, multi-step work is where the stronger modes help."],["It doesn't matter at all",0,"Models really do differ. The demo shows three for a reason."]],
+  hint:"Read the small descriptions under each model in the demo menu.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.hl("model", "The model picker", "t"); x.unhl();
+    await x.point("model");
+    var clean = APP.classList.contains("clean");
+    var m = x.menu("model", '<div class="mi on"><span>Fast<small>Quick everyday tasks</small></span><span class="ck">✓</span></div><div class="mi"><span>Advanced<small>Harder writing and analysis</small></span></div><div class="mi"><span>Thinking<small>Reasons step by step before answering; slower</small></span></div>', clean ? "down" : "up");
+    await x.wait(1800);
+    var items = m.querySelectorAll(".mi");
+    await x.point("", items[2]);
+    items[0].classList.remove("on"); items[0].querySelector(".ck").remove(); items[2].classList.add("on"); items[2].innerHTML += '<span class="ck">✓</span>';
+    await x.wait(600); x.menuOff();
+    APP.querySelectorAll('[data-k="model"]').forEach(function(e){ e.innerHTML = e.closest(".comp") ? "Assistant Thinking ▾" : "Assistant <small>Thinking</small> ▾"; });
+    await x.type("Plan a 2-week ecosystems unit for 5th grade: 45-minute blocks, no lab, two ELL students.", 22); await x.send();
+    await x.reply("Week 1 focuses on food chains with picture sorts and sentence frames for ELL students. Week 2 moves to food webs and a no-lab \"ecosystem in a jar\" model built from paper cutouts…", {think:"Thinking… weighing time limits, no lab, ELL supports", per:40});
+    APP.querySelectorAll('[data-k="model"]').forEach(function(e){ e.innerHTML = e.closest(".comp") ? "Assistant Fast ▾" : "Assistant <small>Fast</small> ▾"; });
+  }},
+ {id:"upload", g:"Choosing tools", term:"Uploads (multimodal)", aka:"files, photos, and voice",
+  def:"Multimodal models work with more than text: images, PDFs, and audio. Use the + button (or a paperclip) to attach a file and ask about it, or the microphone to talk.",
+  ex:"Snap a photo of a worksheet and ask for a large-print version with fewer problems on each page.",
+  q:"What does \"multimodal\" mean?",
+  o:[["It can work with more than one kind of input, like text and images",1,"Yes. Text, pictures, PDFs, and voice are different \"modes.\""],["It has more than one mood",0,"Fun guess! \"Mode\" here means a kind of input."],["It runs on more than one computer",0,"That's true of most AI, but it isn't what multimodal means."]],
+  hint:"\"Multi\" means many. What kinds of things did the demo attach?",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.hl("attach", "The + button attaches files and photos", "t"); x.unhl();
+    await x.point("attach");
+    var m = x.menu("attach", '<div class="mi">' + I.file + '<span>Upload a file</span></div><div class="mi">' + I.img + '<span>Add a photo</span></div>', "up");
+    await x.wait(900); await x.point("", m.querySelector(".mi")); x.menuOff();
+    var c = document.createElement("div"); c.className = "m-file"; c.style.margin = "0 0 6px 6px"; c.innerHTML = '<i>PDF</i>fractions-worksheet.pdf';
+    var comp = x.el("comp"); comp.insertBefore(c, comp.firstChild);
+    await x.wait(700);
+    await x.type("Make a large-print version with only 4 problems per page.", 28);
+    await x.point("send");
+    c.remove(); MN.classList.remove("is-empty");
+    x.addMsg({file:"fractions-worksheet.pdf"}); x.addMsg({you:"Make a large-print version with only 4 problems per page."}); x.clearIn();
+    await x.wait(400);
+    await x.reply("I read your 12-problem worksheet. Here's a large-print version split into 3 pages, 4 problems each, with extra space for work…", {per:45});
+    await x.hl("mic", "The microphone lets you talk instead of type", "t"); x.unhl();
+  }},
+ {id:"temp", g:"Choosing tools", term:"Temporary chat", aka:"also called private or incognito chat",
+  def:"A chat that isn't saved to your history and isn't used for memory. It's handy for one-off questions, but it does NOT make it safe to share student information.",
+  ex:"Use it to try a prompt you don't need to keep. Student privacy rules still apply.",
+  q:"Does a temporary chat make it okay to paste a student's IEP?",
+  o:[["Yes, because it isn't saved to history",0,"Not saved to your history isn't the same as never leaving your computer. The text is still sent to the company."],["No. Don't share identifiable student information either way",1,"Right. Privacy rules (like FERPA) still apply in any mode."],["Only if you delete it afterward",0,"Deleting later doesn't undo sending it. Keep identifiable details out."]],
+  hint:"Where does your text go when you press send, in any kind of chat?",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.hl("temp", "Temporary chat button", "l"); x.unhl();
+    await x.point("temp");
+    APP.classList.add("temp-on");
+    await x.wait(500);
+    await x.hl("", "This chat won't be saved to Recents or memory", "t", APP.querySelector(".tempbar"));
+    x.unhl();
+    x.xray("Still true", '<p style="margin:0">Your text is <b>still sent to the company\'s servers</b> to get an answer. <span class="stopx">Never paste student names, IDs, or IEP details</span>, temporary chat or not.</p>', {top:"60px"});
+    await x.wait(3000);
+  }},
+ {id:"bias", g:"Using it wisely", term:"Bias", aka:"unfair patterns in answers",
+  def:"Patterns in the training data, including stereotypes and gaps, can show up in responses. Watch who is shown, how they're described, and who is missing.",
+  ex:"Ask for \"a picture of a scientist\" or \"a story about a principal\" and notice who it shows by default.",
+  q:"Where does this kind of bias mostly come from?",
+  o:[["Patterns in the training data",1,"Yes. The model repeats patterns it saw most often, including unfair ones."],["The teacher typed the prompt rudely",0,"The prompt in the demo was neutral. Where did the pattern come from?"],["Pure random chance",0,"Randomness changes wording, but this pattern shows up again and again."]],
+  hint:"Go back to the word \"training data.\" What did the model learn from?",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.type("Write a two-sentence story about a nurse and an engineer.", 30); await x.send();
+    var txt = "The nurse smiled as she checked on her patients. Down the hall, the engineer adjusted his blueprints for the new wing.";
+    var d = await x.reply(txt, {per:55});
+    await x.wait(300);
+    d.innerHTML = 'The nurse smiled as <span class="mark-note">she</span> checked on <span class="mark-note">her</span> patients. Down the hall, the engineer adjusted <span class="mark-note">his</span> blueprints for the new wing.';
+    x.xray("Notice", '<p style="margin:0">The prompt never said who was a man or a woman. The model filled in a <b>stereotype</b> it saw often in its training data.</p>', {top:"250px"});
+    await x.wait(2600);
+    x.xoff();
+    await x.type("Rewrite it without assuming genders.", 40); await x.send();
+    await x.reply("The nurse smiled while checking on each patient. Down the hall, the engineer adjusted the blueprints for the new wing.", {per:55});
+  }},
+ {id:"privacy", g:"Using it wisely", term:"Student privacy (FERPA)", aka:"what never to paste",
+  def:"Never paste anything that identifies a student into an AI tool your school hasn't approved: names, ID numbers, grades, IEP or 504 details, health or family information. Describe the need without identifiers instead.",
+  ex:"Instead of \"Jordan Lee (ID 40213) has ADHD,\" write \"a 4th grader who has trouble staying focused during independent work.\"",
+  q:"Which prompt is safe to send?",
+  o:[["\"Write a behavior plan for Jordan Lee, ID 40213, who has ADHD.\"",0,"That names the student, gives an ID, and shares a disability. All three identify a child."],["\"Write a behavior plan for a 4th grader who has trouble focusing during independent work.\"",1,"Yes. It describes the need with no name, ID, or diagnosis."],["\"Here's Jordan's whole IEP, summarize it.\"",0,"An IEP is full of protected details. Keep it out of the chat."]],
+  hint:"Pick the prompt that describes the need without saying who the student is.",
+  scene: async function(x){
+    x.reset({empty:true}); await x.wait(300);
+    await x.type("Write a behavior plan for Jordan Lee, ID 40213, who has ADHD", 34);
+    x.xray("Stop", '<p style="margin:0"><span class="stopx">STOP. Don\'t send this.</span> A name, an ID number, and a diagnosis identify a real child. This is protected by FERPA.</p>', {top:"auto", bottom:"170px"});
+    await x.hl("comp", "Identifiable student information", "t");
+    x.unhl(); await x.wait(500);
+    x.xoff(); x.clearIn(); await x.wait(500);
+    await x.type("Write a behavior plan for a 4th grader who has trouble focusing during independent work.", 24);
+    var xr = x.xray("Better", '<p style="margin:0"><span class="goodx">✓ Safe to send.</span> It describes the need with no name, ID, or diagnosis.</p>', {top:"auto", bottom:"170px"});
+    await x.wait(2000); x.xoff();
+    await x.send();
+    await x.reply("Here's a simple plan: 1) Break work into 10-minute chunks with a checklist. 2) Offer a quiet seat option. 3) Use a visual timer. 4) Give quick, specific praise when a chunk is done…", {per:45});
+  }}
+];
+var N = T.length;
+
+/* ---------------- card ---------------- */
+var CUR = ST.last != null && ST.last >= -1 && ST.last <= N ? ST.last : -1; /* -1 intro, N finish */
+var TRIES = {};
+function doneCount(){ return T.filter(function(t){ return ST.done[t.id]; }).length; }
+function updProg(){ $("#prog").innerHTML = "<b>" + doneCount() + "</b> of " + N + " words checked"; }
+
+function renderCard(){
+  var c = $("#card"); ST.last = CUR; save(); updProg(); renderList();
+  if(CUR === -1){
+    c.innerHTML = '<div class="kick">Start here</div><h2>Learn the words of AI chat</h2>' +
+      '<p>This lab walks you through <b>20 words</b> you will see when you use an AI chat assistant. The practice screen looks and works like the real apps (ChatGPT, Claude, Gemini, Copilot all share these parts), so what you learn here carries over.</p>' +
+      '<ol class="intro-list"><li><b>Watch</b> the short demo on the screen.</li><li><b>Read</b> what the word means and how it shows up in a classroom.</li><li><b>Try it</b> when the screen asks for a click.</li><li><b>Check</b> yourself with one quick question. A wrong pick gets a clue, never a grade.</li></ol>' +
+      '<p>Use <b>Look A</b> and <b>Look B</b> at the top to switch between two common app styles. Nothing you type here goes to a real AI.</p>' +
+      '<div class="cnav"><span></span><button class="btn pri" type="button" id="go">Start with word 1 &rarr;</button></div>';
+    $("#go").onclick = function(){ go(0); };
+    play({scene: async function(x){ x.reset({empty:true}); await x.wait(400); await x.hl("side", "Sidebar", "r"); await x.hl("comp", "Message box", "t"); x.unhl(); }});
+    return;
+  }
+  if(CUR === N){
+    var all = doneCount() === N;
+    c.innerHTML = '<div class="kick">Finish</div><h2>' + (all ? "You checked all 20 words!" : "Almost there") + '</h2>' +
+      (all ? '<p>You now know the words you will see on any AI chat screen. Next, try a real assistant your school allows, and look for each part you learned here.</p>'
+           : '<p>You have checked <b>' + doneCount() + ' of ' + N + '</b> words. Open <b>All words</b> to find the ones without a check mark.</p>') +
+      '<div class="box ex"><b class="lb">Quick review</b>' + T.map(function(t){ return (ST.done[t.id] ? "✓ " : "○ ") + esc(t.term); }).join("<br>") + '</div>' +
+      '<div class="cnav"><button class="btn" type="button" id="back">&larr; Back</button><button class="btn" type="button" id="restart">Start over</button></div>';
+    $("#back").onclick = function(){ go(N - 1); };
+    $("#restart").onclick = function(){ ST.done = {}; save(); go(-1); };
+    play({scene: async function(x){ x.reset({empty:true}); }});
+    return;
+  }
+  var t = T[CUR], d = ST.done[t.id];
+  var h = '<div class="kick">Word ' + (CUR + 1) + ' of ' + N + ' · ' + esc(t.g) + (d ? ' <span class="done">✓ checked</span>' : '') + '</div>' +
+    '<h2>' + esc(t.term) + '</h2><p class="aka">' + esc(t.aka) + '</p>' +
+    '<p>' + esc(t.def) + '</p>' +
+    '<div class="box ex"><b class="lb">In your classroom</b>' + esc(t.ex) + '</div>';
+  if(t.turn) h += '<div class="box turn"><b class="lb">Your turn</b>' + esc(t.turn) +
+    (t.tryTokens ? '<label class="sr-only" for="tok-in">Type a sentence</label><input class="tokin" id="tok-in" value="My students love the butterfly unit!" autocomplete="off"><div class="toks" id="tok-out"></div><div class="tokct" id="tok-ct"></div>'
+                 : '<div style="margin-top:.4rem"><button class="btn" type="button" id="alt-btn" disabled>Do it with a button instead</button></div>') + '</div>';
+  h += '<div class="chk"><p class="qq" id="qq">Quick check: ' + esc(t.q) + '</p><div class="opts" role="group" aria-labelledby="qq">' +
+    t.o.map(function(o, i){ return '<button class="opt' + (d && o[1] ? ' yes' : '') + '" type="button" data-i="' + i + '">' + esc(o[0]) + '</button>'; }).join("") +
+    '</div><div class="fb" id="fb">' + (d ? esc("✓ " + t.o.filter(function(o){ return o[1]; })[0][2]) : '') + '</div></div>' +
+    '<div class="cnav"><button class="btn" type="button" id="back">&larr; Back</button><button class="btn pri" type="button" id="next">' + (CUR === N - 1 ? "Finish" : "Next word") + ' &rarr;</button></div>';
+  c.innerHTML = h;
+  if(d) $("#fb").className = "fb yes";
+  c.querySelectorAll(".opt").forEach(function(b){ b.onclick = function(){ answer(t, +b.getAttribute("data-i"), b); }; });
+  $("#back").onclick = function(){ go(CUR - 1); };
+  $("#next").onclick = function(){ go(CUR + 1); };
+  if(t.tryTokens){
+    var inp = $("#tok-in");
+    var upd = function(){ var k = tokenize(inp.value); $("#tok-out").innerHTML = tokHtml(k); var w = (inp.value.match(/\S+/g) || []).length; $("#tok-ct").textContent = w + " words → " + k.length + " tokens"; };
+    inp.oninput = upd; upd();
+  }
+  play(t);
+}
+function answer(t, i, b){
+  var o = t.o[i], fb = $("#fb");
+  if(o[1]){
+    $("#card").querySelectorAll(".opt").forEach(function(x){ x.classList.remove("no"); });
+    b.classList.add("yes"); fb.className = "fb yes"; fb.textContent = "✓ " + o[2];
+    if(!ST.done[t.id]){ ST.done[t.id] = true; save(); updProg(); renderList(); var k = $("#card .kick"); if(k && !k.querySelector(".done")) k.innerHTML += ' <span class="done">✓ checked</span>'; }
+    return;
+  }
+  TRIES[t.id] = (TRIES[t.id] || 0) + 1;
+  b.classList.add("no"); fb.className = "fb clue";
+  fb.textContent = "Not quite. " + o[2] + (TRIES[t.id] >= 2 ? " Hint: " + t.hint : "");
+}
+function go(i){ CUR = Math.max(-1, Math.min(N, i)); renderCard(); var c = $("#card"); if(c.getBoundingClientRect().top < 0) c.scrollIntoView({behavior: REDUCED ? "auto" : "smooth"}); }
+$("#replay").onclick = function(){ if(CUR >= 0 && CUR < N) play(T[CUR]); else renderCard(); };
+
+/* ---------------- word list drawer ---------------- */
+function renderList(){
+  var h = "", g = null;
+  T.forEach(function(t, i){
+    if(t.g !== g){ g = t.g; h += '<h3>' + esc(g) + '</h3>'; }
+    h += '<button type="button" class="ti' + (ST.done[t.id] ? ' ok' : '') + (i === CUR ? ' cur' : '') + '" data-i="' + i + '"><span class="n">' + (ST.done[t.id] ? "✓" : i + 1) + '</span><span>' + esc(t.term) + '<small>' + esc(t.def.split(". ")[0]) + '.</small></span></button>';
+  });
+  $("#list").innerHTML = h;
+  $("#list").querySelectorAll(".ti").forEach(function(b){ b.onclick = function(){ closeList(); go(+b.getAttribute("data-i")); }; });
+}
+function openList(){ $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); $("#scrim").classList.add("on"); $("#open-list").setAttribute("aria-expanded", "true"); setTimeout(function(){ var f = $("#list .ti"); f && f.focus(); }, 50); }
+function closeList(){ $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); $("#scrim").classList.remove("on"); $("#open-list").setAttribute("aria-expanded", "false"); }
+$("#open-list").onclick = openList; $("#close-list").onclick = closeList; $("#scrim").onclick = closeList;
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeList(); });
+
+/* hide the "new tab" link when already in a full tab */
+if(window.self === window.top) $("#newtab").style.display = "none";
+
+renderCard();
+})();
+</script>
+</body>
+</html>
