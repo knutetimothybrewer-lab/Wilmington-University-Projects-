@@ -45,8 +45,8 @@ Quick checks follow the course rule: no scores and no answer reveal. A wrong pic
 ## Embed in a Canvas page (HTML editor)
 
 ```html
-<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-vocab-lab/" width="100%" height="780" style="border: 0; max-width: 100%;" title="LLM Vocabulary Lab: learn the words of AI chat" loading="lazy" allow="fullscreen"></iframe></p>
+<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-vocab-lab/" width="100%" height="780" style="border: 0; max-width: 100%;" title="LLM Vocabulary Lab: learn the words of AI chat" loading="lazy" allow="fullscreen" allowfullscreen></iframe></p>
 <p><a href="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-vocab-lab/" target="_blank" rel="noopener">Open the LLM Vocabulary Lab in a new tab (bigger screen)</a></p>
 ```
 
-Canvas strips scripts and animation from page HTML, so the lab runs on GitHub Pages and Canvas shows it in an iframe. Inside Canvas, a "New tab" button appears in the lab's top bar for a bigger view.
+Canvas strips scripts and animation from page HTML, so the lab runs on GitHub Pages and Canvas shows it in an iframe. A **Full screen** button in the lab's top bar fills the whole monitor (the `allowfullscreen` attribute lets it work inside the Canvas iframe; if a browser blocks it, the button opens the lab in a new tab instead). Inside Canvas there is also a "New tab" button.
