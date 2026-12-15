@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 6 Assignment, Redesign It for the AI Age</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 6 ASSIGNMENT", title:["REDESIGN IT FOR","THE AI AGE"],
+  desc:"An animated banner: the WU Wildcat stress-tests an assignment with AI, builds an AI-resistant and an AI-supported version, writes student rules for AI use and citation, and tests again.",
+  bullets:["One assignment from your Week 1 lesson","AI-resistant + AI-supported versions","Student rules for using and citing AI"],
+  frame:"paper", badge:"REDESIGN", chips:4, chipsTitle:"4 STEPS", extra:"+ REFLECTION", stamp:"REDESIGNED!", prop:"roll",
+  pose:{r:[20,-30],l:[50,128]},
+  slides:[
+    {t:"Redesign one assignment", a:"Keep the learning goals", b:"of your Week 1 lesson", icon:function(K){return K.doc(70,100,60,80,6)+K.arrow(144,140,176)+K.doc(190,100,60,80,6,true)}},
+    {chip:1, t:"1. Stress-test it", a:"Ask AI to complete it as a student.", b:"How much could it do alone?", icon:function(K){return K.robot(70,150)+K.doc(120,100,60,78,6)+'<rect x="200" y="150" width="80" height="14" rx="7" '+K.C+'/><rect x="200" y="150" width="70" height="14" rx="7" fill="#c0392b"/>'+K.T(240,140,14,"90% done?",null,"middle")}},
+    {chip:2, t:"2. AI-resistant version", a:"Use at least two strategies, and", b:"name them", icon:function(K){return K.tag(24,110,"MAKE IT PERSONAL","#0e6b34",128)+K.tag(160,110,"SHOW THE PROCESS","#0e6b34",128)+K.tag(24,142,"DO IT IN CLASS","#0e6b34",112)+K.tag(144,142,"EXPLAIN IT OUT LOUD","#0e6b34",144)+K.tag(80,174,"ASK FOR JUDGMENT","#0e6b34",136)}},
+    {chip:3, t:"3. AI-supported version", a:"Students use AI on purpose, for ideas", b:"or feedback, and still do the learning", icon:function(K){return K.person(100,152)+K.robot(200,150)+'<path d="M126 136 H172" '+K.G+' stroke-dasharray="5 4"/>'}},
+    {chip:4, t:"4. Rules, then test again", a:"What AI may and may not do, how to cite it,", b:"and credit sources. Re-run both versions.", icon:function(K){return K.box(30,104,110,30,"may use: ideas",false,12)+K.box(30,142,110,30,"may not: write it",true,12)+K.T(230,152,44,"©",K.g,"middle")}},
+    {extra:true, t:"+ Your reflection", a:"Which redesign leads to more learning,", b:"and which will you use?", icon:function(K){return K.doc(90,100,110,72,6)+K.pencil(226,128,35)}},
+    {t:"Ready for the AI age", a:"Submit the original, the AI's attempt,", b:"both versions, rules and prompts", icon:function(K){return K.check(110,140,2)+K.check(190,140,2)}}
+  ]
+});
+</script>
+</body>
+</html>

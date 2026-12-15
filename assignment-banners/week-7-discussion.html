@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 7 Discussion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 7 DISCUSSION", title:["LOOKING BACK,","LOOKING AHEAD"],
+  desc:"An animated banner: the WU Wildcat compares its Week 1 outline with its capstone lesson, shares its best move and a policy recommendation, and looks ahead, then replies to classmates.",
+  bullets:["Initial post: 250 to 350 words","Answer all 4 questions","2 peer responses, about 150 words each"],
+  frame:"forum", badge:"DISCUSSION", chips:4, chipsTitle:"4 QUESTIONS TO ANSWER", extra:"+ 2 REPLIES", stamp:"BRAVO!",
+  slides:[
+    {t:"Look how far you've come", a:"From a Week 1 outline", b:"to a capstone lesson", icon:function(K){return K.bubble(40,98,100,44)+K.bubble(160,112,110,44,true)+K.T(90,125,22,"?",K.g,"middle")+K.T(215,139,22,"!",K.g,"middle")}},
+    {chip:1, t:"1. Then and now", a:"Your Week 1 outline vs. your capstone:", b:"the biggest change, and what caused it", icon:function(K){return K.doc(40,112,46,58,4)+K.arrow(100,140,150)+K.doc(170,100,64,80,7,true)+K.star(260,112,12,"#f9c31d")}},
+    {chip:2, t:"2. Your best move", a:"One part of your capstone you're proud of,", b:"and why it works for your students", icon:function(K){return K.star(150,140,36,"#f9c31d")}},
+    {chip:3, t:"3. Speaking up", a:"One policy recommendation, and why it", b:"matters for students with learning needs", icon:function(K){return '<path d="M90 126 L150 104 V176 L90 154 Z M70 126 H90 V154 H70 Z" '+K.C+'/><path d="M170 120 q14 20 0 40 M186 110 q24 30 0 60" '+K.G+'/>'}},
+    {chip:4, t:"4. Looking ahead", a:"How you feel about AI now vs. Week 1,", b:"and what you'll do next", icon:function(K){return '<path d="M60 180 L130 110 H170 L240 180" '+K.C+'/><path d="M150 176 V150 M150 140 V124" '+K.G+'/>'+K.star(150,98,12,"#f9c31d")}},
+    {extra:true, t:"Reply to 2 classmates", a:"Name one idea you agree with, and why,", b:"then add an example, question or tip", icon:function(K){return K.bubble(24,96,120,40)+K.bubble(154,128,124,40,true)+K.person(40,186,null,.6)+K.person(262,186,null,.6)}},
+    {t:"Posted to the board!", a:"Agree with one thing,", b:"then add something new", icon:function(K){return K.bubble(80,100,140,60)+K.check(150,130,1.6)}}
+  ]
+});
+</script>
+</body>
+</html>

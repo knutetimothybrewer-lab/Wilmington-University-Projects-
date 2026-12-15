@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 5 Discussion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 5 DISCUSSION", title:["GRADING, DETECTORS","AND DATA"],
+  desc:"An animated banner: the WU Wildcat posts about AI grading, usable feedback, AI detectors and student privacy, then replies to classmates.",
+  bullets:["Initial post: 250 to 350 words","Answer all 4 questions","2 peer responses, about 150 words each"],
+  frame:"forum", badge:"DISCUSSION", chips:4, chipsTitle:"4 QUESTIONS TO ANSWER", extra:"+ 2 REPLIES", stamp:"POSTED!",
+  slides:[
+    {t:"Coach, check, protect", a:"What did you learn about grading", b:"and feedback with AI?", icon:function(K){return K.bubble(40,98,100,44)+K.bubble(160,112,110,44,true)+K.T(90,125,22,"?",K.g,"middle")+K.T(215,139,22,"!",K.g,"middle")}},
+    {chip:1, t:"1. Grading", a:"Where did the AI's grading match yours,", b:"and where did it miss?", icon:function(K){return K.box(40,108,90,50,"AI: B+",false,16)+K.box(170,108,90,50,"You: C",true,16)}},
+    {chip:2, t:"2. Feedback", a:"Could a student actually use it?", b:"What did you change?", icon:function(K){return K.bubble(40,100,200,46)+K.T(140,128,13,"Good job! (but how?)",null,"middle")+K.pencil(260,150,35)}},
+    {chip:3, t:"3. Detectors", a:"They can wrongly flag students,", b:"especially English learners", icon:function(K){return '<path d="M60 176 A90 90 0 0 1 240 176" '+K.C+'/><path d="M150 176 L120 116" stroke="#e5322d" stroke-width="5" stroke-linecap="round"/>'+K.T(150,160,24,"?",K.g,"middle")+K.T(150,104,12,"AI DETECTOR",null,"middle")}},
+    {chip:4, t:"4. Data and privacy", a:"What stays out of AI tools,", b:"and how would you explain why?", icon:function(K){return K.lock(150,118)+K.T(60,170,12,"names")+K.T(130,170,12,"grades")+K.T(200,170,12,"IEPs")}},
+    {extra:true, t:"Reply to 2 classmates", a:"Name one idea you agree with, and why,", b:"then add an example, question or tip", icon:function(K){return K.bubble(24,96,120,40)+K.bubble(154,128,124,40,true)+K.person(40,186,null,.6)+K.person(262,186,null,.6)}},
+    {t:"Posted to the board!", a:"Agree with one thing,", b:"then add something new", icon:function(K){return K.bubble(80,100,140,60)+K.check(150,130,1.6)}}
+  ]
+});
+</script>
+</body>
+</html>
