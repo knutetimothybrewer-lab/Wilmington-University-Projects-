@@ -71,12 +71,12 @@
   <svg viewBox="0 0 640 300" aria-hidden="true">
     <defs>
       <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset="1" stop-color="#f4b916"/></linearGradient>
-      <radialGradient id="iris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#9ff5be"/><stop offset=".55" stop-color="#22b05a"/><stop offset="1" stop-color="#0a5e2c"/></radialGradient>
+      <radialGradient id="iris" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#2f8f4f"/><stop offset=".55" stop-color="#173a24"/><stop offset="1" stop-color="#0d1a12"/></radialGradient>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="#f4ecd0"/></linearGradient>
       <linearGradient id="rib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1e6c6"/></linearGradient>
       <clipPath id="inner"><circle cx="140" cy="158" r="96"/></clipPath>
-      <clipPath id="eL"><circle cx="118" cy="140" r="15"/></clipPath>
-      <clipPath id="eR"><circle cx="162" cy="140" r="15"/></clipPath>
+      <clipPath id="eL"><circle cx="112" cy="150" r="13.5"/></clipPath>
+      <clipPath id="eR"><circle cx="168" cy="150" r="13.5"/></clipPath>
       <filter id="drop" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".28"/></filter>
     </defs>
 
@@ -147,42 +147,36 @@
       <!-- head (allowed to pop above the badge rim) -->
       <g class="head">
         <g class="ear l">
-          <path d="M92 124 Q86 92 96 72 Q100 66 104 72 L128 104 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M98 112 Q96 92 100 82 L118 104 Z" fill="#f6a8a0"/>
-          <path d="M100 70 l-2 -10 M100 70 l4 -9" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M90 128 Q82 96 94 80 Q102 72 110 80 L130 104 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M96 116 Q93 98 100 88 L118 106 Z" fill="#ffb7b0"/>
         </g>
         <g class="ear r">
-          <path d="M188 124 Q194 92 184 72 Q180 66 176 72 L152 104 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M182 112 Q184 92 180 82 L162 104 Z" fill="#f6a8a0"/>
-          <path d="M180 70 l2 -10 M180 70 l-4 -9" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M190 128 Q198 96 186 80 Q178 72 170 80 L150 104 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M184 116 Q187 98 180 88 L162 106 Z" fill="#ffb7b0"/>
         </g>
-        <!-- fluffy round head -->
-        <path d="M140 92 Q196 92 198 142 Q204 150 196 156 Q194 192 140 194 Q86 192 84 156 Q76 150 82 142 Q84 92 140 92 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M134 92 q4 -10 10 -4 q2 -8 8 -2" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
-        <path d="M130 104 l2 8 M140 102 l0 9 M150 104 l-2 8" stroke="#c98a06" stroke-width="3" stroke-linecap="round"/>
-        <!-- cheeks -->
-        <ellipse cx="102" cy="164" rx="11" ry="7" fill="#f78f8f" opacity=".45"/>
-        <ellipse cx="178" cy="164" rx="11" ry="7" fill="#f78f8f" opacity=".45"/>
-        <!-- big round eyes -->
-        <circle cx="118" cy="140" r="15" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
-        <circle cx="162" cy="140" r="15" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
-        <g class="pupil" id="pl"><circle cx="119" cy="141" r="11" fill="url(#iris)"/><circle cx="119" cy="141" r="6.5" fill="#06120a"/><circle cx="115" cy="136" r="3.6" fill="#fff"/><circle cx="123" cy="145" r="1.6" fill="#fff"/></g>
-        <g class="pupil" id="pr"><circle cx="161" cy="141" r="11" fill="url(#iris)"/><circle cx="161" cy="141" r="6.5" fill="#06120a"/><circle cx="157" cy="136" r="3.6" fill="#fff"/><circle cx="165" cy="145" r="1.6" fill="#fff"/></g>
-        <g clip-path="url(#eL)"><g class="lid"><path d="M100 100 L136 100 L136 140 Q118 160 100 140 Z" fill="#f4b916"/><path d="M100 140 Q118 160 136 140" fill="none" stroke="var(--ink)" stroke-width="2.5"/></g></g>
-        <g clip-path="url(#eR)"><g class="lid"><path d="M144 100 L180 100 L180 140 Q162 160 144 140 Z" fill="#f4b916"/><path d="M144 140 Q162 160 180 140" fill="none" stroke="var(--ink)" stroke-width="2.5"/></g></g>
-        <circle cx="118" cy="140" r="15" fill="none" stroke="var(--ink)" stroke-width="3"/>
-        <circle cx="162" cy="140" r="15" fill="none" stroke="var(--ink)" stroke-width="3"/>
-        <!-- muzzle, nose, mouth -->
-        <ellipse cx="140" cy="170" rx="22" ry="14" fill="#fff0c4"/>
-        <path d="M133 160 Q140 156 147 160 Q144 166 140 168 Q136 166 133 160 Z" fill="#f08a8a" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
-        <path class="smile" d="M130 172 Q135 178 140 172 Q145 178 150 172" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- big, round, soft head -->
+        <path d="M140 92 Q200 92 202 146 Q204 196 140 196 Q76 196 78 146 Q80 92 140 92 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M132 94 q5 -10 10 -3 q3 -7 8 -1" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M134 104 l1 6 M146 104 l-1 6" stroke="#d99a12" stroke-width="3" stroke-linecap="round"/>
+        <!-- rosy cheeks -->
+        <ellipse cx="100" cy="170" rx="12" ry="7.5" fill="#ff8f9a" opacity=".55"/>
+        <ellipse cx="180" cy="170" rx="12" ry="7.5" fill="#ff8f9a" opacity=".55"/>
+        <!-- big shiny baby eyes, set low and wide -->
+        <g class="pupil" id="pl"><circle cx="112" cy="150" r="13" fill="url(#iris)"/><circle cx="107" cy="144" r="5" fill="#fff"/><circle cx="117" cy="155" r="2.2" fill="#fff"/></g>
+        <g class="pupil" id="pr"><circle cx="168" cy="150" r="13" fill="url(#iris)"/><circle cx="163" cy="144" r="5" fill="#fff"/><circle cx="173" cy="155" r="2.2" fill="#fff"/></g>
+        <g clip-path="url(#eL)"><g class="lid"><path d="M96 110 L128 110 L128 150 Q112 166 96 150 Z" fill="#f6bd1c"/><path d="M96 150 Q112 166 128 150" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g></g>
+        <g clip-path="url(#eR)"><g class="lid"><path d="M152 110 L184 110 L184 150 Q168 166 152 150 Z" fill="#f6bd1c"/><path d="M152 150 Q168 166 184 150" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g></g>
+        <!-- tiny nose and mouth -->
+        <ellipse cx="140" cy="174" rx="16" ry="10" fill="#fff3cf"/>
+        <path d="M135 166 Q140 163 145 166 Q143 170 140 171 Q137 170 135 166 Z" fill="#ff9aa2" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>
+        <path class="smile" d="M132 174 Q136 179 140 174 Q144 179 148 174" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
         <g class="mew">
-          <path d="M131 171 Q140 168 149 171 Q148 184 140 185 Q132 184 131 171 Z" fill="#3a1414" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
-          <ellipse cx="140" cy="181" rx="5" ry="3" fill="#f27d8c"/>
+          <path d="M133 174 Q140 172 147 174 Q146 184 140 185 Q134 184 133 174 Z" fill="#5a2020" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>
+          <ellipse cx="140" cy="182" rx="4" ry="2.5" fill="#ff8f9a"/>
         </g>
-        <path d="M140 168 L140 171" stroke="var(--ink)" stroke-width="2.5"/>
-        <g stroke="#5a4320" stroke-width="1.5" stroke-linecap="round">
-          <path d="M118 170 L88 164 M118 175 L88 178"/><path d="M162 170 L192 164 M162 175 L192 178"/>
+        <path d="M140 171 L140 174" stroke="var(--ink)" stroke-width="2.2"/>
+        <g stroke="#7a5a26" stroke-width="1.4" stroke-linecap="round" opacity=".8">
+          <path d="M122 176 L96 172 M122 180 L98 184"/><path d="M158 176 L184 172 M158 180 L182 184"/>
         </g>
       </g>
     </g>
@@ -194,7 +188,7 @@
   function look(x,y){
     [pl,pr].forEach(function(p){
       var r=p.querySelector("circle").getBoundingClientRect();
-      var dx=x-(r.left+r.width/2), dy=y-(r.top+r.height/2), d=Math.hypot(dx,dy)||1, m=Math.min(4,d/25);
+      var dx=x-(r.left+r.width/2), dy=y-(r.top+r.height/2), d=Math.hypot(dx,dy)||1, m=Math.min(2,d/40);
       p.style.transform="translate("+(dx/d*m).toFixed(1)+"px,"+(dy/d*m).toFixed(1)+"px)";
     });
   }
