@@ -6,6 +6,7 @@ Nothing is scored and there is no answer reveal. A wrong answer comes back with 
 
 - **File:** `week-2-walkthrough/index.html`. One self-contained file with inline CSS and JS, no backend, no tracking.
 - **External requests:** only the optional Google Fonts stylesheet. If it's blocked, system fonts take over.
+- **Can't skip ahead:** Next (and the section list, keyboard, and links) stays locked on a page with an activity until that stop is finished. Pages before the first unfinished stop stay open for review.
 - **Length:** about 60 minutes.
 - **Data:** name and progress are saved only in the student's browser (localStorage).
 
