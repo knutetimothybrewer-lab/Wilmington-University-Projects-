@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 1 Discussion, What Counts as Intelligence?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 1 DISCUSSION", title:["WHAT COUNTS AS","INTELLIGENCE?"],
+  desc:"An animated banner: the WU Wildcat posts on the class discussion board about what intelligence is, whether machines can learn, and where it stands on AI, then replies to classmates.",
+  bullets:["Initial post: 300 to 500 words","2 peer replies: 150 to 250 words each","No tech background needed"],
+  frame:"forum", badge:"DISCUSSION", chips:3, chipsTitle:"3 QUESTIONS TO ANSWER", extra:"+ 2 REPLIES", stamp:"POSTED!",
+  slides:[
+    {t:"Where do you stand?", a:"There's no single right answer.", b:"Explain where you stand right now.", icon:function(K){return K.bubble(40,98,100,44)+K.bubble(160,112,110,44,true)+K.T(90,125,22,"?",K.g,"middle")+K.T(215,139,22,"!",K.g,"middle")}},
+    {chip:1, t:"1. What is intelligence?", a:"Define it in your own words,", b:"with an example that qualifies", icon:function(K){return '<path d="M150 98 Q118 98 118 128 Q118 146 134 156 V170 H166 V156 Q182 146 182 128 Q182 98 150 98 Z" '+K.G+'/><path d="M138 176 H162 M142 183 H158" '+K.C+'/><path d="M100 110 l-14 -8 M100 132 H84 M200 110 l14 -8 M200 132 H216" '+K.C+'/>'}},
+    {chip:2, t:"2. Can machines learn?", a:"What would convince you? Is getting", b:"better at a task enough, or must it understand?", icon:function(K){return K.robot(90,140)+K.bars(150,176,[18,32,48,62],18)+K.T(270,130,30,"?",K.g,"middle")}},
+    {chip:3, t:"3. Where do you stand on AI?", a:"One way it might help your classroom,", b:"and one concern or question", icon:function(K){return '<path d="M150 98 V170 M100 110 H200 M100 110 L84 140 H116 Z M200 110 L184 140 H216 Z M128 172 H172" '+K.C+'/>'+K.T(100,160,13,"help",K.g,"middle")+K.T(200,160,13,"concern",K.g,"middle")}},
+    {extra:true, t:"Reply to 2 classmates", a:"Engage with one specific idea,", b:"agree or push back, and ask why", icon:function(K){return K.bubble(24,96,120,40)+K.bubble(154,128,124,40,true)+K.person(40,186,null,.6)+K.person(262,186,null,.6)}},
+    {t:"Posted to the board!", a:"Write from your own perspective.", b:"No AI tool needed.", icon:function(K){return K.bubble(80,100,140,60)+K.check(150,130,1.6)}}
+  ]
+});
+</script>
+</body>
+</html>

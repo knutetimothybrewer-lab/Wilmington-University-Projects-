@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 6 Discussion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 6 DISCUSSION", title:["RESISTANT OR","SUPPORTED?"],
+  desc:"An animated banner: the WU Wildcat posts about stress-testing an assignment with AI, AI-resistant and AI-supported versions, teaching AI skills and crediting sources, then replies to classmates.",
+  bullets:["Initial post: 250 to 350 words","Answer all 4 questions","2 peer responses, about 150 words each"],
+  frame:"forum", badge:"DISCUSSION", chips:4, chipsTitle:"4 QUESTIONS TO ANSWER", extra:"+ 2 REPLIES", stamp:"POSTED!",
+  slides:[
+    {t:"Redesign for the AI age", a:"What did the stress test", b:"tell you about your assignment?", icon:function(K){return K.bubble(40,98,100,44)+K.bubble(160,112,110,44,true)+K.T(90,125,22,"?",K.g,"middle")+K.T(215,139,22,"!",K.g,"middle")}},
+    {chip:1, t:"1. The stress test", a:"How well did AI do the assignment", b:"from your Week 1 lesson?", icon:function(K){return K.robot(80,146)+K.doc(130,100,60,78,6)+K.T(240,150,30,"90%",K.g,"middle")}},
+    {chip:2, t:"2. Resistant or supported", a:"Which do you prefer, and is there", b:"a place for both in your lesson?", icon:function(K){return K.lock(90,114)+K.T(90,170,12,"resistant",null,"middle")+K.T(150,146,16,"or",null,"middle")+K.robot(210,140)+K.T(210,176,12,"supported",null,"middle")}},
+    {chip:3, t:"3. Teaching AI use", a:"One skill your students need,", b:"and how you'll teach it", icon:function(K){return K.person(110,150)+K.arrow(140,140,176)+K.robot(220,146)}},
+    {chip:4, t:"4. Credit and copyright", a:"How will students cite AI", b:"and credit images and sources?", icon:function(K){return K.doc(70,100,60,78,6)+K.T(196,150,44,"©",K.g,"middle")}},
+    {extra:true, t:"Reply to 2 classmates", a:"Name one idea you agree with, and why,", b:"then add an example, question or tip", icon:function(K){return K.bubble(24,96,120,40)+K.bubble(154,128,124,40,true)+K.person(40,186,null,.6)+K.person(262,186,null,.6)}},
+    {t:"Posted to the board!", a:"Agree with one thing,", b:"then add something new", icon:function(K){return K.bubble(80,100,140,60)+K.check(150,130,1.6)}}
+  ]
+});
+</script>
+</body>
+</html>

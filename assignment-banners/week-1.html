@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 1 Assignment, Teach Your Students What AI Is</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+var SLIDES=[
+  {t:"Today's lesson: What is AI?", a:"Lights, camera, teach!", b:"", icon:function(K){
+    return '<rect x="108" y="104" width="64" height="44" rx="8" '+K.C+'/><path d="M172 116 L196 104 V148 L172 136 Z" '+K.C+'/><circle cx="128" cy="126" r="9" '+K.G+'/><circle cx="152" cy="126" r="5" '+K.G+'/>';}},
+  {chip:1, t:"1. What is AI?", a:"A simple definition, and how it", b:"grew from rule-based systems", icon:function(K){
+    return '<rect x="28" y="110" width="78" height="44" rx="6" '+K.C+'/>'+K.T(38,128,12,"IF rain")+K.T(38,146,12,"THEN coat")+K.arrow(114,132,146)+
+    '<g '+K.G+'><circle cx="172" cy="120" r="5"/><circle cx="190" cy="140" r="5"/><circle cx="168" cy="146" r="5"/><path d="M172 120 L190 140 L168 146 Z"/></g>'+K.arrow(204,132,232)+'<path d="M240 112 H290 V142 H258 L248 154 V142 H240 Z" '+K.C+'/>';}},
+  {chip:2, t:"2. Machine learning", a:"Computers learn patterns from data,", b:"and neural networks build on it", icon:function(K){
+    var s='<path d="M24 160 V104 M24 160 H130" '+K.C+'/>';
+    [[38,150],[52,144],[64,138],[78,128],[92,124],[104,114],[118,108]].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="#f4f1e6"/>'});
+    s+='<path d="M30 156 L124 104" '+K.G+'/>';
+    var L1=[112,132,152],L2=[104,124,144,164],L3=[122,142];
+    L1.forEach(function(a){L2.forEach(function(b){s+='<path d="M180 '+a+' L226 '+b+'" stroke="#f4f1e6" stroke-width="1.2" opacity=".6"/>'})});
+    L2.forEach(function(a){L3.forEach(function(b){s+='<path d="M226 '+a+' L272 '+b+'" stroke="#f4f1e6" stroke-width="1.2" opacity=".6"/>'})});
+    L1.forEach(function(y){s+='<circle cx="180" cy="'+y+'" r="6" fill="#14231b" '+K.G.replace('fill="none"','')+'/>'});
+    L2.forEach(function(y){s+='<circle cx="226" cy="'+y+'" r="6" fill="#14231b" '+K.C.replace('fill="none"','')+'/>'});
+    L3.forEach(function(y){s+='<circle cx="272" cy="'+y+'" r="6" fill="#14231b" '+K.G.replace('fill="none"','')+'/>'});
+    return s;}},
+  {chip:3, t:"3. What is an LLM?", a:"A large language model trained on text,", b:"behind today's AI chat tools", icon:function(K){
+    var s='';for(var i=0;i<4;i++)s+='<rect x="'+(40+i*8)+'" y="'+(104+i*8)+'" width="56" height="44" rx="3" fill="#14231b" '+K.C.replace('fill="none"','')+'/>';
+    s+='<path d="M72 138 h28 M72 146 h22" stroke="#f4f1e6" stroke-width="2"/>'+K.arrow(132,134,166)+'<path d="M178 106 H284 Q292 106 292 114 V146 Q292 154 284 154 H214 L198 166 L200 154 H178 Q170 154 170 146 V114 Q170 106 178 106 Z" '+K.C+'/>';
+    s+='<circle cx="208" cy="130" r="4.5" fill="#ffe07a"/><circle cx="230" cy="130" r="4.5" fill="#ffe07a"/><circle cx="252" cy="130" r="4.5" fill="#ffe07a"/>';return s;}},
+  {chip:4, t:"4. How an LLM learns", a:"Training data tunes billions of parameters;", b:"inference is when it answers you", icon:function(K){
+    var s='';[0,1,2].forEach(function(i){s+='<rect x="'+(30+i*4)+'" y="'+(140-i*14)+'" width="70" height="12" rx="2" '+(i%2?K.G:K.C)+'/>'});
+    s+=K.T(32,176,12,"training data")+K.arrow(112,136,144);
+    for(var r=0;r<3;r++)for(var c=0;c<4;c++){var x=162+c*30,y=112+r*22,a=(r*4+c)*0.7;s+='<circle cx="'+x+'" cy="'+y+'" r="8" '+K.C+'/><path d="M'+x+' '+y+' l'+(Math.cos(a)*7).toFixed(1)+' '+(Math.sin(a)*7).toFixed(1)+'" '+K.G+'/>'}
+    s+=K.T(166,176,12,"parameters");return s;}},
+  {chip:5, t:"5. How an LLM responds", a:"Tokens, predicting the next word,", b:"and the context window", icon:function(K){
+    var w=["The","cat","sat","on","the","?"],x=20,s='';
+    w.forEach(function(t,i){var ww=t.length*9+14;s+='<rect x="'+x+'" y="106" width="'+ww+'" height="26" rx="5" '+(i===5?K.G:K.C)+'/>'+K.T(x+ww/2,124,13,t,i===5?'#ffe07a':'#f4f1e6','middle');x+=ww+6});
+    s+='<rect x="14" y="100" width="'+(x-14)+'" height="38" rx="8" stroke="#f4f1e6" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>';
+    s+=K.T(24,160,13,"mat")+'<rect x="58" y="150" width="120" height="11" rx="3" fill="#ffe07a"/>'+K.T(186,160,12,"62%");
+    s+=K.T(24,180,13,"rug")+'<rect x="58" y="170" width="42" height="11" rx="3" fill="#f4f1e6" opacity=".8"/>'+K.T(108,180,12,"21%");
+    return s;}},
+  {chip:6, t:"6. Behind the screen", a:"Your prompt travels to a data center", b:"and the answer comes back", icon:function(K,t){
+    var s='<rect x="30" y="112" width="58" height="38" rx="4" '+K.C+'/><path d="M22 156 H96" '+K.C+'/>';
+    [0,1,2].forEach(function(i){s+='<rect x="'+(212+i*26)+'" y="104" width="20" height="58" rx="2" '+K.C+'/><path d="M'+(216+i*26)+' 116 h12 M'+(216+i*26)+' 128 h12 M'+(216+i*26)+' 140 h12" stroke="#ffe07a" stroke-width="2.5"/>'});
+    s+='<path d="M96 124 Q150 92 206 124 M206 140 Q150 172 96 140" stroke="#f4f1e6" stroke-width="2" stroke-dasharray="6 5" fill="none"/>';
+    var u=((t||0)/1600)%1, p=u<.5?u*2:(u-.5)*2, x, y;
+    if(u<.5){x=96+110*p;y=124-32*4*p*(1-p)}else{x=206-110*p;y=140+32*4*p*(1-p)}
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6" fill="#ffe07a"/>';return s;}},
+  {chip:7, t:"7. Limits to know", a:"Confident errors, bias,", b:"and knowledge cutoffs", icon:function(K){
+    return '<path d="M60 104 L88 152 H32 Z" '+K.G+'/><path d="M60 120 V136" '+K.G+'/><circle cx="60" cy="144" r="2" fill="#ffe07a"/>'+K.T(60,176,12,"errors","#f4f1e6","middle")+
+    '<path d="M154 108 V150 M130 116 H178 M130 116 L120 136 H140 Z M178 116 L168 132 H188 Z M140 152 H168" '+K.C+'/>'+K.T(154,176,12,"bias","#f4f1e6","middle")+
+    '<rect x="226" y="106" width="52" height="46" rx="4" '+K.C+'/><path d="M226 120 H278 M236 100 V112 M268 100 V112 M240 132 L264 142 M264 132 L240 142" '+K.C+'/>'+K.T(252,176,12,"cutoff","#f4f1e6","middle");}},
+  {chip:8, t:"8. Responsible use", a:"What students should never share", b:"with an AI tool", icon:function(K){
+    return '<path d="M70 100 L104 112 V136 Q104 160 70 172 Q36 160 36 136 V112 Z" '+K.G+'/><rect x="58" y="132" width="24" height="18" rx="3" '+K.C+'/><path d="M62 132 V126 Q70 116 78 126 V132" '+K.C+'/>'+
+    K.T(130,118,14,"names, addresses")+K.T(130,140,14,"grades, IEPs")+K.T(130,162,14,"passwords")+'<path d="M126 114 H262 M126 136 H226 M126 158 H214" stroke="#e5322d" stroke-width="2" stroke-linecap="round" opacity=".75"/>';}},
+  {extra:true, t:"+ Your reflection", a:"Which concept was hardest to explain?", b:"What are you still working to understand?", icon:function(K){
+    return '<rect x="96" y="104" width="114" height="70" rx="4" '+K.C+'/><path d="M108 122 H196 M108 138 H196 M108 154 H170" stroke="#f4f1e6" stroke-width="2" opacity=".7"/><g transform="translate(218 120) rotate(35)"><rect x="-5" y="-30" width="10" height="44" fill="#ffe07a"/><path d="M-5 14 L0 26 L5 14 Z" fill="#f4f1e6"/></g>';}},
+  {t:"Upload your video + reflection", a:"Accurate, rigorous, clear,", b:"all eight topics covered", icon:function(K){
+    return '<circle cx="153" cy="140" r="30" '+K.G+'/><path d="M138 140 L150 152 L170 128" stroke="#ffe07a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';}}
+];
+runBanner({
+  label:"WEEK 1 ASSIGNMENT", title:["TEACH YOUR STUDENTS","WHAT AI IS"],
+  desc:"An animated banner: the WU Wildcat records a lesson at a chalkboard, teaching the eight topics of the Week 1 video, then adds a reflection.",
+  bullets:["A 5 to 10 minute video lesson","8 topics, plus a short reflection","Rigor that fits your grade level"],
+  frame:"chalk", rec:true, chips:8, chipsTitle:"8 TOPICS TO TEACH", extra:"+ REFLECTION", stamp:"READY TO TEACH!",
+  slides:SLIDES
+});
+</script>
+</body>
+</html>
