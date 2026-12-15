@@ -1,0 +1,143 @@
+/* The school front: used for the arrival and again, at golden hour, for graduation. */
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, bar, extrude, sign, ctex, tree, cloud, inst, PI, TAU, rng, lerp, torus } from '../kit.js';
+
+function brickTex(rx, ry) {
+  return ctex(256, 256, (g) => {
+    g.fillStyle = '#d9c7b0'; g.fillRect(0, 0, 256, 256);
+    const R = rng(7), cols = ['#a8482f', '#9d4129', '#b4533a', '#a04530', '#ad4d33'];
+    for (let r = 0; r < 8; r++) for (let c = -1; c < 4; c++) {
+      g.fillStyle = cols[Math.floor(R() * cols.length)];
+      g.fillRect(c * 64 + (r % 2 ? 32 : 0) + 2, r * 32 + 2, 60, 28);
+    }
+  }, { repeat: [rx, ry] });
+}
+function pawTex(bg, fg) {
+  return ctex(256, 256, (g) => {
+    if (bg) { g.fillStyle = bg; g.fillRect(0, 0, 256, 256); }
+    g.fillStyle = fg;
+    const e = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); };
+    e(128, 160, 54, 44); e(62, 110, 22, 28); e(103, 66, 22, 30); e(153, 66, 22, 30); e(194, 110, 22, 28);
+  });
+}
+
+export function buildSchool(o = {}) {
+  const g = new THREE.Group(), out = { g };
+  const brick = new THREE.MeshStandardMaterial({ map: brickTex(9, 3.2), roughness: .9 });
+  const brick2 = new THREE.MeshStandardMaterial({ map: brickTex(2.6, 3.2), roughness: .9 });
+  const white = mat(0xe9e2d2, { r: .7 }), stone = mat(0xb9ae9a, { r: .9 }), slate = mat(0x39424d, { r: .7 });
+  const lit = o.evening ? 1.25 : .9;
+  const glass = mat(0xffe9a8, { r: .15, e: 0xffd98a, ei: lit });
+
+  /* ground */
+  plane(240, 240, mat(o.evening ? 0x4f9a4c : 0x62b257, { r: 1 }), { r: [-PI / 2, 0, 0], p: [0, 0, 0], to: g, cast: false });
+  box(3.6, .06, 21, stone, { p: [0, .03, 10.4], to: g, cast: false });
+  box(60, .06, 3.2, stone, { p: [0, .03, 13.2], to: g, cast: false });
+  box(120, .05, 8, mat(0x3b3f46, { r: .95 }), { p: [0, .025, 19], to: g, cast: false });
+  g.add(inst(new THREE.BoxGeometry(1.6, .02, .16), mat(0xf4e9c0, { r: .8 }), 30, (i, d) => { d.position.set(-58 + i * 4, .06, 19); }, { cast: false }));
+  box(60, .14, .3, mat(0xb9b3a6, { r: .9 }), { p: [0, .07, 14.95], to: g });
+
+  /* main building */
+  box(27, 7, 8, brick, { p: [0, 3.5, -8], to: g });
+  box(27.6, .35, 8.6, white, { p: [0, 7.15, -8], to: g });
+  box(27, .5, 8, slate, { p: [0, 7.55, -8], to: g });
+  box(27.2, .5, .25, stone, { p: [0, .25, -3.92], to: g });
+  box(27.2, .22, .22, white, { p: [0, 3.55, -3.92], to: g });
+  /* windows */
+  [-1, 1].forEach(s => [5.9, 8.6, 11.3].forEach(x => [1.95, 5.0].forEach(y => {
+    const w = grp({ p: [s * x, y, -3.96], to: g });
+    box(1.7, 2.1, .12, white, { to: w, cast: false });
+    box(1.46, 1.86, .14, glass, { to: w, cast: false });
+    box(.07, 1.86, .17, white, { to: w, cast: false }); box(1.46, .07, .17, white, { to: w, cast: false });
+    box(1.9, .12, .28, white, { p: [0, -1.1, .06], to: w });
+  })));
+  /* entrance block and portico */
+  box(8.8, 8.4, 2.6, brick2, { p: [0, 4.2, -4.6], to: g });
+  box(9.4, .9, 3.4, white, { p: [0, 6.45, -3.0], to: g });
+  box(9.8, .2, 3.8, white, { p: [0, 7.0, -3.0], to: g });
+  const ped = extrude([[-4.9, 0], [4.9, 0], [0, 2.3]], 3.6, white, { p: [0, 7.1, -4.8], to: g });
+  disc(.78, new THREE.MeshStandardMaterial({ map: pawTex('#0b5a2b', '#f9c31d'), roughness: .6 }), { p: [0, 7.92, -1.18], to: g, cast: false });
+  torus(.8, .07, mat(C.gold, { r: .4, m: .5 }), { p: [0, 7.92, -1.19], to: g, cast: false });
+  [-3.7, -1.75, 1.75, 3.7].forEach(x => {
+    cyl(.3, .34, 5.2, white, { p: [x, 3.4, -1.75], to: g }, 20);
+    box(.86, .22, .86, white, { p: [x, .91, -1.75], to: g }); box(.8, .2, .8, white, { p: [x, 5.95, -1.75], to: g });
+  });
+  g.add(sign(['AI LITERACY FOR EDUCATORS'], 8.2, .62, { p: [0, 6.45, -1.28], bg: '#0b5a2b', fg: '#f9c31d', px: 1024, radius: .1, pad: .16 }));
+  /* porch and steps */
+  box(9.4, .8, 3.2, stone, { p: [0, .4, -3.0], to: g });
+  for (let i = 0; i < 4; i++) box(7.2, .2, .5 + i * .0, stone, { p: [0, .1 + i * .2, .15 - i * .5 - .25 + .5], to: g });
+  box(7.2, .8, .2, stone, { p: [0, .4, -1.5], to: g });
+  [-3.9, 3.9].forEach(x => { box(.5, 1.25, 2.3, white, { p: [x, .62, -.55], to: g }); sph(.34, mat(C.gold, { r: .35, m: .6 }), { p: [x, 1.5, .35], to: g }, 20, 14); });
+  /* doorway: warm light inside, double doors that swing in */
+  box(2.9, 3.5, .1, white, { p: [0, 2.55, -3.3], to: g });
+  box(2.5, 3.1, .12, glow(0xffcf78, o.evening ? 2.4 : 2.8), { p: [0, 2.35, -3.34], to: g, cast: false });
+  box(2.9, .5, .16, mat(C.greenDk), { p: [0, 4.15, -3.27], to: g });
+  g.add(sign(['WELCOME, WILDCATS'], 2.6, .34, { p: [0, 4.15, -3.18], bg: '#0b5a2b', fg: '#fff8e6', px: 512 }));
+  out.doors = [-1, 1].map(s => {
+    const h = grp({ p: [s * 1.25, .8, -3.22], to: g });
+    rbox(1.22, 3.05, .1, .03, mat(0x0e6b34, { r: .5 }), { p: [-s * .62, 1.55, 0], to: h });
+    box(.8, 1.2, .12, mat(0xbfe6ff, { r: .1, e: 0xffe9a8, ei: .5 }), { p: [-s * .62, 2.15, 0], to: h, cast: false });
+    box(.9, .08, .2, mat(C.gold, { r: .3, m: .7 }), { p: [-s * .62, 1.35, .06], to: h });
+    h.userData.s = s; return h;
+  });
+  /* roof cupola */
+  box(2.4, 1.6, 2.4, white, { p: [0, 8.9, -8], to: g });
+  cone(2.1, 1.8, mat(0x0e6b34, { r: .6 }), { p: [0, 10.6, -8], r: [0, PI / 4, 0], to: g }, 4);
+  sph(.26, mat(C.gold, { r: .3, m: .7 }), { p: [0, 11.65, -8], to: g }, 16, 12);
+  /* hedges, trees, lamps, bench */
+  const hedge = mat(0x2c7d3f, { r: .95 });
+  [-1, 1].forEach(s => { for (let i = 0; i < 7; i++) sph(.75, hedge, { p: [s * (5.4 + i * 1.25), .5, -3.2], s: [1, .8, .8], to: g }, 14, 10); });
+  [[-9, 4, 1.25], [9.5, 5, 1.35], [-15, 8.5, 1.5], [15.5, 9, 1.2], [-20, 2, 1.6], [21, 1, 1.7], [-6.5, 9.5, .95], [26, 7, 1.4], [-27, 8, 1.3]].forEach((t, i) => g.add(tree(t[0], t[1], t[2], i % 2 ? 0x2f8f4a : 0x3b9a4f)));
+  out.lamps = [];
+  [[-5.3, 2.2], [5.3, 2.2], [-3.3, 9.6], [3.3, 9.6]].forEach(([x, z]) => [0].forEach(() => {
+    cyl(.07, .1, 2.9, mat(C.dark, { r: .5, m: .5 }), { p: [x, 1.45, z], to: g }, 10);
+    const b = sph(.26, o.evening ? glow(0xffe7a8, 2.3) : mat(0xfffbe8, { r: .2, e: 0xfff1c0, ei: .5 }), { p: [x, 3.05, z], to: g, cast: false }, 16, 12);
+    out.lamps.push(b);
+  }));
+  const bench = grp({ p: [-4.6, 0, 6.4], r: [0, PI / 2, 0], to: g });
+  box(2.2, .1, .6, mat(C.wood, { r: .8 }), { p: [0, .55, 0], to: bench }); box(2.2, .6, .1, mat(C.wood, { r: .8 }), { p: [0, .95, -.28], to: bench });
+  [-.9, .9].forEach(x => box(.1, .55, .55, mat(C.dark), { p: [x, .27, 0], to: bench }));
+  /* flag */
+  cyl(.07, .09, 8.5, mat(0xd7dbe0, { r: .3, m: .8 }), { p: [7, 4.25, 4.5], to: g }, 12);
+  sph(.16, mat(C.gold, { r: .3, m: .7 }), { p: [7, 8.6, 4.5], to: g }, 12, 10);
+  const fg = new THREE.PlaneGeometry(2.6, 1.6, 20, 8); fg.translate(1.3, 0, 0);
+  const ft = ctex(512, 320, (c, w, h) => { c.fillStyle = '#0e6b34'; c.fillRect(0, 0, w, h); c.fillStyle = '#f9c31d'; c.fillRect(0, 0, w, 26); c.fillRect(0, h - 26, w, 26);
+    c.font = "190px Anton, Impact, sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.lineWidth = 16; c.strokeStyle = '#07351a'; c.strokeText('WU', w / 2, h / 2 + 10); c.fillText('WU', w / 2, h / 2 + 10); });
+  const flag = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: ft, side: THREE.DoubleSide, roughness: .8 }));
+  flag.position.set(7.08, 7.55, 4.5); flag.castShadow = true; g.add(flag);
+  const base = fg.attributes.position.array.slice();
+  out.wave = t => { const a = fg.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const x = base[i]; a[i + 2] = Math.sin(x * 2.6 - t * 5) * .16 * (x / 2.6) + Math.sin(x * 5 - t * 7 + base[i + 1] * 2) * .04 * (x / 2.6); a[i + 1] = base[i + 1] - x * .06 + Math.sin(x * 2 - t * 4) * .03 * x; } fg.attributes.position.needsUpdate = true; fg.computeVertexNormals(); };
+  /* across the street: houses, trees and far hills */
+  const R = rng(11), hc = [0xe8c9a0, 0xb9d4e8, 0xf0e0b8, 0xd9b0a0, 0xc8dcc0, 0xe6d3e8];
+  for (let i = 0; i < 9; i++) {
+    const x = -52 + i * 13 + R() * 3, z = 31 + R() * 4, w = 5 + R() * 2, h = 3 + R() * 1.2, hs = grp({ p: [x, 0, z], to: g });
+    box(w, h, 5, mat(hc[i % hc.length], { r: .9 }), { p: [0, h / 2, 0], to: hs });
+    extrude([[-w / 2 - .4, 0], [w / 2 + .4, 0], [0, 2.2]], 5.6, mat(i % 2 ? 0x7a4a3a : 0x4a5560, { r: .8 }), { p: [0, h, -2.8], to: hs });
+    box(1, 1.9, .1, mat(0x6b4423), { p: [0, .95, -2.53], to: hs, cast: false });
+    [-1, 1].forEach(s => box(1.1, 1.1, .1, mat(0xfff1b8, { r: .2, e: 0xffe08a, ei: .6 }), { p: [s * w * .3, h * .58, -2.53], to: hs, cast: false }));
+  }
+  for (let i = 0; i < 12; i++) g.add(tree(-60 + i * 11 + R() * 4, 25.5 + R() * 2, 1.2 + R() * .6, i % 2 ? 0x2f8f4a : 0x3b9a4f));
+  [[-70, 70, 44], [10, 95, 60], [80, 75, 46], [-10, -70, 50], [-90, -40, 44], [85, -45, 52]].forEach(hh => sph(hh[2], mat(0x5aa35a, { r: 1 }), { p: [hh[0], -hh[2] * .72, hh[1]], to: g, cast: false, recv: false }, 24, 12));
+  /* flower beds beside the path */
+  const fc = [0xffd84f, 0xffffff, 0xff7aa8, 0xf9c31d];
+  g.add(inst(new THREE.SphereGeometry(.1, 8, 6), mat(0xffffff, { r: .7 }), 90, (i, d) => { const s = i % 2 ? 1 : -1; d.position.set(s * (2.15 + R() * .5), .16, 1.4 + Math.floor(i / 2) * .25 + R() * .1); d.scale.setScalar(.7 + R() * .6); return fc[Math.floor(R() * 4)]; }, { cast: false }));
+  g.add(inst(new THREE.SphereGeometry(.2, 8, 6), mat(0x2c7d3f, { r: 1 }), 60, (i, d) => { const s = i % 2 ? 1 : -1; d.position.set(s * (2.1 + R() * .6), .08, 1.4 + Math.floor(i / 2) * .38 + R() * .1); d.scale.set(1, .6, 1); }, { cast: false }));
+  /* clouds */
+  out.clouds = [[-22, 17, -40, 2.4], [16, 21, -52, 3], [40, 15, -30, 2], [-48, 20, -20, 2.6], [2, 26, -70, 3.4]].map(c => { const k = cloud(c[0], c[1], c[2], c[3]); g.add(k); return k; });
+  /* school bus */
+  if (o.bus) {
+    const bus = out.bus = grp({ p: [0, 0, 19.2], to: g }), y = mat(0xf7b500, { r: .45 }), bk = mat(0x1b1b1f, { r: .5 });
+    rbox(7.4, 2.3, 2.5, .22, y, { p: [0, 1.75, 0], to: bus });
+    rbox(1.5, 1.2, 2.4, .18, y, { p: [-4.2, 1.2, 0], to: bus });
+    box(7.42, .16, 2.54, bk, { p: [0, 1.25, 0], to: bus }); box(7.42, .1, 2.54, bk, { p: [0, .95, 0], to: bus });
+    for (let i = 0; i < 6; i++) box(.86, .8, 2.56, mat(0x9fd3f2, { r: .1, m: .3 }), { p: [-2.7 + i * 1.12, 2.2, 0], to: bus, cast: false });
+    box(.1, .9, 2.2, mat(0x9fd3f2, { r: .1, m: .3 }), { p: [-3.72, 2.2, 0], to: bus, cast: false });
+    [[-3.6, 1.25], [-3.6, -1.25], [2.4, 1.25], [2.4, -1.25]].forEach(w => { cyl(.52, .52, .36, bk, { p: [w[0], .52, w[1]], r: [PI / 2, 0, 0], to: bus }, 20); cyl(.24, .24, .38, mat(0xc9ccd2, { r: .3, m: .7 }), { p: [w[0], .52, w[1]], r: [PI / 2, 0, 0], to: bus }, 14); });
+    bus.add(sign(['SCHOOL BUS'], 2.6, .42, { p: [0, 2.72, 1.27], bg: '#f7b500', fg: '#1b1b1f', px: 512, radius: 0 }));
+    bus.add(sign(['SCHOOL BUS'], 2.6, .42, { p: [0, 2.72, -1.27], r: [0, PI, 0], bg: '#f7b500', fg: '#1b1b1f', px: 512, radius: 0 }));
+    [-1, 1].forEach(s => sph(.14, glow(0xfff3c4, 2.4), { p: [-4.96, 1.15, s * .8], to: bus, cast: false }, 10, 8));
+    [-1, 1].forEach(s => sph(.12, glow(0xff3b30, 1.8), { p: [3.7, 1.3, s * .9], to: bus, cast: false }, 10, 8));
+  }
+  /* height of the ground along the path (steps up to the porch) */
+  out.groundY = z => (z > .65 ? 0 : z < -1.35 ? .8 : (Math.floor((.65 - z) / .5) + 1) * .2);
+  return out;
+}
