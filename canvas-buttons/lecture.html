@@ -47,7 +47,7 @@
   a.btn:hover .flagarm, a.btn:focus-visible .flagarm, a.btn.cheer .flagarm{animation:pump .7s ease-in-out infinite}
   a.btn:hover .jaw, a.btn:focus-visible .jaw, a.btn.cheer .jaw{transform:scaleY(1.4)}
   a.btn:hover .head, a.btn:focus-visible .head{animation-duration:.7s}
-  a.btn:hover .play, a.btn:focus-visible .play{transform:scale(1.08)}
+  a.btn:hover .play, a.btn:focus-visible .play{transform:translateX(8px)}
   a.btn:hover .shine, a.btn:focus-visible .shine{animation:shine 1s ease-out}
   a.btn:focus-visible .flagedge{stroke:var(--ink);stroke-width:6}
   @keyframes shine{from{transform:translateX(-300px)}to{transform:translateX(720px)}}
@@ -86,16 +86,18 @@
       <path d="M200 34 L606 34 L574 132 L606 230 L200 230 Z" fill="none" stroke="var(--green)" stroke-width="2" stroke-opacity=".55" stroke-dasharray="7 6"/>
       <g clip-path="url(#flagClip)">
         <rect class="shine" x="150" y="0" width="70" height="260" fill="#fff" opacity=".45" transform="skewX(-20)"/>
-        <path d="M188 200 Q300 186 420 204 T640 198 L640 260 L188 260 Z" fill="#000" opacity=".06"/>
+              </g>
+      <text id="tTop" x="214" y="76" font-family="'Kaushan Script',cursive" font-size="34" fill="#fff" stroke="var(--green)" stroke-width="7" paint-order="stroke">Week 1 Micro-Lecture</text>
+      <text x="214" y="128" font-family="Anton,Impact,sans-serif" font-size="33" fill="var(--green-d)" letter-spacing=".5">CLICK <tspan fill="#fff" stroke="var(--green-d)" stroke-width="6" paint-order="stroke">HERE</tspan> TO GO THROUGH</text>
+      <text x="214" y="168" font-family="Anton,Impact,sans-serif" font-size="33" fill="var(--green-d)" letter-spacing=".5">THE LECTURE ON YOUR OWN</text>
+      <g clip-path="url(#flagClip)">
+        <rect x="188" y="186" width="460" height="32" fill="var(--green)"/>
+        <rect x="188" y="186" width="460" height="3" fill="#fff" opacity=".35"/>
+        <rect x="188" y="215" width="460" height="3" fill="#000" opacity=".2"/>
       </g>
-      <text id="tTop" x="214" y="78" font-family="'Kaushan Script',cursive" font-size="34" fill="#fff" stroke="var(--green)" stroke-width="7" paint-order="stroke">Week 1 Micro-Lecture</text>
-      <text x="214" y="132" font-family="Anton,Impact,sans-serif" font-size="33" fill="var(--green-d)" letter-spacing=".5">CLICK <tspan fill="#fff" stroke="var(--green-d)" stroke-width="6" paint-order="stroke">HERE</tspan> TO GO THROUGH</text>
-      <text x="214" y="176" font-family="Anton,Impact,sans-serif" font-size="33" fill="var(--green-d)" letter-spacing=".5">THE LECTURE ON YOUR OWN</text>
-      <g class="play" style="transform-box:fill-box;transform-origin:center">
-        <rect x="214" y="192" width="170" height="36" rx="18" fill="var(--green)" stroke="var(--green-d)" stroke-width="2"/>
-        <circle cx="236" cy="210" r="11" fill="var(--gold)"/>
-        <path d="M232 203 L242 210 L232 217 Z" fill="var(--green-d)"/>
-        <text x="256" y="217" font-family="'Atkinson Hyperlegible',system-ui,sans-serif" font-weight="700" font-size="17" fill="#fff">Self-paced slides</text>
+      <g class="play">
+        <path d="M216 194 L230 202 L216 210 Z" fill="var(--gold)"/>
+        <text x="240" y="210" font-family="Anton,Impact,sans-serif" font-size="20" letter-spacing="2.5" fill="var(--gold-l)">SELF-PACED SLIDES</text>
       </g>
     </g>
 
