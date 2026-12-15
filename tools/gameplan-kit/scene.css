@@ -1,0 +1,32 @@
+/* GAME PLAN KIT · shared styles for the Wildcat coach and the stadium (Week 2 module and micro-lecture) */
+.gp-stadium{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gp-glow{animation:gp-glow 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes gp-glow{from{opacity:.72;transform:scale(.96)}to{opacity:1;transform:scale(1.05)}}
+.gp-beam{animation:gp-beam 7s ease-in-out infinite alternate}
+@keyframes gp-beam{from{opacity:.55}to{opacity:1}}
+.gp-lamp{animation:gp-lamp 6s steps(1) infinite}
+@keyframes gp-lamp{0%,93%{opacity:1}94%,96%{opacity:.55}97%,100%{opacity:1}}
+.gp-flash{opacity:0;animation:gp-flash 5s linear infinite}
+@keyframes gp-flash{0%,88%{opacity:0;r:1}90%{opacity:1}93%{opacity:.2}95%{opacity:.9}100%{opacity:0}}
+.gp-pennant{transform-box:fill-box;transform-origin:left center;animation:gp-wave 1.5s ease-in-out infinite alternate}
+@keyframes gp-wave{from{transform:skewY(-7deg) scaleX(1)}to{transform:skewY(8deg) scaleX(.9)}}
+.gp-led{animation:gp-led 3.2s steps(1) infinite}
+@keyframes gp-led{0%,91%{opacity:1}92%,94%{opacity:.6}95%,100%{opacity:1}}
+
+/* live Wildcat */
+.gp-cat{position:relative;display:block}
+.gp-cat-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
+.gp-cat-btn{position:absolute;inset:8% 14% 0;border:0;background:transparent;cursor:pointer;border-radius:40% 40% 20% 20%;padding:0}
+.gp-cat-btn:focus-visible{outline:4px solid #ffd400;outline-offset:4px}
+.gp-say{position:absolute;left:50%;bottom:100%;width:max-content;max-width:min(320px,78vw);transform:translate(-50%,10px) scale(.9);transform-origin:50% 100%;background:#fffdf2;color:#1d1a16;border:3px solid #1d1a16;border-radius:16px;padding:10px 14px;font:700 1rem/1.35 "Atkinson Hyperlegible",system-ui,sans-serif;box-shadow:4px 4px 0 #f2b705;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.3,1.5,.5,1);z-index:6;text-align:left}
+.gp-say::after{content:"";position:absolute;left:50%;top:100%;margin-left:-10px;border:10px solid transparent;border-top-color:#1d1a16}
+.gp-say.show{opacity:1;transform:translate(-50%,-6px) scale(1)}
+
+/* play diagrams */
+.gp-play{display:block;width:100%;height:auto;border-radius:10px}
+.gp-play .gp-route{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+
+body.calm .gp-glow,body.calm .gp-beam,body.calm .gp-lamp,body.calm .gp-flash,body.calm .gp-pennant,body.calm .gp-led,
+body.lk-calm .gp-glow,body.lk-calm .gp-beam,body.lk-calm .gp-lamp,body.lk-calm .gp-flash,body.lk-calm .gp-pennant,body.lk-calm .gp-led{animation:none!important}
+body.calm .gp-flash,body.lk-calm .gp-flash{opacity:0}
+@media (prefers-reduced-motion:reduce){.gp-glow,.gp-beam,.gp-lamp,.gp-flash,.gp-pennant,.gp-led{animation:none!important}}
