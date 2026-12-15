@@ -1,0 +1,40 @@
+/* ===== Certificate download reminders (pairs with remind.js). Same look in every module so students learn it. ===== */
+.rm-lock,.rm-lock body{overflow:hidden}
+.rm-ov{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(10,20,16,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:rm-fade .25s ease both}
+.rm-ov[hidden]{display:none}
+.rm-box{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#14211b;border-radius:18px;border:4px solid #00573f;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:30px 30px 24px;text-align:center;font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.5;animation:rm-pop .35s cubic-bezier(.2,.9,.3,1.2) both}
+.rm-tag{display:inline-block;background:#f2b705;color:#14211b;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:999px}
+.rm-ico{width:84px;height:84px;margin:12px auto 4px;color:#00573f}
+.rm-ico svg{width:100%;height:100%}
+.rm-box h2{margin:4px 0 12px;font-size:clamp(22px,4vw,28px);line-height:1.2;color:#00573f;font-family:inherit;font-weight:700;letter-spacing:0;text-transform:none;display:block;padding:0}
+.rm-box h2::after,.rm-box h2::before{content:none!important;display:none!important}
+.rm-box p{margin:0 0 10px}
+.rm-steps{text-align:left;margin:0 auto 12px;padding:0 0 0 1.6em;max-width:440px}
+.rm-steps li{margin:0 0 8px}
+.rm-small{font-size:15px;color:#3d4d45}
+.rm-pill{display:inline-block;background:#00573f;color:#fff;border-radius:6px;padding:0 8px;font-weight:700;white-space:nowrap}
+.rm-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.rm-btn{font:inherit;font-weight:700;border-radius:12px;padding:12px 22px;cursor:pointer;border:3px solid #00573f;min-height:48px}
+.rm-btn.rm-go{background:#00573f;color:#fff}
+.rm-btn.rm-go:hover{background:#00402e}
+.rm-btn.rm-big{font-size:19px;padding:14px 26px;background:#f2b705;color:#14211b;border-color:#14211b}
+.rm-btn.rm-big:hover{background:#ffcb2b}
+.rm-btn.rm-later{background:#fff;color:#00573f}
+.rm-btn:focus-visible{outline:4px solid #f2b705;outline-offset:3px}
+.rm-btn.rm-big:focus-visible{outline-color:#00573f}
+
+/* The certificate's download buttons: big, gold, and hard to miss */
+button.rm-dl,#cert-dl.rm-dl{font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif!important;font-size:clamp(18px,2.4vw,22px)!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;padding:16px 30px!important;min-height:60px;border-radius:14px!important;background:#f2b705!important;color:#14211b!important;border:3px solid #14211b!important;box-shadow:0 6px 0 #14211b,0 0 0 0 rgba(242,183,5,.7)!important;cursor:pointer;animation:rm-glow 2.4s ease-in-out infinite;position:relative}
+button.rm-dl:hover{background:#ffcb2b!important;transform:translateY(-1px)}
+button.rm-dl:active{transform:translateY(3px);box-shadow:0 3px 0 #14211b!important}
+button.rm-dl:focus-visible{outline:4px solid #00573f!important;outline-offset:4px}
+.rm-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;margin:0 auto 18px;max-width:900px;padding:16px 20px;border-radius:16px;background:#e7f4ee;border:3px solid #00573f;color:#14211b;text-align:center;font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.4}
+.rm-bar p{margin:0;flex:1 1 260px}
+.rm-bar b{color:#00573f}
+
+@keyframes rm-fade{from{opacity:0}}
+@keyframes rm-pop{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes rm-glow{0%,100%{box-shadow:0 6px 0 #14211b,0 0 0 0 rgba(242,183,5,.65)}50%{box-shadow:0 6px 0 #14211b,0 0 0 12px rgba(242,183,5,0)}}
+@media (prefers-reduced-motion: reduce){.rm-ov,.rm-box,button.rm-dl{animation:none!important}}
+html.calm button.rm-dl,body.calm button.rm-dl{animation:none!important}
+@media print{.rm-ov,.rm-bar{display:none!important}}
