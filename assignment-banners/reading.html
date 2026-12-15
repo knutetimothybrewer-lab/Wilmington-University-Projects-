@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}
-  a{display:block;height:100%;outline:none;-webkit-tap-highlight-color:transparent}
   svg{display:block;width:100%;height:100%}
-  a:focus-visible #btnRing{stroke:#fff;stroke-width:5}
+  #go{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+  #go:focus-visible #rpEdge{stroke:#fff;stroke-width:6}
   .sr{position:absolute;left:-9999px}
 </style>
 </head>
@@ -43,12 +43,10 @@ var lines=wrap(title,17).slice(0,3);
 var tSize=lines.length>2?25:30;
 var titleSvg=lines.map(function(l,i){return '<text x="468" y="'+(150+i*(tSize+6))+'" text-anchor="middle" font-family="\'Kaushan Script\',cursive" font-size="'+tSize+'" fill="#0e6b34"'+(l.length*tSize*.42>270?' textLength="270" lengthAdjust="spacingAndGlyphs"':'')+'>'+l+'</text>'}).join("");
 
-var fake='';for(var i=0;i<6;i++)fake+='<path d="M672 '+(96+i*15)+' H'+(i%3===2?860:915)+'" stroke="#c9c2ad" stroke-width="4" stroke-linecap="round"/>';
+var fake='';for(var i=0;i<4;i++)fake+='<path d="M674 '+(104+i*14)+' H'+(i%3===2?850:912)+'" stroke="#d6cfb8" stroke-width="4" stroke-linecap="round"/>';
 
 document.body.insertAdjacentHTML("beforeend",
-'<a id="go" href="'+href+'" target="_blank" rel="noopener" aria-label="Week '+week+' Reading: '+title+'. Click here to open this week\'s reading (opens in a new tab)">'+
-'<span class="sr">Week '+week+' Reading: '+title+'. Opens in a new tab.</span>'+
-'<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>'+
+'<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Week '+week+' Reading banner"><defs>'+
 '<radialGradient id="bg" cx=".55" cy=".6" r=".75"><stop offset="0" stop-color="#16743c"/><stop offset=".65" stop-color="#0a4724"/><stop offset="1" stop-color="#052614"/></radialGradient>'+
 '<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#4a2c12"/></linearGradient>'+
 '<linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset="1" stop-color="#f1b414"/></linearGradient>'+
@@ -56,7 +54,7 @@ document.body.insertAdjacentHTML("beforeend",
 '<radialGradient id="iris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8ff0b0"/><stop offset=".5" stop-color="#1fae57"/><stop offset="1" stop-color="#0a5e2c"/></radialGradient>'+
 '<linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffdf3"/><stop offset=".85" stop-color="#f6efd8"/><stop offset="1" stop-color="#dcd2b4"/></linearGradient>'+
 '<linearGradient id="pageR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fffdf3"/><stop offset=".85" stop-color="#f6efd8"/><stop offset="1" stop-color="#dcd2b4"/></linearGradient>'+
-'<linearGradient id="btnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#f2b20c"/></linearGradient>'+
+'<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>'+
 '<filter id="drop" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".4"/></filter>'+
 '</defs>'+
 '<rect width="1000" height="300" fill="url(#bg)"/><rect y="270" width="1000" height="30" fill="url(#floor)"/><rect y="266" width="1000" height="6" fill="#f9c31d"/>'+
@@ -67,17 +65,25 @@ document.body.insertAdjacentHTML("beforeend",
 ' <path d="M322 70 Q480 52 640 72 Q800 52 958 70 L962 270 Q800 252 640 272 Q480 252 318 270 Z" fill="#0e6b34" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/>'+
 ' <path d="M326 262 Q480 246 640 264 Q800 246 954 262" stroke="#f9c31d" stroke-width="3" fill="none"/>'+
 ' <path d="M334 66 Q488 46 640 70 L640 258 Q488 238 334 256 Z" fill="url(#pageL)" stroke="#1d1a16" stroke-width="3" stroke-linejoin="round"/>'+
-' <path d="M946 66 Q792 46 640 70 L640 258 Q792 238 946 256 Z" fill="url(#pageR)" stroke="#1d1a16" stroke-width="3" stroke-linejoin="round"/>'+
-' <path d="M640 70 V258" stroke="#1d1a16" stroke-width="3"/>'+
+
 ' <text x="468" y="96" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="26" letter-spacing="3" fill="#f9c31d" stroke="#07421f" stroke-width="5" paint-order="stroke">WEEK '+week+' READING</text>'+
 ' <path d="M404 108 H532" stroke="#f9c31d" stroke-width="3"/>'+ titleSvg +
 ' <text x="468" y="240" text-anchor="middle" font-family="\'Atkinson Hyperlegible\',sans-serif" font-weight="700" font-size="13" fill="#6a5a3a">AI Literacy for Educators</text>'+
-  fake +
-' <g id="flip"></g>'+
-' <g id="btn"><rect id="btnRing" x="672" y="190" width="244" height="50" rx="25" fill="url(#btnG)" stroke="#07421f" stroke-width="4"/>'+
-' <text x="776" y="223" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="22" letter-spacing="1.5" fill="#07421f">CLICK HERE TO READ</text>'+
-' <circle cx="890" cy="215" r="14" fill="#0e6b34"/><path d="M885 208 L894 215 L885 222" fill="none" stroke="#ffe07a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>'+
-' <path d="M780 52 V96 L790 88 L800 96 V52 Z" fill="#c0392b" stroke="#1d1a16" stroke-width="2.5" stroke-linejoin="round"/>'+
+/* the whole right page is the link */
+' <a id="go" href="'+href+'" target="_blank" rel="noopener" aria-label="Week '+week+' Reading: '+title+'. Opens in a new tab.">'+
+'  <g id="rp">'+
+'   <path id="rpGlow" d="M946 66 Q792 46 640 70 L640 258 Q792 238 946 256 Z" fill="none" stroke="#ffe07a" stroke-width="14" filter="url(#glow)" opacity="0"/>'+
+'   <path id="rpEdge" d="M946 66 Q792 46 640 70 L640 258 Q792 238 946 256 Z" fill="url(#pageR)" stroke="#1d1a16" stroke-width="3" stroke-linejoin="round"/>'+
+    fake +
+'   <text x="793" y="186" text-anchor="middle" font-family="\'Kaushan Script\',cursive" font-size="27" fill="#0e6b34">Click this page</text>'+
+'   <text x="793" y="216" text-anchor="middle" font-family="\'Kaushan Script\',cursive" font-size="27" fill="#0e6b34">to start reading!</text>'+
+'   <g id="arrow"><path d="M836 236 Q880 236 904 214" fill="none" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/><path d="M892 212 L906 212 L903 226" fill="none" stroke="#c0392b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>'+
+'   <g id="flip"></g>'+
+'   <path id="curl" fill="#efe6c8" stroke="#1d1a16" stroke-width="2" stroke-linejoin="round"/>'+
+'  </g>'+
+' </a>'+
+' <path d="M640 70 V258" stroke="#1d1a16" stroke-width="3"/>'+
+' <path d="M780 52 V96 L790 88 L800 96 V52 Z" fill="#c0392b" stroke="#1d1a16" stroke-width="2.5" stroke-linejoin="round" pointer-events="none"/>'+
 '</g>'+
 /* the speech bubble */
 '<g id="bubble" filter="url(#drop)">'+
@@ -86,11 +92,12 @@ document.body.insertAdjacentHTML("beforeend",
 ' <text x="273" y="82" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="22" letter-spacing="1" fill="#0e6b34" textLength="148" lengthAdjust="spacingAndGlyphs">WEEK '+week+'\u2019S READING!</text>'+
 '</g>'+
 '<g id="cat"></g>'+
-'</svg></a>');
+'</svg>');
 
-var a=document.getElementById("go"), catG=document.getElementById("cat"), btn=document.getElementById("btn"),
+var a=document.getElementById("go"), catG=document.getElementById("cat"), rp=document.getElementById("rp"), glow=document.getElementById("rpGlow"),
+    arrow=document.getElementById("arrow"), curl=document.getElementById("curl"),
     bubble=document.getElementById("bubble"), flip=document.getElementById("flip"), sparks=document.getElementById("sparks");
-var hot=false, t0=performance.now();
+var hot=false, heat=0, t0=performance.now();
 a.addEventListener("mouseenter",function(){hot=true});a.addEventListener("mouseleave",function(){hot=false});
 a.addEventListener("focus",function(){hot=true});a.addEventListener("blur",function(){hot=false});
 a.addEventListener("touchstart",function(){hot=true;setTimeout(function(){hot=false},1200)},{passive:true});
@@ -107,13 +114,20 @@ function frame(now){
   /* bubble pops in each cycle; the button pulses */
   var pop=reduce?1:Math.min(1,cyc/260), sc=reduce?1:(cyc<260?.6+.4*pop+Math.sin(pop*Math.PI)*.12:1);
   bubble.setAttribute("transform","translate(206 118) scale("+n(sc)+") translate(-206 -118)");
-  var pulse=reduce?1:1+(hot?.08:.035)*Math.sin(t/(hot?140:330));
-  btn.setAttribute("transform","translate(794 215) scale("+n(pulse*100)/100+") translate(-794 -215)");
+  /* the right page glows, lifts and its corner curls up when pointed at; it breathes gently otherwise */
+  heat+=((hot?1:0)-heat)*.18;
+  var breathe=reduce?.35:.25+.2*(.5+.5*Math.sin(t/700));
+  glow.setAttribute("opacity",n(Math.max(breathe,heat)));
+  rp.setAttribute("transform","translate(0 "+n(-6*heat)+")");
+  var nudge=reduce?0:Math.sin(t/(hot?150:380))*(hot?7:3.5);
+  arrow.setAttribute("transform","translate("+n(nudge)+" "+n(-nudge*.4)+")");
+  var cu=reduce?10:10+6*(.5+.5*Math.sin(t/500))+24*heat;
+  curl.setAttribute("d","M946 "+n(256-cu)+" L"+n(946-cu)+" "+n(256-cu*.12)+" Q"+n(946-cu*.75)+" "+n(256-cu*.75)+" 946 "+n(256-cu)+" Z");
   /* every so often a page lifts and flutters on the right */
   var f=reduce?9:(((t+3000)%6400)/1100), out='';
-  if(f<1||hot){var p=hot?(.5+.5*Math.sin(t/160)):Math.sin(f*Math.PI);
+  if(f<1&&!hot){var p=Math.sin(f*Math.PI);
     var x=n(640+300*(1-p*.55)), y=n(66-p*14);
-    out='<path d="M640 70 Q'+n(720+80*(1-p))+' '+n(54-p*20)+' '+x+' '+y+' L'+n(+x+4*(1-p))+' '+n(254-p*10)+' Q'+n(720+80*(1-p))+' '+n(240-p*16)+' 640 258 Z" fill="#fffdf3" opacity="'+n(.25+.6*p)+'" stroke="#1d1a16" stroke-width="2"/>';}
+    out='<path d="M640 70 Q'+n(720+80*(1-p))+' '+n(54-p*20)+' '+x+' '+y+' L'+n(+x+4*(1-p))+' '+n(254-p*10)+' Q'+n(720+80*(1-p))+' '+n(240-p*16)+' 640 258 Z" fill="#fffdf3" opacity="'+n(.15+.5*p)+'" stroke="#1d1a16" stroke-width="2"/>';}
   flip.innerHTML=out;
   /* gold sparkles around the book */
   var s='';if(!reduce)for(var i=0;i<7;i++){var ph=((t/1400)+i/7)%1, x2=340+((i*137)%600), y2=60+((i*71)%170);
