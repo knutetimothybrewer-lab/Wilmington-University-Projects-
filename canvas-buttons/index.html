@@ -29,8 +29,15 @@
   /* ---------- idle life ---------- */
   .head{transform-box:view-box;transform-origin:150px 140px;animation:breathe 3.6s ease-in-out 1.2s infinite}
   @keyframes breathe{50%{transform:translateY(-3px) rotate(-1deg)}}
-  .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 5s 2s infinite}
-  @keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+  .lid{transform:translateY(-36px);animation:blink 6s 2s infinite}
+  .lid.r{animation-delay:2.03s}
+  /* smooth eyelid: quick close, softer open, and an occasional double blink */
+  @keyframes blink{
+    0%,44%,52%,88%,100%{transform:translateY(-36px);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+    46.5%,90.5%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+    49%{transform:translateY(-36px);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+    50%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  }
   .ear.r{transform-box:view-box;transform-origin:205px 62px;animation:twitch 7s 3s infinite}
   @keyframes twitch{0%,90%,100%{transform:none}93%{transform:rotate(9deg)}96%{transform:rotate(-3deg)}}
   .jaw{transform-box:view-box;transform-origin:150px 118px;transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
@@ -74,6 +81,9 @@
       <radialGradient id="iris" cx=".4" cy=".35" r=".7">
         <stop offset="0" stop-color="#8ff0b0"/><stop offset=".5" stop-color="#1fae57"/><stop offset="1" stop-color="#0a5e2c"/>
       </radialGradient>
+      <clipPath id="eyeL"><path d="M100 76 Q118 68 140 80 Q132 96 112 94 Q100 90 100 76 Z"/></clipPath>
+      <clipPath id="eyeR"><path d="M200 76 Q182 68 160 80 Q168 96 188 94 Q200 90 200 76 Z"/></clipPath>
+      <linearGradient id="lidG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c21b"/><stop offset=".8" stop-color="#e9a90c"/><stop offset="1" stop-color="#c98a06"/></linearGradient>
       <clipPath id="btnClip"><rect x="14" y="150" width="612" height="124" rx="22"/></clipPath>
       <filter id="drop" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter>
     </defs>
@@ -105,8 +115,10 @@
           <path d="M200 76 Q182 68 160 80 Q168 96 188 94 Q200 90 200 76 Z" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/>
           <g class="pupil" id="pl"><circle cx="122" cy="83" r="9" fill="url(#iris)"/><circle cx="123" cy="83" r="4.5" fill="#000"/><circle cx="119" cy="79.5" r="2.4" fill="#fff"/></g>
           <g class="pupil" id="pr"><circle cx="178" cy="83" r="9" fill="url(#iris)"/><circle cx="177" cy="83" r="4.5" fill="#000"/><circle cx="174" cy="79.5" r="2.4" fill="#fff"/></g>
-          <path class="lid" d="M98 72 L142 72 L142 98 L98 98 Z" fill="#f4b80f" stroke="var(--ink)" stroke-width="3"/>
-          <path class="lid" d="M158 72 L202 72 L202 98 L158 98 Z" fill="#f4b80f" stroke="var(--ink)" stroke-width="3"/>
+          <g clip-path="url(#eyeL)"><g class="lid l"><path d="M94 40 L146 40 L146 80 L140 80 Q132 96 112 94 Q100 90 100 76 L94 76 Z" fill="url(#lidG)"/><path d="M140 80 Q132 96 112 94 Q100 90 100 76" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g></g>
+          <g clip-path="url(#eyeR)"><g class="lid r"><path d="M206 40 L154 40 L154 80 L160 80 Q168 96 188 94 Q200 90 200 76 L206 76 Z" fill="url(#lidG)"/><path d="M160 80 Q168 96 188 94 Q200 90 200 76" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g></g>
+          <path d="M100 76 Q118 68 140 80 Q132 96 112 94 Q100 90 100 76 Z" fill="none" stroke="var(--ink)" stroke-width="3.5"/>
+          <path d="M200 76 Q182 68 160 80 Q168 96 188 94 Q200 90 200 76 Z" fill="none" stroke="var(--ink)" stroke-width="3.5"/>
         </g>
         <!-- muzzle -->
         <ellipse cx="132" cy="118" rx="22" ry="15" fill="#ffe48a"/>
