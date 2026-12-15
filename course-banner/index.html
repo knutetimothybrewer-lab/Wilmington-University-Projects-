@@ -279,7 +279,7 @@ function drawRead(t){
   if(n!==readShown||cur!==drawRead.c){readShown=n;drawRead.c=cur;readEl.textContent=readTarget.slice(0,n)+cur}
 }
 
-/* ---------- the WU Wildcat (fierce face, green WU sweater, real paws with claws) ----------
+/* ---------- the WU Wildcat (fierce face, green WU sweater, real paws with a thumb and claws) ----------
    Feet at (0,0). o: armR/armL [upper,fore] in degrees (0 straight out, 90 down), talk 0..1, look [x,y], claw 0..1, t ms */
 var WU_HEAD=(function(){
   var I='stroke="#1d1a16"';
@@ -340,8 +340,16 @@ function wuCat(o){
       claws+='<path d="M'+n(tx+px*3.2+ux*4)+' '+n(ty+py*3.2+uy*4)+' L'+n(tx+ux*(6+cl))+' '+n(ty+uy*(6+cl))+' L'+n(tx-px*3.2+ux*4)+' '+n(ty-py*3.2+uy*4)+' Z" fill="#fff" stroke="'+ink+'" stroke-width="1.6" stroke-linejoin="round"/>';
       toes+='<circle cx="'+n(tx)+'" cy="'+n(ty)+'" r="7.5" fill="url(#fur)" stroke="'+ink+'" stroke-width="3"/>';
     });
+    /* thumb: always on the side of the paw that faces up and in toward the body, whatever the arm is doing.
+       tk slides from -1 to 1 through the middle so the thumb never jumps when the arm swings past vertical */
+    var tk=Math.max(-1,Math.min(1,(px*-.5*s+py*-1)/.3)),tdx=px*tk+ux*.55,tdy=py*tk+uy*.55,tl=Math.sqrt(tdx*tdx+tdy*tdy)||1;
+    tdx/=tl;tdy/=tl;
+    var Tx=Wx-ux*5+px*tk*17,Ty=Wy-uy*5+py*tk*17,Ux=Tx+tdx*9,Uy=Ty+tdy*9,tcl=5+claw*5;
+    var thumb='<path d="M'+n(Ux-tdy*3+tdx*3)+' '+n(Uy+tdx*3+tdy*3)+' L'+n(Ux+tdx*(6+tcl))+' '+n(Uy+tdy*(6+tcl))+' L'+n(Ux+tdy*3+tdx*3)+' '+n(Uy-tdx*3+tdy*3)+' Z" fill="#fff" stroke="'+ink+'" stroke-width="1.6" stroke-linejoin="round"/>'+
+      '<line x1="'+n(Tx)+'" y1="'+n(Ty)+'" x2="'+n(Ux)+'" y2="'+n(Uy)+'" stroke="'+ink+'" stroke-width="19" stroke-linecap="round"/>'+
+      '<line x1="'+n(Tx)+'" y1="'+n(Ty)+'" x2="'+n(Ux)+'" y2="'+n(Uy)+'" stroke="#f9c62e" stroke-width="13" stroke-linecap="round"/>';
     A.d+=claws+'<circle cx="'+n(Wx)+'" cy="'+n(Wy)+'" r="17" fill="url(#fur)" stroke="'+ink+'" stroke-width="4"/>'+toes+
-         '<ellipse cx="'+n(Wx-ux*2)+'" cy="'+n(Wy-uy*2)+'" rx="7" ry="6" fill="#e9a70c" opacity=".7"/>';
+         '<ellipse cx="'+n(Wx-ux*2)+'" cy="'+n(Wy-uy*2)+'" rx="7" ry="6" fill="#e9a70c" opacity=".7"/>'+thumb;
     A.d+='<path d="M'+n((Sx+Ex)/2-6)+' '+n((Sy+Ey)/2-4)+' q6 4 12 0" stroke="#0b5a2b" stroke-width="3" fill="none" stroke-linecap="round"/>';
   });
   out+=A.i+A.f+A.d;

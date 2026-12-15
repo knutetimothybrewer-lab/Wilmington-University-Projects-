@@ -242,6 +242,7 @@ button,input,textarea{font:inherit;color:inherit}
     <button type="button" id="sk-clean" aria-pressed="false" title="White, model picker at the top, black send button (similar to ChatGPT)">Look B</button>
   </span>
   <button class="tb" type="button" id="open-list" aria-expanded="false" aria-controls="drawer">&#9776; All words</button>
+  <button class="tb" type="button" id="fs" aria-pressed="false">&#x26F6; Full screen</button>
   <a class="tb" id="newtab" href="./" target="_blank" rel="noopener" style="text-decoration:none">&#x2197; New tab</a>
 </header>
 
@@ -1058,6 +1059,18 @@ function openList(){ $("#drawer").classList.add("open"); $("#drawer").setAttribu
 function closeList(){ $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); $("#scrim").classList.remove("on"); $("#open-list").setAttribute("aria-expanded", "false"); }
 $("#open-list").onclick = openList; $("#close-list").onclick = closeList; $("#scrim").onclick = closeList;
 document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeList(); });
+
+/* full screen: works inside the Canvas iframe when the iframe allows it; otherwise opens a new tab */
+var FSB = $("#fs"), fsEl = document.documentElement;
+var canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+function inFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function fsLabel(){ var on = inFs(); FSB.innerHTML = on ? "&#x2715; Exit full screen" : "&#x26F6; Full screen"; FSB.setAttribute("aria-pressed", on); setTimeout(fit, 120); }
+FSB.onclick = function(){
+  if(inFs()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if(canFs){ var r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); if(r && r.catch) r.catch(function(){ window.open(location.href, "_blank", "noopener"); }); }
+  else window.open(location.href, "_blank", "noopener");
+};
+document.addEventListener("fullscreenchange", fsLabel); document.addEventListener("webkitfullscreenchange", fsLabel);
 
 /* hide the "new tab" link when already in a full tab */
 if(window.self === window.top) $("#newtab").style.display = "none";
