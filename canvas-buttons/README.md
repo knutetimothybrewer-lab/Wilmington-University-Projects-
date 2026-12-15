@@ -19,3 +19,12 @@ Choose the target with query parameters:
 Canvas strips scripts and animations from page HTML, so the animation lives in this GitHub Pages page and Canvas shows it in an iframe. The plain text link underneath is a backup for screen readers or if the iframe is blocked.
 
 The Wildcat is an original drawing in school colors, styled after the university mascot.
+
+## Micro-lecture button (`lecture.html`)
+
+A second, different-looking button for the weekly micro-lectures, so students don't confuse it with the Digital Learning Module button. The Wildcat, in a green sweatsuit, jogs in and holds up a waving gold flag that reads "Click HERE to go through the lecture on your own". It blinks, follows the mouse with its eyes, and cheers and waves the flag hard on hover, focus or tap. Use `?week=N` to pick the week, which links to `week-N-lecture/`.
+
+```html
+<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/canvas-buttons/lecture.html?week=1" width="640" height="300" style="border: 0; max-width: 100%;" title="Week 1 Micro-Lecture: click here to go through the lecture on your own" loading="lazy"></iframe></p>
+<p><a href="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-lecture/" target="_blank" rel="noopener">Go through the Week 1 Micro-Lecture on your own</a></p>
+```
