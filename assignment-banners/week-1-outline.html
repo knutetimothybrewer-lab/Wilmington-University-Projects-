@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 1 Assignment, Outline a Lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 1 ASSIGNMENT", title:["OUTLINE A","LESSON"],
+  desc:"An animated banner: the WU Wildcat writes a one-page lesson outline (context, objective, sequence, check for understanding, criteria for success) that it will grow all seven weeks.",
+  bullets:["Pick a lesson you'll grow all 7 weeks","One page, bullet points are fine","No AI needed this week"],
+  frame:"paper", badge:"ONE PAGE", chips:5, chipsTitle:"5 PARTS TO INCLUDE", extra:"1-PAGE OUTLINE", stamp:"STARTING POINT SET!", prop:"pencil",
+  pose:{r:[20,-20],l:[50,128]},
+  slides:[
+    {t:"My lesson outline", a:"A lesson I teach, or could teach,", b:"that I'll build on for 7 weeks", icon:function(K){return K.doc(110,96,80,90,7,true)+K.star(212,108,12,"#f9c31d")}},
+    {chip:1, t:"1. Lesson context", a:"Topic, learners,", b:"and how much time you have", icon:function(K){return K.box(20,110,90,40,"Topic: ?",true,13)+K.person(150,140)+K.person(178,140)+K.person(206,140)+K.clock(262,132,22)}},
+    {chip:2, t:"2. Learning objective", a:"What students will be able to DO", b:"by the end of the lesson", icon:function(K){return '<circle cx="150" cy="138" r="38" '+K.C+'/><circle cx="150" cy="138" r="24" '+K.G+'/><circle cx="150" cy="138" r="9" fill="'+K.g+'"/><path d="M230 100 L158 134" stroke="'+K.c+'" stroke-width="4" stroke-linecap="round"/><path d="M230 100 l10 -10 M230 100 l14 2" '+K.C+'/>'}},
+    {chip:3, t:"3. Lesson sequence", a:"Introduce it, practice it,", b:"and close the lesson", icon:function(K){return K.box(14,118,76,40,"Intro",false,14)+K.arrow(94,138,112)+K.box(114,118,80,40,"Practice",true,14)+K.arrow(198,138,216)+K.box(218,118,74,40,"Close",false,14)}},
+    {chip:4, t:"4. Check for understanding", a:"What students will say, write or do", b:"to show they met the objective", icon:function(K){return K.bubble(30,102,110,48)+K.T(85,131,13,"I can explain...",null,"middle")+K.doc(178,100,60,76,5)+K.check(258,140,1.4)}},
+    {chip:5, t:"5. Criteria for success", a:"What successful student work", b:"or performance looks like", icon:function(K){var s='';for(var i=0;i<3;i++)s+=K.star(90+i*60,134,22,i<3?"#f9c31d":"none");return s}},
+    {extra:true, t:"Submit one page", a:"No slides or worksheets yet,", b:"just a clear starting point", icon:function(K){return K.doc(118,96,74,92,8,true)+K.T(230,150,30,"1",K.g)}},
+    {t:"Ready to grow it with AI", a:"You'll return to this lesson", b:"every week of the course", icon:function(K){return K.doc(40,110,40,52,4)+K.arrow(92,136,124)+K.doc(136,102,52,66,5)+K.arrow(198,136,230)+K.doc(240,94,52,84,7,true)}}
+  ]
+});
+</script>
+</body>
+</html>

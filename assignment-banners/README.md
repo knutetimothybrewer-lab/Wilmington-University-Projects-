@@ -1,17 +1,34 @@
 # Wildcat assignment banners
 
-Wide, short (1000 x 300) animated banners for the top of each assignment and discussion page in Canvas. Each one plays and loops on its own, has no buttons, and shows the same original Wildcat (school green and gold) acting out that assignment. With "reduce motion" on, a banner shows its final frame without moving. One self-contained HTML file each; the only outside request is Google Fonts.
+Wide, short (1000 x 300) animated banners for the top of each assignment and discussion page in Canvas. Each one plays and loops on its own (about 30 to 40 seconds), has no buttons, and shows the WU Wildcat (fierce face, green WU sweater, fists with claws) acting out that assignment: the panel steps through the assignment's parts, the numbered badges on the right check off, and it ends with a stamp before looping. With "reduce motion" on, a banner shows its finished frame without moving. The only outside request is Google Fonts.
 
-| File | Assignment | What happens |
-|---|---|---|
-| `week-1.html` | Week 1: Teach Your Students What AI Is | The WU Wildcat (fierce face, green WU sweater, big fists) records a lesson at a chalkboard ("REC" timer), teaching all 8 video topics one by one while the topic badges check off, then the reflection, ending with "READY TO TEACH!" |
+All banners share `kit.js` (the Wildcat drawing, the four panel styles and the loop). Each `.html` file is just that banner's text and pictures, passed to `runBanner({...})`. Panel styles: `chalk` (video lessons), `monitor` (AI tool work), `paper` (written work) and `forum` (discussions).
 
-The Week 7 capstone banner lives at `week-7-wildcat/banner.html`.
+| File | Page |
+|---|---|
+| `week-1.html` | Week 1 Assignment: Teach Your Students What AI Is |
+| `week-1-outline.html` | Week 1 Assignment: Outline a Lesson |
+| `week-1-discussion.html` | Week 1 Discussion: What Counts as Intelligence? |
+| `week-2-prompt.html` | Week 2 Assignment: Prompt, Ground and Verify |
+| `week-2-teach.html` | Week 2 Assignment: Teaching Your Students to Prompt and Verify |
+| `week-2-discussion.html` | Week 2 Discussion: Catch the Confabulation |
+| `week-3-materials.html` | Week 3 Assignment: Build Your Lesson Materials Kit |
+| `week-3-discussion.html` | Week 3 Discussion: Would You Teach With It? |
+| `week-4-adapt.html` | Week 4 Assignment: Tune It Up with Accommodations and Modifications |
+| `week-4-bias.html` | Week 4 Assignment: Same Prompt, Different Answers |
+| `week-4-discussion.html` | Week 4 Discussion |
+| `week-5-coach.html` | Week 5 Assignment: Coach, Don't Just Grade |
+| `week-5-discussion.html` | Week 5 Discussion |
+| `week-6-redesign.html` | Week 6 Assignment: Redesign It for the AI Age |
+| `week-6-discussion.html` | Week 6 Discussion |
+| `week-7-discussion.html` | Week 7 Discussion |
+
+The Week 7 capstone growth banner lives at `week-7-wildcat/banner.html`.
 
 ## Paste at the top of a Canvas page (HTML editor)
 
 ```html
-<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/assignment-banners/week-1.html" width="1000" height="300" style="border: 0; max-width: 100%;" title="Week 1 Assignment banner: Teach Your Students What AI Is" loading="lazy"></iframe></p>
+<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/assignment-banners/week-1.html" width="1000" height="300" style="border: 0; max-width: 100%;" title="Week 1 Assignment banner" loading="lazy"></iframe></p>
 ```
 
 Change the file name in `src` (and the title) for other banners.

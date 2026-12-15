@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 3 Discussion, Would You Teach With It?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 3 DISCUSSION", title:["WOULD YOU","TEACH WITH IT?"],
+  desc:"An animated banner: the WU Wildcat reflects on the AI-made materials kit: comfort, the process, the time it took and the future, then replies to classmates.",
+  bullets:["Initial post: 250 to 350 words","Use examples from your own materials kit","2 replies to classmates, 150 words each"],
+  frame:"forum", badge:"DISCUSSION", chips:4, chipsTitle:"4 QUESTIONS TO ANSWER", extra:"+ 2 REPLIES", stamp:"POSTED!",
+  slides:[
+    {t:"Step back and be honest", a:"How did building your kit", b:"with AI really go?", icon:function(K){return K.bubble(40,98,100,44)+K.bubble(160,112,110,44,true)+K.T(90,125,22,"?",K.g,"middle")+K.T(215,139,22,"!",K.g,"middle")}},
+    {chip:1, t:"1. Comfort", a:"Which material would you use as is?", b:"Which never, without big changes?", icon:function(K){return '<path d="M60 176 A90 90 0 0 1 240 176" '+K.C+'/><path d="M60 176 A90 90 0 0 1 100 106" stroke="#c0392b" stroke-width="8" fill="none"/><path d="M200 106 A90 90 0 0 1 240 176" stroke="#2f9e55" stroke-width="8" fill="none"/><path d="M150 176 L196 128" stroke="'+K.g+'" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="176" r="6" fill="'+K.g+'"/>'}},
+    {chip:2, t:"2. The process", a:"What surprised, frustrated", b:"or impressed you?", icon:function(K){return K.face(80,138,"happy")+K.face(150,138,"o")+K.face(220,138,"sad")}},
+    {chip:3, t:"3. Time", a:"Was AI faster, or did fixing", b:"take as long? Estimate one.", icon:function(K){return K.clock(100,138,36)+K.T(180,132,14,"made it: 10 min")+K.T(180,154,14,"fixed it: ?")}},
+    {chip:4, t:"4. The future", a:"Which materials will you make with AI,", b:"and what will you always check first?", icon:function(K){return K.doc(40,104,46,60,4)+K.doc(100,104,46,60,4)+K.arrow(160,134,196)+K.check(240,134,2)}},
+    {extra:true, t:"Reply to 2 classmates", a:"Name one idea you agree with, and why,", b:"then add an example, question or tip", icon:function(K){return K.bubble(24,96,120,40)+K.bubble(154,128,124,40,true)+K.person(40,186,null,.6)+K.person(262,186,null,.6)}},
+    {t:"Posted to the board!", a:"Choose classmates whose", b:"experience differed from yours", icon:function(K){return K.bubble(80,100,140,60)+K.check(150,130,1.6)}}
+  ]
+});
+</script>
+</body>
+</html>

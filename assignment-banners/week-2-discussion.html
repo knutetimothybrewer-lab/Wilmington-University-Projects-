@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner: Week 2 Discussion, Catch the Confabulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;height:100%;background:#073a1d;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+
+runBanner({
+  label:"WEEK 2 DISCUSSION", title:["CATCH THE","CONFABULATION"],
+  desc:"An animated banner: the WU Wildcat tries to trip up an AI tool, catches a confident false answer, checks it against a real source, posts it and tests classmates' prompts.",
+  bullets:["Try at least 2 trick prompts","Post the prompt and the false answer","Reply to 2 classmates"],
+  frame:"forum", badge:"DISCUSSION", chips:3, chipsTitle:"3 STEPS TO POST", extra:"+ 2 REPLIES", stamp:"POSTED!",
+  slides:[
+    {t:"Your mission: catch one!", a:"Results vary. If a tool refuses,", b:"keep trying until you catch one", icon:function(K){return K.bubble(40,98,100,44)+K.bubble(160,112,110,44,true)+K.T(90,125,22,"?",K.g,"middle")+K.T(215,139,22,"!",K.g,"middle")}},
+    {chip:1, t:"1. Try to trip up an AI", a:"Ask for fake-looking citations,", b:"made-up theorems or exact quotes", icon:function(K){return '<rect x="20" y="104" width="266" height="28" rx="14" '+K.C+'/>'+K.T(32,123,12.5,"Explain the Wildcat-Moss Theorem...")+K.robot(150,168)}},
+    {chip:2, t:"2. Catch it in the act", a:"Show the prompt and the", b:"confident, false answer", icon:function(K){return K.bubble(20,98,170,50)+K.T(105,120,12,"Smith et al. (2019),",null,"middle")+K.T(105,137,12,"doi:10.0000/fake",null,"middle")+'<g transform="translate(236 132) rotate(-10)"><rect x="-44" y="-16" width="88" height="32" rx="5" fill="none" stroke="#e5322d" stroke-width="4"/>'+K.T(0,7,18,"FALSE","#e5322d","middle")+'</g>'}},
+    {chip:3, t:"3. Check it and explain", a:"What was false, the source you used,", b:"and why the AI likely made it up", icon:function(K){return K.doc(30,100,60,78,6,true)+K.mag(150,136,24)+K.T(244,146,40,"?",K.g,"middle")}},
+    {extra:true, t:"Reply to 2 classmates", a:"Try their prompt on a different AI tool,", b:"report back, and add a classroom idea", icon:function(K){return K.bubble(24,96,120,40)+K.bubble(154,128,124,40,true)+K.person(40,186,null,.6)+K.person(262,186,null,.6)}},
+    {t:"Posted to the board!", a:"Include the prompt and", b:"the confabulation itself", icon:function(K){return K.bubble(80,100,140,60)+K.check(150,130,1.6)}}
+  ]
+});
+</script>
+</body>
+</html>
