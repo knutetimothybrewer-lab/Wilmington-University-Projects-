@@ -24,9 +24,31 @@
   function say(t){ if(live){ live.textContent = ""; setTimeout(function(){ live.textContent = t; }, 30); } }
 
   /* ---------- navigation ---------- */
+  /* ---------- gate: a slide with an unearned stop badge must be finished before moving past it ---------- */
+  function locked(k){ return $$("[data-badge]", slides[k]).some(function(b){ return !b.classList.contains("show"); }); }
+  function maxReach(){ for(var k=0;k<N;k++){ if(locked(k)) return k; } return N-1; }
+  var gateMsg = null, gateT = null;
+  function nudge(){
+    if(!gateMsg){ gateMsg = document.createElement("div"); gateMsg.className = "gate-msg"; gateMsg.setAttribute("role", "status"); document.body.appendChild(gateMsg); }
+    gateMsg.innerHTML = "<b>&#128274; Finish this stop first.</b> Complete the activity on this page to unlock the next page.";
+    gateMsg.classList.remove("show"); void gateMsg.offsetWidth; gateMsg.classList.add("show");
+    var nb = $("#next"); nb.classList.remove("shake"); void nb.offsetWidth; nb.classList.add("shake");
+    clearTimeout(gateT); gateT = setTimeout(function(){ gateMsg.classList.remove("show"); }, 4200);
+    say("Finish this stop first. Complete the activity on this page to unlock the next page.");
+  }
+  function paintGate(){
+    var mx = maxReach(), nb = $("#next"), lock = cur >= mx && cur < N-1;
+    nb.classList.toggle("locked", lock);
+    nb.setAttribute("aria-disabled", lock ? "true" : "false");
+    nb.innerHTML = lock ? "&#128274; Finish this stop" : "Next &rarr;";
+    nb.title = lock ? "Complete the activity on this page to unlock Next" : "";
+    $$("#toc a").forEach(function(a){ var l = +a.dataset.i > mx; a.classList.toggle("locked", l); a.setAttribute("aria-disabled", l ? "true" : "false"); });
+  }
   function go(i, opts){
     opts = opts || {};
     i = Math.max(0, Math.min(N-1, i));
+    var mx = maxReach();
+    if(i > mx && !opts.free){ if(cur >= mx && !opts.restore){ nudge(); return; } i = mx; if(!opts.restore) setTimeout(nudge, 450); }
     slides.forEach(function(s, k){
       s.classList.toggle("active", k===i);
       s.classList.toggle("prev", k<i);
@@ -45,6 +67,7 @@
     if(h && !opts.noFocus){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
     say("Slide " + (i+1) + " of " + N + ": " + (s.dataset.title || ""));
     renderNotes();
+    paintGate();
     autoArm();
     document.dispatchEvent(new CustomEvent("deck:slide", {detail:{index:i, slide:s}}));
   }
@@ -346,6 +369,12 @@
 
   /* ---------- start ---------- */
   var m = /^#s(\d+)$/.exec(location.hash);
-  go(m ? (+m[1]-1) : 0, {noFocus:true, noHash:!m});
+  go(m ? (+m[1]-1) : 0, {noFocus:true, noHash:!m, free:true});
+  /* Progress badges are painted by the page's own script after this one, so check the gate again once it has run */
+  setTimeout(function(){
+    if(cur > maxReach()) go(maxReach(), {noFocus:true, restore:true}); else paintGate();
+    var mo = window.MutationObserver && new MutationObserver(paintGate);
+    $$("[data-badge]").forEach(function(b){ if(mo) mo.observe(b, {attributes:true, attributeFilter:["class"]}); });
+  }, 0);
   window.addEventListener("hashchange", function(){ var m2 = /^#s(\d+)$/.exec(location.hash); if(m2 && +m2[1]-1!==cur) go(+m2[1]-1); });
 })();

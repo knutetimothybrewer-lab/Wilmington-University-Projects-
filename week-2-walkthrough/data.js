@@ -1,4 +1,4 @@
-/* ===== Editable content for the Week 2 walkthrough ===== */
+/* ===== Editable content for the Week 2 Digital Learning Module, "The Game Plan" ===== */
 window.DECK = {
   id: "wu-ai-w2-walkthrough",
   dwell: 30,
@@ -25,12 +25,33 @@ window.DECK = {
 };
 
 window.W2 = {
+  /* the 14 plays of the drive: [id, name] (ids match data-badge on the slides) */
   stamps: [
-    ["clarity", "Vague to clear"], ["mixer", "Prompt mixer"], ["keys", "CRAFT keys"], ["craftsort", "CRAFT sort"],
-    ["desk", "Copy desk"], ["test", "Test and revise"], ["middle", "Lost in the middle"], ["habits", "Long-material habits"],
-    ["rails", "Guardrails"], ["factcheck", "Fact-check desk"], ["confab", "Five kinds"], ["reduce", "Reduce, not replace"],
-    ["routine", "Verification routine"], ["quiz", "Quick review"]
+    ["clarity", "Vague to clear"], ["mixer", "The huddle"], ["keys", "CRAFT play call"], ["craftsort", "CRAFT sort"],
+    ["desk", "Chalk talk"], ["test", "Halftime adjustments"], ["middle", "Lost in the middle"], ["habits", "Long-material habits"],
+    ["rails", "Guardrails"], ["factcheck", "Film room"], ["confab", "Five fakes"], ["reduce", "Reduce, not replace"],
+    ["routine", "Film review routine"], ["quiz", "Quick review"]
   ],
+
+  /* Coach Wildcat's sideline tips: encouragement and the big idea, never the answer */
+  tips: {
+    title: ["A team with no game plan runs random plays. So does a model with a vague prompt.", "Good coaches don't hope. They plan, they call it clearly, and they check the film.", "Every answer gets checked before it reaches your students. That's the whole season."],
+    drive: ["One play at a time. Finish a play and the ball moves.", "No play is graded. Miss a call and I'll tell you why."],
+    clarity: ["Count what each call tells the team. The more you tell, the less they guess.", "A vague call isn't wrong. It just leaves every decision to somebody else."],
+    mixer: ["Show the look you want, set the limits, and say who it's for.", "Watch the stickers: green means you told the model, red means it's guessing."],
+    keys: ["Five parts. Miss one and somebody on the field is guessing.", "The order matters less than whether each part is there."],
+    craftsort: ["Ask yourself: is this line about the situation, the job, the shape, or the check?", "Stuck? Look for the verb. What is the line asking for?"],
+    desk: ["A strong line gives the model something specific to act on.", "If a line can't be checked, it can't be coached."],
+    test: ["Halftime isn't for starting over. Fix one thing and keep what worked.", "Name the problem and the fix in the same breath."],
+    middle: ["A playbook nobody can search is no playbook at all.", "Move the key play around. Where does it get used the most?"],
+    habits: ["Less in the window means less room for the key play to hide.", "Think about where your main request sits in the paste."],
+    rails: ["In bounds means your reading says it. Out of bounds means somebody made it up.", "Try each guardrail alone, then all three together."],
+    factcheck: ["Don't trust the highlight reel. Read the paragraph it points to.", "Silent source or different answer? Those are two different calls."],
+    confab: ["Every fake looks like a real play until you check it.", "Numbers, names, quotes and citations get checked first."],
+    reduce: ["Fewer flags is good coaching. Zero flags is a fairy tale.", "Slide it all the way and count what's left."],
+    routine: ["Same routine every week. That's how film review catches things.", "You can't check a claim you haven't found yet."],
+    quiz: ["One play from the end zone. Take your time.", "No clock on this one. Think it through."]
+  },
 
   /* same-topic demo (illustrative outputs) */
   twA: "Water Cycle Quiz\n1. What is the water cycle?\n2. Name the stages.\n3. Why is it important?\n4. Explain condensation.\n5. Describe how the water cycle affects weather and climate around the world.\n\n(No answer key. Unclear grade level.)",
@@ -62,16 +83,16 @@ window.W2 = {
     }
   },
 
-  /* CRAFT keys */
+  /* CRAFT jerseys: [letter, word, what it is, example, the football picture] */
   keys: [
-    ["C", "Context", "Tell the model about your situation: grade, subject, what students already know, what material you're using.", "My 5th graders have learned to add fractions with like denominators."],
-    ["R", "Role", "Say whose expertise to use. A role changes the vocabulary, priorities, and level of the answer.", "Act as an experienced elementary math teacher."],
-    ["A", "Ask", "State the actual task, with a clear verb and a clear product.", "Write a 10-minute review activity on adding fractions."],
-    ["F", "Format", "Describe the shape: list, table, length, number of items, reading level, answer key.", "Give 8 problems from easy to hard, with an answer key."],
-    ["T", "Test", "Check the draft and revise. You can also ask the model to check itself, but you still check it.", "Check each answer and tell me anything you're unsure of."]
+    ["C", "Context", "Tell the model about your situation: grade, subject, what students already know, what material you're using.", "My 5th graders have learned to add fractions with like denominators.", "On the field: the game situation. The down, the distance, and who's in the huddle."],
+    ["R", "Role", "Say whose expertise to use. A role changes the vocabulary, priorities, and level of the answer.", "Act as an experienced elementary math teacher.", "On the field: the position. Every player lines up knowing which job is theirs."],
+    ["A", "Ask", "State the actual task, with a clear verb and a clear product.", "Write a 10-minute review activity on adding fractions.", "On the field: the assignment. One clear job on this play."],
+    ["F", "Format", "Describe the shape: list, table, length, number of items, reading level, answer key.", "Give 8 problems from easy to hard, with an answer key.", "On the field: the formation. How everything lines up when it's done."],
+    ["T", "Test", "Check the draft and revise. You can also ask the model to check itself, but you still check it.", "Check each answer and tell me anything you're unsure of.", "On the field: the film check. Run it, watch it back, fix it."]
   ],
 
-  /* copy desk: [letter, [[text, strong?, editor note], ...]] */
+  /* chalk talk: [letter, [[text, strong?, coach's reason for the flag], ...]] */
   desk: [
     ["C", [
       ["My students are learning fractions.", false, "Which students? What have they learned so far? Be specific."],
@@ -112,10 +133,10 @@ window.W2 = {
     "110": ["Monarchs travel up to 3,000 miles to central Mexico [¶1]. Numbers dropped in 2023 as their habitat shrank [¶3].", "bad", "Grounded and cited, but it still guessed at part 2 and pinned the guess on ¶3. Turn on the third guardrail."],
     "101": ["Monarchs travel up to 3,000 miles to central Mexico. The reading doesn't say why their numbers dropped in 2023.", "good", "Good, but no citations, so you'd have to hunt for each claim yourself. Add the passage pointer."],
     "011": ["Monarchs travel up to 3,000 miles to central Mexico [¶1]. The reading doesn't address 2023 numbers; you may need another source.", "good", "Close. Without \"use only the reading,\" it may still add outside facts in longer answers."],
-    "111": ["Monarchs travel as far as 3,000 miles to the mountains of central Mexico [¶1]. The reading doesn't say why their numbers dropped in 2023, so I can't answer that part from this source.", "good", "All three guardrails: grounded, cited, and honest about the gap. Now you check each citation, which is the next stop."]
+    "111": ["Monarchs travel as far as 3,000 miles to the mountains of central Mexico [¶1]. The reading doesn't say why their numbers dropped in 2023, so I can't answer that part from this source.", "good", "All three guardrails: grounded, cited, and honest about the gap. Now you check each citation, which is the next play."]
   },
 
-  /* fact-check desk claims: [text, cited paragraph, right stamp v|c|n, explanation, clue, hint] */
+  /* film room claims: [text, cited paragraph, right stamp v|c|n, explanation, clue, hint] */
   claims: [
     ["Eastern monarchs travel as far as 3,000 miles to central Mexico.", 1, "v", "¶1 says exactly this.", "Read ¶1 word for word. Does it match?", "Distance and destination both match ¶1."],
     ["Monarch butterflies live for about two years.", 2, "c", "¶2 says two to six weeks for most adults, and up to eight or nine months for the migrating generation. Never two years.", "¶2 does talk about lifespan. Does the number match?", "The paragraph covers it but gives a different number, so it needs a correction."],
