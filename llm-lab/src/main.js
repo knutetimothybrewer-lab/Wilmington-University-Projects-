@@ -47,7 +47,7 @@ const DofShader = {
 };
 /* final grade: a touch more contrast and colour, and soft darker corners */
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, vig: { value: .12 }, sat: { value: 1.1 }, con: { value: .2 } },
+  uniforms: { tDiffuse: { value: null }, vig: { value: .3 }, sat: { value: 1.2 }, con: { value: .22 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float vig, sat, con; varying vec2 vUv;
     void main(){ vec3 c = clamp(texture2D(tDiffuse, vUv).rgb, 0.0, 1.0);
@@ -74,13 +74,13 @@ async function boot() {
   scene.background = new THREE.Color(C.bg);
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-  scene.environmentIntensity = .42;
+  scene.environmentIntensity = .6;
   const camera = new THREE.PerspectiveCamera(30, 16 / 9, .5, 600);
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xc9c4ba, .5); scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xfff3e4, 2.1); key.castShadow = true;
+  const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x0a1433, .8); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xfff1e2, 2.45); key.castShadow = true;
   key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -.0005; key.shadow.normalBias = .04; key.shadow.radius = 4;
   scene.add(key, key.target);
-  const fill = new THREE.DirectionalLight(0xdfe9ff, .28); fill.position.set(40, 30, 30); scene.add(fill);
+  const fill = new THREE.DirectionalLight(0x6fb0ff, .7); fill.position.set(40, 30, 30); scene.add(fill);
 
   /* ---------- progress ---------- */
   const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { return {}; } })();
@@ -126,7 +126,7 @@ async function boot() {
   gtao._overrideVisibility = () => { scene.traverse(o => { if (o.visible && (o.isPoints || o.isLine || o.isSprite || o.userData.fur || o.userData.noAO || (o.isMesh && o.material && o.material.transparent && !o.material.depthWrite))) { o.visible = false; hid.push(o); } }); };
   gtao._restoreVisibility = () => { for (const o of hid) o.visible = true; hid.length = 0; };
   composer.addPass(gtao); composer.addPass(aoBlend);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(16, 9), .16, .35, 1.02); composer.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(16, 9), .48, .55, 1.04); composer.addPass(bloom);
   const dof = new ShaderPass(DofShader); composer.addPass(dof);
   composer.addPass(new OutputPass());
   const grade = new ShaderPass(GradeShader); composer.addPass(grade);

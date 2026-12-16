@@ -43,12 +43,12 @@ export function build({ api }) {
   rbox(1.5, .1, .9, .03, M.dark, { p: [0, .42, 0], to: cart }); [[-.6, -.33], [.6, -.33], [-.6, .33], [.6, .33]].forEach(([x, z]) => { cyl(.11, .11, .08, M.rubber, { p: [x, .11, z], r: [PI / 2, 0, 0], to: cart }, 12); box(.05, .24, .05, M.steel, { p: [x, .3, z], to: cart }); });
   cyl(.025, .025, .9, M.steel, { p: [-.75, .85, -.35], to: cart }, 6); cyl(.025, .025, .9, M.steel, { p: [-.75, .85, .35], to: cart }, 6); cyl(.025, .025, .7, M.steel, { p: [-.75, 1.3, 0], r: [PI / 2, 0, 0], to: cart }, 6);
   const br = rng(5); [[-.3, 0, 5], [.3, .05, 4], [0, -.02, 3]].forEach(([x, z, n], j) => { for (let i = 0; i < n; i++) rbox(.48, .1, .66, .02, [M.orange, M.navy, M.white, M.blue, M.grey][(i + j * 2) % 5], { p: [x + (br() - .5) * .06, .52 + i * .105, z], r: [0, (br() - .5) * .4, 0], to: cart }); });
-  const ct = tag('WRITTEN AFTER THE CUTOFF · NEVER READ', { h: .17, font: FONT_M, weight: 700, color: '#fff', bg: CSS.ink, radius: .25, px: 72 }); ct.position.set(0, 1.75, 0); cart.add(ct);
+  const ct = tag('WRITTEN AFTER THE CUTOFF · NEVER READ', { h: .17, font: FONT_M, weight: 700, color: '#fff', bg: CSS.dark, radius: .25, px: 72 }); ct.position.set(0, 1.75, 0); cart.add(ct);
 
   /* ---------- the library: the training data ---------- */
   const lib = grp({ p: [0, 0, BZ + .45], to: shell });
   const CASES = [-4.55, -2.25], CW = 2.1, SH = .66, NS = 6, books = [], gaps = [];
-  const pal = [C.lab, C.panel, C.grey, C.navy, C.blue, C.orange, 0x8d9098, C.lab, 0xd9c9a8, C.navyDk];
+  const pal = [C.paper, C.sky, C.mid, C.navy, C.blue, C.orange, C.mint, C.paper, C.amber, C.cyan];
   const r = rng(21);
   CASES.forEach((cx, ci) => {
     rbox(CW + .16, NS * SH + .3, .5, .04, M.dark, { p: [cx, (NS * SH + .3) / 2, -.1], to: lib });
@@ -90,7 +90,7 @@ export function build({ api }) {
   /* the error column */
   const errG = grp({ p: [2.75, 0, -1.6], to: mach }); rbox(.6, .2, .6, .05, M.dark, { p: [0, .1, 0], to: errG });
   const eg = mesh(new THREE.CylinderGeometry(.2, .2, 3.2, 24, 1, true), M.glass, { p: [0, 1.8, 0], to: errG, cast: false, recv: false }); eg.userData.noAO = true;
-  const eFill = cyl(.16, .16, 1, new THREE.MeshBasicMaterial({ color: 0xf04e23 }), { p: [0, .2, 0], to: errG, cast: false }, 20); torus(.21, .025, M.steel, { p: [0, 3.4, 0], r: [PI / 2, 0, 0], to: errG }); torus(.21, .025, M.steel, { p: [0, .22, 0], r: [PI / 2, 0, 0], to: errG });
+  const eFill = cyl(.16, .16, 1, new THREE.MeshBasicMaterial({ color: 0xff5a1f }), { p: [0, .2, 0], to: errG, cast: false }, 20); torus(.21, .025, M.steel, { p: [0, 3.4, 0], r: [PI / 2, 0, 0], to: errG }); torus(.21, .025, M.steel, { p: [0, .22, 0], r: [PI / 2, 0, 0], to: errG });
   const eTag = tag('ERROR 95%', { h: .2, font: FONT_M, weight: 700, color: '#fff', bg: CSS.orange, radius: .25, px: 72 }); eTag.position.set(0, 3.75, 0); errG.add(eTag);
   mach.add(pipe([[2.2, 1.2, -1.9], [2.6, 1.3, -2.6], [3.2, 1.6, -3.6], [3.4, 2.2, -4.2]], .09, M.orange, { n: 40 }));
 

@@ -59,7 +59,7 @@ export function build({ api }) {
 
   /* ---------- floor: rings and the trunk that feeds each word ---------- */
   const CZ = -1.8, R = 4.0, ctr = grp({ p: [0, 0, CZ], to: mach });
-  [1.3, 2.6, 3.4, 4.3].forEach((r, i) => ctr.add(ring(r, i === 2 ? 0xf04e23 : 0x9a968d, { p: [0, .012, 0], o: i === 2 ? .8 : .55 })));
+  [1.3, 2.6, 3.4, 4.3].forEach((r, i) => ctr.add(ring(r, i === 2 ? 0xff5a1f : 0x5b7cc4, { p: [0, .012, 0], o: i === 2 ? .8 : .55 })));
   const trunk = grp({ p: [0, 0, -1.2], to: mach });
   [-1, 1].forEach(k => { rbox(.9, 1.7, .9, .08, M.shell, { p: [k * 5.75, .85, 0], to: trunk }); box(.92, .08, .92, M.orange, { p: [k * 5.75, 1.6, 0], to: trunk }); });
   const mixL = label('VECTORS IN', { h: .11, font: FONT_M, weight: 700, color: CSS.ink, px: 64 }); mixL.position.set(-5.75, .5, .456); trunk.add(mixL);
@@ -69,7 +69,7 @@ export function build({ api }) {
   /* ---------- the words ---------- */
   const tiles = []; let ending = 'tired', focus = 6, W = ROWS.tired, born = -9, showPct = true, showPulse = true, seenOther = new Set(), switched = false;
   const words = () => BASE.concat([ending]);
-  const tileMat = mat(C.lab, { r: .4, phys: { clearcoat: .6, clearcoatRoughness: .3 } }), tileOn = mat(C.orange, { r: .4, phys: { clearcoat: .6, clearcoatRoughness: .3 } }), tileTo = mat(C.navy, { r: .4, phys: { clearcoat: .6, clearcoatRoughness: .3 } });
+  const tileMat = mat(C.paper, { r: .4, phys: { clearcoat: .6, clearcoatRoughness: .3 } }), tileOn = mat(C.orange, { r: .4, phys: { clearcoat: .6, clearcoatRoughness: .3 } }), tileTo = mat(C.navy, { r: .4, phys: { clearcoat: .6, clearcoatRoughness: .3 } });
   function layout() {
     tiles.forEach(t => { mach.remove(t.g); api.unpick(t.g); }); tiles.length = 0;
     const ws = words(), TH = .42, gap = .3;
@@ -84,7 +84,7 @@ export function build({ api }) {
         const fl = grp({ p: [0, y, 0], to: g });
         rbox(widths[i] + .1, .88, .16, .08, M.dark, { p: [0, 0, -.04], to: fl });
         const body = rbox(widths[i], .78, .2, .07, tileMat, { to: fl });
-        const tx = label(w, { h: TH, color: CSS.ink, px: 112 }), txW = label(w, { h: TH, color: '#fff', px: 112 }); tx.position.z = txW.position.z = .104; fl.add(tx, txW); txW.visible = false;
+        const tx = label(w, { h: TH, color: CSS.dark, px: 112 }), txW = label(w, { h: TH, color: '#fff', px: 112 }); tx.position.z = txW.position.z = .104; fl.add(tx, txW); txW.visible = false;
         const pct = tag('', { h: .24, font: FONT_M, weight: 700, color: '#fff', bg: CSS.navy, radius: .3, px: 72 }); pct.position.set(0, .64, .05); fl.add(pct); pct.visible = false;
         const t = { g, fl, body, tx, txW, pct, i, w, top: v3(x, y + .42, z), y };
         api.pick(g, { view: 'attention', tip: () => `Click to see what "${w}" looks at`, on: () => setFocus(i) });
@@ -117,14 +117,14 @@ export function build({ api }) {
   function paintHeat() {
     const ws = words();
     heat.redraw((g, Wd, Hd) => {
-      scr(g, Wd, Hd, '#fbfaf7');
+      scr(g, Wd, Hd, '#0c1a3a');
       const n = 9, x0 = Wd * .19, y0 = Hd * .15, cw = (Wd * .79) / n, ch = (Hd * .82) / n;
       g.font = `700 ${ch * .34}px ${FONT_M}`; g.textBaseline = 'middle';
       for (let i = 0; i < n; i++) {
-        g.textAlign = 'right'; g.fillStyle = i === focus ? CSS.orange : '#17181b'; g.fillText(ws[i], x0 - 10, y0 + ch * (i + .5));
-        g.save(); g.translate(x0 + cw * (i + .5), y0 - 8); g.rotate(-.5); g.textAlign = 'left'; g.fillStyle = '#6d6f76'; g.fillText(ws[i], 0, 0); g.restore();
-        for (let j = 0; j < n; j++) { const v = W[i][j], k = Math.pow(v, .6); g.fillStyle = `rgb(${Math.round(lerp(240, 240, k))},${Math.round(lerp(238, 78, k))},${Math.round(lerp(232, 35, k))})`; g.fillRect(x0 + cw * j + 2, y0 + ch * i + 2, cw - 4, ch - 4); }
-        if (i === focus) { g.strokeStyle = '#17181b'; g.lineWidth = 4; g.strokeRect(x0, y0 + ch * i, cw * n, ch); }
+        g.textAlign = 'right'; g.fillStyle = i === focus ? CSS.orange : '#eaf1ff'; g.fillText(ws[i], x0 - 10, y0 + ch * (i + .5));
+        g.save(); g.translate(x0 + cw * (i + .5), y0 - 8); g.rotate(-.5); g.textAlign = 'left'; g.fillStyle = '#9fb2d9'; g.fillText(ws[i], 0, 0); g.restore();
+        for (let j = 0; j < n; j++) { const v = W[i][j], k = Math.pow(v, .6); g.fillStyle = `rgb(${Math.round(lerp(30, 255, k))},${Math.round(lerp(52, 90, k))},${Math.round(lerp(104, 31, k))})`; g.fillRect(x0 + cw * j + 2, y0 + ch * i + 2, cw - 4, ch - 4); }
+        if (i === focus) { g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.strokeRect(x0, y0 + ch * i, cw * n, ch); }
       }
     });
   }
@@ -173,7 +173,7 @@ export function build({ api }) {
         const ws = words(), row = W[focus]; fw.children[0].textContent = ws[focus];
         const top = row.map((v, j) => ({ v, j })).filter(x => x.j !== focus).sort((a, b) => b.v - a.v).slice(0, 5);
         ms.forEach((m, i) => { m.name(ws[top[i].j]); m.set(top[i].v / top[0].v, Math.round(top[i].v * 100) + '%', i === 0); });
-        cells.forEach((c, k) => { const i = Math.floor(k / 9), j = k % 9, v = Math.pow(W[i][j], .6); c.style.background = `rgb(${240},${Math.round(lerp(226, 78, v))},${Math.round(lerp(217, 35, v))})`; c.style.outline = i === focus ? '.08cqw solid #17181b' : ''; });
+        cells.forEach((c, k) => { const i = Math.floor(k / 9), j = k % 9, v = Math.pow(W[i][j], .6); c.style.background = `rgb(${Math.round(lerp(30, 255, v))},${Math.round(lerp(52, 90, v))},${Math.round(lerp(104, 31, v))})`; c.style.outline = i === focus ? '.08cqw solid #fff' : ''; });
         tiles.forEach(t => { if (t.pct.text) t.pct.visible = showPct && t.i !== focus && W[focus][t.i] >= .045; });
         api.state('ROOM 03 · ATTENTION', `"${ws[focus]}" looks at "${ws[top[0].j]}"`, `${ws.length} WORDS · ${ws.length * ws.length} CONNECTIONS · ENDING: ${ending.toUpperCase()}`);
         api.status('WEB LIVE');

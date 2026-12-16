@@ -34,7 +34,7 @@ export function build({ api }) {
   const shaft = mesh(new THREE.CylinderGeometry(.5, .5, 6.3, 32, 1, true), M.glass, { p: [0, 4.1, 0], to: tw, cast: false, recv: false }); shaft.userData.noAO = true;
   /* layers: glass floors, each with a grid of units that light up as the prompt passes */
   const layers = [], nodeGeo = new THREE.SphereGeometry(.075, 10, 8);
-  const circuit = ctex(512, 512, (g, w) => { g.fillStyle = '#eef2fb'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(21,38,74,.35)'; g.lineWidth = 3; for (let i = 0; i < 7; i++) { const p = 36 + i * 73; g.beginPath(); g.moveTo(p, 30); g.lineTo(p, w - 30); g.moveTo(30, p); g.lineTo(w - 30, p); g.stroke(); } g.strokeStyle = 'rgba(240,78,35,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(36, 36); g.lineTo(476, 476); g.moveTo(476, 36); g.lineTo(36, 476); g.stroke(); });
+  const circuit = ctex(512, 512, (g, w) => { g.fillStyle = '#13295a'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(120,200,255,.55)'; g.lineWidth = 3; for (let i = 0; i < 7; i++) { const p = 36 + i * 73; g.beginPath(); g.moveTo(p, 30); g.lineTo(p, w - 30); g.moveTo(30, p); g.lineTo(w - 30, p); g.stroke(); } g.strokeStyle = 'rgba(255,90,31,.8)'; g.lineWidth = 4; g.beginPath(); g.moveTo(36, 36); g.lineTo(476, 476); g.moveTo(476, 36); g.lineTo(36, 476); g.stroke(); });
   for (let i = 0; i < NL; i++) {
     const g = grp({ p: [0, L0 + i * LS, 0], to: tw });
     const fr = new THREE.Shape(); fr.moveTo(-1.55, -1.55); fr.lineTo(1.55, -1.55); fr.lineTo(1.55, 1.55); fr.lineTo(-1.55, 1.55); fr.closePath(); const hole = new THREE.Path(); hole.absarc(0, 0, .56, 0, TAU, true); fr.holes.push(hole);
@@ -44,9 +44,9 @@ export function build({ api }) {
     torus(.56, .04, M.orange, { r: [PI / 2, 0, 0], to: g });
     const nm = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const nodes = new THREE.InstancedMesh(nodeGeo, nm, 32); nodes.castShadow = false; const d = new THREE.Object3D(); let n = 0;
-    for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { if ((a === 2 || a === 3) && (b === 2 || b === 3)) continue; d.position.set(-1.1 + a * .44, .1, -1.1 + b * .44); d.updateMatrix(); nodes.setMatrixAt(n, d.matrix); nodes.setColorAt(n, new THREE.Color(0x15264a)); n++; }
+    for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { if ((a === 2 || a === 3) && (b === 2 || b === 3)) continue; d.position.set(-1.1 + a * .44, .1, -1.1 + b * .44); d.updateMatrix(); nodes.setMatrixAt(n, d.matrix); nodes.setColorAt(n, new THREE.Color(0x2a66c8)); n++; }
     nodes.userData.noAO = true; g.add(nodes);
-    const lt = label(`LAYER ${i + 1}`, { h: .15, font: FONT_M, weight: 700, color: '#fff', bg: CSS.ink, radius: .2, px: 64 }); lt.position.set(1.08, .0, 1.63); g.add(lt);
+    const lt = label(`LAYER ${i + 1}`, { h: .15, font: FONT_M, weight: 700, color: '#fff', bg: CSS.dark, radius: .2, px: 64 }); lt.position.set(1.08, .0, 1.63); g.add(lt);
     layers.push({ g, nodes, base: L0 + i * LS, flash: 0 });
   }
   /* the scoring head on top, with two cooling fans */
@@ -80,7 +80,7 @@ export function build({ api }) {
   const pscr = screen(5.7, 1.0, (g, w, hh) => scr(g, w, hh), { p: [0, 4.62, -.5], px: 1140, to: sb }); [-2.6, 2.6].forEach(x => cyl(.06, .06, 3.5, M.dark, { p: [x, 2.4, -.56], to: sb }, 8));
   /* candidate word blocks on a shelf in front of the bars */
   const shelf = rbox(5.9, .12, .9, .03, M.dark, { p: [0, .84, .98], to: sb }); [-2.7, 0, 2.7].forEach(x => box(.1, .84, .1, M.dark, { p: [x, .42, 1.3], to: sb }));
-  const blocks = WORDS.map((w, i) => { const b = tokenBlock(w, { color: C.lab, fg: CSS.ink, h: .46, d: .5, w: .86 }); b.front.scale.multiplyScalar(Math.min(1, .78 / b.front.userData.w)); b.top.scale.multiplyScalar(Math.min(1, .78 / b.top.userData.w)); b.home = v3(BX(i), 1.13, .98); b.position.copy(b.home); sb.add(b); api.pick(b, { view: 'tower', tip: () => `"${w}": ${Math.round(P[i] * 100)}% right now` }); return b; });
+  const blocks = WORDS.map((w, i) => { const b = tokenBlock(w, { color: C.paper, fg: CSS.dark, h: .46, d: .5, w: .86 }); b.front.scale.multiplyScalar(Math.min(1, .78 / b.front.userData.w)); b.top.scale.multiplyScalar(Math.min(1, .78 / b.top.userData.w)); b.home = v3(BX(i), 1.13, .98); b.position.copy(b.home); sb.add(b); api.pick(b, { view: 'tower', tip: () => `"${w}": ${Math.round(P[i] * 100)}% right now` }); return b; });
   /* bridge crane with a claw: it carries the picked word to the out-feed */
   const crane = grp({ p: [3.35, 0, -2.95], to: mach }), HY = 5.55;
   [-3.15, 3.45].forEach(x => { cyl(.09, .12, HY, M.dark, { p: [x, HY / 2, -.85], to: crane }, 12); rbox(.5, .14, .5, .04, M.orange, { p: [x, .07, -.85], to: crane }); });
@@ -100,8 +100,8 @@ export function build({ api }) {
   const desk = consoleDesk(1.9, null, { p: [1.5, 0, 2.2], r: [0, -.25, 0], to: mach });
   const thermo = grp({ p: [-.2, 0, 2.5], to: mach });
   rbox(.5, .14, .5, .04, M.dark, { p: [0, .07, 0], to: thermo }); const tg = mesh(new THREE.CylinderGeometry(.12, .12, 2.0, 20, 1, true), M.glass, { p: [0, 1.2, 0], to: thermo, cast: false, recv: false }); tg.userData.noAO = true;
-  sph(.2, M.dark, { p: [0, .22, 0], to: thermo }); const merc = cyl(.08, .08, 1, new THREE.MeshBasicMaterial({ color: 0xf04e23 }), { p: [0, .25, 0], to: thermo, cast: false }, 14); torus(.13, .02, M.steel, { p: [0, 2.2, 0], r: [PI / 2, 0, 0], to: thermo });
-  const tl = tag('TEMP 0.8', { h: .2, font: FONT_M, weight: 700, color: '#fff', bg: CSS.ink, radius: .25, px: 72 }); tl.position.set(0, 2.5, 0); thermo.add(tl);
+  sph(.2, M.dark, { p: [0, .22, 0], to: thermo }); const merc = cyl(.08, .08, 1, new THREE.MeshBasicMaterial({ color: 0xff5a1f }), { p: [0, .25, 0], to: thermo, cast: false }, 14); torus(.13, .02, M.steel, { p: [0, 2.2, 0], r: [PI / 2, 0, 0], to: thermo });
+  const tl = tag('TEMP 0.8', { h: .2, font: FONT_M, weight: 700, color: '#fff', bg: CSS.dark, radius: .25, px: 72 }); tl.position.set(0, 2.5, 0); thermo.add(tl);
   for (let i = 0; i <= 8; i++) box(i % 4 ? .08 : .14, .012, .012, M.dark, { p: [.17, .4 + i * .22, 0], to: thermo, cast: false });
   const bigDial = dial(.5, { p: [-1.5, 1.45, 2.6], to: mach }); cyl(.05, .05, 1.2, M.dark, { p: [-1.5, .6, 2.56], to: mach }, 8); rbox(.4, .1, .4, .03, M.dark, { p: [-1.5, .05, 2.56], to: mach });
 
@@ -125,7 +125,7 @@ export function build({ api }) {
   }
   paintPrompt();
 
-  const tmp = v3(), col = new THREE.Color(), cN = new THREE.Color(0x15264a), cB = new THREE.Color(C.blue), cO = new THREE.Color(0xf04e23), cW = new THREE.Color(0xffffff);
+  const tmp = v3(), col = new THREE.Color(), cN = new THREE.Color(0x2a66c8), cB = new THREE.Color(C.blue), cO = new THREE.Color(0xff5a1f), cW = new THREE.Color(0xffffff);
   const RISE = 2.0, SPIN = 1.3;
   const room = {
     id: 'tower', code: '04', name: 'Prediction Tower', sub: 'scores → next word', group, shell, mach, size: [ROOM.W, 8.2, ROOM.D], stop: -1.2, lift: 3.4, cdy: -3,

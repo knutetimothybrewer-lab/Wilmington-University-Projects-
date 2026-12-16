@@ -18,13 +18,13 @@ export const M = {
   blue: mat(C.blue, { r: .45 }),
   mint: mat(C.mint, { r: .5 }),
   amber: mat(C.amber, { r: .45 }),
-  glowO: glow(C.orange, 2.1),
-  glowOs: glow(C.orange, 1.25),
-  glowB: glow(0x4d8dff, 2.0),
-  glowW: glow(0xffffff, 1.7),
-  glowG: glow(0x3fd98b, 1.6),
+  glowO: glow(C.orange, 2.6),
+  glowOs: glow(C.orange, 1.7),
+  glowB: glow(0x38b6ff, 2.2),
+  glowW: glow(0xdff0ff, 1.5),
+  glowG: glow(0x2bffa0, 1.9),
 };
-M.glass = new THREE.MeshPhysicalMaterial({ color: 0xd4e6ff, transparent: true, opacity: .2, roughness: .06, metalness: 0, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
+M.glass = new THREE.MeshPhysicalMaterial({ color: 0x8fd4ff, transparent: true, opacity: .16, roughness: .06, metalness: 0, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
 M.glassDk = new THREE.MeshPhysicalMaterial({ color: 0x7ea6e6, transparent: true, opacity: .3, roughness: .08, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
 M.glassO = new THREE.MeshPhysicalMaterial({ color: 0xff9a6a, transparent: true, opacity: .28, roughness: .08, envMapIntensity: 1.4, depthWrite: false, side: THREE.DoubleSide });
 
@@ -156,8 +156,8 @@ export function dial(r = .3, o = {}) {
   const g = grp(o);
   cyl(r, r, .06, M.dark, { r: [PI / 2, 0, 0], to: g }, 28);
   const face = ctex(128, 128, (c, w) => {
-    c.fillStyle = o.face || '#fbfaf7'; c.beginPath(); c.arc(w / 2, w / 2, w / 2, 0, TAU); c.fill();
-    c.strokeStyle = '#17181b'; c.lineWidth = 3;
+    c.fillStyle = o.face || '#0c1a3a'; c.beginPath(); c.arc(w / 2, w / 2, w / 2, 0, TAU); c.fill();
+    c.strokeStyle = '#dfe8ff'; c.lineWidth = 3;
     for (let i = 0; i <= 10; i++) { const a = PI * .75 + i / 10 * PI * 1.5, r0 = i % 5 ? .78 : .66; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * w * .5 * r0, w / 2 + Math.sin(a) * w * .5 * r0); c.lineTo(w / 2 + Math.cos(a) * w * .46, w / 2 + Math.sin(a) * w * .46); c.stroke(); }
     c.strokeStyle = CSS.orange; c.lineWidth = 6; c.beginPath(); c.arc(w / 2, w / 2, w * .42, PI * 1.95, PI * 2.25); c.stroke();
   });
@@ -186,15 +186,15 @@ export function glassTube(len, r, o = {}) {
 }
 
 /* a token block: a rounded tile with its text on the front and on top */
-const TOK_COL = [C.orange, C.navy, C.blue, 0xd98a00, C.mint];
+const TOK_COL = [C.orange, C.navy, C.cyan, C.amber, C.mint];
 export const tokColor = i => TOK_COL[((i % TOK_COL.length) + TOK_COL.length) % TOK_COL.length];
 export function tokenBlock(text, o = {}) {
   const hgt = o.h || .42, dep = o.d || .42, g = grp(o);
-  const front = label(text, { h: hgt * .62, color: o.fg || '#ffffff', weight: 700, px: 96 });
+  const front = label(text, { h: hgt * .62, color: o.fg || CSS.dark, weight: 700, px: 96 });
   const w = o.w || Math.max(hgt * .9, front.userData.w + hgt * .34);
   const body = rbox(1, hgt, dep, .06, mat(o.color ?? C.orange, { r: .4, phys: { clearcoat: .6, clearcoatRoughness: .3 } }), { to: g }); body.scale.x = w;
   front.position.set(0, 0, dep / 2 + .004); g.add(front);
-  const top = label(text, { h: hgt * .5, color: o.fg || '#ffffff', weight: 700, px: 96 }); top.rotation.x = -PI / 2; top.position.set(0, hgt / 2 + .004, 0); g.add(top);
+  const top = label(text, { h: hgt * .5, color: o.fg || CSS.dark, weight: 700, px: 96 }); top.rotation.x = -PI / 2; top.position.set(0, hgt / 2 + .004, 0); g.add(top);
   g.userData.w = w; g.front = front; g.top = top; g.body = body;
   g.setText = t => { front.set(t); top.set(t); const nw = Math.max(hgt * .9, front.userData.w + hgt * .34); body.scale.x = nw; g.userData.w = nw; };
   return g;
@@ -238,24 +238,24 @@ export const ROOM = { W: 13, D: 11, GAP: 2, FLOOR: -.9 };
 export function platform(w, d, o = {}) {
   const g = grp(o);
   const tex = ctex(1024, Math.round(1024 * d / w), (c, W, H) => {
-    c.fillStyle = '#f7f5f0'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#182d5e'; c.fillRect(0, 0, W, H);
     const u = W / w;
-    c.strokeStyle = 'rgba(23,24,27,.055)'; c.lineWidth = 1;
+    c.strokeStyle = 'rgba(160,196,255,.09)'; c.lineWidth = 1;
     for (let x = 0; x <= w * 2; x++) { c.beginPath(); c.moveTo(x * u / 2, 0); c.lineTo(x * u / 2, H); c.stroke(); }
     for (let y = 0; y <= d * 2; y++) { c.beginPath(); c.moveTo(0, y * u / 2); c.lineTo(W, y * u / 2); c.stroke(); }
-    c.strokeStyle = 'rgba(23,24,27,.13)'; c.lineWidth = 1.5;
+    c.strokeStyle = 'rgba(160,196,255,.2)'; c.lineWidth = 1.5;
     for (let x = .5; x <= w; x += 2) { c.beginPath(); c.moveTo(x * u, 0); c.lineTo(x * u, H); c.stroke(); }
     for (let y = .5; y <= d; y += 2) { c.beginPath(); c.moveTo(0, y * u); c.lineTo(W, y * u); c.stroke(); }
-    c.strokeStyle = 'rgba(23,24,27,.4)'; c.lineWidth = 2;
+    c.strokeStyle = 'rgba(170,205,255,.55)'; c.lineWidth = 2;
     for (let x = .5; x <= w; x += 2) for (let y = .5; y <= d; y += 2) { c.beginPath(); c.moveTo(x * u - 6, y * u); c.lineTo(x * u + 6, y * u); c.moveTo(x * u, y * u - 6); c.lineTo(x * u, y * u + 6); c.stroke(); }
     /* room number and name, printed on the floor like a drawing sheet */
     if (o.code) {
-      c.fillStyle = 'rgba(240,78,35,.9)'; c.fillRect(.5 * u, H - 1.62 * u, .12 * u, 1.1 * u);
-      c.fillStyle = 'rgba(23,24,27,.82)'; c.font = `700 ${u * .95}px ${FONT_H}`; c.textBaseline = 'alphabetic'; c.fillText(o.code, .78 * u, H - .62 * u);
-      c.font = `700 ${u * .26}px ${FONT_M}`; c.fillStyle = 'rgba(23,24,27,.7)'; c.fillText((o.name || '').toUpperCase(), 2.15 * u, H - 1.2 * u);
-      c.font = `500 ${u * .2}px ${FONT_M}`; c.fillStyle = 'rgba(23,24,27,.45)'; c.fillText((o.sub || '').toUpperCase(), 2.15 * u, H - .8 * u);
+      c.fillStyle = 'rgba(255,90,31,1)'; c.fillRect(.5 * u, H - 1.62 * u, .12 * u, 1.1 * u);
+      c.fillStyle = 'rgba(234,241,255,.9)'; c.font = `700 ${u * .95}px ${FONT_H}`; c.textBaseline = 'alphabetic'; c.fillText(o.code, .78 * u, H - .62 * u);
+      c.font = `700 ${u * .26}px ${FONT_M}`; c.fillStyle = 'rgba(234,241,255,.8)'; c.fillText((o.name || '').toUpperCase(), 2.15 * u, H - 1.2 * u);
+      c.font = `500 ${u * .2}px ${FONT_M}`; c.fillStyle = 'rgba(190,210,250,.6)'; c.fillText((o.sub || '').toUpperCase(), 2.15 * u, H - .8 * u);
     }
-    c.strokeStyle = 'rgba(240,78,35,.85)'; c.lineWidth = 3; c.strokeRect(.22 * u, .22 * u, W - .44 * u, H - .44 * u);
+    c.strokeStyle = 'rgba(255,90,31,.95)'; c.lineWidth = 3; c.strokeRect(.22 * u, .22 * u, W - .44 * u, H - .44 * u);
   });
   tex.anisotropy = 16;
   rbox(w, .5, d, .1, M.white, { p: [0, -.25, 0], to: g });
@@ -284,7 +284,7 @@ export function backWall(w, h, o = {}) {
 export function wallSign(code, name, sub, o = {}) {
   const w = o.w || 4.2, h = o.h || .9;
   const t = ctex(1024, Math.round(1024 * h / w), (c, W, H) => {
-    c.fillStyle = '#17181b'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#050a16'; c.fillRect(0, 0, W, H);
     c.fillStyle = CSS.orange; c.fillRect(0, 0, H * 1.05, H);
     c.fillStyle = '#fff'; c.font = `700 ${H * .56}px ${FONT_H}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(code, H * .525, H * .54);
     c.textAlign = 'left'; c.font = `700 ${H * .4}px ${FONT_H}`; c.fillText(name.toUpperCase(), H * 1.3, H * .4);

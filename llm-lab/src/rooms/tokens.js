@@ -50,7 +50,7 @@ export function build({ api }) {
   const voc = grp({ p: [2.55, 0, -ROOM.D / 2 + .55], to: shell });
   rbox(5.9, 2.5, .34, .05, M.dark, { p: [0, 1.75, -.06], to: voc });
   const VC = 15, VR = 6, slot = (c, r) => [-2.6 + c * .371, .78 + r * .372, .14];
-  inst(new THREE.BoxGeometry(.3, .3, .2), new THREE.MeshStandardMaterial({ roughness: .45 }), VC * VR, (i, d) => { const p = slot(i % VC, Math.floor(i / VC)); d.position.set(p[0], p[1], p[2]); return [C.lab, C.lab, C.orange, C.lab, C.panel, C.navy, C.lab, C.lab, C.grey, C.lab, C.blue, C.lab, C.panel][(i * 7 + Math.floor(i / VC) * 3) % 13]; }, { to: voc });
+  inst(new THREE.BoxGeometry(.3, .3, .2), new THREE.MeshStandardMaterial({ roughness: .45 }), VC * VR, (i, d) => { const p = slot(i % VC, Math.floor(i / VC)); d.position.set(p[0], p[1], p[2]); return [C.grey, C.grey, C.orange, C.grey, C.mid, C.navy, C.grey, C.grey, C.cyan, C.grey, C.blue, C.grey, C.mid][(i * 7 + Math.floor(i / VC) * 3) % 13]; }, { to: voc });
   for (let r = 0; r <= VR; r++) box(5.7, .03, .26, M.steel, { p: [0, .6 + r * .372, .12], to: voc, cast: false });
   const vl = label('VOCABULARY WALL · ABOUT 50,000 PIECES, EACH WITH A NUMBER', { h: .16, font: FONT_M, weight: 700, color: '#fff', px: 72 }); vl.position.set(0, 3.12, .12); voc.add(vl);
   /* the picker that slides along the wall to look up each ID */
@@ -104,13 +104,13 @@ export function build({ api }) {
   const pressSign = label('ID PRESS', { h: .16, font: FONT_M, weight: 700, color: CSS.ink, px: 72 }); pressSign.position.set(0, 2.6, -.64); press.add(pressSign);
   const pressDial = dial(.2, { p: [0, 2.1, -.64], to: press });
   /* hazard marks on the floor along the line */
-  const hz = ctex(256, 32, (g, w, hh) => { g.fillStyle = '#f7f5f0'; g.fillRect(0, 0, w, hh); g.fillStyle = '#17181b'; for (let x = -32; x < w; x += 32) { g.beginPath(); g.moveTo(x, hh); g.lineTo(x + 16, hh); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.fill(); } }, { repeat: [14, 1] });
+  const hz = ctex(256, 32, (g, w, hh) => { g.fillStyle = '#ffc21f'; g.fillRect(0, 0, w, hh); g.fillStyle = '#050a16'; for (let x = -32; x < w; x += 32) { g.beginPath(); g.moveTo(x, hh); g.lineTo(x + 16, hh); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.fill(); } }, { repeat: [14, 1] });
   mesh(new THREE.PlaneGeometry(ROOM.W - 1.2, .16), new THREE.MeshStandardMaterial({ map: hz, roughness: .7 }), { p: [0, .006, 1.05], r: [-PI / 2, 0, 0], to: line, cast: false });
   /* operator console */
   const desk = consoleDesk(1.7, null, { p: [4.7, 0, 2.0], r: [0, -.55, 0], to: mach });
   /* spare parts: crate of raw text and a cart of finished tokens */
   const crate = grp({ p: [-4.6, 0, 2.3], r: [0, .3, 0], to: mach }); rbox(1.3, .7, .9, .05, M.panel, { p: [0, .35, 0], to: crate }); box(1.32, .08, .92, M.orange, { p: [0, .55, 0], to: crate });
-  ['Aa', 'the', '?'].forEach((t, i) => crate.add(tokenBlock(t, { p: [-.36 + i * .38, .9 + (i % 2) * .02, 0], r: [0, (i - 1) * .2, 0], color: C.lab, fg: CSS.ink, h: .36, d: .36 })));
+  ['Aa', 'the', '?'].forEach((t, i) => crate.add(tokenBlock(t, { p: [-.36 + i * .38, .9 + (i % 2) * .02, 0], r: [0, (i - 1) * .2, 0], color: C.paper, fg: CSS.dark, h: .36, d: .36 })));
   const cl = label('RAW TEXT', { h: .14, font: FONT_M, weight: 700, color: CSS.ink, px: 64 }); cl.position.set(0, .3, .456); crate.add(cl);
 
   /* ---------- the tokens on the belt ---------- */
@@ -121,7 +121,7 @@ export function build({ api }) {
     sentence = text; custom = !!isCustom; toks = tokenize(text).slice(0, 12); blocks = []; sel = -1;
     let x = 0;
     toks.forEach((t, i) => {
-      const raw = tokenBlock(t.text, { color: C.lab, fg: CSS.ink, h: .5, d: .56 }), col = tokenBlock(t.text, { color: tokColor(i), h: .5, d: .56, w: raw.userData.w });
+      const raw = tokenBlock(t.text, { color: C.paper, fg: CSS.dark, h: .5, d: .56 }), col = tokenBlock(t.text, { color: tokColor(i), h: .5, d: .56, w: raw.userData.w });
       col.top.set('#' + t.id); col.top.scale.multiplyScalar(Math.min(1, (raw.userData.w - .08) / col.top.userData.w)); col.visible = false;
       const b = { t, raw, col, w: raw.userData.w, left: x, c: x + raw.userData.w / 2, i };
       [raw, col].forEach(g => { g.position.y = BY + .25; tokG.add(g); api.pick(g, { view: 'tokens', tip: () => `"${t.text}"  →  token #${t.id}`, on: () => { sel = i; api.toast(`"${t.text}" is token #${t.id}`); api.check('tokens', 1); paintToks(); } }); });
@@ -140,7 +140,7 @@ export function build({ api }) {
   function paintToks(rebuild) {
     if (!tokBox) return;
     if (rebuild || tokEls.length !== blocks.length) { tokBox.innerHTML = ''; tokEls = blocks.map((b, i) => { const e = h('span', 'tk', `${esc(b.t.text)}<small>—</small>`); e.style.background = '#' + new THREE.Color(tokColor(i)).getHexString(); tokBox.append(e); return e; }); }
-    blocks.forEach((b, i) => { const st = tau > b.ts ? 2 : tau > b.tc ? 1 : 0; const e = tokEls[i]; const cls = 'tk' + (st === 2 ? ' id' : st === 1 ? ' cut' : ''); if (e.className !== cls) { e.className = cls; e.lastChild.textContent = st === 2 ? '#' + b.t.id : '—'; } e.style.outline = i === sel ? '.18cqw solid #17181b' : ''; });
+    blocks.forEach((b, i) => { const st = tau > b.ts ? 2 : tau > b.tc ? 1 : 0; const e = tokEls[i]; const cls = 'tk' + (st === 2 ? ' id' : st === 1 ? ' cut' : ''); if (e.className !== cls) { e.className = cls; e.lastChild.textContent = st === 2 ? '#' + b.t.id : '—'; } e.style.outline = i === sel ? '.18cqw solid #fff' : ''; });
   }
 
   const tgt = v3();

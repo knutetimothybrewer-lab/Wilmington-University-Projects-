@@ -5,7 +5,7 @@ import { stand } from '../cat.js';
 import { panel, big, kv, meter, chips, toggles, button, note, row, h, esc } from '../hud.js';
 
 const CL = [
-  { name: 'Animals', col: 0xff8a4a, css: '#f04e23', c: [-3.0, 2.3, -1.8], words: ['cat', 'kitten', 'dog', 'puppy', 'tiger'] },
+  { name: 'Animals', col: 0xff8a4a, css: '#ff5a1f', c: [-3.0, 2.3, -1.8], words: ['cat', 'kitten', 'dog', 'puppy', 'tiger'] },
   { name: 'School', col: 0x7fb0ff, css: '#2f6fed', c: [1.8, 3.6, -2.0], words: ['teacher', 'student', 'lesson', 'classroom', 'homework'] },
   { name: 'Math', col: 0xffd257, css: '#d99a00', c: [3.1, 1.95, -1.3], words: ['algebra', 'fraction', 'equation', 'number'] },
   { name: 'Food', col: 0x5fe0a0, css: '#1f9a5e', c: [0, 1.75, -3.3], words: ['pizza', 'apple', 'lunch', 'snack'] },
@@ -41,7 +41,7 @@ export function build({ api }) {
 
   /* ---------- floor: a coordinate system ---------- */
   const fl = grp({ p: [DC[0], .012, DC[2]], to: mach });
-  [1.2, 2.4, 3.6, 4.8].forEach((r, i) => fl.add(ring(r, i % 2 ? 0xf04e23 : 0x8d9098, { o: i % 2 ? .7 : .6 })));
+  [1.2, 2.4, 3.6, 4.8].forEach((r, i) => fl.add(ring(r, i % 2 ? 0xff5a1f : 0x5b7cc4, { o: i % 2 ? .7 : .6 })));
   const sp = []; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; sp.push([[Math.cos(a) * 1.2, 0, Math.sin(a) * 1.2], [Math.cos(a) * 4.8, 0, Math.sin(a) * 4.8]]); }
   fl.add(lines(sp, 0xb9b5ac, { o: .7 }));
   /* ---------- the star projector in the middle ---------- */

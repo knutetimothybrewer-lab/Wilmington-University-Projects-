@@ -31,17 +31,17 @@ export function buildWorld({ scene, cat, api }) {
 
   /* ---------- ground: a drafting table ---------- */
   const G = ROOM.FLOOR;
-  const ground = mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: .3 }), { p: [0, G, 0], r: [-PI / 2, 0, 0], to: group, cast: false }); ground.userData.noAO = false;
+  const ground = mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: .5 }), { p: [0, G, 0], r: [-PI / 2, 0, 0], to: group, cast: false }); ground.userData.noAO = false;
   const draft = grp({ p: [0, G + .02, -5], to: group });
-  draft.add(ring(41, 0xc4c0b7), ring(44.5, 0xf04e23, { dash: .9, gap: .9, o: .85 }), ring(47, 0xd3cfc6, { dash: .25, gap: 1.1 }), ring(30, 0xdad6cd, { a0: -.5, a1: .9 }), ring(30, 0xdad6cd, { a0: PI - .5, a1: PI + .9 }));
+  draft.add(ring(41, 0x3f5fa6), ring(44.5, 0xff5a1f, { dash: .9, gap: .9, o: .95 }), ring(47, 0x33508f, { dash: .25, gap: 1.1 }), ring(30, 0x2b447d, { a0: -.5, a1: .9 }), ring(30, 0x2b447d, { a0: PI - .5, a1: PI + .9 }));
   const ticks = []; for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, r0 = i % 6 ? 41 : 40.2, r1 = i % 6 ? 41.6 : 42.4; ticks.push([[Math.cos(a) * r0, 0, Math.sin(a) * r0], [Math.cos(a) * r1, 0, Math.sin(a) * r1]]); }
-  draft.add(lines(ticks, 0xa9a59c));
+  draft.add(lines(ticks, 0x5b7cc4));
   const plus = []; for (let x = -56; x <= 56; x += 8) for (let z = -40; z <= 40; z += 8) { plus.push([[x - .35, 0, z], [x + .35, 0, z]], [[x, 0, z - .35], [x, 0, z + .35]]); }
-  draft.add(lines(plus, 0xcdc9c0));
-  draft.add(lines([[[-52, 0, 5], [52, 0, 5]], [[0, 0, -44], [0, 0, 44]]], 0xdad6cd));
-  const gl = (t, x, z, hgt = 1.3, col = 'rgba(23,24,27,.55)') => { const l = label(t, { h: hgt, font: FONT_M, weight: 700, color: col, px: 96 }); l.rotation.x = -PI / 2; l.position.set(x, .02, z); draft.add(l); return l; };
+  draft.add(lines(plus, 0x35528f));
+  draft.add(lines([[[-52, 0, 5], [52, 0, 5]], [[0, 0, -44], [0, 0, 44]]], 0x2b447d));
+  const gl = (t, x, z, hgt = 1.3, col = 'rgba(170,198,250,.7)') => { const l = label(t, { h: hgt, font: FONT_M, weight: 700, color: col, px: 96 }); l.rotation.x = -PI / 2; l.position.set(x, .02, z); draft.add(l); return l; };
   gl('PROMPT IN', -36.5, 11.4, 1.1, CSS.orange); gl('ANSWER OUT', 36.5, 11.4, 1.1, CSS.orange);
-  gl('W', -44.5, 5, 1.2); gl('E', 44.5, 5, 1.2); gl('TRAINING HAPPENED HERE, LONG BEFORE YOUR PROMPT', 0, -19.4, .7, 'rgba(23,24,27,.4)');
+  gl('W', -44.5, 5, 1.2); gl('E', 44.5, 5, 1.2); gl('TRAINING HAPPENED HERE, LONG BEFORE YOUR PROMPT', 0, -19.4, .7, 'rgba(170,198,250,.55)');
   /* the dot that circles the table: one lap for every answer */
   const orbit = sph(.55, M.glowO, { to: draft, cast: false }); orbit.userData.noAO = true;
 
@@ -77,21 +77,21 @@ export function buildWorld({ scene, cat, api }) {
   const kin = kiosk(-31.6, 'PROMPT IN', () => {});
   const kout = kiosk(31.6, 'ANSWER OUT', () => {});
   const drawIn = (t) => kin.s.redraw((g, W, H) => {
-    scr(g, W, H, '#fbfaf7'); g.fillStyle = '#17181b'; g.fillRect(0, 0, W, H * .15); scrText(g, 'NEW CHAT', W * .04, H * .078, H * .06, { color: '#fff' });
-    g.fillStyle = '#f1efea'; g.beginPath(); g.roundRect(W * .05, H * .3, W * .9, H * .34, H * .05); g.fill();
+    scr(g, W, H, '#10224c'); g.fillStyle = '#050a16'; g.fillRect(0, 0, W, H * .15); scrText(g, 'NEW CHAT', W * .04, H * .078, H * .06, { color: '#fff' });
+    g.fillStyle = '#1c3468'; g.beginPath(); g.roundRect(W * .05, H * .3, W * .9, H * .34, H * .05); g.fill();
     const n = Math.floor(t * 9) % (st.prompt.length + 26), txt = st.prompt.slice(0, Math.min(n, st.prompt.length));
-    g.font = `700 ${H * .095}px ${FONT_H}`; g.fillStyle = '#17181b'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.font = `700 ${H * .095}px ${FONT_H}`; g.fillStyle = '#eaf1ff'; g.textAlign = 'left'; g.textBaseline = 'middle';
     let s = H * .095; while (g.measureText(st.prompt).width > W * .8 && s > 10) { s -= 2; g.font = `700 ${s}px ${FONT_H}`; }
     g.fillText(txt, W * .09, H * .47); if (Math.floor(t * 2.5) % 2) g.fillRect(W * .09 + g.measureText(txt).width + 4, H * .41, 4, H * .12);
     g.fillStyle = CSS.orange; g.beginPath(); g.roundRect(W * .7, H * .74, W * .25, H * .15, H * .04); g.fill(); scrText(g, 'SEND ▸', W * .825, H * .82, H * .065, { color: '#fff', align: 'center' });
     scrText(g, 'YOU TYPE WORDS. THE MACHINE NEVER SEES WORDS.', W * .05, H * .22, H * .04, { color: '#6d6f76', weight: 500 });
   });
   const drawOut = (t) => kout.s.redraw((g, W, H) => {
-    scr(g, W, H, '#fbfaf7'); g.fillStyle = '#17181b'; g.fillRect(0, 0, W, H * .15); scrText(g, 'ANSWER', W * .04, H * .078, H * .06, { color: '#fff' });
+    scr(g, W, H, '#10224c'); g.fillStyle = '#050a16'; g.fillRect(0, 0, W, H * .15); scrText(g, 'ANSWER', W * .04, H * .078, H * .06, { color: '#fff' });
     const words = ('The students opened their ' + st.answer + ' and began to read .').split(' '), n = Math.floor(t * 1.6) % (words.length + 5);
     g.font = `700 ${H * .085}px ${FONT_H}`; g.textBaseline = 'middle'; g.textAlign = 'left';
     let x = W * .06, y = H * .36;
-    words.slice(0, Math.min(n, words.length)).forEach((w, i, a) => { const ww = g.measureText(w + ' ').width; if (x + ww > W * .94) { x = W * .06; y += H * .15; } const last = i === a.length - 1; if (last) { g.fillStyle = '#ffd9c2'; g.beginPath(); g.roundRect(x - 6, y - H * .06, ww, H * .12, 8); g.fill(); } g.fillStyle = i === 4 ? CSS.orange : '#17181b'; g.fillText(w, x, y); x += ww; });
+    words.slice(0, Math.min(n, words.length)).forEach((w, i, a) => { const ww = g.measureText(w + ' ').width; if (x + ww > W * .94) { x = W * .06; y += H * .15; } const last = i === a.length - 1; if (last) { g.fillStyle = '#ffd9c2'; g.beginPath(); g.roundRect(x - 6, y - H * .06, ww, H * .12, 8); g.fill(); } g.fillStyle = i === 4 ? CSS.orange : '#eaf1ff'; g.fillText(w, x, y); x += ww; });
     scrText(g, 'ONE WORD AT A TIME. EVERY WORD IS A FRESH PREDICTION.', W * .05, H * .88, H * .04, { color: '#6d6f76', weight: 500 });
   });
 
@@ -138,13 +138,13 @@ export function buildWorld({ scene, cat, api }) {
   podAt(startU);
 
   /* status posts at each room: grey locked, orange ready, green done */
-  const posts = rooms.map((r, i) => { const g = grp({ p: [-r.size[0] / 2 + .7, 0, r.size[2] / 2 - .7], to: r.group }); cyl(.09, .11, 1.5, M.dark, { p: [0, .75, 0], to: g }, 10); const l = cyl(.16, .16, .34, new THREE.MeshBasicMaterial({ color: 0x999999 }), { p: [0, 1.62, 0], to: g, cast: false }, 14); cyl(.19, .19, .04, M.dark, { p: [0, 1.82, 0], to: g }, 14); return l; });
+  const posts = rooms.map((r, i) => { const g = grp({ p: [-r.size[0] / 2 + .7, 0, r.size[2] / 2 - .7], to: r.group }); cyl(.09, .11, 1.5, M.dark, { p: [0, .75, 0], to: g }, 10); const l = cyl(.16, .16, .34, new THREE.MeshBasicMaterial({ color: 0x5d76ad }), { p: [0, 1.62, 0], to: g, cast: false }, 14); cyl(.19, .19, .04, M.dark, { p: [0, 1.82, 0], to: g }, 14); return l; });
 
   const world = {
     group, rooms, layers: [true, true, true, true], explode: 0, explodeTo: 0,
     view: { t: [.9, 0, -3.4], az: .6, el: .6, dist: 126, fov: 22 },
     layer(i, on) { world.layers[i] = on; if (i === 0) rooms.forEach(r => { if (r.shell) r.shell.visible = on; }); if (i === 1) dataLine.visible = on; if (i === 2) links.visible = on; },
-    setProgress(done, unlocked) { rooms.forEach((r, i) => { posts[i].material.color.set(done.has(r.id) ? 0x2fd487 : unlocked(r.id) ? 0xff7a45 : 0x9a968d).multiplyScalar(done.has(r.id) || unlocked(r.id) ? 1.6 : 1); }); },
+    setProgress(done, unlocked) { rooms.forEach((r, i) => { posts[i].material.color.set(done.has(r.id) ? 0x2fd487 : unlocked(r.id) ? 0xff7a45 : 0x5d76ad).multiplyScalar(done.has(r.id) || unlocked(r.id) ? 1.6 : 1); }); },
     callouts() {
       return rooms.map(r => ({ p: [r.origin.x, r.origin.y + r.size[1] + .4, r.origin.z - 2], text: r.name, small: `ROOM ${r.code} · ${r.sub}`, go: r.id, dy: r.index === 4 ? -.6 : -3.9, dx: r.index === 4 ? 12.5 : r.index === 0 ? 3.2 : 1.2, kind: r.index === 4 ? 'b' : '' }))
         .concat([{ p: [-31.6, 4.4, -2.5], text: 'Prompt in', kind: 'k', dy: -5.6, dx: 2.6 }, { p: [31.6, 4.4, -2.5], text: 'Answer out', kind: 'k', dy: 5.2, dx: -3.5 }, { p: () => [pod.position.x, pod.position.y + 2.6, pod.position.z], text: 'Wildcat', kind: 'w', dy: 4.2, dx: 1.5 }]);

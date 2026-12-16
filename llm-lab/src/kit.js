@@ -82,10 +82,11 @@ export const C = {
   gold: 0xf6bd1c, goldHi: 0xffd84f, goldDk: 0xc98a06, green: 0x14833f, greenDk: 0x0b5a2b, greenDeep: 0x07421f,
   ink: 0x1d1a16, cream: 0xfff8e6, muzzle: 0xffe48a, nose: 0x4a4a52, white: 0xffffff, red: 0xd6312a,
   /* the lab */
-  bg: 0xe7e4de, lab: 0xf6f4ef, panel: 0xe8e5de, grey: 0xc8c5be, mid: 0x8d9098, steel: 0xaeb3bb, dark: 0x2a2d33, black: 0x17181b,
-  orange: 0xf04e23, orangeHi: 0xff8a4a, navy: 0x15264a, navyDk: 0x0b1530, blue: 0x2f6fed, sky: 0x9cc3ff, mint: 0x25a869, amber: 0xf5b400,
+  bg: 0x0b1630, lab: 0x1d3468, panel: 0x162a58, grey: 0x4767ab, mid: 0x7d97cf, steel: 0xb4c4e4, dark: 0x070d1e, black: 0x04070f, paper: 0xc3cfea, cyan: 0x25d8ff,
+  orange: 0xff5a1f, orangeHi: 0xffa066, navy: 0x8b6bff, navyDk: 0x5a3fd6, blue: 0x2f8fff, sky: 0xa8d6ff, mint: 0x1fe08a, amber: 0xffc21f,
 };
-export const CSS = { ink: '#17181b', sub: '#6d6f76', line: '#d9d5cc', panel: '#fbfaf7', bg: '#f1efea', orange: '#f04e23', navy: '#15264a', blue: '#2f6fed', mint: '#25a869', amber: '#f5b400', red: '#d6312a' };
+/* ink is the text colour on the lab's dark blue surfaces; dark is the text colour on bright blocks and paper */
+export const CSS = { ink: '#eaf1ff', dark: '#050a16', paper: '#f0f4ff', sub: '#9fb2d9', line: '#2f477e', panel: '#13244c', bg: '#0b1630', orange: '#ff5a1f', navy: '#6f4fff', blue: '#2f8fff', mint: '#1fe08a', amber: '#ffc21f', red: '#ff4a40', cyan: '#25d8ff' };
 
 /* ---------- materials ---------- */
 const mcache = new Map();
