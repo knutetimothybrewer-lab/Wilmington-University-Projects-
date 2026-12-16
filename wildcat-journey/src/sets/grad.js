@@ -1,5 +1,5 @@
 /* Graduation: back out through the school doors at dusk, seven weeks done. */
-import { THREE, C, mat, glow, box, cyl, torus, grp, sign, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, pop, eOut, eIO, clamp, v3, path } from '../kit.js';
+import { THREE, C, mat, glow, box, cyl, sph, cone, bar, extrude, torus, grp, sign, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, pop, eOut, eIO, clamp, v3, path } from '../kit.js';
 import { stand, mix, ARM, stroll, jump } from '../cat.js';
 import { buildSchool } from './school.js';
 import { ENV, WEEKS, clock } from './index.js';
@@ -10,7 +10,7 @@ export default function grad({ cat }) {
   /* banner between the columns and bunting out to the lamp posts */
   const banner = sign(['CONGRATULATIONS, WILDCAT!'], 6.6, .62, { p: [0, 4.6, -1.38], bg: '#f9c31d', fg: '#07351a', px: 1024, radius: .1, pad: .16 }); g.add(banner);
   const lines = [[[-4.7, 6.2, -1.3], [-5.3, 3.35, 2.2]], [[4.7, 6.2, -1.3], [5.3, 3.35, 2.2]], [[-5.3, 3.35, 2.2], [-3.3, 3.35, 9.6]], [[5.3, 3.35, 2.2], [3.3, 3.35, 9.6]]];
-  const NB = 13, flagM = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8 });
+  const NB = 13, flagM = mat(0xffffff, { r: .8, side: THREE.DoubleSide, t: 'fabric', ts: .6, tl: true });
   const flagPos = (l, k) => { const a = lines[l][0], b = lines[l][1]; return [lerp(a[0], b[0], k), lerp(a[1], b[1], k) - Math.sin(k * PI) * .55, lerp(a[2], b[2], k)]; };
   const bunt = instDyn(new THREE.CircleGeometry(.2, 3, -PI / 2), flagM, NB * 4); g.add(bunt);
   const bc = new THREE.Color(); for (let i = 0; i < NB * 4; i++) bunt.setColorAt(i, bc.set([0x14833f, 0xf9c31d, 0xffffff][i % 3]));
@@ -18,7 +18,8 @@ export default function grad({ cat }) {
   /* the diploma */
   const dip = grp({ to: g }); cyl(.055, .055, .6, mat(0xfff8e6, { r: .6 }), { r: [PI / 2, 0, 0], to: dip }, 16);
   [-.3, .3].forEach(z => cyl(.058, .058, .015, mat(0xe9dcb8, { r: .6 }), { p: [0, 0, z], r: [PI / 2, 0, 0], to: dip }, 16));
-  torus(.058, .016, mat(0xc9302a, { r: .5 }), { p: [0, 0, .16], to: dip }, TAU, 14);
+  { const red = mat(0xc9302a, { r: .5, t: 'fabric', ts: .3, tl: true }); torus(.058, .016, red, { p: [0, 0, .2], to: dip }, TAU, 14);          /* a red ribbon tied in a bow */
+    [-1, 1].forEach(s => { torus(.034, .012, red, { p: [s * .042, .082, .2], r: [0, PI / 2, s * .5], s: [1, .7, 1], to: dip, cast: false }, TAU, 12); dip.add(bar([0, .066, .2], [s * .06, -.05, .235], .009, red, { sg: 5, cast: false })); }); }
   /* a spare cap for the toss */
   const cap = grp({ to: g }), capM = mat(C.greenDeep, { r: .7 });
   cyl(.27, .3, .16, capM, { to: cap }, 24); box(.86, .035, .86, capM, { p: [0, .1, 0], r: [0, PI / 4, 0], to: cap }); cyl(.04, .04, .03, mat(C.gold, { r: .4, m: .5 }), { p: [0, .13, 0], to: cap }, 12);
@@ -26,13 +27,23 @@ export default function grad({ cat }) {
   /* one badge for every week */
   const badges = WEEKS.map((w, i) => { const b = grp({ to: g });
     cyl(.44, .44, .08, mat(w.col, { r: .4, e: w.col, ei: .55 }), { r: [PI / 2, 0, 0], to: b }, 36); torus(.44, .05, mat(C.gold, { r: .35, m: .6 }), { to: b }, TAU, 40);
+    torus(.35, .011, mat(C.gold, { r: .35, m: .6 }), { p: [0, 0, .04], to: b, cast: false }, TAU, 40);                                             /* a fine ring on its face, and two ribbon tails behind */
+    const rib = mat(new THREE.Color(w.col).multiplyScalar(.62).getHex(), { r: .6, t: 'fabric', ts: .4, tl: true });
+    [-1, 1].forEach(sd => b.add(extrude([[-.1, 0], [.1, 0], [.1, -.5], [0, -.42], [-.1, -.5]], .012, rib, { p: [sd * .14, -.3, -.06], r: [0, 0, sd * .24] })));
     b.add(sign(['WEEK', String(w.n)], .6, .6, { p: [0, -.01, .045], bg: null, fg: '#ffffff', px: 256, sizes: [.42, 1], pad: .1 })); return b; });
   const arcPos = (i, wide) => { const a = lerp(PI * .86, PI * .14, i / 6); return [SPOT[0] + Math.cos(a) * lerp(2.25, 3.9, wide), lerp(1.15, 1.2, wide) + Math.sin(a) * lerp(2.15, 1.75, wide), SPOT[2] - .5]; };
   /* fireworks over the roof */
-  const NF = 12, PF = 34, FR = rng(21), fw = Array.from({ length: NF }, (_, n) => ({ t: 5.5 + n * .58, c: [[-10, 15, -16], [9, 17, -20], [0, 20, -24], [-16, 13, -12], [15, 14, -13], [5, 16, -18]][n % 6].map((v, k) => v + (FR() - .5) * 3), r: 3.6 + FR() * 2, col: [0xf9c31d, 0x3ddc84, 0xffffff, 0xff7aa8, 0x39c6ff, 0xffa53a][n % 6] }));
+  const NF = 12, PF = 54, FR = rng(21), fw = Array.from({ length: NF }, (_, n) => ({ t: 5.5 + n * .58, c: [[-10, 15, -16], [9, 17, -20], [0, 20, -24], [-16, 13, -12], [15, 14, -13], [5, 16, -18]][n % 6].map((v, k) => v + (FR() - .5) * 3), r: 3.6 + FR() * 2, col: [0xf9c31d, 0x3ddc84, 0xffffff, 0xff7aa8, 0x39c6ff, 0xffa53a][n % 6] }));
   const fp = Array.from({ length: NF * PF }, () => { const u = FR() * 2 - 1, a = FR() * TAU, s = Math.sqrt(1 - u * u); return [Math.cos(a) * s, u, Math.sin(a) * s, .7 + FR() * .5]; });
-  const fire = instDyn(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshBasicMaterial({ fog: false }), NF * PF); g.add(fire);
+  const fire = instDyn(new THREE.SphereGeometry(1, 6, 5).scale(.5, .5, 1), new THREE.MeshBasicMaterial({ fog: false }), NF * PF); g.add(fire);        /* sparks drawn out along their flight */
   const fc = new THREE.Color(); for (let i = 0; i < NF * PF; i++) fire.setColorAt(i, fc.set(fw[Math.floor(i / PF)].col).multiplyScalar(3.2));
+  /* balloons tied to the two lamp posts by the steps */
+  const balloons = [-1, 1].map(s => { const b = grp({ p: [s * 5.3, 1.05, 2.2], to: g }), R = rng(31 + s);
+    [0x14833f, 0xf9c31d, 0xfdfbf2, 0x14833f, 0xf9c31d].forEach((c, i) => { const a = i / 5 * TAU + R(), rad = .26 + R() * .2, top = [s * (.62 + R() * .25) + Math.cos(a) * rad, .78 + i * .19 + R() * .14, Math.sin(a) * rad * .8 + .3];
+      const m = mat(c, { r: .22, phys: { clearcoat: 1, clearcoatRoughness: .12 } });
+      sph(.27, m, { p: top, s: [1, 1.2, 1], to: b }, 20, 14); cone(.035, .06, m, { p: [top[0], top[1] - .345, top[2]], to: b, cast: false }, 8);
+      b.add(bar([0, 0, 0], [top[0], top[1] - .37, top[2]], .004, mat(0xf4f1e6, { r: .8, t: 0 }), { sg: 4, cast: false })); });
+    return b; });
   /* confetti */
   const NC = 130, CR = rng(5), cf = Array.from({ length: NC }, () => [CR(), CR(), CR(), CR()]);
   const conf = instDyn(new THREE.PlaneGeometry(.14, .09), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), NC); g.add(conf);
@@ -81,11 +92,12 @@ export default function grad({ cat }) {
         b.position.set(lerp(sx, q[0], e) + Math.sin(k * PI) * (i - 3) * .25, lerp(sy, q[1], e) + Math.sin(k * PI) * 1.6 + Math.sin(t * 2.2 + i) * .06 * e, lerp(sz, q[2], e));
         b.rotation.set(0, (1 - e) * TAU * 2 + Math.sin(t * 1.7 + i * .9) * .22 * e, Math.sin(t * 1.3 + i) * .06);
         b.scale.setScalar(lerp(.3, 1, e) * (1 + .28 * Math.sin(clamp((t - t0 - .9) * 5, 0, PI)))); });
+      balloons.forEach((b, i) => b.rotation.set(Math.sin(t * .8 + i) * .04, 0, Math.sin(t * 1.1 + i * 2) * .05));
       /* bunting flutter */
       bunt.upd((i, d) => { const l = Math.floor(i / NB), k = (i % NB + .5) / NB, q = flagPos(l, k); d.position.set(q[0], q[1], q[2]); d.rotation.set(Math.sin(t * 4 + i * 1.3) * .25, l < 2 ? 0 : PI / 2 * .9, Math.sin(t * 3 + i) * .12); });
       /* fireworks */
       fire.upd((i, d) => { const b = fw[Math.floor(i / PF)], q = fp[i], k = (t - b.t) / 1.55; if (k <= 0 || k >= 1) { d.scale.setScalar(.0001); return; }
-        const r = eOut(k) * b.r * q[3]; d.position.set(b.c[0] + q[0] * r, b.c[1] + q[1] * r - k * k * 1.6, b.c[2] + q[2] * r); d.scale.setScalar(.3 * Math.pow(1 - k, .6) * (1 + .4 * Math.sin(t * 30 + i))); });
+        const r = eOut(k) * b.r * q[3]; d.position.set(b.c[0] + q[0] * r, b.c[1] + q[1] * r - k * k * 1.6, b.c[2] + q[2] * r); const w = .3 * Math.pow(1 - k, .6) * (1 + .4 * Math.sin(t * 30 + i)); d.lookAt(b.c[0], b.c[1] - k * k * 1.6, b.c[2]); d.scale.set(w, w, w * (1.2 + 5 * Math.pow(1 - k, 2))); });
       conf.upd((i, d) => { const c = cf[i], k = (t - 7.35) * (.42 + c[3] * .45); if (k < 0) { d.scale.setScalar(.001); return; } d.position.set(SPOT[0] + (c[0] - .5) * 8 + Math.sin(t * 2 + i) * .15, 5.4 - k * 2.0 + c[1] * 2.4, SPOT[2] + (c[2] - .5) * 5); d.rotation.set(t * 5 + i, t * 3 + i * 2, i); if (d.position.y < .05) d.scale.setScalar(.001); });
       /* camera */
       banner.position.y = t < CUT ? 4.6 : 5.3;      /* hung low for the close shots, raised above the badges for the wide finale (the change hides in the cut) */

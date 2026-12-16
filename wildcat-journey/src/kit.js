@@ -224,6 +224,8 @@ const KIND = {
     v = .5 + (pf(uv, vec2(3.0, 2.0), 5, 0.0) - .5) * .9; m = smoothstep(.5, .85, pf(uv, vec2(2.0, 5.0), 4, 8.0)); r = .5 + (pf(uv, vec2(6.0, 4.0), 3, 3.0) - .5) * .6;` },
   wet: { s: 4, amp: .002, val: .5, rough: 1, mac: .1, code: `
     float pd = smoothstep(.46, .58, pf(uv, vec2(3.0), 4, 0.0)), gr = pn(uv * 200.0, vec2(200.0)); v = .5 - pd * .25 + (gr - .5) * .2 * (1.0 - pd); r = .78 - pd * .6; h = (1.0 - pd) * (.5 + (pf(uv, vec2(30.0), 3, 5.0) - .5) * .8);` },
+  water: { s: 5, amp: .012, val: .3, rough: .25, mac: .25, code: `
+    float w1 = pf(uv, vec2(3.0, 11.0), 4, 0.0), w2 = pf(uv, vec2(8.0, 26.0), 3, 7.0); v = .5 + (w1 - .5) * .5; r = .5 + (w2 - .5) * .5; h = w1 * .65 + w2 * .35;` },
   flake: { s: .35, amp: .00025, val: .5, rough: .3, mac: 0, code: `
     float f1 = pn(uv * 256.0, vec2(256.0)), f2 = pn(uv * 180.0 + 31.0, vec2(180.0)); v = .5 + (f1 - .5) * .5 * step(.6, f2); r = .5 + (f2 - .5) * .7; h = f1;` },
 };
