@@ -211,9 +211,9 @@ async function boot() {
     else if (lt < WIPE / 2 && sc.start === 0 && loops > 0) { k = .5 + lt / WIPE; w = 0; }
     if (w >= 0) {
       const x = k < .5 ? lerp(-150, 0, eOut(seg(k, 0, WIPE_IN))) : lerp(0, 150, eIO(seg(k, 1 - WIPE_IN, 1)));
-      hud.wipe.style.display = 'block'; hud.wipe.style.transform = `translateX(${x.toFixed(2)}%)`;
+      hud.wipe.style.display = 'block'; hud.wipe.style.transform = `translateX(${x.toFixed(2)}%)`; hud.covered = Math.abs(x) < 1e-6;
       if (w !== lastWipe) { hud.wipeTx.textContent = target.wipe || ''; hud.wipeSub.textContent = target.wipeSub || ''; lastWipe = w; }
-    } else if (hud.wipe.style.display !== 'none') hud.wipe.style.display = 'none';
+    } else { hud.covered = false; if (hud.wipe.style.display !== 'none') hud.wipe.style.display = 'none'; }
     /* progress paws */
     const wk = sc.week || 0;
     hud.track.style.opacity = (sc.track === false ? 0 : ss(lt, 1.0, 1.6) * (1 - ss(lt, L - 1.45, L - 1.05))).toFixed(3);
@@ -232,7 +232,7 @@ async function boot() {
 
   /* ---------- timeline ---------- */
   let time = Number(Q.get('t')) || 0, playing = !Q.has('t') && !reduce;
-  const f = {}, dev = { cam: null, norender: false };
+  const f = {}, dev = { cam: null, norender: false, skipCovered: false };
   const tgt = v3(), hp = v3(), fw = v3();
   /* the camera follows its planned path through a soft filter, like a camera operator, and snaps only on a cut */
   const cam = { t: -1e9, raw: [0, 0, 0], rawL: [0, 0, 0], pos: [0, 0, 0], posM: [0, 0, 0], look: [0, 0, 0], lookM: [0, 0, 0], fov: [35], fovM: [35], foc: [8], focM: [8] };
@@ -283,7 +283,8 @@ async function boot() {
       gtao.blendIntensity = f.ao;
     }
     setHud(t, sc, lt, f);
-    if (!dev.norender) {
+    /* a recorder may skip the drawing while a week card hides the whole picture (dev.skipCovered). The live page always draws, so the next scene is warm when the card slides away */
+    if (!dev.norender && !(dev.skipCovered && hud.covered)) {
       renderer.shadowMap.needsUpdate = true;
       MIRROR.on.value = sc.mirror && q < 3 && mirror(sc.mirror.y) ? 1 : 0;
       composer.render();
