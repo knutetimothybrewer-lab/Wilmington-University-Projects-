@@ -13,7 +13,7 @@ const args = {}; process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
   page.on('pageerror', e => console.error('page error:', e.message)); page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.error(m.text()); });
   const t0 = Date.now();
-  await page.goto(`http://127.0.0.1:${srv.address().port}/game-day/scene.html?rec&w=${w}&h=${h}&q=${args.q || 'hero'}${args.flags ? '&' + args.flags : ''}`);
+  await page.goto(`http://127.0.0.1:${srv.address().port}/game-day/${args.page || 'scene'}.html?rec&w=${w}&h=${h}&q=${args.q || 'hero'}${args.flags ? '&' + args.flags : ''}`);
   await page.waitForFunction(() => (window.__gd && window.__gd.ready) || document.body.dataset.error, null, { timeout: 300000 });
   const err = await page.evaluate(() => document.body.dataset.error); if (err) { console.error(err); process.exit(1); }
   console.log('built in', ((Date.now() - t0) / 1000).toFixed(1), 's');

@@ -15,7 +15,7 @@ const args = {}; process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
   page.on('pageerror', e => console.error('page error:', e.message));
-  await page.goto(`http://127.0.0.1:${srv.address().port}/game-day/scene.html?rec&w=${w}&h=${h}&q=${args.q || 'hero'}`);
+  await page.goto(`http://127.0.0.1:${srv.address().port}/game-day/${args.page || 'scene'}.html?rec&w=${w}&h=${h}&q=${args.q || 'hero'}`);
   await page.waitForFunction(() => (window.__gd && window.__gd.ready) || document.body.dataset.error, null, { timeout: 300000 });
   const LOOP = await page.evaluate(() => window.__gd.LOOP), N = Math.round(LOOP * fps);
   let [k, n] = String(args.part || '1/1').split('/').map(Number), a = Math.floor(N * (k - 1) / n), b = Math.floor(N * k / n);
