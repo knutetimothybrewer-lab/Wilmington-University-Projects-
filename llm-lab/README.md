@@ -69,7 +69,7 @@ src/rooms/      one file per room (tokens, galaxy, attention, tower, training)
 src/parts.js    shared machine parts (robot arms, screens, gauges, pipes, signs)
 src/hud.js      HUD building blocks (panels, meters, sliders, chips)
 src/cert.js     draws the certificate PNG
-src/cat.js      the Wildcat (same model as the Wildcat's Journey film)
+src/cat.js      passes on the shared Wildcat from ../wildcat-3d (the model matched to the official mascot)
 src/kit.js      materials, shapes and small maths helpers
 ```
 

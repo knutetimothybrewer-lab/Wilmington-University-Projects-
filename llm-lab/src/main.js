@@ -8,7 +8,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Wildcat } from './cat.js';
+import { Wildcat, furView } from './cat.js';
 import { billboards } from './parts.js';
 import { buildWorld } from './world.js';
 import { $, h, esc, resetPanels, panel, chips, toggles, slider, note } from './hud.js';
@@ -92,7 +92,10 @@ async function boot() {
 
   /* ---------- the world ---------- */
   let time = 0, frameDt = 1 / 60, speed = 1, mt = 0, view = 'overview', cheerT = -99;
-  const cat = new Wildcat();
+  /* full coat with guard hairs, or the lighter undercoat-only coat when the page is asked to run light */
+  const cat = new Wildcat({ quality: Q.has('q') && Number(Q.get('q')) >= 2 ? 'lite' : 'film' });
+  cat.coatGain([1.28, 1.52, 1.1]);   /* the lab is a dark set: lift the coat so the fur reads as the official gold */
+  cat.m.nose.envMapIntensity = .3;     /* and keep the bright room from washing out the dark nose */
   const picks = [];
   let toastT = 0;
   const api = {
@@ -139,7 +142,7 @@ async function boot() {
     W = stage.clientWidth || 960; H = stage.clientHeight || 540;
     const dpr = SHOT ? (window.devicePixelRatio || 1) : Math.min(window.devicePixelRatio || 1, DPR[q]);
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
-    composer.setPixelRatio(dpr); composer.setSize(W, H); gtao.setSize(Math.ceil(W * dpr / 2), Math.ceil(H * dpr / 2));
+    composer.setPixelRatio(dpr); composer.setSize(W, H); furView(renderer); gtao.setSize(Math.ceil(W * dpr / 2), Math.ceil(H * dpr / 2));
     camera.aspect = W / H; camera.updateProjectionMatrix();
     const Hp = H * dpr, mb = Math.max(3, Hp * .0075);
     dof.uniforms.px.value.set(1 / (W * dpr), 1 / Hp); dof.uniforms.maxBlur.value = mb; dof.uniforms.radScale.value = mb * mb / 52;
