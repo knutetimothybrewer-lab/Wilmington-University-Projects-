@@ -1,4 +1,4 @@
-/* The Wildcat's roar: a short, original, intense lion roar made in code (sound/lion.py makes sound/growl.mp3).
+/* The Wildcat's roar: a real lion's roar (sound/growl.mp3, trimmed from a public-domain recording on Wikimedia Commons; credit in README.md).
    Browsers only allow sound after a click or tap, so it plays when someone clicks the Wildcat.
    Use: <script src=".../canvas-buttons/growl.js"></script>, then wildcatGrowl(). */
 (function(){
