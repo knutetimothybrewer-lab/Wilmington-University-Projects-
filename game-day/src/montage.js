@@ -79,7 +79,7 @@ const SCENES = [
   { n: 0, a: 9.8, d: 2.1, title: '', line: '', b: study },
   { n: 4, a: 11.9, d: 2.7, title: 'EVERY LEARNER', line: 'Adapt to the water', b: week4 },
   { n: 5, a: 14.6, d: 2.6, title: 'FEEDBACK & GRADING', line: 'Listen to the coach', b: week5 },
-  { n: 6, a: 17.2, d: 2.7, title: 'AI-SMART ASSIGNMENTS', line: 'The tools help. You climb.', b: week6 },
+  { n: 6, a: 17.2, d: 2.7, title: 'AI-SMART ASSIGNMENTS', line: 'The tools help. You climb.', b: week6 , sp: [1560, 850] },
   { n: 7, a: 19.9, d: 10.1, title: 'CAPSTONE', line: 'Ready.', b: week7, stamp: 4.62, sp: [1490, 300] },
 ];
 const WEEKS = SCENES;

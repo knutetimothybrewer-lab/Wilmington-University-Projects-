@@ -37,13 +37,14 @@ export class Person {
     }
     if (o.stripe) box(.37, .05, .27, mat(o.stripe, { r: .7 }), { p: [0, .38, 0], to: torso });
     if (o.number) {
-      const n = o.numberTex; if (n) mesh(new THREE.PlaneGeometry(.2, .16), new THREE.MeshStandardMaterial({ map: n, transparent: true, roughness: .8 }), { p: [0, .3, .123], to: torso });
+      const n = o.numberTex; if (n) mesh(new THREE.PlaneGeometry(.2, .16), new THREE.MeshStandardMaterial({ map: n, transparent: true, roughness: .8 }), { p: [0, o.numberY ?? .3, .123], to: torso });
     }
     if (o.role === 'teacher') {
       /* lanyard and an ID badge: the sign of a teacher on game day */
-      torus(.13, .008, mat(o.lanyard ?? 0xf6b81a, { r: .6 }), { p: [0, .47, .03], r: [PI / 2 - .9, 0, 0], s: [1, 1.5, 1], to: torso });
-      rbox(.075, .1, .012, .008, mat(0xffffff, { r: .4 }), { p: [0, .3, .132], to: torso });
-      box(.06, .02, .014, mat(0x0b7a45, { r: .5 }), { p: [0, .335, .134], to: torso });
+      const by = o.badgeY ?? .3;
+      torus(.13, .008, mat(o.lanyard ?? 0xf6b81a, { r: .6 }), { p: [0, .47 - (.3 - by) * .5, .03], r: [PI / 2 - .9, 0, 0], s: [1, 1.5 + (.3 - by) * 2, 1], to: torso });
+      rbox(.075, .1, .012, .008, mat(0xffffff, { r: .4 }), { p: [0, by, .132], to: torso });
+      box(.06, .02, .014, mat(0x0b7a45, { r: .5 }), { p: [0, by + .035, .134], to: torso });
     }
     /* neck and head */
     const neck = grp({ p: [0, .52, 0], to: torso });
