@@ -10,7 +10,7 @@
 <style>
   :root{--green:#0e6b34;--green-d:#07421f;--leaf:#5fb85a;--gold:#f9c31d;--gold-l:#ffe07a;--cream:#fff8e6;--ink:#1d1a16}
   html,body{margin:0;padding:0;background:transparent;overflow:hidden}
-  a.btn{display:block;width:100%;max-width:640px;margin:0 auto;outline:none;-webkit-tap-highlight-color:transparent;text-decoration:none}
+  a.btn{display:block;width:100%;margin:0 auto;outline:none;-webkit-tap-highlight-color:transparent;text-decoration:none}
   svg{display:block;width:100%;height:auto;overflow:hidden}
 
   /* entrance: badge pops, ribbon unrolls, cub hops up */
@@ -23,10 +23,10 @@
   @keyframes hop{from{transform:translateY(340px)}to{transform:none}}
 
   /* huge red "Click here to start" arrow: swoops in after the cub, then keeps nudging at it */
-  .arrow-in{transform-box:view-box;transform-origin:120px 140px;animation:swoop .6s cubic-bezier(.3,1.4,.5,1) 1.8s both}
+  .arrow-in{transform-box:view-box;transform-origin:140px 140px;animation:swoop .6s cubic-bezier(.3,1.4,.5,1) 1.8s both}
   @keyframes swoop{from{transform:translateX(-260px);opacity:0}to{transform:none;opacity:1}}
   .nudge{animation:nudge 1s ease-in-out 2.4s infinite}
-  @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(14px)}}
+  @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(10px)}}
   a.btn:hover .nudge, a.btn:focus-visible .nudge{animation-duration:.5s}
 
   /* idle life */
@@ -76,7 +76,7 @@
 <a class="btn" id="btn" href="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-fundamentals/" target="_blank" rel="noopener"
    aria-label="LLM Fundamentals: The Story Tree Classroom. Start here (opens in a new tab)">
   <span class="sr">LLM Fundamentals: The Story Tree Classroom. Start here (opens in a new tab)</span>
-  <svg viewBox="0 0 640 300" aria-hidden="true">
+  <svg viewBox="0 0 760 300" aria-hidden="true">
     <defs>
       <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset="1" stop-color="#f4b916"/></linearGradient>
       <radialGradient id="iris" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#2f8f4f"/><stop offset=".55" stop-color="#173a24"/><stop offset="1" stop-color="#0d1a12"/></radialGradient>
@@ -89,7 +89,7 @@
     </defs>
 
     <!-- ===== the badge scene, shrunk and moved right to leave room for the arrow ===== -->
-    <svg x="177" y="36" width="461" height="216" viewBox="0 0 640 300" overflow="visible">
+    <svg x="297" y="36" width="461" height="216" viewBox="0 0 640 300" overflow="visible">
     <!-- ===== ribbon banner ===== -->
     <g class="ribbon" filter="url(#drop)">
       <!-- folded tail -->
@@ -199,11 +199,11 @@
     <!-- ===== huge red arrow, left of the cub, pointing right at it ===== -->
     <g class="arrow-in">
       <g class="nudge" filter="url(#drop)">
-        <path d="M8 96 L160 96 L160 64 L232 140 L160 216 L160 184 L8 184 Z" fill="#e01b24" stroke="#7a0b10" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M16 104 L166 104 L166 82" fill="none" stroke="#ff7a7f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+        <path d="M10 92 L204 92 L204 58 L282 140 L204 222 L204 188 L10 188 Z" fill="#e01b24" stroke="#7a0b10" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M18 100 L210 100 L210 76" fill="none" stroke="#ff7a7f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
         <g font-family="Anton,Impact,sans-serif" letter-spacing="1" fill="#fff" stroke="#7a0b10" stroke-width="5" paint-order="stroke" text-anchor="middle">
-          <text x="96" y="134" font-size="34" textLength="150" lengthAdjust="spacingAndGlyphs">CLICK HERE</text>
-          <text x="96" y="172" font-size="34" textLength="130" lengthAdjust="spacingAndGlyphs">TO START</text>
+          <text x="112" y="134" font-size="40" textLength="180" lengthAdjust="spacingAndGlyphs">CLICK HERE</text>
+          <text x="112" y="176" font-size="40" textLength="156" lengthAdjust="spacingAndGlyphs">TO START</text>
         </g>
       </g>
     </g>
