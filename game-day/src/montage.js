@@ -154,7 +154,7 @@ async function build() {
   const crew = [coach, ...mates];
 
   /* particles shared by every set */
-  const fx = { dust: new Sprites(700, 'wisp', { soft: 1.2 }), mist: new Sprites(900, 'soft', { soft: 1.4 }), drops: new Sprites(500, 'drop'), chips: new Sprites(400, 'chip'), glints: new Sprites(300, 'soft', { add: true, soft: 2.5 }) };
+  const fx = { dust: new Sprites(700, 'wisp', { soft: 1.2 }), mist: new Sprites(900, 'soft', { soft: 1.4 }), drops: new Sprites(1600, 'drop'), chips: new Sprites(400, 'chip'), glints: new Sprites(300, 'soft', { add: true, soft: 2.5 }) };
   Object.values(fx).forEach(s => scene.add(s.mesh));
 
   const C = { THREE, scene, camera, renderer, cat, coach, mates, crew, fx, sky, dot: softDot(128, 1.8), LOOP, POINT_AT, SCENES, WEEKS, props: [], extras: [] };

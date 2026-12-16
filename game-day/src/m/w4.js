@@ -5,16 +5,20 @@
    body under the surface, bent and tinted), with a moving wake, white water round the body and light dancing on the pool floor.
    Shots: head-on at water level as he swims at the lens, then straight down from above, tracking with him. */
 import { THREE, PI, TAU, clamp, lerp, seg, ss, v3, mat, glow, mesh, box, cyl, plane, grp, bar, rng, ctex } from '../kit.js';
-import { lockArm, torsoPoint, torsoDir, loopKey } from './rig.js';
+import { lockArm, torsoPoint, torsoDir, loopKey, monoRamp } from './rig.js';
 import { burst, hr } from '../fx.js';
 import { textTex, GOLD } from './common.js';
+import { crewAt } from './crew.js';
+import { STATS } from './buddy.js';
 
 const S = .6, T = 1.15, V = 1.45, PITCH = PI / 2 - .3;   /* one stroke cycle (each arm enters on a beat of the music), swim speed m/s */
 /* the stroke, one arm, in the torso's frame (cat units; y up the spine, +z the belly side, which is down into the water). q = 0 the paw enters */
-const PATH = [[0, [.48, 1.7, .3]], [.1, [.5, 1.6, .58]], [.25, [.32, 1.25, .75]], [.4, [.36, .6, .74]], [.52, [.62, .14, .38]], [.6, [.82, .2, .02]], [.72, [.98, .62, -.32]], [.85, [.88, 1.25, -.28]], [.94, [.62, 1.62, -.02]]];
+const PATH = [[0, [.66, 1.72, .32]], [.1, [.64, 1.66, .6]], [.25, [.5, 1.3, .78]], [.4, [.42, .62, .76]], [.52, [.64, .16, .42]], [.6, [.86, .2, .04]], [.72, [1.12, .66, -.34]], [.85, [1.18, 1.28, -.26]], [.94, [.88, 1.66, -.03]]];
 const POLE = [[0, [.5, -.2, -.6]], [.2, [1, 0, -.5]], [.45, [1, .2, -.3]], [.6, [.7, .2, -1]], [.8, [.5, -.2, -1]]];
 const THUMB = [[0, [-.6, .4, .3]], [.15, [-1, 0, 0]], [.45, [-1, .1, 0]], [.6, [-.3, .2, -.9]], [.85, [-.4, .5, -.6]]];
-const CURL = [[0, .2], [.5, .25], [.6, .45], [.85, .3]];
+const CURL = [[0, .15], [.3, .2], [.55, .35], [.65, .55], [.8, .45], [.92, .2]];
+const LANE = 7.5, QE = .11, QX = .6;   /* where in the cycle a paw really breaks the surface going in, and comes out */
+   /* the set is slid sideways so he swims the lane beside the deck, where his crew walks with him */
 
 /* the water: a see-through physical surface whose ripples, wake and foam are worked out per pixel from the swimmer's place */
 function waterMat(U) {
@@ -79,6 +83,7 @@ function waterMat(U) {
 
 export function week4(C, O, W) {
   const { cat, fx } = C, g = C.set(O), R = rng(41);
+  g.position.x -= LANE;
   const U = { wT: { value: 0 }, wV: { value: V }, wHead: { value: new THREE.Vector2() }, wFeet: { value: new THREE.Vector2() }, wE0: { value: new THREE.Vector2() }, wE1: { value: new THREE.Vector2() }, wA0: { value: -1 }, wA1: { value: -1 } };
   /* ---- the pool: 8 lanes, 2 m deep, pale tiles with the dark lane lines, light playing on the floor ---- */
   const tileT = ctex(1024, 1024, (c, w) => {
@@ -138,73 +143,116 @@ export function week4(C, O, W) {
 
   /* ---- the swimmer ---- */
   const rootZ = u => -1.6 + V * u + .05 * Math.sin(TAU * 2 * u / T - 1.2);
-  const tmp = v3(), wq = v3();
-  function act(u, t) {
-    const pL = ((u / T) % 1 + 1) % 1, pR = (pL + .5) % 1;
-    const face = .3 * Math.sin(TAU * (pL - .53));
+  const ramp = monoRamp([[0, 0], [.82, .82], [1.07, .832], [1.17, .91], [2.7, 2.58]]);
+  const tmp = v3();
+  /* the body alone (no arms) at action time u: pitched flat, rolling toward the pulling arm, head up and steady, six-beat kick */
+  function body(u, t) {
+    const pL = ((u / T) % 1 + 1) % 1, n = Math.floor(u / T);
+    const face = .36 * Math.sin(TAU * (pL - .53)) + .035 * Math.sin(t * 1.7 + n);
     const kick = (o) => { const ph = TAU * (3 * u / T) + o; return [.12 + .22 * Math.sin(ph), .18 + .3 * Math.max(0, Math.sin(ph + 1.2)), .75, .06]; };
-    cat.wear([]);
-    cat.pose({ pitch: PITCH, face, bob: 0, lean: [-.3, 0, 0], head: [-.48, -face * .85, 0], legL: kick(0), legR: kick(PI), jaw: .55 + .25 * Math.sin(TAU * 2 * pL), mood: .9, t,
+    cat.pose({ pitch: PITCH, face, bob: 0, lean: [-.3, 0, 0], head: [-.48 + .03 * Math.sin(TAU * 2 * pL), -face * .85, 0], legL: kick(0), legR: kick(PI), jaw: .55 + .25 * Math.sin(TAU * 2 * pL), mood: .9, t,
       pos: [O.x, O.y - .3 + .025 * Math.sin(TAU * 2 * pL), O.z + rootZ(u)] });
     cat.root.scale.setScalar(S);
-    cat.tailBase.rotation.x = .3; cat.tail.forEach((j, i) => { j.rotation.x = .04; j.rotation.z = Math.sin(t * 6 - i * .7) * .12; });
+    cat.tailBase.rotation.x = .3; cat.tail.forEach((j, i) => { j.rotation.x = .1; j.rotation.z = Math.sin(t * 6 - i * .7) * .12; });
     cat.root.updateMatrixWorld(true);
+    return pL;
+  }
+  /* each stroke is a little different: reach, height and timing drift from stroke to stroke, so the arms never look machine-made */
+  const strokeAt = (s, q, n) => {
+    const P = loopKey(q, PATH), r = 1 + .05 * Math.sin(n * 2.1 + s), h = 1 + .1 * Math.sin(n * 1.3 + 2 * s);
+    return [s * P[0] * r, P[1] * (1 + .03 * Math.sin(n * 3.1 - s)), P[2] < 0 ? P[2] * h : P[2]];
+  };
+  /* where a paw meets the water, relative to his feet (the same every stroke, so it is worked out once) */
+  let OFF = null;
+  const offsets = () => {
+    const r = {}, pe = loopKey(QE, PATH), px = loopKey(QX, PATH);
+    [['L', 1, 0], ['R', -1, T / 2]].forEach(([k, s, u]) => {
+      body(u + QE * T, 0); const a = torsoPoint(cat, [s * pe[0], pe[1], pe[2]], v3()).sub(cat.root.position);
+      body(u + QX * T, 0); const b = torsoPoint(cat, [s * px[0], px[1], px[2]], v3()).sub(cat.root.position);
+      r[k] = { in: a, out: b };
+    });
+    return r;
+  };
+  function act(u, t, real) {
+    if (!OFF) OFF = offsets();
+    const slope = real === undefined ? 1 : clamp((ramp(real + .004) - ramp(real - .004)) / .008, 0, 1.5);
+    cat.wear([]);
+    const pL = body(u, t), pR = (pL + .5) % 1;
     /* the arms: exact, from the stroke path */
     const paws = {};
-    [['L', 1, pL], ['R', -1, pR]].forEach(([k, s, q]) => {
-      const P = loopKey(q, PATH), pl = loopKey(q, POLE), th = loopKey(q, THUMB);
-      const to = [s * P[0], P[1], P[2]];
-      lockArm(cat, k, torsoPoint(cat, to, v3()), torsoDir(cat, [s * pl[0], pl[1], pl[2]]), torsoDir(cat, [s * th[0], th[1], th[2]]), loopKey(q, CURL));
+    [['L', 1, pL, 0], ['R', -1, pR, T / 2]].forEach(([k, s, q, off]) => {
+      const n = Math.floor((u - off) / T), pl = loopKey(q, POLE), th = loopKey(q, THUMB);
+      lockArm(cat, k, torsoPoint(cat, strokeAt(s, q, n), v3()), torsoDir(cat, [s * pl[0], pl[1], pl[2]]), torsoDir(cat, [s * th[0], th[1], th[2]]), loopKey(q, CURL) + .05 * Math.sin(t * 9 + s));
       paws[k] = cat.gripPos(k);
     });
     /* the water follows him */
     const head = cat.head.getWorldPosition(v3()), feet = cat.root.position;
     U.wT.value = t; U.wHead.value.set(head.x, head.z); U.wFeet.value.set(feet.x, feet.z);
+    const st = 1 / 120 * slope;
     [0, 1].forEach(i => {   /* the latest entry of each arm: left enters at pL = 0, right half a cycle later */
-      const off = i ? T / 2 : 0, n = Math.floor((u - off) / T), te = n * T + off, age = u - te;
-      const ex = (i ? -1 : 1) * .3, ez = rootZ(te) + 1.62;
-      U[i ? 'wE1' : 'wE0'].value.set(O.x + ex, O.z + ez); U[i ? 'wA1' : 'wA0'].value = age;
-      /* the splash: drops thrown up and forward, white spray hanging a moment */
+      const k = i ? 'R' : 'L', off = (i ? T / 2 : 0) + QE * T, n = Math.floor((u - off) / T), te = n * T + off, age = u - te, o = OFF[k];
+      U[i ? 'wE1' : 'wE0'].value.set(feet.x + o.in.x, O.z + rootZ(te) + o.in.z); U[i ? 'wA1' : 'wA0'].value = age;
       for (let j = 0; j < 2; j++) {
-        const tj = te - j * T, at = [O.x + ex, O.y + .02, O.z + rootZ(tj) + 1.62];
-        burst(fx.drops, u, tj, at, 22, 1000 + i * 50 + n * 7 - j * 7, { dir: [0, 1, .35], spread: .55, speed: [.8, 2.2], drag: .5, grav: 9.8, life: [.25, .55], size: [.006, .012], alpha: .85, color: [.88, .97, 1], streak: 1 / 120 });
-        burst(fx.mist, u, tj, at, 9, 1100 + i * 50 + n * 7 - j * 7, { dir: [0, 1, .2], spread: .7, speed: [.2, .6], drag: 3, grav: .4, life: [.3, .7], size: [.04, .16], alpha: .5, color: [.95, .98, 1], jitter: .1 });
+        const tj = te - j * T, seed = 1000 + i * 50 + (n - j) * 7, at = [O.x + o.in.x, O.y + .02, O.z + rootZ(tj) + o.in.z];
+        /* the paw slaps in: a crown of drops thrown up and forward, a fine sheet of spray, white mist hanging a moment */
+        burst(fx.drops, u, tj, at, 150, seed, { dir: [i ? -.15 : .15, 1, .25], spread: .4, speed: [1.0, 3.1], drag: .5, grav: 9.8, life: [.35, .75], size: [.014, .034], alpha: 1, color: [.9, .97, 1], streak: st });
+        burst(fx.drops, u, tj, at, 26, seed + 3, { dir: [0, .5, 1], spread: .3, speed: [1.6, 3.2], drag: .8, grav: 9.8, life: [.2, .45], size: [.008, .016], alpha: .85, color: [.9, .98, 1], streak: st });
+        burst(fx.mist, u, tj, at, 20, seed + 4, { dir: [0, 1, .1], spread: .3, speed: [.9, 1.9], drag: 2, grav: 2.5, life: [.25, .5], size: [.09, .28], alpha: 1, color: [.97, .99, 1] });
+        burst(fx.mist, u, tj, at, 18, seed + 5, { dir: [0, 1, .2], spread: .55, speed: [.25, .8], drag: 3, grav: .4, life: [.35, .8], size: [.08, .3], alpha: .7, color: [.95, .98, 1], jitter: .1 });
+        /* and tears out at the hip: a sheet of water thrown back off the forearm */
+        const tx = tj + (QX - QE) * T, ax = [O.x + o.out.x, O.y + .03, O.z + rootZ(tx) + o.out.z];
+        burst(fx.drops, u, tx, ax, 34, seed + 9, { dir: [i ? -.3 : .3, 1, -.7], spread: .35, speed: [.6, 1.9], drag: .5, grav: 9.8, life: [.25, .55], size: [.01, .022], alpha: .85, color: [.88, .97, 1], streak: st });
+        burst(fx.mist, u, tx, ax, 6, seed + 11, { dir: [0, 1, -.4], spread: .7, speed: [.2, .5], drag: 3, grav: .3, life: [.3, .6], size: [.05, .16], alpha: .4, color: [.95, .98, 1] });
       }
     });
     /* water streaming off each paw as it swings forward over the water */
     [['L', pL, 1], ['R', pR, -1]].forEach(([k, q, s]) => {
       if (q < .58 || q > .97) return;
       const p = paws[k];
-      for (let i = 0; i < 16; i++) { const age = ((i * .037 + u * .9) % .3), y = p.y - .5 * 9.8 * age * age - .03; if (y < 0) continue;
-        fx.drops.add(p.x + (hr(i, 2) - .5) * .06, y, p.z - V * age * .2 + (hr(i, 3) - .5) * .06, .006 + hr(i, 4) * .004, [.9, .97, 1], .8, [0, -9.8 * age, 0], 1 / 120); }
+      for (let i = 0; i < 22; i++) { const age = ((i * .029 + u * .9) % .3), y = p.y - .5 * 9.8 * age * age - .03; if (y < 0) continue;
+        fx.drops.add(p.x + (hr(i, 2) - .5) * .07, y, p.z - V * age * .2 + (hr(i, 3) - .5) * .07, .008 + hr(i, 4) * .006, [.9, .97, 1], .85, [0, -9.8 * age, 0], st); }
     });
-    /* spray at the face and white water kicked up behind */
+    /* spray at the face, the kick's white water and the drops it throws */
     for (let i = 0; i < 26; i++) { const a = (u * 1.7 + hr(i, 1)) % 1, ang = (hr(i, 2) - .5) * 2.4;
       fx.mist.add(head.x + Math.sin(ang) * (.22 + a * .3), .03 + a * .14 - a * a * .2, head.z + .25 + Math.cos(ang) * .12 + a * .2, .05 + a * .14, [.95, .98, 1], .32 * (1 - a)); }
     for (let i = 0; i < 18; i++) { const a = (u * 2.3 + hr(i, 5)) % 1;
       fx.mist.add(feet.x + (hr(i, 6) - .5) * .5, .02 + a * .1, feet.z - .2 - a * .6, .06 + a * .2, [.95, .98, 1], .28 * (1 - a)); }
+    for (let b = Math.floor(u / (T / 6)) - 3; b <= Math.floor(u / (T / 6)); b++) {
+      const tb = b * T / 6, sd = b % 2 ? 1 : -1;
+      burst(fx.drops, u, tb, [feet.x + sd * .16, O.y + .03, O.z + rootZ(tb) - .15], 7, 5000 + b * 13, { dir: [0, 1, -.4], spread: .7, speed: [.5, 1.5], drag: .5, grav: 9.8, life: [.2, .4], size: [.006, .012], alpha: .8, color: [.9, .97, 1], streak: st });
+    }
     if (g.userData.pc) g.userData.pc.userData.hand.rotation.z = -TAU * ((t % 60) / 60);
-    return { focusAt: head, head };
+    /* his crew walks the deck with him: the coach with the whistle, his three teammates; they go wild after the stamp */
+    const hz = head.z, wild = u > 2.0;
+    C.coach.wear(['cap', 'whistle']);
+    crewAt(C.coach, [O.x + 3.35, O.y + .05, O.z + 3.0], head.toArray(), wild ? 'pump' : 'urge', t, .2);
+    const [m1, m2, m3] = C.mates;
+    m1.wear(['headband'], 0xffffff); crewAt(m1, [O.x + 3.25, O.y + .05, O.z + 1.4], head.toArray(), wild ? 'up' : 'clap', t, .45);
+    m2.wear([]); crewAt(m2, [O.x + 3.9, O.y + .05, O.z + 2.2], head.toArray(), wild ? 'up' : 'pump', t, .1, { scale: .96 });
+    m3.wear([]); crewAt(m3, [O.x + 3.3, O.y + .05, O.z + 4.6], head.toArray(), wild ? 'up' : 'urge', t, .7, { scale: .98 });
+    /* the AI coach keeps pace over the lane */
+    if (u > 1.25) C.buddy.show({ at: [O.x + 1.0, O.y + 1.12, hz + .9], face: head.toArray(), cam: C.camera, stat: STATS[4], k: ss(u, 1.3, 1.55), count: ss(u, 1.4, 2.1), t, side: 1, size: .95 });
+    return { focusAt: head, head, hz };
   }
   const wet = { r: .8, sh: .6 };
   return {
-    g, act, fur: 0,
-    enter() { wet.r = cat.m.fur.roughness; wet.sh = cat.m.fur.sheen; cat.m.fur.roughness = .4; cat.m.fur.sheen = .25; },
-    leave() { cat.m.fur.roughness = wet.r; cat.m.fur.sheen = wet.sh; },
+    g, act, fur: 0, ramp,
+    enter() { wet.r = cat.m.fur.roughness; wet.sh = cat.m.fur.sheen; cat.m.fur.roughness = .5; cat.m.fur.sheen = .2; cat.tailBase.visible = false; },
+    leave() { cat.m.fur.roughness = wet.r; cat.m.fur.sheen = wet.sh; cat.tailBase.visible = true; },
     look: { top: 0x1b2730, mid: 0x1b2730, hor: 0x1b2730, fog: [0x3d6a80, .02], exp: 1.05, env: .9,
       key: [0xf2f7ff, 3.2, [1, .75, .25]], rim: [0xbfe6ff, 2.0, [-.4, .5, -1]], fill: [0x7fc4e8, .8, [-.5, .6, .8]], hemi: [0xd8f0ff, 0x0d3a50, .6], gain: .94, shadow: 4 },
-    envAt: [0, 1.2, 0],
-    post: { bloom: .5, bloomT: .95, ao: .4, dof: .35, flare: 0, grain: .026, vig: .32, sat: 1.08, con: .13 },
+    envAt: [LANE, 1.2, 0],
+    post: { bloom: .5, bloomT: 1.05, ao: .4, dof: .35, flare: 0, grain: .026, vig: .32, sat: 1.08, con: .13 },
     shots: [
-      /* head-on at water level, backing away as he swims at the lens */
+      /* head-on at water level, backing away as he swims at the lens; it freezes on the splash of his right paw, the camera still drifting in */
       { a: 0, cam(du, au, I) {
-        const h = I.head, z = h.z - O.z + lerp(2.6, 2.0, ss(du, 0, 1.15));
-        return { pos: [.12, .14, z], look: [0, .05, h.z - O.z - .4], fov: 36, focus: z - (h.z - O.z), dof: .45, hand: .008 };
+        const h = I.head, z = h.z - O.z + lerp(2.7, 2.05, ss(du, 0, 1.3));
+        return { pos: [LANE + .16, .16, z], look: [LANE, .1, h.z - O.z - .4], fov: 38, focus: z - (h.z - O.z), dof: .45, hand: .008 };
       } },
-      /* straight down from above, tracking with him: the whole stroke, the lane line under him, the wake behind */
-      { a: 1.15, cam(du, au, I) {
-        const h = I.head, z = h.z - O.z;
-        return { pos: [1.0, 4.6, z - .35], look: [0, -.2, z - .55], up: [1, 0, 0], fov: 34, focus: 4.6, dof: .15, hand: .006 };
+      /* alongside from the next lane, low over the water: the lane rope slides by in front, his crew yells from the deck behind him */
+      { a: 1.25, cam(du, au, I) {
+        const z = I.hz - O.z;
+        return { pos: [LANE - 2.6, .62, z + 1.6], look: [LANE + .9, .62, z - .3], fov: 33, focus: 3.1, dof: .4, hand: .006 };
       } },
     ],
   };
