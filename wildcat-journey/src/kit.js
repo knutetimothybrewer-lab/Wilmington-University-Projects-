@@ -204,8 +204,9 @@ export function sign(lines, w, h, o = {}) {
     if (o.draw) o.draw(g, pxw, pxh);
   });
   let m;
-  if (o.glow) { m = new THREE.MeshBasicMaterial({ map: t, transparent: o.bg === null, toneMapped: true }); m.color.setScalar(o.glow); }
-  else { m = new THREE.MeshStandardMaterial({ map: t, roughness: o.r ?? .6, transparent: o.bg === null, alphaTest: o.bg === null ? .02 : 0 }); }
+  const cut = o.bg !== null && (o.radius ?? .12) > 0 ? .5 : 0;   /* a rounded sign has empty corners: cut them away instead of drawing them black */
+  if (o.glow) { m = new THREE.MeshBasicMaterial({ map: t, transparent: o.bg === null, alphaTest: cut, toneMapped: true }); m.color.setScalar(o.glow); }
+  else { m = new THREE.MeshStandardMaterial({ map: t, roughness: o.r ?? .6, transparent: o.bg === null, alphaTest: o.bg === null ? .02 : cut }); }
   if (o.double) m.side = THREE.DoubleSide;
   const x = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
   x.castShadow = false; x.receiveShadow = !o.glow;

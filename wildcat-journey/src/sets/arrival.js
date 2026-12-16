@@ -15,7 +15,7 @@ export default function arrival({ cat }) {
       S.clouds.forEach((c, i) => { c.position.x += 0; c.position.x = [-22, 16, 40, -48, 2][i] + t * (.5 + i * .12); });
       S.bus.position.x = lerp(3.2, -42, Math.pow(seg(t, .4, 5.2), 2));
       const open = ss(t, 8.3, 9.2);
-      S.doors.forEach(d => { d.rotation.y = d.userData.s * open * 1.75; });
+      S.doors.forEach(d => { d.rotation.y = d.userData.s * open * 1.5; });
       cat.wear(['backpack']);
       let p;
       if (t < 3.7) {            /* wide: the bus pulls away, the Wildcat heads up the path */

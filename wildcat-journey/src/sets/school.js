@@ -22,8 +22,9 @@ function pawTex(bg, fg) {
 
 export function buildSchool(o = {}) {
   const g = new THREE.Group(), out = { g };
-  const brick = new THREE.MeshStandardMaterial({ map: brickTex(9, 3.2), roughness: .9 });
-  const brick2 = new THREE.MeshStandardMaterial({ map: brickTex(2.6, 3.2), roughness: .9 });
+  const brick = new THREE.MeshStandardMaterial({ map: brickTex(3.03, 3.2), roughness: .9 });
+  const brick2 = new THREE.MeshStandardMaterial({ map: brickTex(1 / 3.385, 1 / 2.625), roughness: .9 });   /* laid out in metres, for the wall with the doorway cut in it */
+  const brick3 = new THREE.MeshStandardMaterial({ map: brickTex(.67, 3.2), roughness: .9 });
   const white = mat(0xe9e2d2, { r: .7 }), stone = mat(0xb9ae9a, { r: .9 }), slate = mat(0x39424d, { r: .7 });
   const lit = o.evening ? 1.25 : .9;
   const glass = mat(0xffe9a8, { r: .15, e: 0xffd98a, ei: lit });
@@ -39,11 +40,12 @@ export function buildSchool(o = {}) {
   box(60, .14, .3, mat(0xb9b3a6, { r: .9 }), { p: [0, .07, 14.95], to: g });
 
   /* main building */
-  box(27, 7, 8, brick, { p: [0, 3.5, -8], to: g });
+  /* two wings, with the centre bay left open at ground level for the lobby */
+  [-1, 1].forEach(s => box(9.1, 7, 8, brick, { p: [s * 8.95, 3.5, -8], to: g }));
+  box(8.8, 2.4, 8, mat(0xa8482f, { r: .9 }), { p: [0, 5.8, -8], to: g });
   box(27.6, .35, 8.6, white, { p: [0, 7.15, -8], to: g });
   box(27, .5, 8, slate, { p: [0, 7.55, -8], to: g });
-  box(27.2, .5, .25, stone, { p: [0, .25, -3.92], to: g });
-  box(27.2, .22, .22, white, { p: [0, 3.55, -3.92], to: g });
+  [-1, 1].forEach(s => { box(9.2, .5, .25, stone, { p: [s * 9, .25, -3.92], to: g }); box(9.2, .22, .22, white, { p: [s * 9, 3.55, -3.92], to: g }); });
   /* windows */
   [-1, 1].forEach(s => [5.9, 8.6, 11.3].forEach(x => [1.95, 5.0].forEach(y => {
     const w = grp({ p: [s * x, y, -3.96], to: g });
@@ -53,7 +55,14 @@ export function buildSchool(o = {}) {
     box(1.9, .12, .28, white, { p: [0, -1.1, .06], to: w });
   })));
   /* entrance block and portico */
-  box(8.8, 8.4, 2.6, brick2, { p: [0, 4.2, -4.6], to: g });
+  {
+    const sh = new THREE.Shape([[-4.4, 0], [4.4, 0], [4.4, 8.4], [-4.4, 8.4]].map(q => new THREE.Vector2(q[0], q[1])));
+    sh.holes.push(new THREE.Path([[-1.25, .8], [-1.25, 3.9], [1.25, 3.9], [1.25, .8]].map(q => new THREE.Vector2(q[0], q[1]))));
+    const fw = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .35, bevelEnabled: false }), brick2);
+    fw.position.set(0, 0, -3.65); fw.castShadow = fw.receiveShadow = true; g.add(fw);
+    [-1, 1].forEach(s => box(.3, 8.4, 2.25, brick3, { p: [s * 4.25, 4.2, -4.775], to: g }));
+    box(8.2, 3.8, 2.25, mat(0xa8482f, { r: .9 }), { p: [0, 6.5, -4.775], to: g });
+  }
   box(9.4, .9, 3.4, white, { p: [0, 6.45, -3.0], to: g });
   box(9.8, .2, 3.8, white, { p: [0, 7.0, -3.0], to: g });
   const ped = extrude([[-4.9, 0], [4.9, 0], [0, 2.3]], 3.6, white, { p: [0, 7.1, -4.8], to: g });
@@ -69,9 +78,52 @@ export function buildSchool(o = {}) {
   for (let i = 0; i < 4; i++) box(7.2, .2, .5 + i * .0, stone, { p: [0, .1 + i * .2, .15 - i * .5 - .25 + .5], to: g });
   box(7.2, .8, .2, stone, { p: [0, .4, -1.5], to: g });
   [-3.9, 3.9].forEach(x => { box(.5, 1.25, 2.3, white, { p: [x, .62, -.55], to: g }); sph(.34, mat(C.gold, { r: .35, m: .6 }), { p: [x, 1.5, .35], to: g }, 20, 14); });
-  /* doorway: warm light inside, double doors that swing in */
-  box(2.9, 3.5, .1, white, { p: [0, 2.55, -3.3], to: g });
-  box(2.5, 3.1, .12, glow(0xffcf78, o.evening ? 2.4 : 2.8), { p: [0, 2.35, -3.34], to: g, cast: false });
+  /* doorway: a white frame round a real opening, and double doors that swing in */
+  [-1, 1].forEach(s => box(.2, 3.3, .14, white, { p: [s * 1.35, 2.45, -3.28], to: g }));
+  box(2.9, .22, .14, white, { p: [0, 4.0, -3.28], to: g });
+  box(2.5, .04, .5, mat(C.gold, { r: .35, m: .6 }), { p: [0, .8, -3.45], to: g, cast: false });
+  /* ---------- the lobby: checkered floor, lockers, a trophy case and the school crest, lit warm ---------- */
+  {
+    const LX = 4.1, Z0 = -3.65, Z1 = -9.6, Y0 = .8, Y1 = 4.45, zc = (Z0 + Z1) / 2, L = Z0 - Z1, lob = grp({ to: g });
+    const tile = ctex(128, 128, c => { c.fillStyle = '#efe6cf'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#1b7a43'; c.fillRect(0, 0, 64, 64); c.fillRect(64, 64, 64, 64); c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 2; [[0, 0], [64, 64], [64, 0], [0, 64]].forEach(q => c.strokeRect(q[0], q[1], 64, 64)); }, { repeat: [LX * 2 / 1.3, L / 1.3] });
+    plane(LX * 2, L, new THREE.MeshStandardMaterial({ map: tile, roughness: .35, envMapIntensity: .7 }), { r: [-PI / 2, 0, 0], p: [0, Y0 + .012, zc], to: lob, cast: false });
+    const wall = mat(0xf1e7cf, { r: .9 }), wains = mat(0x0f6f38, { r: .6 }), trim = mat(C.gold, { r: .4, m: .3 }), wood = mat(0x6b4423, { r: .6 });
+    [-1, 1].forEach(s => {
+      box(.1, Y1 - Y0, L, wall, { p: [s * LX, (Y0 + Y1) / 2, zc], to: lob, cast: false });
+      box(.14, 1.15, L, wains, { p: [s * (LX - .01), Y0 + .575, zc], to: lob, cast: false });
+      box(.16, .1, L, trim, { p: [s * (LX - .02), Y1 - .5, zc], to: lob, cast: false });
+    });
+    box(LX * 2 + .6, .12, L + .3, mat(0xf6f0e0, { r: 1 }), { p: [0, Y1 + .06, zc], to: lob });     /* the ceiling also keeps the sun out */
+    [-5.3, -8.0].forEach(z => { box(2.3, .06, 1.1, glow(0xfff4d6, o.evening ? 2.1 : 1.7), { p: [0, Y1 - .03, z], to: lob, cast: false }); box(2.5, .1, 1.3, mat(0xcfc7b4), { p: [0, Y1 - .02, z], to: lob, cast: false }); });
+    /* green runner from the doors to the trophy case */
+    box(2.1, .02, L - .7, mat(0x0e6b34, { r: 1 }), { p: [0, Y0 + .03, zc - .1], to: lob, cast: false });
+    [-1, 1].forEach(s => box(.1, .024, L - .7, mat(C.gold, { r: .8 }), { p: [s * 1.0, Y0 + .03, zc - .1], to: lob, cast: false }));
+    /* lockers down both sides */
+    const R2 = rng(5), lk = [], lcol = [0x14833f, 0x0f6f38, 0x1a8f47];
+    [-1, 1].forEach(s => { for (let z = Z0 - .55; z > Z1 + .35; z -= .62) lk.push([s, z]); });
+    lob.add(inst(new THREE.BoxGeometry(.42, 2.2, .56), mat(0xffffff, { r: .45, m: .25 }), lk.length, (i, d) => { d.position.set(lk[i][0] * (LX - .26), Y0 + 1.1, lk[i][1]); return lcol[Math.floor(R2() * 3)]; }, { cast: false }));
+    lob.add(inst(new THREE.BoxGeometry(.03, .22, .3), mat(0x0a4a25, { r: .5 }), lk.length, (i, d) => { d.position.set(lk[i][0] * (LX - .48), Y0 + 1.8, lk[i][1]); }, { cast: false }));
+    lob.add(inst(new THREE.BoxGeometry(.05, .16, .06), mat(C.gold, { r: .3, m: .6 }), lk.length, (i, d) => { d.position.set(lk[i][0] * (LX - .49), Y0 + 1.05, lk[i][1] + .16); }, { cast: false }));
+    /* far wall: trophy case, banner and the paw crest */
+    box(LX * 2, Y1 - Y0, .2, mat(0x0e6b34, { r: .8 }), { p: [0, (Y0 + Y1) / 2, Z1], to: lob, cast: false });
+    const tc = grp({ p: [0, Y0 + 1.0, Z1 + .16], to: lob });
+    box(3.6, 1.56, .12, wood, { to: tc, cast: false }); box(3.3, 1.26, .06, glow(0xffedc4, 1.15), { p: [0, 0, .07], to: tc, cast: false });
+    box(3.6, .1, .46, wood, { p: [0, -.73, .2], to: tc, cast: false }); box(3.6, .1, .46, wood, { p: [0, .73, .2], to: tc, cast: false });
+    const au = mat(C.gold, { r: .25, m: .85 });
+    [[-1.25, .8], [-.63, 1], [0, 1.35], [.63, 1], [1.25, .8]].forEach(([x, k]) => {
+      const t = grp({ p: [x, -.68, .24], s: k, to: tc });
+      box(.2, .08, .2, wood, { p: [0, .04, 0], to: t, cast: false }); cyl(.03, .05, .2, au, { p: [0, .18, 0], to: t, cast: false }, 10);
+      cyl(.14, .06, .26, au, { p: [0, .41, 0], to: t, cast: false }, 16);
+      [-1, 1].forEach(q => torus(.08, .018, au, { p: [q * .15, .42, 0], to: t, cast: false }, TAU, 14));
+    });
+    lob.add(sign(['HOME OF THE', 'WILDCATS'], 2.5, .92, { p: [0, Y0 + 2.42, Z1 + .12], bg: null, fg: '#f9c31d', stroke: '#07351a', px: 1024 }));
+    [-1, 1].forEach(s => { disc(.4, new THREE.MeshStandardMaterial({ map: pawTex('#0b5a2b', '#f9c31d'), roughness: .7 }), { p: [s * 2.05, Y0 + 2.42, Z1 + .12], to: lob, cast: false }); torus(.42, .045, mat(C.gold, { r: .5, m: .4 }), { p: [s * 2.05, Y0 + 2.42, Z1 + .12], to: lob, cast: false }); });
+    /* pennants strung across, and a plant either side of the doors */
+    const pg = new THREE.ConeGeometry(.2, .46, 3); pg.rotateX(PI); pg.scale(1, 1, .12);
+    lob.add(inst(pg, mat(0xffffff, { r: .8 }), 15, (i, d) => { const u = i / 14; d.position.set(lerp(-LX + .2, LX - .2, u), Y1 - .16 - Math.sin(u * PI) * .3 - .23, -4.9); return i % 2 ? 0xf9c31d : 0x0e6b34; }, { cast: false }));
+    [-1, 1].forEach(s => { const pl = grp({ p: [s * 2.35, Y0, -4.35], to: lob }); cyl(.26, .2, .5, mat(0xc0623a, { r: .8 }), { p: [0, .25, 0], to: pl, cast: false }, 14); [[0, .95, 0, .36], [.16, .72, .1, .26], [-.17, .76, -.06, .27]].forEach(q => sph(q[3], mat(0x2f8f4a, { r: .9 }), { p: [q[0], q[1], q[2]], s: [1, 1.15, 1], to: pl, cast: false }, 12, 10)); });
+    const ll = new THREE.PointLight(0xffe6bf, o.evening ? 11 : 8.5, 16, 1.6); ll.position.set(0, 3.7, -5.6); g.add(ll);
+  }
   box(2.9, .5, .16, mat(C.greenDk), { p: [0, 4.15, -3.27], to: g });
   g.add(sign(['WELCOME, WILDCATS'], 2.6, .34, { p: [0, 4.15, -3.18], bg: '#0b5a2b', fg: '#fff8e6', px: 512 }));
   out.doors = [-1, 1].map(s => {

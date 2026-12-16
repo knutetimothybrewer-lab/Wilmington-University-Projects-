@@ -49,7 +49,7 @@ export default function grad({ cat }) {
       S.wave(t);
       S.clouds.forEach((c, i) => { c.position.x = [-22, 16, 40, -48, 2][i] + 6 + t * (.4 + i * .1); });
       const open = ss(t, .15, .9) * (1 - ss(t, 3.2, 4.2) * .75);
-      S.doors.forEach(d => { d.rotation.y = d.userData.s * open * 1.75; });
+      S.doors.forEach(d => { d.rotation.y = d.userData.s * open * 1.5; });
       const wide = ss(t, CUT - .01, CUT);
       /* the Wildcat: out the doors, diploma high, cap in the air */
       const carry = { to: [-.62, 1.5, .5], pole: [-1, -.7, -.2], thumb: [.2, 1, .1], curl: 1 };
