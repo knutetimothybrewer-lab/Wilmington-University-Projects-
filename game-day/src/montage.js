@@ -6,12 +6,44 @@ import { THREE, PI, TAU, clamp, lerp, seg, ss, eOut, eIO, rng, hash, v3, key, pa
 import { Wildcat, walk, stand, mix, ARM, STRIDE } from '../../wildcat-3d/src/wildcat.js';
 import { POSES } from '../../wildcat-3d/src/poses.js';
 import { furView } from '../../wildcat-3d/src/fur.js';
+import { Sculpt, ell, both, skin } from '../../wildcat-3d/src/sculpt.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+/* an athlete's build for the training montage: broad chest and delts, flared lats, a narrow waist, bigger arms and legs.
+   Only this banner's Wildcat changes; the shared model is untouched. */
+function athleteTorso() {
+  return new Sculpt().add(ell(0, .3, 0, .4, .52, .35))
+    .add(ell(0, .78, .01, .72, .38, .46), .14)
+    .add(both(ell(.26, .8, .29, .3, .19, .19)), .09)
+    .add(both(ell(.47, .6, -.06, .22, .32, .28)), .14)
+    .add(both(ell(.68, .94, 0, .3, .27, .28)), .12)
+    .add(ell(0, 1.03, -.04, .47, .18, .32), .12)
+    .cut((x, y, z) => y + .1).fn();
+}
+function makeAthlete(cat) {
+  const F = athleteTorso();
+  cat.torso.children.forEach(o => {
+    if (!o.isMesh) return;
+    const key = o.material.customProgramCacheKey ? o.material.customProgramCacheKey() : '';
+    if (key.startsWith('wcKnit92') && o.geometry.type === 'BufferGeometry') o.geometry = skin(F, [-1.1, -.16, -.6], [1.1, 1.3, .6], .014 * cat.Q.h);
+    else if (o.geometry.type === 'LatheGeometry') o.scale.set(.82, 1, .72);
+    else if (o.material.map && o.material.alphaTest === .5) o.geometry = cat._patch(F, [-.62, .62], [.39, .93], .014, o.material).geometry;
+  });
+  ['L', 'R'].forEach(k => {
+    const a = cat.arm[k];
+    if (a.sh.children[0]) a.sh.children[0].scale.setScalar(1.12);              /* round delts */
+    if (a.sh.children[1]) a.sh.children[1].scale.set(1.16, 1, 1.16);           /* biceps and triceps */
+    const L = cat.leg[k];
+    if (L.hip.children[0]) L.hip.children[0].scale.set(1.12, 1, 1.12);         /* quads */
+    if (L.knee.children[0]) L.knee.children[0].scale.set(1.08, 1, 1.12);       /* calves */
+  });
+  return cat;
+}
 
 const Q = new URLSearchParams(location.search);
 const GREEN = '#028752', GOLD = '#ffc425', INK = '#0b0f0c';
@@ -80,7 +112,7 @@ async function build() {
   const pts = [0, 1, 2].map(() => { const p = new THREE.PointLight(0xffffff, 0, 30, 1.6); scene.add(p); return p; });
 
   /* the Wildcat, and a coach for Week 5 */
-  const cat = new Wildcat({ quality: Q.get('q') || 'hero' }); scene.add(cat.root);
+  const cat = makeAthlete(new Wildcat({ quality: Q.get('q') || 'hero' })); scene.add(cat.root);
   const coach = new Wildcat({ quality: 'film', sweater: 0x5c6068, sheen: 0x8a8e96, rib: ['#0b6b3a', '#064a28', '#1a8a52'], chest: 'COACH', chestFg: '#0b6b3a', chestInk: '#f6c425' });
   coach.wear(['cap', 'whistle']); scene.add(coach.root);
 
@@ -164,8 +196,20 @@ async function build() {
     [-2, 0, 2].forEach((x, i) => { s3.add(bar([x, 6, -.5], [x, 3.6, -.5], .01, mat(0x111111))); const sh = mesh(new THREE.ConeGeometry(.35, .3, 20, 1, true), mat(0x30343a, { m: .6, r: .4, side: THREE.DoubleSide }), { p: [x, 3.5, -.5], to: s3 }); sph(.1, glow(0xffd9a0, 5), { p: [x, 3.4, -.5], to: s3 }); });
     /* the bar and its plates (placed in the Wildcat's paws each frame) */
     const bb = grp({ to: scene }); bb.visible = false;
-    cyl(.016, .016, 2.2, mat(0xc9ccd1, { m: .9, r: .25 }), { r: [0, 0, PI / 2], to: bb, cast: true }, 12);
-    [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) cyl(.23 - i * .03, .23 - i * .03, .05, i === 0 ? plateG : plateM, { p: [s * (.82 + i * .055), 0, 0], r: [0, 0, PI / 2], to: bb, cast: true }, 28); cyl(.04, .04, .06, mat(0xc9ccd1, { m: .9, r: .25 }), { p: [s * .98, 0, 0], r: [0, 0, PI / 2], to: bb }, 12); });
+    /* a long bar that bends under the load: its vertices are re-bent each frame, and each stack of plates rides the tip */
+    const barGeo = new THREE.CylinderGeometry(.017, .017, 2.5, 12, 80); barGeo.rotateZ(PI / 2);
+    const barMesh = mesh(barGeo, mat(0xc9ccd1, { m: .9, r: .25 }), { to: bb, cast: true });
+    barMesh.userData.base = barGeo.attributes.position.array.slice();
+    const sides = [-1, 1].map(s => { const g = grp({ to: bb });
+      for (let i = 0; i < 7; i++) cyl(i < 5 ? .225 : .16, i < 5 ? .225 : .16, .052, i % 2 ? plateM : plateG, { p: [s * (.74 + i * .06), 0, 0], r: [0, 0, PI / 2], to: g, cast: true }, 32);
+      cyl(.045, .045, .07, mat(0xc9ccd1, { m: .9, r: .25 }), { p: [s * 1.17, 0, 0], r: [0, 0, PI / 2], to: g }, 12);
+      return [s, g]; });
+    bb.userData.bend = (k) => {           /* droop of the bar outside the hands, k in metres at the tip */
+      const P = barGeo.attributes.position, B = barMesh.userData.base, sag = x => k * Math.pow(Math.max(0, Math.abs(x) - .3) / .95, 2);
+      for (let i = 0; i < P.count; i++) P.array[i * 3 + 1] = B[i * 3 + 1] - sag(B[i * 3]);
+      P.needsUpdate = true; barGeo.computeVertexNormals();
+      sides.forEach(([s, g]) => { const x = s * .9, slope = 2 * k * (Math.abs(x) - .3) / (.95 * .95); g.position.set(0, -sag(x), 0); g.rotation.z = s * -Math.atan(slope) * 1; g.position.x = 0; });
+    };
     s3.userData.bar = bb;
     SETS[2].look = { top: 0x111214, mid: 0x18191c, hor: 0x18191c, sun: [0, -1, 0], sunK: 0, fog: [0x1c1a18, .045], exp: 1.05,
       key: [0xffd9a0, 4, [-2.5, 6, 3.5]], rim: [0xffa860, 3, [3, 4, -4]], fill: [0x6a88c0, .5, [4, 3, 4]], hemi: [0xffd8b0, 0x101010, .25], gain: 1.02, pts: [[0xffd9a0, 6, [-2, 3.3, -.5]], [0xffd9a0, 6, [0, 3.3, -.5]], [0xffd9a0, 6, [2, 3.3, -.5]]] };
@@ -369,6 +413,7 @@ async function build() {
         jaw: lerp(.3, .9, d), mood: 1, t, pos: at(2, [0, 0, 0]), face: 0 });
       const bb = SETS[2].g.userData.bar, a = cat.gripPos('L'), b = cat.gripPos('R');
       bb.visible = true; bb.position.copy(a).add(b).multiplyScalar(.5); bb.quaternion.setFromUnitVectors(v3(1, 0, 0), a.clone().sub(b).normalize());
+      bb.userData.bend(.2 + .1 * d + .04 * Math.sin(u * 9) * (1 - d));
       sweat(u, t, cat, .7); chalk(u, t, at(2, [0, 0, 0]));
       const z = lerp(4.6, 3.9, eIO(seg(u, 0, 2.5)));
       return { cam: [at(2, [-1.6, .5, z]), at(2, [0, .95 - d * .2, 0])], fov: 38 };

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MED 7830 · AI Literacy for Educators · Game Day</title>
-<meta name="description" content="Course homepage banner: the WU Wildcat runs out of the tunnel on game day. Click to see your journey through the course.">
+<title>MED 7830 · AI Literacy for Educators · Training Montage</title>
+<meta name="description" content="Course homepage banner: the WU Wildcat trains through all seven weeks of the course. Click to see your journey through the course.">
 <style>
   @font-face { font-family: Graduate; src: url(fonts/graduate-latin-400-normal.woff2) format('woff2'); font-display: swap; }
   :root { --green: #028752; --green-dk: #013a22; --gold: #ffc425; --ink: #0b0f0c; }
@@ -29,7 +29,11 @@
   .frame.calling .cta { transform: translateX(-50%) scale(1.1); animation: pulse 1s ease-in-out infinite; }
   .frame:hover .cta, .cta:focus-visible { transform: translateX(-50%) scale(1.14); box-shadow: 0 .3em 1.6em rgba(0,0,0,.6), 0 0 0 .3em #fff; outline: none; }
   @keyframes pulse { 50% { box-shadow: 0 .3em 1.4em rgba(0,0,0,.55), 0 0 0 .55em rgba(255,196,37,.55); } }
-  .sound { position: absolute; right: 2.4%; bottom: 6.6%; font: 600 clamp(8px, 1vw, 15px)/1.2 system-ui, sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.85); text-shadow: 0 1px 4px #000; pointer-events: none; }
+  /* music for the montage: browsers start videos silent, so the music waits for this button */
+  .sound { position: absolute; right: 2.4%; top: 4.5%; display: inline-flex; align-items: center; gap: .45em; font: 700 clamp(9px, 1.1vw, 16px)/1 system-ui, sans-serif; letter-spacing: .04em;
+    color: #fff; background: rgba(0,0,0,.55); border: 2px solid rgba(255,255,255,.8); border-radius: 999px; padding: .6em 1em; cursor: pointer; z-index: 2; }
+  .sound:hover, .sound:focus-visible { background: var(--green); outline: none; }
+  .sound[aria-pressed="true"] { background: var(--green); border-color: var(--gold); }
   /* the full film, played over the banner (and full screen where the page allows it) */
   .film { position: absolute; inset: 0; background: #000; display: none; z-index: 5; }
   .film.open { display: block; }
@@ -47,12 +51,12 @@
 <div class="stage">
   <div class="frame" id="frame">
     <video class="loop" id="loop" autoplay muted loop playsinline preload="auto" poster="poster.jpg" aria-hidden="true" tabindex="-1">
-      <source src="game-day-loop.mp4" type="video/mp4">
+      <source src="training-montage-loop.mp4" type="video/mp4">
     </video>
     <div class="lockup"><small>WILMINGTON UNIVERSITY</small><b>MED 7830 <span>·</span> AI Literacy for Educators</b></div>
     <button class="cta" id="cta" type="button"><span class="play" aria-hidden="true"></span>Click here to see your journey</button>
-    <div class="sound" aria-hidden="true">🔊 Sound on when you click</div>
-    <p class="sr">A short silent animation: the Wilmington University Wildcat, in a number 1 game jersey, runs out of the stadium tunnel on game day with his teammates, past cheering fans and teachers holding Week 1 to 7 signs. He roars under the jumbotron and points at you. Press the button to watch the full course film, with sound.</p>
+    <button class="sound" id="sound" type="button" aria-pressed="false"><span aria-hidden="true" id="soundIcon">🔇</span><span id="soundText">Play music</span></button>
+    <p class="sr">A short training montage (music plays only after the Play music button): the Wilmington University Wildcat trains through the seven weeks of the course. Week 1, sprints on the track at dawn (how LLMs work). Week 2, jiu-jitsu drills (strong prompts). Week 3, heavy back squats (building materials). Week 4, swimming laps (every learner). Week 5, boxing pad work with his coach (feedback and grading). Week 6, a rope climb (AI-smart assignments). Week 7, he reaches the summit, plants the WU flag and points at you (the capstone). Press the button to watch the full course film, with sound.</p>
     <div class="film" id="film" role="dialog" aria-label="The Wildcat's Journey, the full course film" aria-modal="true">
       <button class="close" id="close" type="button">✕ Close film</button>
       <div class="alt">Film not playing? <a id="altlink" href="#" target="_blank" rel="noopener">Open it in a new tab</a></div>
@@ -63,11 +67,11 @@
 <script>
   /* The full film the button plays. It has the soundtrack built in. */
   const FILM = 'film/wildcat-journey.mp4';
-  const CALL = [8.75, 11.45];               /* seconds of the loop when the Wildcat points at the viewer */
+  const CALL = [18.35, 21.2];               /* seconds of the loop when the Wildcat points at the viewer */
   const frame = document.getElementById('frame'), loop = document.getElementById('loop'), film = document.getElementById('film'), fv = document.getElementById('filmv');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.getElementById('altlink').href = FILM;
-  if (reduce) { loop.removeAttribute('autoplay'); loop.pause(); try { loop.currentTime = 10.6; } catch (e) {} frame.classList.add('calling'); }
+  if (reduce) { loop.removeAttribute('autoplay'); loop.pause(); try { loop.currentTime = 19.8; } catch (e) {} frame.classList.add('calling'); }
   else {
     const p = loop.play(); if (p && p.catch) p.catch(() => {});
     /* the button grows when he points at you */
@@ -90,7 +94,17 @@
     if (!reduce) { const p = loop.play(); if (p && p.catch) p.catch(() => {}); }
     document.getElementById('cta').focus();
   }
-  frame.addEventListener('click', e => { if (!film.contains(e.target)) openFilm(); });
+  /* the music track is built into the loop video, so it always lines up with the picture */
+  const sound = document.getElementById('sound');
+  sound.addEventListener('click', e => {
+    e.stopPropagation();
+    loop.muted = !loop.muted;
+    if (!loop.muted && loop.paused && !reduce) { const p = loop.play(); if (p && p.catch) p.catch(() => {}); }
+    sound.setAttribute('aria-pressed', String(!loop.muted));
+    document.getElementById('soundIcon').textContent = loop.muted ? '🔇' : '🔊';
+    document.getElementById('soundText').textContent = loop.muted ? 'Play music' : 'Music on';
+  });
+  frame.addEventListener('click', e => { if (!film.contains(e.target) && e.target !== sound && !sound.contains(e.target)) openFilm(); });
   document.getElementById('close').addEventListener('click', e => { e.stopPropagation(); closeFilm(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilm(); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && film.classList.contains('open') && fv.ended) closeFilm(); });

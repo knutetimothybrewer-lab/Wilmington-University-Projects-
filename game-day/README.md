@@ -1,21 +1,31 @@
-# Game Day: the course homepage banner
+# Training Montage: the course homepage banner
 
 The banner at the top of the Canvas homepage for **MED 7830: AI Literacy for Educators**. It is a wide 16:9 "movie"
-that loops silently: the stadium lights bang on across a giant two-deck bowl, the WU Wildcat (the shared 3D model in
-`wildcat-3d/`, in a #1 game jersey) charges out of the tunnel with teammates #7, #30 and #78 through a spirit line of
-fans and teachers, fans hold up Week 1 to 7 signs, the jumbotron runs a clip from each week, and he roars, then points
-at the viewer: **Click here to see your journey**. A click anywhere plays the full Wildcat's Journey film with sound,
-full screen where the browser allows it (Esc or "Close film" returns to the banner).
+that loops silently: a gritty, warm, film-grain training montage in which the WU Wildcat (the shared 3D model in
+`wildcat-3d/`, given a more athletic build for this banner only) trains through the seven weeks of the course, one
+discipline per week, then plants the WU flag on a summit and points at the viewer: **Click here to see your journey**.
+A click anywhere plays the full Wildcat's Journey film with sound, full screen where the browser allows it
+(Esc or "Close film" returns to the banner). It replaced the game day stadium loop in December 2026.
+
+| Week | Training | Caption |
+| --- | --- | --- |
+| 1 | Sprints on the track at dawn | How LLMs work: build the base |
+| 2 | Jiu-jitsu takedown drill | Strong prompts: technique beats force |
+| 3 | Heavy back squats (the bar bends) | Building materials: rep by rep |
+| 4 | Freestyle laps | Every learner: adapt to the water |
+| 5 | Boxing pad work with a Wildcat coach | Feedback and grading: listen to the coach |
+| 6 | Rope climb in the pines | AI-smart assignments: the tools help, you climb |
+| 7 | The summit, the WU flag, then he points at you | Capstone: the summit |
 
 | File | What it is |
 | --- | --- |
 | `index.html` | The banner page: the loop video, the course title, the call-to-action button and the film player. |
-| `game-day-loop.mp4` | The 12-second loop (1920 x 1080, 60 frames a second, no sound). |
+| `training-montage-loop.mp4` | The 21.3-second loop (1920 x 1080, 60 frames a second, no sound). |
 | `poster.jpg` | The still shown before the video loads, and when "reduce motion" is on. |
 | `film/wildcat-journey.mp4` | The full film the button plays (with its soundtrack). |
-| `scene.html`, `scene.js`, `src/` | The 3D scene the loop is recorded from (three.js 0.187, bundled with esbuild). |
-| `img/week1-7.jpg` | Stills from the film shown on the jumbotron. |
-| `tools/still.cjs`, `tools/record.cjs` | Draw single moments, or record every frame of the loop. |
+| `montage.html`, `montage.js`, `src/montage.js` | The 3D training montage the loop is recorded from (three.js 0.187, bundled with esbuild). |
+| `scene.html`, `scene.js`, `src/main.js`, `src/people.js` | The earlier game day stadium scene, kept as source. |
+| `tools/still.cjs`, `tools/record.cjs` | Draw single moments, or record every frame of the loop (`--page montage`). |
 
 ## Paste at the top of the Canvas homepage (HTML editor)
 
@@ -30,15 +40,14 @@ Canvas drops CSS `aspect-ratio` and `height: auto`, so the iframe needs a fixed 
 
 ```
 cd game-day && npm install && npm run build
-node tools/still.cjs --t 1.5,3.6,7.6,10.6 --size 1920x1080 --out /tmp/stills         # look at a few moments first
-for k in 1 2 3 4; do node tools/record.cjs --fps 60 --size 1920x1080 --out /tmp/frames --part $k/4 & done; wait
-ffmpeg -framerate 60 -i /tmp/frames/f%05d.jpg -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart game-day-loop.mp4
+node tools/still.cjs --page montage --t 1.5,3.6,6.6,8.6,11.4,13.6,16.5,19.8 --size 1920x1080 --q film --out /tmp/stills
+for k in 1 2 3 4; do node tools/record.cjs --page montage --q film --fps 60 --size 1920x1080 --out /tmp/frames --part $k/4 & done; wait
+ffmpeg -framerate 60 -i /tmp/frames/f%05d.jpg -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart training-montage-loop.mp4
 ```
 
-Both tools need Playwright with Chromium and `NODE_PATH=$(npm root -g)`. They draw with software graphics
-(about 2 seconds a frame with four parts side by side), so the banner itself never runs 3D in a student's browser:
-it only plays a video. `scene.html?t=7.6` opens the scene paused on one moment.
+Both tools need Playwright with Chromium and `NODE_PATH=$(npm root -g)`; parts are numbered from 1. They draw with
+software graphics (2 to 4 seconds a frame with four parts side by side), so the banner never runs 3D in a student's
+browser: it only plays a video. `montage.html?t=6.6` opens the montage paused on one moment.
 
-Timeline (seconds): 0 lights out in the tunnel · 1.4 high wide view as the light banks bang on · 2.4 the charge out of
-the tunnel · 6.6 he plants and roars, confetti · 8.75 he points at you, the jumbotron and button say "Click here" ·
-11.45 the lights go down for the loop.
+Timeline (seconds): 0 Week 1 · 2.9 Week 2 · 5.5 Week 3 · 8.0 Week 4 · 10.3 Week 5 · 12.5 Week 6 · 14.7 Week 7 ·
+18.35 he points at you and the button grows ("Click here to see your journey", `CALL` in index.html) · 21.3 loop.
