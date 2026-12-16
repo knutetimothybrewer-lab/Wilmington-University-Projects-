@@ -46,7 +46,7 @@ function car(body) {
   box(.34, .035, 1.84, trim, { p: [2.16, .37, 0], to: g }); [-.8, .8].forEach(z => box(.3, .12, .03, trim, { p: [2.16, .42, z], to: g, cast: false }));      /* splitter */
   for (let i = 0; i < 5; i++) box(.02, .012, .86, goldM, { p: [2.178, .445 + i * .028, 0], to: g, cast: false });                                         /* grille bars */
   for (let i = 0; i < 5; i++) box(.34, .13, .02, trim, { p: [-2.05, .4, -.6 + i * .3], to: g, cast: false });                                             /* diffuser fins */
-  const plate = sign(['WU · 1'], .52, .15, { bg: '#f9c31d', fg: '#07351a', px: 256, radius: .12, border: '#07351a', r: .4 }); plate.position.set(-2.158, .56, 0); plate.rotation.y = -PI / 2; g.add(plate);
+  const plate = sign(['WU · 1'], .52, .15, { bg: '#f9c31d', fg: '#07351a', px: 256, radius: .12, border: '#07351a', r: .4 }); plate.position.set(-2.165, .56, 0); plate.rotation.y = -PI / 2; g.add(plate);
   box(.02, .19, .56, dark, { p: [-2.15, .56, 0], to: g, cast: false });
   /* spoiler */
   [-.7, .7].forEach(z => box(.08, .34, .08, dark, { p: [-1.95, 1.12, z], to: g })); rbox(.5, .06, 1.9, .02, paint, { p: [-1.98, 1.3, 0], to: g }); [-.95, .95].forEach(z => box(.5, .2, .025, paint, { p: [-1.98, 1.26, z], to: g }));
