@@ -91,9 +91,11 @@ export default function grad({ cat }) {
       banner.position.y = t < CUT ? 4.6 : 5.3;      /* hung low for the close shots, raised above the badges for the wide finale (the change hides in the cut) */
       if (t < 3.45) { f.pos = path(t, [[0, [1.9, 1.25, 10.6]], [3.45, [1.1, 1.2, 9.4]]]); f.look = path(t, [[0, [0, 2.1, -3]], [3.45, [0, 1.3, 4]]]); f.fov = 36; }
       else if (t < CUT) { f.pos = path(t, [[3.45, [-1.7, 1.15, 10.3]], [7.0, [-.3, 1.25, 11.3]], [CUT, [0, 1.25, 11.4]]]); f.look = path(t, [[3.45, [0, 1.35, 4]], [5.2, [0, 1.75, 4]], [CUT, [0, 1.9, 4]]]); f.fov = 38; }
-      else { const k = eIO(seg(t, CUT, 13.6)); f.pos = [0, lerp(1.15, 1.0, k), lerp(13.6, 17.6, k)]; f.look = [0, lerp(2.55, 4.3, k), 0]; f.fov = lerp(40, 45, k); }
+      else { /* the wide finale: a quick crane back that settles before the end card is up, then only a slow drift, so the card never slides across the school's signs */
+        const k = eIO(seg(t, CUT, CUT + 1.6)), d = seg(t, CUT, 13.6);
+        f.pos = [0, lerp(1.15, 1.0, k), lerp(14.6, 17.3, k) + d * .5]; f.look = [0, lerp(3.1, 4.55, k) + d * .1, 0]; f.fov = lerp(41.5, 45, k); }
       f.lower = 1 - ss(t, CUT - .45, CUT - .05);
-      f.end = ss(t, CUT + .5, CUT + 1.2);
+      f.end = ss(t, CUT + .8, CUT + 1.5);
       f.bloom = .3;
     },
   };
