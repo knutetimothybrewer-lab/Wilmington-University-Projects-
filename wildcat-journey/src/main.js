@@ -264,7 +264,7 @@ async function boot() {
   let last = performance.now(), acc = 0, frames = 0, visible = true, settle = 2;
   function tick(now) {
     requestAnimationFrame(tick);
-    const dt = Math.min(sound && !track.paused ? .5 : .1, (now - last) / 1000); last = now;      /* with the sound on, a slow device drops frames instead of slowing the film */
+    const dt = Math.max(0, Math.min(sound && !track.paused ? .5 : .1, (now - last) / 1000)); last = now;      /* never backwards (a frame can be stamped a moment before the film was started); with the sound on, a slow device drops frames instead of slowing the film */
     if (!playing || !visible || document.hidden) { soundHold(); return; }
     const before = time; time += dt;
     if (sound) soundStep(dt);
