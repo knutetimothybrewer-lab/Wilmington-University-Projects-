@@ -91,7 +91,7 @@ export default function w4({ cat }) {
   /* work light on the Wildcat */
   const wl = new THREE.PointLight(0xfff4e6, 10, 10, 1.5); wl.position.set(-1.2, 2.9, 2.4); g.add(wl);
   /* a step stool so the Wildcat can reach over the fender */
-  rbox(.9, .3, .7, .05, mat(0xd6312a, { r: .4, m: .3 }), { p: [0, .27, -1.38], r: [0, .42, 0], to: g });
+  rbox(.9, .3, .7, .05, mat(0xd6312a, { r: .4, m: .3 }), { p: [-.29, .27, -1.34], r: [0, .42, 0], to: g });
   /* holo screens */
   const hA = holo('ACCOMMODATE', 'Same goal, a new way in', (c, w, h) => { c.beginPath(); c.moveTo(150, 300); c.lineTo(250, 300); c.lineTo(250, 255); c.lineTo(330, 255); c.lineTo(330, 210); c.lineTo(410, 210); c.stroke(); c.setLineDash([16, 16]); c.beginPath(); c.moveTo(640, 300); c.lineTo(430, 212); c.stroke(); c.setLineDash([]); flag(c, 420, 208, '#ffd84f'); }, '#39e6ff');
   const hB = holo('MODIFY', 'A goal that fits the learner', (c, w, h) => { c.beginPath(); c.moveTo(140, 300); c.lineTo(630, 300); c.stroke(); c.globalAlpha = .4; flag(c, 520, 296, '#e8f6ff'); c.globalAlpha = 1; flag(c, 300, 296, '#ffd84f'); c.beginPath(); c.moveTo(470, 250); c.lineTo(360, 250); c.moveTo(385, 232); c.lineTo(360, 250); c.lineTo(385, 268); c.stroke(); }, '#ff7ae6');
@@ -112,7 +112,7 @@ export default function w4({ cat }) {
   const NSP = 40, SR = rng(6), sp = Array.from({ length: NSP }, () => [SR() * TAU, SR(), SR(), SR()]);
   const sparks = instDyn(new THREE.BoxGeometry(.03, .03, .12), glow(0xffd27a, 4), NSP); g.add(sparks);
 
-  const CP = [0, .42, -1.36];    /* the Wildcat works from behind the fender, facing us */
+  const CP = [-.29, .42, -1.32];    /* the Wildcat works from behind the front fender, facing us, far enough toward the nose that its head is clear of the raised hood */
   const EP = new THREE.Vector3(.51, 1.2, -.17);  /* the engine */
   return {
     id: 'w4', dur: 9.4, clock: clock([4.0, 1.75], [9.4, 1.4]), group: g, ...wk(4),
@@ -120,10 +120,10 @@ export default function w4({ cat }) {
     update(t, f) {
       cat.wear([]);
       const b1 = win(t, .9, 1.9, .12), b2 = win(t, 2.3, 3.25, .12), work = Math.max(b1, b2), crank = Math.sin(t * 15) * work;
-      const done = ss(t, 3.35, 3.9), show = ss(t, 4.5, 4.9);
+      const done = ss(t, 3.25, 3.68), show = ss(t, 4.5, 4.9);   /* the Wildcat straightens up before the hood comes down */
       const lean = { ...stand(t), pos: CP, face: .42, lean: [.3, 0, 0], bob: -.04,
-        armR: { to: [EP.x - .12, EP.y + .1 + crank * .1, EP.z - .1 + crank * .06], w: true, pole: [-1, -.3, -.6], thumb: [.4, .6, .4], curl: 1 }, armL: { to: [EP.x + .5, 1.2, EP.z - .42], w: true, pole: [1, -.6, -.6], curl: .15 }, head: [.22 - .2 * (1 - work), 0, 0], look: [0, -.5 * work], jaw: .3 + work * .3, mood: .9 };
-      const proud = { ...stand(t), pos: CP, face: .2, armL: ARM.thumbsUp(1), armR: { to: [-1.2, 2.15 + Math.sin(t * 7) * .05, .05], pole: [-1, -.4, -.3], thumb: [.6, .3, .5], curl: 1 }, jaw: .9, mood: -.9, head: [-.05, 0, Math.sin(t * 3.5) * .06], bob: Math.sin(t * 7) * .012 * show };
+        armR: { to: [EP.x - .12, EP.y + .1 + crank * .1, EP.z - .1 + crank * .06], w: true, pole: [-1, -.3, -.6], thumb: [.4, .6, .4], curl: 1 }, armL: { to: [.37, 1.15, -1.07], w: true, pole: [1, -.6, -.6], curl: .15 }, head: [.22 - .2 * (1 - work), 0, 0], look: [0, -.5 * work], jaw: .3 + work * .3, mood: .9 };
+      const proud = { ...stand(t), pos: CP, face: .2, armL: ARM.thumbsUp(1), armR: { to: [-1.32, 2.2 + Math.sin(t * 7) * .05, .12], pole: [-1, -.5, -.3], thumb: [-.38, 1, .1], curl: 1 }, jaw: .9, mood: -.9, head: [-.05, 0, Math.sin(t * 3.5) * .06], bob: Math.sin(t * 7) * .012 * show };
       const p = mix(lean, proud, done); p.pos = CP; p.face = lerp(lean.face, proud.face, done);
       cat.pose({ ...p, t });
       cat.hold('R', wr);
@@ -132,7 +132,7 @@ export default function w4({ cat }) {
       /* holo screens light up as each job is done */
       [[hA, 1.95], [hB, 3.3]].forEach(([h, t0], i) => { const on = ss(t, t0, t0 + .25); h.material.color.setScalar(lerp(.38, 1.5, on) + Math.sin(t * 5 + i) * .04); h.scale.setScalar(1 + .12 * Math.sin(clamp((t - t0) * 5, 0, PI))); h.position.y = (i ? 2.9 : 2.95) + Math.sin(t * 1.6 + i * 2) * .05; ok[i].scale.setScalar(Math.max(.001, pop(t, t0, .35))); });
       /* hood shuts, lights on, engine revs, turntable shows it off */
-      K.hood.rotation.z = lerp(1.05, 0, ss(t, 3.5, 4.0));
+      K.hood.rotation.z = lerp(1.16, 0, ss(t, 3.64, 4.06));
       const rev = win(t, 4.15, 6.2, .2), on = ss(t, 4.1, 4.2);
       K.head.forEach(h => h.material.color.setRGB(.92, .97, 1).multiplyScalar(lerp(.3, 1.7, on))); hl.intensity = on * 5;
       K.g.position.y = Math.sin(t * 46) * .012 * rev; K.g.rotation.z = Math.sin(t * 38) * .006 * rev;
