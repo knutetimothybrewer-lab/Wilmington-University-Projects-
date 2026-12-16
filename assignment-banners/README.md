@@ -2,7 +2,7 @@
 
 Wide, short (1000 x 300) animated banners for the top of each assignment and discussion page in Canvas. Each one plays and loops on its own (about 30 to 40 seconds), has no buttons, and shows the WU Wildcat (fierce face, green WU sweater, fists with claws) acting out that assignment: the panel steps through the assignment's parts, the numbered badges on the right check off, and it ends with a stamp before looping. With "reduce motion" on, a banner shows its finished frame without moving. The only outside request is Google Fonts.
 
-All banners share `kit.js` (the Wildcat drawing, the four panel styles and the loop). Each `.html` file is just that banner's text and pictures, passed to `runBanner({...})`. Panel styles: `chalk` (video lessons), `monitor` (AI tool work), `paper` (written work) and `forum` (discussions).
+All banners share `kit.js` (the Wildcat pictures, the four panel styles and the loop). The Wildcat is the shared 3D model (`wildcat-3d/`), rendered as pictures in `img/`: for each prop (pointer, magnifier, pencil, brick, wrench, dumbbell, roll) an idle, talking and blinking picture, a 5 x 3 set of head-and-eye turns, and one cheer. While the pointer moves over a banner his head and eyes follow it (those pictures load the first time the pointer moves); pointing at the Wildcat himself makes him cheer and bounce. The reading banner works the same way with its own `reading-cat-*` pictures. Each `.html` file is just that banner's text and pictures, passed to `runBanner({...})`. Panel styles: `chalk` (video lessons), `monitor` (AI tool work), `paper` (written work) and `forum` (discussions).
 
 | File | Page |
 |---|---|
