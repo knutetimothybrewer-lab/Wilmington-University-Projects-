@@ -1,11 +1,12 @@
 /* The WU Wildcat in 3D: fierce face, green WU sweater with ribbed collar, cuffs and hem,
    fur paws with four fingers, claws and a thumb on the correct side. Original art.
    Built facing +Z with feet at y = 0. Sides: 'L' is the cat's left (+X), 'R' its right (-X). */
-import { THREE, C, mat, sph, cap, cone, cyl, lathe, torus, rbox, box, grp, ctex, v3, clamp, lerp, PI, TAU, FONT_D, tube, bar, follow } from './kit.js';
+import { THREE, C, mat, sph, cap, cone, cyl, lathe, torus, rbox, box, grp, ctex, v3, clamp, lerp, ss, PI, TAU, FONT_D, tube, bar, follow } from './kit.js';
 
 export const CAT_S = 0.6;
 const HIP_Y = .84, SHX = .60, SHY = .86, UA = .50, FA = .46;
 const Y_DOWN = new THREE.Vector3(0, -1, 0), Y_UP = new THREE.Vector3(0, 1, 0);
+const _b = new THREE.Vector3();
 const q = () => new THREE.Quaternion();
 
 function ribTex(n) {
@@ -26,23 +27,41 @@ function wuTex() {
   });
 }
 
-/* eyeball texture: white of the eye with a green iris and pupil facing forward (u = .25 on the sphere) */
-function eyeTex() {
+/* eyeball texture, worked out point by point so the iris stays a true circle on the stretched eyeball: a warm white,
+   a soft green iris that is lighter low down (where the light pools) and a big, gentle pupil. u = .25 faces forward.
+   sx, sy = the eyeball's half width and half height, R = the iris radius, in the same units. */
+function eyeTex(sx, sy, R) {
   return ctex(1024, 512, (g, w, h) => {
-    const sh = g.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, '#cfc7b8'); sh.addColorStop(.36, '#ffffff'); sh.addColorStop(.68, '#fbf7ee'); sh.addColorStop(1, '#cdc5b6');
-    g.fillStyle = sh; g.fillRect(0, 0, w, h);
-    const R = 84;
-    g.save(); g.translate(w * .25, h * .5); g.scale(1, 1.44);   /* the eyeball is wider than it is tall, so the iris is pre-stretched to look round */
-    const ir = g.createRadialGradient(0, 0, R * .3, 0, 0, R);
-    ir.addColorStop(0, '#baf7ac'); ir.addColorStop(.45, '#3fd075'); ir.addColorStop(.8, '#15934a'); ir.addColorStop(.93, '#0a5a2a'); ir.addColorStop(1, '#052a14');
-    g.fillStyle = ir; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
-    g.globalAlpha = .2; g.strokeStyle = '#eafff0'; g.lineWidth = 1.6;
-    for (let i = 0; i < 64; i++) { const a = i / 64 * TAU + (i % 3) * .03, r1 = R * (.8 + (i % 4) * .04); g.beginPath(); g.moveTo(Math.cos(a) * R * .47, Math.sin(a) * R * .47); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke(); }
-    g.globalAlpha = 1;
-    const pu = g.createRadialGradient(0, 0, R * .36, 0, 0, R * .48); pu.addColorStop(0, '#030303'); pu.addColorStop(1, 'rgba(3,3,3,0)');
-    g.fillStyle = pu; g.beginPath(); g.arc(0, 0, R * .48, 0, TAU); g.fill();
-    g.fillStyle = '#030303'; g.beginPath(); g.arc(0, 0, R * .4, 0, TAU); g.fill();
-    g.restore();
+    const im = g.createImageData(w, h), d = im.data;
+    const st = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+    const hsh = n => { const x = Math.sin(n * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
+    const white = [253, 250, 244], shade = [208, 196, 182], pupil = [13, 9, 7];
+    const i0 = [208, 242, 150], i1 = [74, 196, 110], i2 = [20, 128, 68], rim = [8, 58, 34];
+    const c = [0, 0, 0], k = [0, 0, 0];
+    const set = (o, a) => { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; };
+    const mixTo = (o, a, b, t) => { o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = a[2] + (b[2] - a[2]) * t; };
+    for (let j = 0; j < h; j++) {
+      const lat = (.5 - (j + .5) / h) * PI, cl = Math.cos(lat), sl = Math.sin(lat);
+      for (let i = 0; i < w; i++) {
+        const lon = ((i + .5) / w - .25) * TAU, front = Math.cos(lon) * cl;
+        mixTo(c, white, shade, clamp(st(.3, 1, 1 - Math.max(front, 0)) * .9 + st(.3, .95, sl) * .3));
+        if (front > 0) {
+          const x = sx * cl * Math.sin(lon), y = sy * sl, r = Math.hypot(x, y) / R;
+          if (r < 1.06) {
+            const a = Math.atan2(y, x) / TAU + .5;
+            if (r < .64) mixTo(k, i0, i1, st(.5, .64, r)); else mixTo(k, i1, i2, st(.64, .92, r));
+            const fib = ((hsh(Math.floor(a * 96)) - .5) * .15 + (hsh(Math.floor(a * 41) + 200) - .5) * .11) * st(.54, .7, r) * (1 - st(.84, 1, r));
+            const low = st(-.2, .85, -y / R) * .2 - st(.05, .95, y / R) * .22;
+            const m = 1 + fib + low; k[0] *= m; k[1] *= m; k[2] *= m;
+            mixTo(k, k, rim, st(.82, .99, r) * .8);
+            mixTo(k, pupil, k, st(.5, .56, r));
+            mixTo(c, k, c, st(.975, 1.045, r));
+          }
+        }
+        const o = (j * w + i) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+      }
+    }
+    g.putImageData(im, 0, 0);
   });
 }
 
@@ -101,7 +120,7 @@ export class Wildcat {
     /* state for follow-through: smoothed arm targets, squash and stretch, tail and ear lag */
     const z3 = () => [0, 0, 0];
     this.dyn = { t: -1e9, pos: z3(), face: 0, h: 0, vy: 0, vyRaw: 0, sx: 0, sv: 0, tz: new Array(8).fill(0), tx: new Array(8).fill(0), ear: 0,
-      lean: z3(), leanM: z3(), head: z3(), headM: z3(), look: [0, 0], lookM: [0, 0], face1: [.45, .7], face1M: [.45, .7],
+      lean: z3(), leanM: z3(), head: z3(), headM: z3(), look: [0, 0], lookM: [0, 0], face1: [.45, -.1], face1M: [.45, -.1],
       L: { T: z3(), Tm: z3(), P: z3(), Pm: z3(), H: z3(), Hm: z3(), c: [.9, .9], cm: [.9, .9] }, R: { T: z3(), Tm: z3(), P: z3(), Pm: z3(), H: z3(), Hm: z3(), c: [.9, .9], cm: [.9, .9] } };
     const sweater = new THREE.MeshPhysicalMaterial({ color: C.green, roughness: .95, sheen: 1, sheenRoughness: .55, sheenColor: new THREE.Color(0x58c784) });
     const rib = n => new THREE.MeshStandardMaterial({ map: ribTex(n), roughness: .95 });
@@ -208,32 +227,44 @@ export class Wildcat {
     /* forehead and cheek stripes */
     const marks = [];
     const stripe = (az1, el1, az2, el2, r) => { this._stick(az1, el1, az2, el2, r, furDk, .012); marks.push([this._dir(az1, el1), this._dir(az2, el2)]); };
-    [-12, 0, 12].forEach(az => stripe(az, az ? 37 : 35, az, az ? 54 : 58, .022));
+    [-12, 0, 12].forEach(az => stripe(az, az ? 47 : 45, az, az ? 58 : 61, .022));
     [1, -1].forEach(s => { stripe(s * 62, 6, s * 78, 3, .018); stripe(s * 60, -10, s * 76, -16, .018); });
     /* the head's fur: shorter round the eyes and muzzle so the face stays clear, with the same dark marks painted into it */
-    this._furry(skull, .05, .013, { fEye: { value: [this._dir(23, 9), this._dir(-23, 9)] }, fMuz: { value: v3(0, -.32, .947) }, fStA: { value: marks.map(m => m[0]) }, fStB: { value: marks.map(m => m[1]) }, fDark: { value: new THREE.Color(C.goldDk) } });
-    /* eyes: round, glossy eyeballs that turn to look, with an upper and a lower lid that really close */
+    this._furry(skull, .05, .013, { fEye: { value: [this._dir(23, 10), this._dir(-23, 10)] }, fMuz: { value: v3(0, -.32, .947) }, fStA: { value: marks.map(m => m[0]) }, fStB: { value: marks.map(m => m[1]) }, fDark: { value: new THREE.Color(C.goldDk) } });
+    /* eyes: big, round and glossy with a gentle look. They face a little more forward than the skull does and the
+       eyeballs are toed in, so both eyes look the same way; the lids are soft fur-gold with a thin brown lash line. */
     this.eye = [];
-    const eyeM = new THREE.MeshPhysicalMaterial({ map: eyeTex(), roughness: .16, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.6 });
-    const lidM = new THREE.MeshPhysicalMaterial({ color: 0xe6a812, roughness: .8, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(0xffe7a0), side: THREE.DoubleSide });
-    const shine = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(1.5) });
-    const ballG = new THREE.SphereGeometry(1, 36, 24), lidGU = new THREE.SphereGeometry(1.075, 30, 14, 0, TAU, 0, PI / 2), lidGL = new THREE.SphereGeometry(1.06, 30, 14, 0, TAU, PI / 2, PI / 2);
+    const EX = .142, EY = .13, EZ = .086, EAZ = 23, EEL = 10;
+    const eyeM = new THREE.MeshPhysicalMaterial({ map: eyeTex(EX, EY, .093), roughness: .14, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.5 });
+    const lidM = new THREE.MeshPhysicalMaterial({ color: C.gold, roughness: .8, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(0xffe7a0), side: THREE.DoubleSide });
+    const lash = mat(0x3d2710, { r: .7 }), shine = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(1.6) });
+    const ballG = new THREE.SphereGeometry(1, 40, 28), lidGU = new THREE.SphereGeometry(1.07, 34, 16, 0, TAU, 0, PI / 2), lidGL = new THREE.SphereGeometry(1.055, 34, 16, 0, TAU, PI / 2, PI / 2);
     [1, -1].forEach(s => {
-      const o = this._on(s * 23, 9), g = grp({ p: [o.p.x, o.p.y, o.p.z], to: head });
-      g.lookAt(o.p.clone().add(o.n)); g.rotateZ(-s * .2);
-      sph(1, ink, { s: [.166, .123, .03], p: [0, 0, -.01], to: g, cast: false }, 24, 16);
-      const E = grp({ p: [0, 0, -.034], s: [.143, .104, .088], to: g });
+      const o = this._on(s * EAZ, EEL), g = grp({ p: [o.p.x, o.p.y, o.p.z], to: head });
+      const nf = o.n.clone().multiplyScalar(.6).add(v3(0, 0, .4)).normalize();
+      const ax = v3(0, 1, 0).cross(nf).normalize();   /* (lookAt would aim in world space, and the head is not at the origin) */
+      g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ax, nf.clone().cross(ax), nf)); g.rotateZ(-s * .07);
+      const toe = Math.atan2(nf.x, nf.z) * .38, tip = Math.asin(nf.y) * .8;   /* turn the eyeball part of the way back, so the two eyes look the same way */
+      const E = grp({ p: [0, 0, -.04], s: [EX, EY, EZ], to: g });
       const ball = grp({ to: E }); const bm = new THREE.Mesh(ballG, eyeM); ball.add(bm);
       const lidU = grp({ to: E }), lidL = grp({ to: E }); lidU.rotation.order = 'ZXY';
-      lidU.add(new THREE.Mesh(lidGU, lidM)); lidL.add(new THREE.Mesh(lidGL, lidM));
-      torus(1.075, .05, ink, { r: [PI / 2, 0, 0], to: lidU, cast: false }, TAU, 36);
-      sph(.12, shine, { p: [-.29, .35, .82], to: E, cast: false }, 12, 8);
-      sph(.055, shine, { p: [.27, -.26, .9], to: E, cast: false }, 10, 6);
-      this.eye.push({ g, ball, lidU, lidL, s });
+      [[lidU, lidGU], [lidL, lidGL]].forEach(([l, geo]) => { const m = new THREE.Mesh(geo, lidM); l.add(m); this._furry(m, .1, .1); });
+      torus(1.075, .042, lash, { r: [PI / 2, 0, 0], to: lidU, cast: false }, PI, 30);   /* a thin lash line along the front of the upper lid */
+      sph(.2, shine, { p: [-.25, .29, .78], to: E, cast: false }, 14, 10);
+      sph(.075, shine, { p: [.27, -.27, .87], to: E, cast: false }, 10, 6);
+      this.eye.push({ g, ball, lidU, lidL, s, toe, tip });
     });
-    /* brows: thick, dark and angry; they move with the mood */
+    /* brows: soft brown and gently arched; each is a small tube whose points move with the mood, so they can lift, settle or knit */
     this.brow = [];
-    [1, -1].forEach(s => { const b = cap(.04, .27, ink, { to: head }); this.brow.push({ b, s }); });
+    const browM = new THREE.MeshPhysicalMaterial({ color: 0x8a5a17, roughness: .85, sheen: 1, sheenRoughness: .5, sheenColor: new THREE.Color(0xe0b050), side: THREE.DoubleSide });
+    [1, -1].forEach(s => {
+      const NS = 12, NR = 8, geo = new THREE.BufferGeometry(), n = (NS + 1) * NR, idx = [];
+      for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) { const a = i * NR + j, b = i * NR + (j + 1) % NR; idx.push(a, a + NR, b, b, a + NR, b + NR); }
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); geo.setIndex(idx);
+      const m = new THREE.Mesh(geo, browM); m.castShadow = false; m.frustumCulled = false; head.add(m);
+      this._furry(m, .016, .0085); m.children[m.children.length - 1].frustumCulled = false;
+      this.brow.push({ m, s, NS, NR });
+    });
     /* muzzle, nose, whiskers */
     const muz = mat(C.muzzle, { r: .8 });
     [1, -1].forEach(s => {
@@ -370,7 +401,7 @@ export class Wildcat {
 
   /* Set the whole pose. Everything is optional.
      p.pos [x,y,z] world, p.face heading (radians, 0 = +Z), p.bob, p.lean [x,y,z], p.head [x,y,z], p.look [x,y],
-     p.jaw 0..1, p.mood -1 happy .. 1 fierce, p.blink 0..1, p.t seconds (blink, tail, breathing),
+     p.jaw 0..1, p.mood -1 happy .. 1 determined, p.blink 0..1, p.t seconds (blink, tail, breathing),
      p.legL/legR [swing, knee, ankle, out], p.armL/armR { to:[x,y,z], w:true if world space, pole, thumb, curl } */
   pose(p) {
     const t = p.t || 0, R = this.root, D = this.dyn;
@@ -420,7 +451,7 @@ export class Wildcat {
     this.tailBase.rotation.x = pack ? 1.25 : 1.75;
     this.tail.forEach((j, i) => { j.rotation.x = (i ? (pack ? (i < 4 ? .02 : .5) : (i < 4 ? .12 : .34)) : 0) + D.tx[i]; j.rotation.z = Math.sin(t * 3.1 - i * .55) * .11 * wag * (i ? 1 : .6) + D.tz[i]; });
     /* face */
-    const fc = follow(D.face1, D.face1M, [p.jaw ?? .45, p.mood ?? .7], K(.055)), jaw = fc[0], mood = fc[1];
+    const fc = follow(D.face1, D.face1M, [p.jaw ?? .45, p.mood ?? -.1], K(.055)), jaw = fc[0], mood = fc[1];
     this.cav.scale.y = lerp(.02, .135, jaw); this.cav.position.y = -lerp(0, .06, jaw);
     this.tongue.visible = jaw > .2;
     this.chin.position.y = .15 - jaw * .13;
@@ -430,15 +461,27 @@ export class Wildcat {
     const l0 = p.look || [0, 0], am = p.look ? .5 : 1;
     const lk = follow(D.look, D.lookM, [l0[0] + (hs(sc) - .5) * .26 * am, l0[1] + (hs(sc + 57) - .5) * .14 * am], K(.022));
     const mk = clamp(mood * .5 + .5);
+    /* lids: relaxed and open; a smile lifts the lower lid, effort lowers the upper lid a little and knits the brow */
+    const lidUp = lerp(-.76, -.6, mk), lidLo = mk < .5 ? lerp(.64, .8, mk * 2) : lerp(.8, .66, mk * 2 - 1);
     this.eye.forEach(e => {
-      e.ball.rotation.set(-lk[1] * .22, lk[0] * .29, 0);
-      e.lidU.rotation.set(lerp(lerp(-1.2, -.97, mk), 1.22, bl), 0, e.s * lerp(.02, .34, mk) * (1 - bl));
-      e.lidL.rotation.x = lerp(lerp(.5, .82, mk), .3, bl);
+      e.ball.rotation.set(e.tip - lk[1] * .22, -e.toe + lk[0] * .29, 0);
+      e.lidU.rotation.set(lerp(lidUp, 1.2, bl), 0, e.s * lerp(0, .15, ss(mk, .5, 1)) * (1 - bl));
+      e.lidL.rotation.x = lerp(lidLo, .42, bl);
     });
-    this.brow.forEach(({ b, s }) => {
-      const inn = this._on(s * 6.5, lerp(22, 12.5, clamp(mood * .5 + .5)), .04).p, out = this._on(s * 41, lerp(27, 25, clamp(mood * .5 + .5)), .04).p;
-      b.position.copy(inn).add(out).multiplyScalar(.5);
-      b.quaternion.setFromUnitVectors(Y_UP, out.sub(inn).normalize());
+    const bIn = lerp(37, 31.5, mk), bOut = lerp(34.5, 34.5, mk), bArch = lerp(4.2, 1, mk);
+    this.brow.forEach(({ m, s, NS, NR }) => {
+      const P = m.geometry.attributes.position, N = m.geometry.attributes.normal;
+      const pt = u => this._on(s * lerp(9, 40.5, u), lerp(bIn, bOut, u) + bArch * Math.sin(PI * u), .014);
+      for (let i = 0; i <= NS; i++) {
+        const u = i / NS, o = pt(u), T = pt(u + .03).p.sub(pt(u - .03).p).normalize(), B = _b.crossVectors(T, o.n).normalize();
+        const rad = .027 * Math.pow(Math.sin(PI * lerp(.05, .97, Math.pow(u, .8))), .55);
+        for (let j = 0; j < NR; j++) {
+          const th = j / NR * TAU, cx = Math.cos(th), sy = Math.sin(th), q = i * NR + j;
+          P.setXYZ(q, o.p.x + (B.x * cx + o.n.x * sy * .62) * rad, o.p.y + (B.y * cx + o.n.y * sy * .62) * rad, o.p.z + (B.z * cx + o.n.z * sy * .62) * rad);
+          N.setXYZ(q, B.x * cx + o.n.x * sy, B.y * cx + o.n.y * sy, B.z * cx + o.n.z * sy);
+        }
+      }
+      P.needsUpdate = N.needsUpdate = true;
     });
     if (this.acc.gradcap.visible) { this.tasselDrop.rotation.z = Math.sin(t * 3) * .18 + D.tz[2] * 2; this.tasselDrop.rotation.x = Math.cos(t * 2.3) * .12 + D.tx[2] * 2; }
     /* arms: the reach targets are smoothed so a change of gesture flows instead of snapping */
@@ -485,7 +528,7 @@ export function stand(t = 0) {
 export function mix(a, b, k) {
   if (k <= 0) return a; if (k >= 1) return b;
   const o = { ...a, ...b };
-  const D = { bob: 0, lean: [0, 0, 0], head: [0, 0, 0], legL: [0, 0, 0, 0], legR: [0, 0, 0, 0], jaw: .45, mood: .7, face: 0 };
+  const D = { bob: 0, lean: [0, 0, 0], head: [0, 0, 0], legL: [0, 0, 0, 0], legR: [0, 0, 0, 0], jaw: .45, mood: -.1, face: 0 };
   for (const key of Object.keys(o)) {
     const x = a[key] ?? D[key], y = b[key] ?? D[key];
     if (typeof x === 'number' && typeof y === 'number') o[key] = lerp(x, y, k);
