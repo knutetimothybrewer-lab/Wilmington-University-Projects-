@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the Machine: a 3D lab on how a language model works</title>
+<meta name="description" content="Ride one prompt through a language model with the WU Wildcat: tokens, meaning, attention, prediction and training, in an interactive 3D lab.">
+<link rel="preload" href="fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" aria-label="3D view of the lab. Drag to look around, scroll to zoom."></canvas>
+  <svg id="leaders" aria-hidden="true"></svg>
+  <div id="callouts" aria-hidden="true"></div>
+
+  <div id="hud">
+    <header id="top">
+      <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#fff"><ellipse cx="20" cy="25.5" rx="8.2" ry="6.6"/><ellipse cx="9.2" cy="17.5" rx="3.4" ry="4.4" transform="rotate(-18 9.2 17.5)"/><ellipse cx="16" cy="11.5" rx="3.5" ry="4.7" transform="rotate(-6 16 11.5)"/><ellipse cx="24" cy="11.5" rx="3.5" ry="4.7" transform="rotate(6 24 11.5)"/><ellipse cx="30.8" cy="17.5" rx="3.4" ry="4.4" transform="rotate(18 30.8 17.5)"/></g></svg><b>WU&#8209;LLM</b></div>
+      <div class="ttl"><small>AI LITERACY FOR EDUCATORS · 3D LAB</small><h1>Inside the Machine <i>/</i></h1><small id="ttlSub">HOW A LANGUAGE MODEL TURNS A PROMPT INTO AN ANSWER</small></div>
+      <div class="meta">
+        <div><small>ROOM</small><b id="mRoom">00 · OVERVIEW</b></div>
+        <div><small>PROMPT</small><b id="mPrompt">—</b></div>
+        <div><small>STATUS</small><b id="mStatus"><i class="dot"></i>READY</b></div>
+        <div><small>ROOMS DONE</small><b id="mDone">0 / 5</b></div>
+      </div>
+      <div class="acts">
+        <button id="bOver" class="tb" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8l7-4 7 4-7 4zM3 12l7 4 7-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Zoom out</button>
+        <button id="bFs" class="tb" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Full screen</button>
+      </div>
+    </header>
+
+    <aside id="left" class="col"></aside>
+    <aside id="right" class="col"></aside>
+
+    <div id="dock">
+    <section id="state" aria-live="polite">
+      <small id="stK">VIEW</small>
+      <h2 id="stT">WHOLE MACHINE</h2>
+      <small id="stS">5 ROOMS · 1 PROMPT</small>
+    </section>
+
+    <section id="guide" aria-live="polite">
+      <div class="who"><span class="av" aria-hidden="true"></span><b>WILDCAT GUIDE</b><small id="gN">1 / 3</small></div>
+      <p id="gT"></p>
+      <div class="gb"><button id="gPrev" type="button" class="gh">Back</button><button id="gNext" type="button" class="pri">Next</button></div>
+    </section>
+    </div>
+
+    <nav id="line" aria-label="The prompt's journey">
+      <div class="lh"><b>JOURNEY LOG</b><small id="lnS">PROMPT IN → ANSWER OUT</small><small class="r" id="lnHint">DRAG TO LOOK · SCROLL TO ZOOM · CLICK A ROOM</small></div>
+      <div class="lr"><button id="bPlay" type="button" aria-label="Pause the machines"><i></i></button><div id="stops"></div></div>
+    </nav>
+
+    <aside id="certBar" aria-live="polite">
+      <div class="cl"><small>CERTIFICATE</small><b id="cbN">0 of 5 rooms completed</b><span id="cbT">Finish all five rooms to unlock it.</span></div>
+      <button id="cbBtn" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m-4.5-4.5L10 13l4.5-4.5M4 17h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Download certificate</span></button>
+    </aside>
+
+    <footer id="foot"><span>INSIDE THE MACHINE · SIMPLIFIED TEACHING MODEL</span><span>REAL MODELS USE THOUSANDS OF NUMBERS PER TOKEN AND BILLIONS OF DIALS</span><span>WILMINGTON UNIVERSITY · AI LITERACY FOR EDUCATORS //////</span></footer>
+  </div>
+
+  <div id="tip" role="tooltip" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="intro" class="modal" hidden>
+    <div class="card">
+      <small>WU&#8209;LLM · FIELD LAB</small>
+      <h2>Inside the Machine</h2>
+      <p>You type a prompt. A few seconds later, an answer comes back. What happens in between?</p>
+      <p>Ride along with the Wildcat as one prompt travels through five rooms. In each room, try the machine yourself to finish its mission.</p>
+      <ul><li><b>Drag</b> to look around</li><li><b>Scroll or pinch</b> to zoom</li><li><b>Zoom out</b> any time to see the whole machine</li></ul>
+      <div class="certnote"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="10" y="8" width="62" height="78" rx="6" fill="#fff" stroke="currentColor" stroke-width="5"/><path d="M22 26h38M22 38h38M22 50h24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="68" cy="68" r="22" fill="#f04e23" stroke="currentColor" stroke-width="5"/><path d="M68 55v22m-9-9 9 9 9-9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>This module ends with a certificate.</b> Finish all five rooms, then <b>download your certificate and submit it in Canvas</b> for credit. <span id="inProg"></span></p></div>
+      <p id="fsNote" class="fsnote" hidden><span></span></p>
+      <div class="row2"><button id="bStart" type="button" class="pri big">Start the journey</button><a id="bTab" class="gh big" target="_blank" rel="noopener" hidden>Open in a new tab</a><button id="bStay" type="button" class="gh big" hidden>Stay in this window</button></div>
+    </div>
+  </div>
+  <div id="cert" class="modal" hidden>
+    <div class="card wide">
+      <small>ALL 5 ROOMS COMPLETE · ONE LAST STEP</small>
+      <h2>Download your certificate</h2>
+      <p><b>1.</b> Type your name. <b>2.</b> Download the certificate. <b>3.</b> Submit it in Canvas for credit.</p>
+      <label class="fld"><span>Your name</span><input id="cName" type="text" maxlength="40" autocomplete="name" placeholder="First and last name"></label>
+      <canvas id="cCan" width="1600" height="1000" aria-label="Certificate preview"></canvas>
+      <div class="row2"><button id="cDl" type="button" class="pri big dl"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m-4.5-4.5L10 13l4.5-4.5M4 17h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download certificate (PNG)</button><button id="cClose" type="button" class="gh big">Keep exploring</button></div>
+      <p class="fine" id="cMsg" role="status"></p>
+    </div>
+  </div>
+
+  <div id="load"><div><b>WU&#8209;LLM</b><span>Powering up the lab…</span><i></i></div></div>
+  <div id="nogl" hidden><div><h2>This lab needs 3D graphics</h2><p>Your browser could not start WebGL. Try a current version of Chrome, Edge, Firefox or Safari on a laptop or desktop, and make sure hardware acceleration is turned on.</p></div></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
