@@ -40,7 +40,33 @@ var PROPS={
   none:''
 };
 
-/* ===== the WU Wildcat: fierce face, green WU sweater, big fists =====
+
+/* ===== the shared 3D WU Wildcat (pictures rendered from wildcat-3d/) =====
+   catSprites(g, names, o): stacks the pictures img/<name>.webp in SVG group g, all loaded up front so switching never flickers.
+   o.sc = scale, o.fx/o.fy = the point between the feet in the picture (it lands on g's origin). Returns show(name). */
+var SVGNS0="http://www.w3.org/2000/svg";
+function catSprites(g,names,o){
+  var w=o.w*o.sc, h=o.h*o.sc, imgs={}, cur=null;
+  names.forEach(function(k){
+    var im=document.createElementNS(SVGNS0,"image");
+    im.setAttribute("href",(o.dir||"img/")+k+".webp");
+    im.setAttribute("x",n(-o.fx*o.sc)); im.setAttribute("y",n(-o.fy*o.sc));
+    im.setAttribute("width",n(w)); im.setAttribute("height",n(h));
+    im.setAttribute("preserveAspectRatio","none");
+    im.setAttribute("visibility","hidden"); g.appendChild(im); imgs[k]=im;
+  });
+  return function(k){ if(k===cur||!imgs[k]) return; if(cur) imgs[cur].setAttribute("visibility","hidden"); imgs[k].setAttribute("visibility","visible"); cur=k; };
+}
+/* picks a frame: cheer when celebrating, mouth open while talking, a quick blink every few seconds */
+function catFrame(base,o){
+  if(o.cheer) return "cat-cheer";
+  if(o.alt) return base+"-"+o.alt;
+  if(o.talk>.35) return base+"-talk";
+  if(!o.still&&(o.t%3700)<150) return base+"-blink";
+  return base+"-idle";
+}
+
+/* ===== the older drawn Wildcat (kept for reference; the banners now use the 3D pictures above): fierce face, green WU sweater, big fists =====
    Drawn with feet at (0,0). o = {armR:[upper,fore], armL:[upper,fore] (degrees, 0 = straight out, 90 = down),
    talk 0..1 (jaw), look [-1..1, -1..1], prop name, propA, t (ms)} */
 var WU_HEAD=(function(){
@@ -241,6 +267,8 @@ window.runBanner=function(cfg){
   var catG=document.getElementById("cat"), board=document.getElementById("board"), wipeR=document.getElementById("wipeR");
   var stampG=document.getElementById("stamp"), recdot=document.getElementById("recdot"), clock=document.getElementById("clock");
   var exBox=document.getElementById("exBox"), exTx=document.getElementById("exTx");
+  var catBase="cat-"+(cfg.prop||"pointer");
+  var showCat=catSprites(catG,[catBase+"-idle",catBase+"-talk",catBase+"-blink","cat-cheer"],{w:520,h:600,fx:211,fy:544,sc:.46});
   var slide=0, secs=0, pose=(cfg.prop&&cfg.prop!=="pointer")?{r:[16,4],l:[78,-62]}:{r:[16,4],l:[50,128]};
   function n1(v){return Math.round(v*10)/10}
   function boardSvg(k,t){
@@ -250,11 +278,9 @@ window.runBanner=function(cfg){
   }
   function frame(t){
     var talk=S.talk*(reduce?0:Math.max(0,Math.sin(t/95)));
-    var c=wuCat({t:t,still:reduce,talk:talk,look:[.8,-.2],prop:cfg.prop||"pointer",propA:S.propA,propHand:(cfg.prop&&cfg.prop!=="pointer")?"l":"r",
-      armR:[lerp(pose.r[0],-20,S.f),lerp(pose.r[1],-100,S.f)], armL:[lerp(pose.l[0],-20,S.f),lerp(pose.l[1],-100,S.f)]});
+    showCat(catFrame(catBase,{t:t,still:reduce,talk:talk,cheer:S.f>.5}));
     var hop=-Math.sin(Math.min(1,S.hop)*Math.PI)*8;
-    catG.setAttribute("transform","translate("+((cfg.prop&&cfg.prop!=="pointer")?384:376)+" "+n1(270+hop)+") scale(.74)");
-    catG.innerHTML=c.svg;
+    catG.setAttribute("transform","translate("+((cfg.prop&&cfg.prop!=="pointer")?366:350)+" "+n1(271+hop)+")");
     board.innerHTML=boardSvg(slide,t);
     wipeR.setAttribute("width",n1(320*S.wipe));
     for(var i=1;i<=N;i++){
@@ -314,5 +340,5 @@ window.runBanner=function(cfg){
   }
   window.__ban={S:S,setStatic:setStatic,count:slides.length,go:function(k){token++;setStatic(k)},cheer:function(){S.f=1;S.propA=0}};
 };
-window.wuCat=wuCat;
+window.wuCat=wuCat; window.catSprites=catSprites; window.catFrame=catFrame;
 })();
