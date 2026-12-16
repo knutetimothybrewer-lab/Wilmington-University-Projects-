@@ -1,5 +1,5 @@
 /* Room 01, the Token Factory: text rolls in, the cutter chops it into tokens, the press stamps each one with its ID. */
-import { THREE, C, CSS, mat, mesh, box, rbox, cyl, sph, torus, grp, ctex, v3, clamp, lerp, ss, seg, PI, TAU, inst, FONT_M } from '../kit.js';
+import { THREE, C, CSS, mat, mesh, box, rbox, cyl, sph, torus, grp, ctex, v3, clamp, lerp, ss, seg, PI, TAU, inst, FONT_M, PROMPT } from '../kit.js';
 import { M, label, screen, scr, scrText, gear, robotArm, piston, dial, tokenBlock, tokColor, consoleDesk, beacon, vent, platform, backWall, wallSign, sideScreen, ROOM, pipe } from '../parts.js';
 import { stand } from '../cat.js';
 import { panel, big, kv, chips, button, note, row, h, esc } from '../hud.js';
@@ -7,7 +7,7 @@ import { panel, big, kv, chips, button, note, row, h, esc } from '../hud.js';
 /* ---------- a small teaching tokenizer ----------
    Real tokenizers learn their pieces from data. This one copies the behaviour that matters:
    common words stay whole, other words split into pieces, and every piece has a number. */
-const COMMON = new Set(('the a an and or but of to in on at for with by from is are was were be been am it its this that these those i you he she we they me him her us them my your his our their not no yes do does did can could will would should may might must have has had what when where why how who which all any some many much more most one two three first new good great big small little long old young right high best love like want need make made help see say said go went get got know knew think thought use find give tell ask work try call feel take come look time day year way thing man woman child world life hand part place week school class room home book story word idea question answer plan math art music test game cat dog sun rain tree food water friend student teach learn read write open happy kind fast slow hard easy today now then here there very just also only too so if as up out about into over after before again every each').split(' '));
+const COMMON = new Set(('puppy dropped ball because tired the a an and or but of to in on at for with by from is are was were be been am it its this that these those i you he she we they me him her us them my your his our their not no yes do does did can could will would should may might must have has had what when where why how who which all any some many much more most one two three first new good great big small little long old young right high best love like want need make made help see say said go went get got know knew think thought use find give tell ask work try call feel take come look time day year way thing man woman child world life hand part place week school class room home book story word idea question answer plan math art music test game cat dog sun rain tree food water friend student teach learn read write open happy kind fast slow hard easy today now then here there very just also only too so if as up out about into over after before again every each').split(' '));
 const SUFFIX = ['ations', 'ation', 'ments', 'ment', 'ness', 'tion', 'able', 'ible', 'less', 'ful', 'ing', 'ers', 'ous', 'ive', 'est', 'ies', 'ly', 'ed', 'er', 'es', 's'];
 const PREFIX = ['under', 'inter', 'over', 'mis', 'pre', 'dis', 'non', 'un', 're'];
 function splitWord(w) {
@@ -35,7 +35,7 @@ export function tokenize(text) {
 }
 
 const XC = -2.3, XS = 2.7, V1 = .95, V2 = 1.5, BY = 1.0, LZ = -1.2;
-const SAMPLES = ['Teachers love curious students!', 'Unbelievable homework excuses', 'The cat sat on the mat.', 'Rethinking classroom feedback'];
+const SAMPLES = [PROMPT, 'Unbelievable homework excuses', 'Teachers love curious students!', 'Rethinking classroom feedback'];
 
 export function build({ api }) {
   const group = grp(), shell = grp({ to: group }), mach = grp({ to: group });
@@ -133,7 +133,7 @@ export function build({ api }) {
       b.xc = b.x0 + V1 * b.tc; b.ts = b.tc + (XS - b.xc) / V2; if (b.xc > XS) b.ts = b.tc;
     });
     loopLen = Math.max(...blocks.map(b => b.tc + (8.4 - b.xc) / V2)) + .8;
-    tau = 0; stamped = -1; api.prompt(text); if (room.world) room.world.setPrompt(text);
+    tau = 0; stamped = -1;
     paintToks(true);
   }
   let tokEls = [], tokBox = null;
@@ -148,10 +148,10 @@ export function build({ api }) {
     id: 'tokens', code: '01', name: 'Token Factory', sub: 'text → numbered pieces', group, shell, mach, size: [ROOM.W, 4.6, ROOM.D], stop: -1.2,
     view: { t: [0, .3, -.2], az: -.34, el: .36, dist: 21.5, fov: 30 },
     guide: [
-      'Welcome to the <b>Token Factory</b>. Your prompt just rolled in on the belt as one long strip of text.',
-      'A language model cannot read words. First the cutter chops the text into small pieces called <b>tokens</b>. Common words stay whole. Other words get split.',
+      'Welcome to the <b>Token Factory</b>. One prompt rides through this whole machine: <b>“' + PROMPT + '”</b> It just rolled in on the belt as one long strip of text.',
+      'A language model cannot read words. First the cutter chops the text into small pieces called <b>tokens</b>. Every word in this prompt is common, so each one stays whole. Rarer words get split into pieces.',
       'Then the press stamps each piece with its <b>ID number</b> from the vocabulary wall. From here on, the machine only works with numbers.',
-      'Your turn. Finish the mission on the right: chop your own sentence and find a word that splits.',
+      'Your turn. Finish the mission on the right: chop your own sentence and find a word that splits. The puppy prompt will be waiting in the next room.',
     ],
     takeaway: 'Nice work. This is why AI tools measure limits and prices in <b>tokens</b>, not words. Next stop: turning those ID numbers into meaning.',
     mission: { title: 'Run your own words through the factory.', checks: ['Type a sentence and press <b>Chop it</b>.', 'Click a block on the belt to read its token ID.', 'Find a word that splits into 2 or more pieces.'] },
@@ -235,6 +235,6 @@ export function build({ api }) {
       });
     },
   };
-  setSentence(SAMPLES[0], false);
+  setSentence(SAMPLES[0], false); api.prompt(PROMPT);
   return room;
 }

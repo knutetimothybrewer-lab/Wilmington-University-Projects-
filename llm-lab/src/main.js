@@ -293,7 +293,7 @@ async function boot() {
       const p4 = panel(R, 'Stations');
       stationChips = chips(p4, rooms.map(rm => [rm.name, rm.sub, '']), i => go(rooms[i].id));
       const p5 = panel(R, 'How it fits together');
-      note(p5, 'Your prompt enters on the left and moves room to room. The <b>training vault</b> at the back set every dial long before you typed a word.');
+      note(p5, 'One prompt enters on the left and moves room to room. The tower writes the answer <b>one word at a time</b>. The <b>training vault</b> at the back set every dial long before you typed a word.');
       api.state('VIEW', 'WHOLE MACHINE', `${rooms.length} ROOMS · 1 PROMPT · LEFT TO RIGHT`);
       api.status('OVERVIEW');
     } else {

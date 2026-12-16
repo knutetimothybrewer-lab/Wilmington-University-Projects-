@@ -136,12 +136,12 @@ export function build({ api }) {
     id: 'attention', code: '03', name: 'Attention Web', sub: 'words look at words', group, shell, mach, size: [ROOM.W, 6, ROOM.D], stop: -1.5, lift: 5,
     view: { t: [0, 1.55, -.9], az: -.26, el: .3, dist: 21.5, fov: 30 },
     guide: [
-      'Welcome to the <b>Attention Web</b>. Read the sentence on the pedestals: "The puppy dropped the ball because <b>it</b> was tired."',
+      'Welcome to the <b>Attention Web</b>. The prompt’s words now stand on the pedestals: "The puppy dropped the ball because <b>it</b> was tired."',
       'What does "it" mean here? You know right away. The model has to work it out, so every word <b>looks at every other word</b> and decides how much each one matters.',
-      'Thick orange threads mean strong attention. This is how a model keeps track of who did what, even across a long prompt.',
+      'Thick orange threads mean strong attention. This is how a model keeps track of who did what, even across a long prompt. The tower next door repeats this step on <b>every one of its floors</b>. This room is one floor, up close.',
       'Your turn. Click the words, then change the ending and watch the web re-wire.',
     ],
-    takeaway: 'Attention is why <b>context changes everything</b>: one different word and the whole web re-wires. It is also why clear, specific prompts get better answers.',
+    takeaway: 'Attention is why <b>context changes everything</b>: one different word and the whole web re-wires. It is also why clear, specific prompts get better answers. Next: the tower runs attention on every floor, then predicts.',
     mission: { title: 'Find out what "it" is looking at.', checks: ['Click the word <b>it</b> and read its strongest thread.', 'Change the ending to <b>slippery</b>. What does "it" point to now?', 'Click two other words to see their webs.'] },
     catPose(t) {
       const lk = Math.sin(t * .5) > .1;

@@ -7,12 +7,14 @@ import { panel, big, kv, meter, chips, toggles, button, note, row, h, esc } from
 const CL = [
   { name: 'Animals', col: 0xff8a4a, css: '#ff5a1f', c: [-3.0, 2.3, -1.8], words: ['cat', 'kitten', 'dog', 'puppy', 'tiger'] },
   { name: 'School', col: 0x7fb0ff, css: '#2f6fed', c: [1.8, 3.6, -2.0], words: ['teacher', 'student', 'lesson', 'classroom', 'homework'] },
-  { name: 'Math', col: 0xffd257, css: '#d99a00', c: [3.1, 1.95, -1.3], words: ['algebra', 'fraction', 'equation', 'number'] },
+  { name: 'Play', col: 0xffd257, css: '#d99a00', c: [3.1, 1.95, -1.3], words: ['ball', 'toy', 'game', 'fetch'] },
   { name: 'Food', col: 0x5fe0a0, css: '#1f9a5e', c: [0, 1.75, -3.3], words: ['pizza', 'apple', 'lunch', 'snack'] },
-  { name: 'Feelings', col: 0xe2a6ff, css: '#8a5cf6', c: [-1.0, 3.95, -1.9], words: ['happy', 'joyful', 'curious', 'proud'] },
+  { name: 'Feelings', col: 0xe2a6ff, css: '#8a5cf6', c: [-1.0, 3.85, -1.9], words: ['happy', 'tired', 'joyful', 'curious', 'proud'] },
 ];
-const NEW = [['hamster', 0], ['quiz', 1], ['decimal', 2], ['taco', 3], ['excited', 4]];
+const NEW = [['hamster', 0], ['quiz', 1], ['frisbee', 2], ['taco', 3], ['excited', 4]];
 const DC = [0, 0, -.1], DR = 5.35;
+/* the three content words of the journey prompt already live on the map */
+const INP = ['puppy', 'ball', 'tired'];
 export const closeness = d => 1 / (1 + (d / 1.9) * (d / 1.9));
 
 export function build({ api }) {
@@ -89,8 +91,10 @@ export function build({ api }) {
     const gl = sph(.3, new THREE.MeshBasicMaterial({ color: c.col, transparent: true, opacity: .22, depthWrite: false }), { to: g, cast: false, recv: false }, 14, 10); gl.userData.noAO = true;
     const t = tag(word, { h: .27, color: '#fff', weight: 700, px: 96 }); t.position.set(0, .34, 0); g.add(t);
     mesh(new THREE.SphereGeometry(.42, 8, 6), new THREE.MeshBasicMaterial({ visible: false }), { to: g, cast: false, recv: false });
-    const s = { word, ci, g, core, gl, t, base: p.slice(), ph: rnd() * TAU, born: from ? api.time : -99, from };
-    api.pick(g, { view: 'galaxy', tip: () => `${word} · ${c.name.toLowerCase()}`, on: () => select(s) });
+    const inp = INP.includes(word);
+    if (inp) { const hr = torus(.25, .022, glow(C.orange, 2.4), { to: g, cast: false, recv: false }, TAU, 40); hr.userData.noAO = true; g.userData.halo = hr; }
+    const s = { word, ci, g, core, gl, t, inp, base: p.slice(), ph: rnd() * TAU, born: from ? api.time : -99, from };
+    api.pick(g, { view: 'galaxy', tip: () => `${word} · ${c.name.toLowerCase()}${inp ? ' · in the prompt' : ''}`, on: () => select(s) });
     stars.push(s); return s;
   }
   const dist = (a, b) => Math.hypot(a.base[0] - b.base[0], a.base[1] - b.base[1], a.base[2] - b.base[2]);
@@ -118,9 +122,9 @@ export function build({ api }) {
     id: 'galaxy', code: '02', name: 'Meaning Galaxy', sub: 'numbers → meaning', group, shell, mach, size: [ROOM.W, 6.4, ROOM.D], stop: -1.5, lift: 6.5,
     view: { t: [0, 1.75, -.4], az: -.14, el: .27, dist: 24, fov: 30 },
     guide: [
-      'This is the <b>Meaning Galaxy</b>. A token ID is only a label, like a locker number. It says nothing about what the word means.',
-      'So the model gives every token a <b>position</b>: a long list of numbers called an embedding. Here you see 3 of them. Real models use thousands.',
-      'Words used in similar ways end up <b>close together</b>. Nobody sorted them. The model learned the map from reading.',
+      'This is the <b>Meaning Galaxy</b>. The prompt’s tokens arrive here as ID numbers. An ID is only a label, like a locker number. It says nothing about what the word means.',
+      'So the model gives every token a <b>position</b>: a long list of numbers called an embedding. Here you see 3 of them. Real models use thousands. Each token also gets a tag for its <b>place in line</b>, so the model knows the word order.',
+      'Words used in similar ways end up <b>close together</b>. Nobody sorted them. The model learned the map from reading. Look for the orange rings: <b>puppy</b>, <b>ball</b> and <b>tired</b> from the prompt are already here.',
       'Your turn. Click the stars to explore the map, then finish the mission on the right.',
     ],
     takeaway: 'That map is how a model "knows" that kitten is near cat. It is closeness in number space, <b>not understanding</b>. Next: how words look at each other.',
@@ -146,9 +150,9 @@ export function build({ api }) {
       const ms = [0, 1, 2, 3].map(() => meter(p2, '—'));
       const p3 = panel(L, 'Clusters');
       const lg = h('div', 'tgs'); p3.append(lg); CL.forEach(c => { const e = h('span', 'chip', c.name); e.style.cssText = `background:${c.css};color:#fff;font-size:.66cqw;padding:.3cqw .55cqw`; lg.append(e); });
-      note(p3, 'The model was never given these groups. They formed on their own.');
+      note(p3, 'The model was never given these groups. They formed on their own. <b>Orange rings</b> mark words from the prompt: puppy, ball, tired.');
       const p4 = panel(R, 'Measure meaning');
-      const mv = big(p4, '% CLOSE', 'click one star, then another', '');
+      const mv = big(p4, '% CLOSE', 'click one star, then another', ''); mv.el.children[2].style.cssText = 'font-size:1cqw;white-space:nowrap';
       const mm = meter(p4, 'closeness');
       const p5 = panel(R, 'Launch a new word');
       const lw = h('div', 'tgs'); p5.append(lw);

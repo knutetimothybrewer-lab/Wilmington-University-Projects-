@@ -1,13 +1,21 @@
 /* Room 04, the Prediction Tower: the prompt rises through the layers and comes out as odds for every possible next word. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, eOut, PI, TAU, inst, instDyn, FONT_M, FONT_H } from '../kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, eOut, PI, TAU, inst, instDyn, rng, FONT_M, FONT_H, PROMPT } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, dial, consoleDesk, beacon, platform, backWall, wallSign, sideScreen, ring, lines, ROOM, gear, vent, pipe, tokenBlock, piston } from '../parts.js';
 import { stand } from '../cat.js';
 import { panel, big, meter, toggles, slider, button, note, row, h, esc } from '../hud.js';
 
-const WORDS = ['books', 'laptops', 'notebooks', 'eyes', 'lunches', 'umbrellas'];
-const BASE = [.46, .22, .13, .09, .07, .03];
-const PROMPT = 'The students opened their';
-export function odds(T) { const l = BASE.map(p => Math.exp(Math.log(p) / Math.max(.05, T))); const s = l.reduce((a, b) => a + b, 0); return l.map(x => x / s); }
+/* The answer is written one word at a time. Every step has six candidate words, most likely first.
+   Any pick from one step fits with any pick from the next, so every sampled sentence can be read.
+   Two steps ("it", "a") are nearly certain on purpose: some next words are obvious, others are wide open. */
+const STEPS = [
+  { w: ['So', 'Then', 'Soon', 'Later', 'Sadly', 'Meanwhile'], p: [.46, .22, .13, .09, .07, .03] },
+  { w: ['it', 'he', 'she', 'they', 'everyone', 'nobody'], p: [.8, .08, .06, .03, .02, .01] },
+  { w: ['took', 'needed', 'wanted', 'found', 'had', 'invented'], p: [.46, .22, .13, .09, .07, .03] },
+  { w: ['a', 'one', 'another', 'the', 'some', 'every'], p: [.86, .05, .04, .03, .01, .01] },
+  { w: ['nap', 'rest', 'break', 'drink', 'snack', 'vacation'], p: [.46, .22, .13, .09, .07, .03] },
+];
+const NS = STEPS.length, SIX = [0, 1, 2, 3, 4, 5];
+export function odds(T, base) { const l = base.map(p => Math.exp(Math.log(p) / Math.max(.05, T))); const s = l.reduce((a, b) => a + b, 0); return l.map(x => x / s); }
 const tName = T => (T <= .35 ? 'FOCUSED' : T <= .9 ? 'BALANCED' : T <= 1.5 ? 'CREATIVE' : 'WILD');
 
 const TX = -2.7, LZ = -1.2, NL = 6, L0 = 1.55, LS = .86;
@@ -28,7 +36,7 @@ export function build({ api }) {
   /* ---------- the tower ---------- */
   const tw = grp({ p: [TX, 0, LZ], to: mach });
   rbox(3.5, .5, 3.5, .1, M.dark, { p: [0, .25, 0], to: tw }); rbox(3.1, .5, 3.1, .1, M.shell, { p: [0, .72, 0], to: tw }); box(3.12, .07, 3.12, M.orange, { p: [0, .96, 0], to: tw });
-  const bl = label('IN: THE WHOLE PROMPT, WITH CONTEXT', { h: .12, font: FONT_M, weight: 700, color: CSS.ink, px: 64 }); bl.position.set(0, .68, 1.556); tw.add(bl);
+  const bl = label('IN: THE PROMPT + THE ANSWER SO FAR', { h: .12, font: FONT_M, weight: 700, color: CSS.ink, px: 64 }); bl.position.set(0, .68, 1.556); tw.add(bl);
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { cyl(.065, .065, 7.0, M.dark, { p: [a * 1.42, 4.3, b * 1.42], to: tw }, 10); cyl(.12, .12, .2, M.orange, { p: [a * 1.42, .9, b * 1.42], to: tw }, 12); });
   /* the lift shaft: a glass tube up the middle */
   const shaft = mesh(new THREE.CylinderGeometry(.5, .5, 6.3, 32, 1, true), M.glass, { p: [0, 4.1, 0], to: tw, cast: false, recv: false }); shaft.userData.noAO = true;
@@ -46,8 +54,13 @@ export function build({ api }) {
     const nodes = new THREE.InstancedMesh(nodeGeo, nm, 32); nodes.castShadow = false; const d = new THREE.Object3D(); let n = 0;
     for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { if ((a === 2 || a === 3) && (b === 2 || b === 3)) continue; d.position.set(-1.1 + a * .44, .1, -1.1 + b * .44); d.updateMatrix(); nodes.setMatrixAt(n, d.matrix); nodes.setColorAt(n, new THREE.Color(0x2a66c8)); n++; }
     nodes.userData.noAO = true; g.add(nodes);
-    const lt = label(`LAYER ${i + 1}`, { h: .15, font: FONT_M, weight: 700, color: '#fff', bg: CSS.dark, radius: .2, px: 64 }); lt.position.set(1.08, .0, 1.63); g.add(lt);
-    layers.push({ g, nodes, base: L0 + i * LS, flash: 0 });
+    const lt = label(`LAYER ${i + 1} · ATTENTION`, { h: .15, font: FONT_M, weight: 700, color: '#fff', bg: CSS.dark, radius: .2, px: 64 }); lt.position.set(1.52 - lt.userData.w / 2, .0, 1.63); g.add(lt);
+    /* every layer runs attention again: arcs between its units light up as the prompt passes */
+    const arcs = grp({ to: g }), am = new THREE.MeshBasicMaterial({ color: new THREE.Color(C.orange).multiplyScalar(2.6), transparent: true, opacity: 0, depthWrite: false });
+    const rr = rng(11 + i * 7), np = () => { let a, b; do { a = Math.floor(rr() * 6); b = Math.floor(rr() * 6); } while ((a === 2 || a === 3) && (b === 2 || b === 3)); return v3(-1.1 + a * .44, .12, -1.1 + b * .44); };
+    for (let k = 0; k < 9; k++) { const p0 = np(), p1 = np(); if (p0.distanceTo(p1) < .6) { k--; continue; } const md = p0.clone().add(p1).multiplyScalar(.5); md.y += .22 + p0.distanceTo(p1) * .16; const tb = mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p0, md, p1), 12, .017, 5), am, { to: arcs, cast: false, recv: false }); tb.userData.noAO = true; }
+    arcs.visible = false;
+    layers.push({ g, nodes, base: L0 + i * LS, flash: 0, arcs, am });
   }
   /* the scoring head on top, with two cooling fans */
   const head = grp({ p: [0, L0 + NL * LS + .25, 0], to: tw });
@@ -68,19 +81,19 @@ export function build({ api }) {
   const sb = grp({ p: [3.35, 0, -2.95], to: mach });
   rbox(5.9, .7, 1.2, .08, M.shell, { p: [0, .35, 0], to: sb }); box(5.92, .07, 1.22, M.orange, { p: [0, .62, 0], to: sb }); rbox(5.9, .1, 1.5, .03, M.dark, { p: [0, .05, .15], to: sb });
   const BX = i => -2.35 + i * .94, BH = 2.9;
-  const barMat = WORDS.map(() => mat(C.blue, { r: .4, phys: { clearcoat: .5, clearcoatRoughness: .3 } }).clone());
-  const bars = WORDS.map((w, i) => {
+  const barMat = SIX.map(() => mat(C.blue, { r: .4, phys: { clearcoat: .5, clearcoatRoughness: .3 } }).clone());
+  const bars = SIX.map(i => {
     const g = grp({ p: [BX(i), .7, -.1], to: sb });
     rbox(.74, .06, .74, .02, M.dark, { p: [0, .03, 0], to: g });
     const b = rbox(.62, 1, .62, .04, barMat[i], { p: [0, .5, 0], to: g });
     const pc = tag('0%', { h: .26, font: FONT_M, weight: 700, color: CSS.ink, px: 80 }); g.add(pc);
     const ghost = mesh(new THREE.BoxGeometry(.66, BH, .66), new THREE.MeshBasicMaterial({ color: 0x15264a, transparent: true, opacity: .05, depthWrite: false }), { p: [0, BH / 2, 0], to: g, cast: false, recv: false }); ghost.userData.noAO = true;
-    return { g, b, pc, v: .01, w };
+    return { g, b, pc, v: .01 };
   });
   const pscr = screen(5.7, 1.0, (g, w, hh) => scr(g, w, hh), { p: [0, 4.62, -.5], px: 1140, to: sb }); [-2.6, 2.6].forEach(x => cyl(.06, .06, 3.5, M.dark, { p: [x, 2.4, -.56], to: sb }, 8));
   /* candidate word blocks on a shelf in front of the bars */
   const shelf = rbox(5.9, .12, .9, .03, M.dark, { p: [0, .84, .98], to: sb }); [-2.7, 0, 2.7].forEach(x => box(.1, .84, .1, M.dark, { p: [x, .42, 1.3], to: sb }));
-  const blocks = WORDS.map((w, i) => { const b = tokenBlock(w, { color: C.paper, fg: CSS.dark, h: .46, d: .5, w: .86 }); b.front.scale.multiplyScalar(Math.min(1, .78 / b.front.userData.w)); b.top.scale.multiplyScalar(Math.min(1, .78 / b.top.userData.w)); b.home = v3(BX(i), 1.13, .98); b.position.copy(b.home); sb.add(b); api.pick(b, { view: 'tower', tip: () => `"${w}": ${Math.round(P[i] * 100)}% right now` }); return b; });
+  const blocks = STEPS[0].w.map((w, i) => { const b = tokenBlock(w, { color: C.paper, fg: CSS.dark, h: .46, d: .5, w: .86 }); b.front.scale.multiplyScalar(Math.min(1, .78 / b.front.userData.w)); b.top.scale.multiplyScalar(Math.min(1, .78 / b.top.userData.w)); b.home = v3(BX(i), 1.13, .98); b.position.copy(b.home); sb.add(b); api.pick(b, { view: 'tower', tip: () => `"${Wd()[i]}": ${P[i] < .005 ? 'under 1' : Math.round(P[i] * 100)}% right now` }); return b; });
   /* bridge crane with a claw: it carries the picked word to the out-feed */
   const crane = grp({ p: [3.35, 0, -2.95], to: mach }), HY = 5.55;
   [-3.15, 3.45].forEach(x => { cyl(.09, .12, HY, M.dark, { p: [x, HY / 2, -.85], to: crane }, 12); rbox(.5, .14, .5, .04, M.orange, { p: [x, .07, -.85], to: crane }); });
@@ -106,22 +119,30 @@ export function build({ api }) {
   const bigDial = dial(.5, { p: [-1.5, 1.45, 2.6], to: mach }); cyl(.05, .05, 1.2, M.dark, { p: [-1.5, .6, 2.56], to: mach }, 8); rbox(.4, .1, .4, .03, M.dark, { p: [-1.5, .05, 2.56], to: mach });
 
   /* ---------- state ---------- */
-  let T = .8, P = odds(T), tally = WORDS.map(() => 0), total = 0, phase = 'idle', pt = 0, chosen = 0, auto = true, idle = 0, last = -1, hot = -1, dirty = true, lowRun = 0, highHit = false, firstRun = 0, hist = [];
+  let T = .8, step = 0, P = odds(T, STEPS[0].p), ans = [], answers = [], total = 0, phase = 'idle', pt = 0, chosen = 0, auto = false, runAll = false, idle = 0, last = -1, lastWord = '', hot = -1, dirty = true;
+  let coldAns = true, userAns = true, userPick = false, fresh = false, curLayer = 0;
   const carried = { b: null };
+  const Wd = () => STEPS[Math.min(step, NS - 1)].w;
+  const ansText = (a = ans) => a.map((i, k) => STEPS[k].w[i]).join(' ') + (a.length === NS ? '.' : '');
+  function setBlock(b, text) { [b.front, b.top].forEach(l => { if (l.text === text) return; l.set(text); l.scale.multiplyScalar(Math.min(1, .78 / l.userData.w)); }); }
+  function showStep() { P = odds(T, STEPS[Math.min(step, NS - 1)].p); blocks.forEach((b, i) => setBlock(b, Wd()[i])); dirty = true; paintPrompt(); }
   function draw() { let r = Math.random(), i = 0; for (; i < P.length - 1; i++) { r -= P[i]; if (r <= 0) break; } return i; }
-  function record(i) { tally[i]++; total++; last = i; hist.push(i); if (hist.length > 12) hist.shift(); if (room.world) room.world.setAnswer(WORDS[i]);
-    if (T > .35 && T < 1.6) firstRun++; if (firstRun >= 3 || total >= 3) api.check('tower', 0);
-    if (T <= .35) { lowRun++; if (lowRun >= 3) api.check('tower', 1); } else lowRun = 0;
-    if (T >= 1.6 && i >= 3) api.check('tower', 2);
+  /* one word is picked and added to the answer; only words the student asked for count toward the mission */
+  function record(i) {
+    lastWord = STEPS[ans.length].w[i]; ans.push(i); total++; last = i; if (T > .35) coldAns = false;
+    if (userPick && T >= 1.6 && i >= 3) api.check('tower', 2);
+    if (ans.length === NS) { const txt = ansText(); answers.unshift(txt); if (answers.length > 3) answers.pop(); if (room.world) room.world.setAnswer(txt); if (userAns) { api.check('tower', 0); if (coldAns) api.check('tower', 1); else if (T <= .35) api.toast('Good. Now write one more whole answer at this low temperature.', 'o'); } }
     dirty = true; paintPrompt(); }
-  function sample() { if (phase !== 'idle') return; phase = 'rise'; pt = 0; chosen = draw(); idle = 0; }
-  function burst(n) { if (phase !== 'idle') return; for (let k = 0; k < n; k++) record(draw()); api.toast(`${n} quick samples at temperature ${T.toFixed(1)}`, 'o'); }
-  function setT(v) { T = v; P = odds(T); dirty = true; tl.set('TEMP ' + T.toFixed(1)); }
+  function newAnswer() { ans = []; step = 0; coldAns = true; userAns = true; last = -1; lastWord = ''; showStep(); }
+  function sample(user = true) { if (phase !== 'idle') return; if (ans.length === NS) newAnswer(); if (!user) userAns = false; userPick = user; phase = 'rise'; pt = 0; chosen = draw(); idle = 0; }
+  function writeAll() { runAll = true; if (phase === 'idle') sample(true); }
+  function setT(v) { T = v; P = odds(T, STEPS[Math.min(step, NS - 1)].p); dirty = true; tl.set('TEMP ' + T.toFixed(1)); }
   function paintPrompt() {
-    pscr.redraw((g, w, hh) => { scr(g, w, hh, '#0f1626'); scrText(g, 'PROMPT SO FAR', w * .025, hh * .2, hh * .15, { color: '#8fa4c9', weight: 500 });
-      g.font = `700 ${hh * .42}px ${FONT_H}`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(PROMPT, w * .025, hh * .64);
-      const x = w * .025 + g.measureText(PROMPT + ' ').width, word = last >= 0 && phase === 'idle' ? WORDS[last] : '____';
-      g.fillStyle = '#ff8a4a'; g.fillText(word, x, hh * .64); });
+    pscr.redraw((g, w, hh) => { scr(g, w, hh, '#0f1626');
+      scrText(g, 'PROMPT', w * .025, hh * .2, hh * .13, { color: '#8fa4c9', weight: 500 }); scrText(g, PROMPT, w * .16, hh * .2, hh * .17, { color: '#c9d6f2', font: FONT_H });
+      g.font = `700 ${hh * .4}px ${FONT_H}`; g.textBaseline = 'middle'; g.textAlign = 'left'; let x = w * .025; const y = hh * .66;
+      ans.forEach((i, k) => { const t = STEPS[k].w[i] + (k === NS - 1 ? '.' : ''); g.fillStyle = k === ans.length - 1 && ans.length < NS ? '#25d8ff' : '#fff'; g.fillText(t, x, y); x += g.measureText(t + ' ').width; });
+      if (ans.length < NS) { g.fillStyle = '#5f7ab8'; g.fillText('____', x, y); } });
   }
   paintPrompt();
 
@@ -131,13 +152,14 @@ export function build({ api }) {
     id: 'tower', code: '04', name: 'Prediction Tower', sub: 'scores → next word', group, shell, mach, size: [ROOM.W, 8.2, ROOM.D], stop: -1.2, lift: 3.4, cdy: -3,
     view: { t: [1.0, 2.9, -1.2], az: -.3, el: .2, dist: 25, fov: 30 },
     guide: [
-      'Welcome to the <b>Prediction Tower</b>. This is the heart of the machine, and it does exactly one job.',
-      'The prompt rides up through the <b>layers</b>. At the top, the model gives every word it knows a score: how likely is this word to come next?',
-      'Then it <b>picks one word</b>, adds it to the sentence, and runs the whole tower again for the next word. An answer is hundreds of these picks in a row.',
-      'The <b>temperature</b> setting controls how adventurous the pick is. Try it: finish the mission on the right.',
+      'Welcome to the <b>Prediction Tower</b>. This is the heart of the machine, and it does exactly one job: guess the next word.',
+      'Your prompt rides up through the <b>layers</b>. On every floor the words look at each other again, just like the Attention Web. That room was one floor, up close.',
+      'At the top, every word the model knows gets a score: how likely is it to come next? Then the model <b>picks one word</b> and adds it to the answer.',
+      'Now the loop. The prompt <b>plus the answer so far</b> goes back to the bottom, and the whole tower runs again for the next word. Every AI answer you have read was built this way.',
+      '<b>Temperature</b> controls how adventurous each pick is. Finish the mission on the right.',
     ],
-    takeaway: 'Same prompt, different answers: now you know why. The model is not looking anything up. It is <b>predicting</b> a likely next word, every single time.',
-    mission: { title: 'Find out why the same prompt can give different answers.', checks: ['Sample the next word 3 times.', 'Turn the temperature down to <b>0.3 or less</b> and sample 3 times.', 'Turn it up to <b>1.6 or more</b> and keep sampling until an unlikely word wins.'] },
+    takeaway: 'Same prompt, different answers: now you know why. The model is not looking anything up. It <b>predicts one word, adds it, and goes again</b>.',
+    mission: { title: 'Write the answer one word at a time.', checks: ['Press <b>Sample next word</b> until the answer is finished.', 'Turn the temperature down to <b>0.3 or less</b> and write a whole new answer.', 'Turn it up to <b>1.6 or more</b> and keep writing until an unlikely word gets in.'] },
     explode(k) { layers.forEach((l, i) => { l.g.position.y = l.base + i * k * .5; }); head.position.y = L0 + NL * LS + .25 + NL * k * .5; },
     catPose(t) {
       const lk = Math.sin(t * .5) > 0;
@@ -146,33 +168,44 @@ export function build({ api }) {
     },
     callouts() {
       return [
-        { local: tw, p: [0, L0 + NL * LS + 1.2, 0], text: 'Top of the tower: odds for every word', dy: -3, dx: 9 },
-        { local: sb, p: () => [BX(5), .9 + bars[5].v * BH, .2], text: '', live: () => `"${WORDS[5]}": ${P[5] < .005 ? 'under 1' : Math.round(P[5] * 100)}%. Unlikely, not impossible`, dy: 4.8, dx: -8, kind: 'w' },
+        { local: tw, p: [0, L0 + NL * LS + 1.2, 0], text: 'Top of the tower: odds for every word', dy: .9, dx: 19 },
+        { local: sb, p: () => [BX(5), .9 + bars[5].v * BH, .2], text: '', live: () => `"${Wd()[5]}": ${P[5] < .005 ? 'under 1' : Math.round(P[5] * 100)}%. Unlikely, not impossible`, dy: 4.8, dx: -8, kind: 'w' },
       ];
     },
     hud({ L, R }) {
+      fresh = true;   /* start a clean answer for the visitor as soon as the tower is free */
+      const tail = '…because it was tired.';
       const p1 = panel(L, 'Next-word odds');
-      note(p1, `"${PROMPT} <b>____</b>"`).style.marginTop = '0';
-      const ms = WORDS.map(w => meter(p1, w));
-      const p2 = panel(L, 'What got picked');
-      const tb = big(p2, 'SAMPLES', 'same prompt every time', 'last pick');
-      const ts = WORDS.map(w => meter(p2, w));
+      const ctx = note(p1, ''); ctx.style.marginTop = '0';
+      const ms = SIX.map(i => meter(p1, STEPS[0].w[i]));
+      const p2 = panel(L, 'The answer so far');
+      const tb = big(p2, `OF ${NS} WORDS`, 'one trip up = one word', 'last pick');
+      const ansEl = note(p2, ''); ansEl.classList.add('ans');
+      const histEl = note(p2, ''); histEl.classList.add('hist');
+      const p5 = panel(L, 'Inside every layer');
+      const layEl = h('div', 'lay', ''); p5.append(layEl);
+      note(p5, '<b>1. Attention:</b> every word looks at the others, like Room 03. <b>2. Update:</b> each word’s numbers change. Then up one floor to do it again. Real models stack dozens of layers.').style.marginTop = '.4cqw';
       const p3 = panel(R, 'Temperature');
       const tv = big(p3, '', 'how adventurous the pick is', '');
-      const sl = slider(p3, 'Low = safe · High = surprising', { min: .1, max: 2, step: .1, value: T, heat: true, fmt: v => v.toFixed(1) }, v => setT(v));
-      const rw = row(p3); button(rw, 'Sample next word', sample, 'o'); button(rw, '× 10', () => burst(10), 'w');
+      slider(p3, 'Low = safe · High = surprising', { min: .1, max: 2, step: .1, value: T, heat: true, fmt: v => v.toFixed(1) }, v => setT(v));
+      const rw = row(p3); const sb1 = button(rw, 'Sample next word', () => sample(true), 'o'); button(rw, 'Write whole answer', writeAll, 'w');
       const p4 = panel(R, 'Display');
-      toggles(p4, ['Auto-run', 'Reset tally'], (i, on, st) => { if (i === 0) auto = on; else { tally = WORDS.map(() => 0); total = 0; hist = []; last = -1; dirty = true; paintPrompt(); st[1] = false; } }, { multi: true, on: auto ? [0] : [], dark: true });
+      toggles(p4, ['Auto-run'], (i, on) => { auto = on; }, { multi: true, on: auto ? [0] : [], dark: true });
       dirty = true;
       return () => {
         if (!dirty) return; dirty = false;
-        ms.forEach((m, i) => m.set(P[i] / Math.max(...P), P[i] < .005 ? '<1%' : Math.round(P[i] * 100) + '%', i === 0));
-        tb.set(total, last >= 0 ? WORDS[last] : '—');
-        const mx = Math.max(1, ...tally); ts.forEach((m, i) => m.set(tally[i] / mx, String(tally[i]), i === last));
+        const words = Wd(), done = ans.length === NS;
+        ctx.innerHTML = `"${tail} <b>${esc(ansText())}</b>${done ? '' : ' <b>____</b>'}"`;
+        ms.forEach((m, i) => { m.name(words[i]); m.set(P[i] / Math.max(...P), P[i] < .005 ? '<1%' : Math.round(P[i] * 100) + '%', i === 0); });
+        tb.set(ans.length, lastWord || '—');
+        ansEl.innerHTML = `<i>${tail}</i> ` + ans.map((i, k) => `<b class="${i >= 3 ? 'un' : ''}">${esc(STEPS[k].w[i])}${k === NS - 1 ? '.' : ''}</b>`).join(' ') + (done ? '' : ' <u>____</u>');
+        const old = answers.slice(done ? 1 : 0, 3);
+        histEl.innerHTML = old.length ? '<small>SAME PROMPT, EARLIER ANSWERS</small>' + old.map(a => `<span>${esc(a)}</span>`).join('') : '<small>ORANGE = AN UNLIKELY PICK</small>';
+        layEl.innerHTML = SIX.map(i => `<i class="${phase === 'rise' && i + 1 === curLayer ? 'on' : phase === 'rise' && i + 1 < curLayer ? 'was' : ''}">${i + 1}</i>`).join('') + `<span>${phase === 'rise' && curLayer ? 'ATTENTION ON FLOOR ' + curLayer : phase === 'rise' ? 'GOING UP' : 'WAITING AT THE BOTTOM'}</span>`;
         tv.set(T.toFixed(1), tName(T));
-        document.querySelectorAll('#right .tg')[1]?.classList.remove('on');
-        api.state('ROOM 04 · PREDICTION', phase === 'idle' ? (last >= 0 ? `Picked "${WORDS[last]}"` : 'Ready to predict') : phase === 'rise' ? 'Rising through the layers' : phase === 'spin' ? 'Rolling the odds' : `Picked "${WORDS[chosen]}"`, `TEMPERATURE ${T.toFixed(1)} · ${tName(T)} · ${total} SAMPLES`);
-        api.status(phase === 'idle' ? 'READY' : 'PREDICTING');
+        sb1.textContent = done && phase === 'idle' ? 'Start a new answer' : 'Sample next word';
+        api.state('ROOM 04 · PREDICTION', phase === 'idle' ? (done ? 'Answer complete' : last >= 0 ? `Picked "${lastWord}"` : 'Ready to predict') : phase === 'rise' ? (curLayer ? `Layer ${curLayer}: attention again` : 'Prompt + answer so far go in') : phase === 'spin' ? 'Rolling the odds' : `Picked "${lastWord}"`, `TEMPERATURE ${T.toFixed(1)} · ${tName(T)} · WORD ${Math.min(ans.length + (phase === 'grab' || done ? 0 : 1), NS)} OF ${NS}`);
+        api.status(phase === 'idle' ? (done ? 'ANSWER DONE' : 'READY') : 'PREDICTING');
       };
     },
     update(t, dt, s) {
@@ -181,20 +214,31 @@ export function build({ api }) {
       merc.scale.y = lerp(.25, 1.85, (T - .1) / 1.9); merc.position.y = .25 + merc.scale.y / 2; merc.material.color.setHSL(lerp(.6, .03, clamp((T - .1) / 1.9)), .85, .52);
       bigDial.set((T - .1) / 1.9);
       /* phases of one prediction */
-      pt += dt; const prev = phase;
-      if (phase === 'idle') { idle += dt; if (auto && idle > 2.2 && s.live) sample(); else if (auto && idle > 4 && !s.live) sample(); }
+      pt += dt * (runAll ? 2.3 : 1.3); const prev = phase;
+      if (phase === 'idle') {
+        idle += dt;
+        if (fresh) { fresh = false; runAll = false; newAnswer(); }
+        else if (s.live ? (auto && idle > (ans.length === NS ? 3.2 : 1.2)) : idle > (ans.length === NS ? 4 : 2.2)) sample(false);
+      }
       else if (phase === 'rise' && pt > RISE) { phase = 'spin'; pt = 0; }
       else if (phase === 'spin' && pt > SPIN) { phase = 'grab'; pt = 0; hot = chosen; record(chosen); carried.b = blocks[chosen]; }
-      else if (phase === 'grab' && pt > 4.2) { phase = 'idle'; pt = 0; idle = 0; hot = -1; carried.b.position.copy(carried.b.home); carried.b.scale.setScalar(1); carried.b = null; dirty = true; paintPrompt(); }
+      else if (phase === 'grab' && pt > 4.2) {
+        phase = 'idle'; pt = 0; idle = 0; hot = -1; carried.b.position.copy(carried.b.home); carried.b.scale.setScalar(1); carried.b = null;
+        /* the loop: the next step's candidates come up, and the tower is ready to run again */
+        step = ans.length; if (step < NS) showStep(); dirty = true; paintPrompt();
+        if (runAll) { if (ans.length < NS && !fresh) sample(true); else runAll = false; }
+      }
       if (prev !== phase) { dirty = true; if (phase !== 'idle') paintPrompt(); }
       /* capsule and layer flashes */
       const top = L0 + NL * LS + .3;
       const cy = phase === 'rise' ? lerp(.9, top, eIO(clamp(pt / RISE))) : phase === 'idle' ? .9 + Math.sin(t * 2) * .03 : top;
+      const cl = phase === 'rise' ? clamp(Math.floor((cy - L0) / LS + 1.5), 0, NL) : 0; if (cl !== curLayer) { curLayer = cl; dirty = true; }
       capG.position.y = cy; capG.visible = phase === 'idle' || phase === 'rise'; capRing.rotation.z = t * 3; capsule.scale.setScalar(1 + Math.sin(t * 8) * .05);
       layers.forEach((l, i) => {
         const d = Math.abs(cy - l.g.position.y), f = phase === 'rise' ? clamp(1 - d / .6) : 0; l.flash = Math.max(l.flash - dt * 1.6, f);
         for (let n = 0; n < 32; n++) { const tw2 = .5 + .5 * Math.sin(t * 3 + n * 1.7 + i); col.copy(cN).lerp(cO, clamp(l.flash * (.5 + tw2) + (tw2 > .93 ? .5 : 0))); if (l.flash > .1) col.multiplyScalar(1 + l.flash * .8); l.nodes.setColorAt(n, col); }
         l.nodes.instanceColor.needsUpdate = true;
+        l.arcs.visible = l.flash > .03; l.am.opacity = clamp(l.flash * 1.15);
       });
       /* bars ease to the current odds; during the roll a highlight hops between them */
       const mxP = Math.max(...P);

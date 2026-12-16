@@ -227,3 +227,19 @@ body.clean #certBar { display: none; }
 .fsnote[hidden], #bTab[hidden], #bStay[hidden] { display: none; }
 a.gh { text-decoration: none; display: inline-flex; align-items: center; }
 .tb.hint { border-color: var(--or); box-shadow: 0 0 0 .18cqw rgba(240, 78, 35, .35); }
+
+/* Prediction Tower: the answer being written, and the layer strip */
+.note.ans { font-size: 1.02cqw; line-height: 1.45; color: #cfdbf7; margin-top: .35cqw; }
+.note.ans i { color: var(--sub); font-style: normal; }
+.note.ans b { color: #fff; }
+.note.ans b.un { color: var(--or); }
+.note.ans u { color: var(--cyan); text-decoration: none; font-weight: 700; }
+.note.hist { margin-top: .45cqw; padding-top: .4cqw; border-top: 1px solid var(--line); font-size: .8cqw; }
+.note.hist small { display: block; font-family: var(--M); font-size: .6cqw; letter-spacing: .08em; color: var(--sub); font-weight: 700; }
+.note.hist span { display: block; color: #cfdbf7; margin-top: .15cqw; }
+.lay { display: flex; align-items: center; gap: .25cqw; }
+.lay i { font-style: normal; font-family: var(--M); font-weight: 700; font-size: .68cqw; width: 1.35cqw; height: 1.35cqw; display: grid; place-items: center; border-radius: .25cqw; background: var(--up); color: var(--sub); border: 1px solid var(--line); }
+.lay i.was { background: rgba(37, 216, 255, .22); color: var(--cyan); border-color: var(--cyan); }
+.lay i.on { background: var(--or); color: var(--dk); border-color: var(--or); }
+.lay span { margin-left: .35cqw; font-family: var(--M); font-size: .6cqw; letter-spacing: .06em; color: var(--sub); font-weight: 700; }
+#mPrompt { white-space: normal; max-width: 19.5cqw; font-size: .72cqw; line-height: 1.3; letter-spacing: .03em; }

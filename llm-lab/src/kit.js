@@ -86,6 +86,8 @@ export const C = {
   orange: 0xff5a1f, orangeHi: 0xffa066, navy: 0x8b6bff, navyDk: 0x5a3fd6, blue: 0x2f8fff, sky: 0xa8d6ff, mint: 0x1fe08a, amber: 0xffc21f,
 };
 /* ink is the text colour on the lab's dark blue surfaces; dark is the text colour on bright blocks and paper */
+/* the one prompt that travels through every room */
+export const PROMPT = 'The puppy dropped the ball because it was tired.';
 export const CSS = { ink: '#eaf1ff', dark: '#050a16', paper: '#f0f4ff', sub: '#9fb2d9', line: '#2f477e', panel: '#13244c', bg: '#0b1630', orange: '#ff5a1f', navy: '#6f4fff', blue: '#2f8fff', mint: '#1fe08a', amber: '#ffc21f', red: '#ff4a40', cyan: '#25d8ff' };
 
 /* ---------- materials ---------- */

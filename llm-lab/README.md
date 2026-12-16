@@ -14,8 +14,14 @@ https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/llm-lab
 | 01 Token Factory | Type a sentence and watch it get chopped and stamped | Text becomes numbered pieces (tokens); long or rare words split |
 | 02 Meaning Galaxy | Click word stars, measure two words, launch a new word | Each token gets a position; near in space means near in meaning |
 | 03 Attention Web | Click a word to see what it looks at; change the ending | Every word weighs every other word; one changed word re-aims "it" |
-| 04 Prediction Tower | Sample the next word, change the temperature | The model outputs odds for every word and one is picked |
+| 04 Prediction Tower | Write the answer one word at a time; change the temperature | Every layer runs attention again; the model scores every word, picks one, adds it and loops |
 | 05 Training Vault | Run training, find the gaps, the lopsided shelves and the cutoff door | Dials were set by guess, check, adjust; the data has gaps, bias and a cutoff |
+
+One prompt travels the whole way: **"The puppy dropped the ball because it was tired."** It is chopped in
+Room 01, its words sit on the map in Room 02, they look at each other in Room 03, and the tower in Room 04
+writes a five-word answer to it, one word per trip up the tower (for example "So it took a nap."). The
+prompt is `PROMPT` in `src/kit.js`; the answer words and their odds are `STEPS` in `src/rooms/tower.js`.
+The odds and attention weights are hand-made for teaching, not taken from a real model.
 
 **Zoom out** (top right, or the `0` / `Esc` key) shows the whole machine: layer toggles, an exploded
 view slider, a machine speed slider and a room picker. Drag to look around, scroll or pinch to zoom.

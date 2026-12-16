@@ -1,6 +1,6 @@
 /* The whole machine: four rooms in a row along the prompt's path, the training vault raised behind them,
    the visitor rail with the Wildcat's pod, the data line between rooms, and the drafting-table ground. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, torus, grp, tube, v3, clamp, lerp, ss, seg, eIO, PI, TAU, instDyn, FONT_M, FONT_H } from './kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, torus, grp, tube, v3, clamp, lerp, ss, seg, eIO, PI, TAU, instDyn, FONT_M, FONT_H, PROMPT } from './kit.js';
 import { M, label, screen, scr, scrText, glassTube, ring, lines, pipe, beacon, ROOM } from './parts.js';
 import { stand, ARM, jump } from './cat.js';
 import * as tokens from './rooms/tokens.js';
@@ -73,7 +73,7 @@ export function buildWorld({ scene, cat, api }) {
     beacon({ p: [-1.9, 0, 2.4], to: g }); beacon({ p: [1.9, 0, 2.4], to: g });
     return { g, s };
   };
-  const st = { prompt: 'Teachers love curious students!', answer: 'books', typed: 0 };
+  const st = { prompt: PROMPT, answer: 'So it took a nap.', typed: 0 };
   const kin = kiosk(-31.6, 'PROMPT IN', () => {});
   const kout = kiosk(31.6, 'ANSWER OUT', () => {});
   const drawIn = (t) => kin.s.redraw((g, W, H) => {
@@ -88,10 +88,10 @@ export function buildWorld({ scene, cat, api }) {
   });
   const drawOut = (t) => kout.s.redraw((g, W, H) => {
     scr(g, W, H, '#10224c'); g.fillStyle = '#050a16'; g.fillRect(0, 0, W, H * .15); scrText(g, 'ANSWER', W * .04, H * .078, H * .06, { color: '#fff' });
-    const words = ('The students opened their ' + st.answer + ' and began to read .').split(' '), n = Math.floor(t * 1.6) % (words.length + 5);
+    const words = st.answer.split(' '), n = Math.floor(t * 1.6) % (words.length + 6);
     g.font = `700 ${H * .085}px ${FONT_H}`; g.textBaseline = 'middle'; g.textAlign = 'left';
     let x = W * .06, y = H * .36;
-    words.slice(0, Math.min(n, words.length)).forEach((w, i, a) => { const ww = g.measureText(w + ' ').width; if (x + ww > W * .94) { x = W * .06; y += H * .15; } const last = i === a.length - 1; if (last) { g.fillStyle = '#ffd9c2'; g.beginPath(); g.roundRect(x - 6, y - H * .06, ww, H * .12, 8); g.fill(); } g.fillStyle = i === 4 ? CSS.orange : '#eaf1ff'; g.fillText(w, x, y); x += ww; });
+    words.slice(0, Math.min(n, words.length)).forEach((w, i, a) => { const ww = g.measureText(w + ' ').width; if (x + ww > W * .94) { x = W * .06; y += H * .15; } const last = i === a.length - 1; if (last) { g.fillStyle = '#ffd9c2'; g.beginPath(); g.roundRect(x - 6, y - H * .06, ww, H * .12, 8); g.fill(); } g.fillStyle = last ? '#050a16' : '#eaf1ff'; g.fillText(w, x, y); x += ww; });
     scrText(g, 'ONE WORD AT A TIME. EVERY WORD IS A FRESH PREDICTION.', W * .05, H * .88, H * .04, { color: '#6d6f76', weight: 500 });
   });
 
