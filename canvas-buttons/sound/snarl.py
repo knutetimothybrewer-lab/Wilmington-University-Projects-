@@ -1,32 +1,32 @@
-"""An original big-cat roar, made in code: a rumbling growl that swells into an open-mouthed roar
+"""An original cat snarl-roar (short), made in code: a rumbling growl that swells into an open-mouthed roar
 (rising, rough pitch with period-doubling, formants that open with the jaw), then a grunting finish."""
 import numpy as np, wave, sys
-sr=44100; D=2.3; n=int(sr*D); t=np.arange(n)/sr
+sr=44100; D=0.95; n=int(sr*D); t=np.arange(n)/sr
 rng=np.random.default_rng(11)
 def sn(rate,amt):
     k=max(1,int(sr/rate)); pts=rng.normal(0,1,n//k+3)
     return np.interp(np.arange(n)/k,np.arange(len(pts)),pts)*amt
 K=lambda xs,ys: np.interp(t,xs,ys)
 # pitch: growl 75-110 Hz, roar up to ~230 Hz, then sag and grunt
-f0=K([0,.3,.45,.75,1.1,1.45,1.7,2.3],[75,105,150,230,200,140,95,70])*(1+sn(40,.035)+sn(7,.03))
+f0=K([0,.1,.3,.5,.75,.95],[150,240,400,360,250,180])*(1+sn(40,.035)+sn(7,.03))
 ph=np.cumsum(f0/sr)
 p=ph%1.0
 pulse=np.exp(-p*7)                                  # bright glottal-ish pulse
 sub=np.exp(-((ph/2)%1.0)*7)                          # period doubling: the rough 'tearing' sound of a roar
-rough=K([0,.4,.6,1.3,1.6,2.3],[.15,.3,.55,.5,.3,.2])
+rough=K([0,.1,.35,.7,.95],[.35,.45,.4,.35,.3])
 src=pulse*(1-rough*.5)+sub*rough
 # growl rattle early and in the tail, smoother in the full roar
 rat=np.abs(np.sin(np.pi*np.cumsum((26+sn(5,4))/sr)))**1.4
-rat_amt=K([0,.35,.55,1.35,1.6,2.3],[.6,.5,.12,.15,.55,.6])
+rat_amt=K([0,.12,.25,.7,.95],[.6,.4,.1,.15,.3])
 src*=(1-rat_amt)+rat_amt*rat
 # grunts at the end: two short pulses of energy
 gr=np.ones(n)
-for c,w in [(1.78,.09),(2.02,.08)]: gr+=1.3*np.exp(-((t-c)/w)**2)
-breath=rng.normal(0,1,n)*K([0,.1,.4,1.2,1.6,2.3],[.9,.5,.35,.4,.5,.6])
+pass
+breath=rng.normal(0,1,n)*K([0,.08,.3,.7,.95],[1.1,.6,.4,.5,.7])
 src=src-lp(src,40) if False else src
 x=src*1.0+breath*.35
 # time-varying formants (jaw opens in the roar): F1, F2, F3
-F1=K([0,.4,.75,1.2,1.6,2.3],[300,420,780,700,450,320]); F2=K([0,.4,.75,1.2,1.6,2.3],[800,1000,1350,1250,950,800]); F3=K([0,2.3],[2400,2300])
+F1=K([0,.15,.4,.7,.95],[450,600,950,800,600]); F2=K([0,.15,.4,.7,.95],[2000,1800,1450,1200,1100]); F3=K([0,.95],[3000,2800])
 def tvbp(x,F,q,g):
     y=np.zeros(n); x1=x2=y1=y2=0.0
     for i in range(n):
@@ -40,14 +40,14 @@ def lp(x,f):
     for i in range(n): s=(1-a)*x[i]+a*s; y[i]=s
     return y
 x=x-lp(x,45)
-y=tvbp(x,F1,2.0,1.0)+tvbp(x,F2,3.0,.7)+tvbp(x,F3,5.0,.25)+lp(x,170)*.35
-env=K([0,.08,.35,.5,.8,1.3,1.6,1.75,2.1,2.3],[0,.35,.45,.9,1,.9,.45,.5,.3,0])*gr
+y=tvbp(x,F1,2.0,1.0)+tvbp(x,F2,3.0,.7)+tvbp(x,F3,5.0,.25)+lp(x,170)*.15
+env=K([0,.04,.12,.25,.55,.8,.95],[0,.5,.6,1,.95,.4,0])*gr
 y*=env
 y=np.tanh(y/np.max(np.abs(y))*2.6)                   # grit
-y=lp(lp(y,3800),3800); y=y-lp(y,55)
+y=lp(lp(y,5500),5500); y=y-lp(y,55)
 # a little room so it sounds big
 out=y.copy()
-for d,g in [(.023,.25),(.041,.18),(.067,.12),(.097,.08)]:
+for d,g in [(.019,.15),(.033,.1),(.051,.06)]:
     k=int(d*sr); out[k:]+=y[:-k]*g
 out/=np.max(np.abs(out)); out*=10**(-3/20)
 S=np.abs(np.fft.rfft(out)); fr=np.fft.rfftfreq(n,1/sr)
