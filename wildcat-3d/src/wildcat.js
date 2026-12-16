@@ -353,7 +353,7 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     this.eye = [];
     const EX = .1, EY = .09, EZ = .07;
     const eyeM = new THREE.MeshPhysicalMaterial({ map: eyeTex(EX, EY, .056), roughness: .12, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.5 });
-    const lidM = new THREE.MeshPhysicalMaterial({ color: 0xe0920a, roughness: .8, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(0xffc45a), side: THREE.DoubleSide });
+    const lidM = this.lidM = new THREE.MeshPhysicalMaterial({ color: 0xe0920a, roughness: .8, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(0xffc45a), side: THREE.DoubleSide });
     const lash = mat(0x17100a, { r: .7 }), lashLo = mat(0x8a5a1c, { r: .8 }), shine = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(1.7) });
     const ballG = new THREE.SphereGeometry(1, 56, 36), lidGU = new THREE.SphereGeometry(1.07, 40, 18, 0, TAU, 0, PI / 2), lidGL = new THREE.SphereGeometry(1.055, 40, 18, 0, TAU, PI / 2, PI / 2);
     /* the upper lid carries the mascot's heavy dark line along its edge */
@@ -390,7 +390,7 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     this._browMk = null;
     /* nose: broad, dark and a little glossy, with nostrils */
     const noseM = new THREE.MeshPhysicalMaterial({ color: C.nose, roughness: .38, clearcoat: .5, clearcoatRoughness: .3 });
-    mesh(skin(noseSculpt(), [-.2, .27, .44], [.2, .5, .68], .005 * Q.h), noseM, { to: head });
+    mesh(skin(noseSculpt(), [-.2, .27, .44], [.2, .5, .68], .005 * Q.h), noseM, { to: head }); this.m.nose = noseM;
     /* whisker dots and whiskers */
     const dotM = mat(0x6b4a12, { r: .7 }), whM = mat(0x33302c, { r: .45 });
     [1, -1].forEach(s => {
@@ -455,6 +455,12 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     const x = mesh(geo, m, { cast: false }); x.renderOrder = 1; return x;
   }
   /* how much fur to draw: k = 1 full length up close, 0 none when the Wildcat is small on screen (hairs would only flicker) */
+  /* brighten, dim or tint the whole coat for a scene's lighting: a number, or [r, g, b] (1 = as sculpted).
+     A dark set needs a lift for the fur to read as the official gold. */
+  coatGain(k) {
+    const g = FUR.gain.value; if (Array.isArray(k)) g.setRGB(k[0], k[1], k[2]); else g.setRGB(k, k, k);
+    this.fur.color.set(0xd9d9d9).multiply(g); this.lidM.color.set(0xe0920a).multiply(g); return this;
+  }
   furLod(k) { FUR.lod.value = k; const on = k > .02; if (this.furs[0].visible !== on) this.furs.forEach(m => { m.visible = on; }); }
   /* radius of the sweater profile at height y */
   _rad(prof, y) { for (let i = 1; i < prof.length; i++) if (y <= prof[i][1]) { const a = prof[i - 1], b = prof[i]; return lerp(a[0], b[0], (y - a[1]) / (b[1] - a[1] || 1)); } return 0; }
