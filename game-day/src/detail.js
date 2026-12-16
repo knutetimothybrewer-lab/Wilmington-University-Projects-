@@ -87,6 +87,9 @@ const KIND = {
   flake: { s: .35, amp: .00025, val: .5, rough: .3, mac: 0, code: `
     float f1 = pn(uv * 256.0, vec2(256.0)), f2 = pn(uv * 180.0 + 31.0, vec2(180.0)); v = .5 + (f1 - .5) * .5 * step(.6, f2); r = .5 + (f2 - .5) * .7; h = f1;` },
   /* added for the training montage */
+  wettrack: { s: 1.2, amp: .0016, val: .75, mask: .55, rough: 1, mac: .25, c2: 0x4a2018, code: `
+    float g1 = pn(uv * 300.0, vec2(300.0)), g2 = pn(uv * 170.0 + 7.0, vec2(170.0)), pd = smoothstep(.5, .6, pf(uv, vec2(2.0), 4, 3.0));
+    v = .5 + (g1 - .5) * .5 * (1.0 - pd) + (g2 - .5) * .3 - pd * .1; m = pd; r = .5 - pd * .42 + (g1 - .5) * .16 * (1.0 - pd); h = (1.0 - pd) * (g1 * .7 + g2 * .3);` },
   rock: { s: 2.4, amp: .03, val: .9, mask: .55, rough: .3, mac: .3, c2: 0x8f9a84, code: `
     float n1 = pf(uv, vec2(3.0), 5, 0.0), n2 = pf(uv, vec2(12.0), 4, 4.0), cr = 1.0 - smoothstep(.0, .03, abs(pf(uv, vec2(5.0), 4, 9.0) - .5)), li = smoothstep(.64, .8, pf(uv, vec2(6.0), 4, 13.0));
     vec2 w = wor(uv * 9.0, vec2(9.0)); float fac = w.y;

@@ -75,7 +75,7 @@ export function study(C, O) {
     c.fillStyle = '#26352d'; c.font = 'italic 30px Georgia, serif'; c.fillText('Prompt: Rewrite this lesson for a student who…', 76, 500);
     c.fillStyle = '#0b6b3a'; c.fillRect(76, 540, 4, 38);
   });
-  const lap = grp({ p: [.12, DESK, DZ + .12], to: g });
+  const lap = grp({ p: [.34, DESK, DZ + .28], r: [0, -.28, 0], to: g });
   rbox(.4, .018, .27, .008, mat(0x8e959d, { r: .3, m: .85 }), { p: [0, .009, 0], to: lap, cast: true });
   const lid = grp({ p: [0, .018, .135], r: [-.28, 0, 0], to: lap });
   rbox(.4, .27, .012, .008, mat(0x8e959d, { r: .3, m: .85 }), { p: [0, .135, .006], to: lid, cast: true });
@@ -88,27 +88,28 @@ export function study(C, O) {
     ['Every learner:', '- read aloud option', '- chunk the steps', '- check AI output', '  for bias!', 'try: same prompt,', '  3 tools'].forEach((l, i) => c.fillText(l, 96, 62 + i * 42));
     ['Accommodate =', '  same goal,', '  new access', 'Modify =', '  new goal'].forEach((l, i) => c.fillText(l, w / 2 + 86, 62 + i * 42));
   });
-  const note = grp({ p: [-.12, DESK + .002, DZ - .08], r: [0, .08, 0], to: g });
+  const note = grp({ p: [-.2, DESK + .002, DZ - .12], r: [0, .1, 0], to: g });
   box(.44, .012, .3, mat(0xf4efe2, { r: .9 }), { p: [0, .006, 0], to: note, cast: true });
   plane(.43, .29, new THREE.MeshStandardMaterial({ map: noteT, roughness: .92 }), { p: [0, .0125, 0], r: [-PI / 2, 0, 0], to: note });
-  [[0x7a1f1f, .05], [0x1f4a7a, .045], [0x2c6b3a, .055]].reduce((y, [c, h]) => { box(.26, h, .19, mat(c, { r: .7 }), { p: [.7, DESK + y + h / 2, DZ - .05], r: [0, .12 + y * 2, 0], to: g, cast: true }); return y + h; }, 0);
-  const mugP = [.42, DESK, DZ - .12];
+  [[0x7a1f1f, .05], [0x1f4a7a, .045], [0x2c6b3a, .055]].reduce((y, [c, h]) => { box(.26, h, .19, mat(c, { r: .7 }), { p: [.86, DESK + y + h / 2, DZ + .2], r: [0, .12 + y * 2, 0], to: g, cast: true }); return y + h; }, 0);
+  const mugP = [.66, DESK, DZ - .1];
   cyl(.042, .038, .1, mat(0x0b6b3a, { r: .35 }), { p: [mugP[0], DESK + .05, mugP[2]], to: g, cast: true }, 28);
   cyl(.036, .036, .004, mat(0x2a1a10, { r: .15 }), { p: [mugP[0], DESK + .094, mugP[2]], to: g }, 24);
   /* the lamp: a weighted base, two arms and a shade aimed down at the notebook; the bulb is the room's main light */
-  const LB = [-.78, DESK, DZ + .12], LH = [-.52, DESK + .5, DZ - .02];
+  const LB = [-1.12, DESK, DZ + .14], LH = [-.86, DESK + .44, DZ - .02];
   const lampM = mat(0x1f3b2c, { r: .35, m: .6 });
   cyl(.09, .1, .03, lampM, { p: [LB[0], DESK + .015, LB[2]], to: g, cast: true }, 28);
-  const elbow = [LB[0] - .05, DESK + .34, LB[2] + .04];
+  const elbow = [LB[0] - .06, DESK + .3, LB[2] + .05];
   g.add(bar([LB[0], DESK + .03, LB[2]], elbow, .009, lampM)); g.add(bar(elbow, LH, .009, lampM));
   const shade = grp({ p: LH, to: g }); shade.lookAt(O.x - .1, O.y + DESK, O.z + DZ - .1);
   mesh(new THREE.ConeGeometry(.1, .14, 32, 1, true), mat(0x1f3b2c, { r: .4, m: .5, side: THREE.DoubleSide }), { p: [0, 0, .05], r: [-PI / 2, 0, 0], to: shade, cast: true });
   sph(.035, glow(0xffd7a0, 12), { p: [0, 0, .07], to: shade, cast: false });
   /* the pencil in his paw */
   const pencil = C.prop(grp());
-  cyl(.0045, .0045, .15, mat(0xf2b81c, { r: .55 }), { to: pencil }, 6);
-  cyl(.0045, .0005, .02, mat(0xe6c9a0, { r: .7 }), { p: [0, -.085, 0], to: pencil }, 6);
-  cyl(.0048, .0048, .015, mat(0xd8a0a0, { r: .8 }), { p: [0, .082, 0], to: pencil }, 6);
+  cyl(.0065, .0065, .2, mat(0xf2b81c, { r: .55 }), { to: pencil }, 6);
+  cyl(.0065, .0008, .026, mat(0xe6c9a0, { r: .7 }), { p: [0, -.113, 0], to: pencil }, 6);
+  cyl(.0068, .0068, .02, mat(0xd8a0a0, { r: .8 }), { p: [0, .11, 0], to: pencil }, 6);
+  const PAX = v3(-.32, .78, -.54).normalize(), _q = new THREE.Quaternion();
 
   /* ---- the action: he writes, glances up at the screen, writes on; a page flutters; steam rises from the mug ---- */
   const tmp = v3();
@@ -119,12 +120,13 @@ export function study(C, O) {
     cat.pose({ bob: -.3, lean: [.3 - .06 * up, 0, 0], head: [.16 - .2 * up, .04 * Math.sin(a * 1.3), 0], look: [-.1, lerp(-.55, .05, up)],
       legL: [1.42, 1.48, .06, .12], legR: [1.42, 1.48, .06, .12], jaw: .06, mood: .3, t, pos: [O.x, O.y, O.z], face: 0 });
     cat.root.scale.setScalar(S); cat.root.updateMatrixWorld(true);
-    /* right paw writes along the line; left paw holds the page down */
-    const nb = note.position, wx = lerp(-.12, .02, (a * .35) % 1);
-    lockArm(cat, 'R', tmp.set(O.x + nb.x + wx + wr, O.y + DESK + .045 + Math.max(0, wr2) * .6, O.z + nb.z + .02 + wr2), v3(-.5, -1, -.3).normalize(), v3(.2, .9, .35).normalize(), 1);
-    lockArm(cat, 'L', v3(O.x + nb.x + .15, O.y + DESK + .03, O.z + nb.z + .03), v3(.6, -1, -.2).normalize(), v3(-1, .1, .25).normalize(), .25, .1);
-    cat.hold('R', pencil); pencil.visible = true;
-    pencil.rotateX(PI / 2);
+    /* right paw writes along the line (the pencil's tip on the paper, the fist round its middle); left paw holds the page down */
+    const nb = note.position, line = (a * .32) % 1;
+    const tip = v3(O.x + nb.x - .14 + .2 * line + wr, O.y + DESK + .016, O.z + nb.z - .03 + wr2 * .5 + Math.floor(a * .32) * .03);
+    const mid = tip.clone().addScaledVector(PAX, .126 + Math.max(0, wr2) * .4);
+    lockArm(cat, 'R', mid, v3(-.6, -1, -.4).normalize(), PAX, 1, .7);
+    pencil.position.copy(mid); pencil.quaternion.copy(_q.setFromUnitVectors(v3(0, 1, 0), PAX)); pencil.visible = true;
+    lockArm(cat, 'L', v3(O.x + nb.x + .27, O.y + DESK + .035, O.z + nb.z + .13), v3(.6, -1, -.2).normalize(), v3(-1, .1, .25).normalize(), .25, .1);
     /* steam off the mug */
     for (let i = 0; i < 18; i++) { const k = (t * .35 + hr(i, 1)) % 1; fx.mist.add(O.x + mugP[0] + Math.sin(t * 1.3 + i) * .02 * k, O.y + DESK + .1 + k * .32, O.z + mugP[2] + Math.cos(t + i * 2) * .015 * k, .025 + k * .09, [1, .96, .9], .16 * Math.sin(PI * k)); }
     /* dust motes in the lamp light */
@@ -132,7 +134,7 @@ export function study(C, O) {
     /* the rain keeps running down the glass */
     streakT.offset.y = -t * .45;
     /* the AI coach at his left shoulder: tonight's streak */
-    C.buddy.show({ at: [O.x + .92, O.y + 1.18, O.z + .62], face: [O.x, O.y + 1.1, O.z + .2], cam: C.camera, stat: STATS[0], k: ss(a, .12, .42), count: ss(a, .2, 1.1), t, side: 1, size: .9 });
+    C.buddy.show({ at: [O.x + .78, O.y + 1.36, O.z + .92], face: [O.x, O.y + 1.1, O.z + .2], cam: C.camera, stat: STATS[0], k: ss(a, .12, .42), count: ss(a, .2, 1.1), t, side: 1, size: 1.0, off: [.07, -.25] });
     return { focusAt: cat.root.position };
   }
 
@@ -140,15 +142,15 @@ export function study(C, O) {
     g, act,
     look: { top: 0x070a12, mid: 0x0b1220, hor: 0x111a2a, fog: [0x0a0e16, .02], exp: 1.05, env: .25,
       key: [0xffc98e, .55, [-.6, .9, .7]], rim: [0x8fb4ff, 1.5, [1, .35, .25]], fill: [0x9ec0ff, .35, [.1, .2, 1]], hemi: [0x2a3a5a, 0x120c08, .18], gain: 1.0,
-      pts: [[0xffc27a, 9, [LH[0], LH[1] - .05, LH[2]], 3.2], [0xa8c8ff, 1.4, [.12, DESK + .2, DZ + .2], 1.4]], shadow: 2 },
+      pts: [[0xffc27a, 1.5, [LH[0] + .05, LH[1] - .08, LH[2]], 3.0], [0xa8c8ff, .55, [.22, DESK + .2, DZ + .02], 1.2]], shadow: 2 },
     envAt: [0, 1.2, .9],
     lightAt: LH,
     post: { bloom: .65, bloomT: .9, ao: .9, dof: .6, flare: 0, grain: .036, vig: .48, sat: 1.0, con: .16, shaft: [0] },
     shots: [
       /* across the desk, past the glowing lamp to his face; a slow push in */
-      { a: 0, cam(u) { const k = ss(u, 0, 1.1); return { pos: [lerp(-1.05, -.92, k), lerp(1.2, 1.16, k), lerp(2.45, 2.15, k)], look: [.05, 1.05, .25], fov: 32, focus: 2.2 - .3 * k, dof: .75, hand: .004 }; } },
-      /* over his right shoulder onto the notebook, the paw writing, the screen and the rain on the window */
-      { a: 1.05, cam(u) { const k = ss(u, 0, 1.05); return { pos: [lerp(-.95, -.86, k), lerp(1.62, 1.55, k), lerp(-.55, -.4, k)], look: [.18, DESK + .12, DZ + .05], fov: 34, focus: 1.35, dof: .55, hand: .003 }; } },
+      { a: 0, cam(u) { const k = ss(u, 0, 1.1); return { pos: [lerp(-1.25, -1.12, k), lerp(1.2, 1.16, k), lerp(2.4, 2.12, k)], look: [.36, 1.06, .3], fov: 32, focus: 2.2 - .3 * k, dof: .75, hand: .004 }; } },
+      /* the insert: high over the desk onto the paw writing in the notebook, his face soft above */
+      { a: 1.05, cam(u) { const k = ss(u, 0, 1.05); return { pos: [lerp(-.42, -.36, k), lerp(1.36, 1.3, k), lerp(1.52, 1.42, k)], look: [-.18, DESK + .02, DZ - .14], fov: 38, focus: 1.12, dof: .6, hand: .003 }; } },
     ],
   };
 }

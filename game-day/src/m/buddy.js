@@ -77,7 +77,9 @@ export function makeBuddy(C) {
     o.cam.getWorldQuaternion(cq); right.set(1, 0, 0).applyQuaternion(cq); upv.set(0, 1, 0).applyQuaternion(cq);
     const sd = o.side ?? 1, sc = (o.size || 1) * Math.max(.001, pop);
     panel.quaternion.copy(cq); panel.scale.setScalar(sc);
-    panel.position.copy(right).multiplyScalar(sd * (.12 + .2 * (o.size || 1))).addScaledVector(upv, .09 * (o.size || 1)).add(v3(0, bob, 0));
+    if (o.off) panel.position.copy(right).multiplyScalar(o.off[0]).addScaledVector(upv, o.off[1]);
+    else panel.position.copy(right).multiplyScalar(sd * (.12 + .2 * (o.size || 1))).addScaledVector(upv, .09 * (o.size || 1));
+    panel.position.y += bob;
     /* a faint light beam from the drone's eye to the panel */
     tmp.copy(panel.position); const L = tmp.length();
     beam.position.copy(tmp).multiplyScalar(.5); beam.quaternion.copy(cq); beam.scale.set(L, .012 + .05 * k, 1);

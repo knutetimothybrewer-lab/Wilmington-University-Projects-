@@ -57,17 +57,30 @@ function makeAthlete(cat) {
   return cat;
 }
 
+/* the knit fades out where its stitches get too small to draw; the shared shader only measures the rows, so at the sides of
+   the body (where the columns crowd together) it shimmered in stripes. Here it measures both (montage copies only) */
+function fixKnit(cat) {
+  cat.root.traverse(o => {
+    const m = o.material; if (!m || !m.customProgramCacheKey || m.userData.knitFixed) return;
+    const key = m.customProgramCacheKey(); if (!key.startsWith('wcKnit')) return;
+    const ob = m.onBeforeCompile; m.userData.knitFixed = true;
+    m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.fragmentShader = sh.fragmentShader.replace('fwidth(kuv.y)', 'max(fwidth(kuv.y), fwidth(kuv.x) * 1.25)'); };
+    m.customProgramCacheKey = () => key + 'aa'; m.needsUpdate = true;
+  });
+  return cat;
+}
+
 const Q = new URLSearchParams(location.search);
 /* the scenes: [start, length] in seconds. n = course week (0 = the night-study interlude, no caption) */
 const SCENES = [
   { n: 1, a: 0.0, d: 3.1, title: 'HOW LLMs WORK', line: 'Build the base', b: week1 },
   { n: 2, a: 3.1, d: 2.8, title: 'STRONG PROMPTS', line: 'Technique beats force', b: week2 },
-  { n: 3, a: 5.9, d: 3.9, title: 'BUILDING MATERIALS', line: 'Rep by rep', b: week3 },
+  { n: 3, a: 5.9, d: 3.9, title: 'BUILDING MATERIALS', line: 'Rep by rep', b: week3, sp: [430, 200] },
   { n: 0, a: 9.8, d: 2.1, title: '', line: '', b: study },
   { n: 4, a: 11.9, d: 2.7, title: 'EVERY LEARNER', line: 'Adapt to the water', b: week4 },
   { n: 5, a: 14.6, d: 2.6, title: 'FEEDBACK & GRADING', line: 'Listen to the coach', b: week5 },
   { n: 6, a: 17.2, d: 2.7, title: 'AI-SMART ASSIGNMENTS', line: 'The tools help. You climb.', b: week6 },
-  { n: 7, a: 19.9, d: 10.1, title: 'CAPSTONE', line: 'Ready.', b: week7, stamp: 4.62 },
+  { n: 7, a: 19.9, d: 10.1, title: 'CAPSTONE', line: 'Ready.', b: week7, stamp: 4.62, sp: [1490, 300] },
 ];
 const WEEKS = SCENES;
 export const LOOP = 30.0;
@@ -128,8 +141,8 @@ async function build() {
   const pts = [0, 1, 2].map(() => { const p = new THREE.PointLight(0xffffff, 0, 30, 1.6); scene.add(p); return p; });
 
   /* the Wildcat, and a coach for Week 5 */
-  const cat = makeAthlete(new Wildcat({ quality: Q.get('q') || 'hero' })); scene.add(cat.root);
-  const coach = new Wildcat({ quality: 'film', sweater: 0x5c6068, sheen: 0x8a8e96, rib: ['#0b6b3a', '#064a28', '#1a8a52'], chest: 'COACH', chestFg: '#0b6b3a', chestInk: '#f6c425' });
+  const cat = fixKnit(makeAthlete(new Wildcat({ quality: Q.get('q') || 'hero' }))); scene.add(cat.root);
+  const coach = fixKnit(new Wildcat({ quality: 'film', sweater: 0x5c6068, sheen: 0x8a8e96, rib: ['#0b6b3a', '#064a28', '#1a8a52'], chest: 'COACH', chestFg: '#0b6b3a', chestInk: '#f6c425' }));
   coach.wear(['cap', 'whistle']); coach.root.visible = false; scene.add(coach.root);
   /* his teammates: three more Wildcats in practice sweaters with numbers (lighter detail: they stay behind him) */
   const GRN = ['#0b6b3a', '#064a28', '#1a8a52'], GLD = ['#e8a90c', '#b17d05', '#ffd24a'];
@@ -137,7 +150,7 @@ async function build() {
     { chest: '12', sweater: 0x8d939b, sheen: 0xc2c8d0, rib: GRN, chestFg: '#0b6b3a', chestInk: '#f6c425' },
     { chest: '24', sweater: 0x2f343b, sheen: 0x5d646d, rib: GLD, chestFg: '#ffc425', chestInk: '#0b3a22' },
     { chest: '33', sweater: 0xe4e0d6, sheen: 0xffffff, rib: GRN, chestFg: '#0b6b3a', chestInk: '#d9a51c' },
-  ].map(o => { const m = new Wildcat({ quality: 'lite', ...o }); m.root.visible = false; scene.add(m.root); return m; });
+  ].map(o => { const m = fixKnit(new Wildcat({ quality: 'lite', ...o })); m.root.visible = false; scene.add(m.root); return m; });
   const crew = [coach, ...mates];
 
   /* particles shared by every set */
@@ -215,7 +228,8 @@ async function build() {
       /* the stamp drops from above the frame, hits (a jolt and a flash in the picture), then sits a little crooked */
       const img = stampImg(st.n), fall = st.x < 0 ? Math.pow(-st.x / .11, 1.4) : 0;
       const sc = (st.x < 0 ? 1 + 1.25 * fall : 1 + .07 * Math.exp(-st.x * 22) * Math.cos(st.x * 55)) * .62;
-      cg.save(); cg.translate(1440, st.n === 7 ? 300 : 250); cg.rotate(-.13 + fall * .1); cg.scale(sc, sc);
+      const sp = SCENES.find(w => w.n === st.n).sp || [1490, 210];
+      cg.save(); cg.translate(sp[0], sp[1]); cg.rotate(-.13 + fall * .1); cg.scale(sc, sc);
       cg.globalAlpha = st.x < 0 ? 1 - fall * .85 : 1;
       cg.shadowColor = 'rgba(0,0,0,.6)'; cg.shadowBlur = 26; cg.shadowOffsetY = 10;
       cg.drawImage(img, -img.width / 2, -img.height / 2);

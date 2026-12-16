@@ -1,12 +1,14 @@
 /* Week 2, STRONG PROMPTS: "Technique beats force". A takedown drill on a canvas grappling dummy in an old brick gym, morning
-   light pouring through the factory windows. He grips the dummy's arms, levels his hips, drives it back off its heels and lets
+   light (grey after the night's rain) through the factory windows, two teammates and the coach yelling him on. He grips the dummy's arms, levels his hips, drives it back off its heels and lets
    it go; it slams flat on the mat on the beat in a burst of dust. The paws are locked on the dummy's forearms (they never slide)
    until he releases; the dummy turns about its own heels and comes down onto its back. */
 import { THREE, PI, TAU, clamp, lerp, seg, ss, v3, mat, glow, mesh, box, cyl, sph, cap, plane, grp, bar, rng, ctex, key, eIO, FONT_V } from '../kit.js';
 import { detail } from '../detail.js';
 import { lockArm, lockBlend, footW, stepW, monoRamp } from './rig.js';
 import { burst, hr } from '../fx.js';
-import { textTex, drawWU, GOLD, GREEN } from './common.js';
+import { textTex, drawWU, logTex, GOLD, GREEN } from './common.js';
+import { crewAt } from './crew.js';
+import { STATS } from './buddy.js';
 
 const S = .6, AY = .16 * S;
 const ein = x => x * x;     /* ease in: falling */
@@ -33,12 +35,16 @@ export function week2(C, O, W) {
   plane(30, 30, mat(0x1d1a17, { r: 1 }), { p: [0, 7.5, 0], r: [PI / 2, 0, 0], to: g });
   for (let x = -6; x <= 6; x += 2.4) box(.25, .35, 20, mat(0x2b2622, { r: .8, t: 'metal' }), { p: [x, 7.3, 0], to: g });
   /* tall windows: glowing panes in steel frames, on the back wall and the right wall */
-  const frame = mat(0x1c1d1f, { r: .5, m: .6 }), pane = glow(0xffe4b4, 2.6);
+  const frame = mat(0x1c1d1f, { r: .5, m: .6 }), pane = glow(0xe6ecf2, 1.15);
   const win = (to, p, r) => { const w = grp({ p, r, to }); plane(2.4, 3.8, pane, { to: w }); for (let i = -1; i <= 1; i++) box(.07, 3.8, .08, frame, { p: [i * .8, 0, .04], to: w }); for (let j = -2; j <= 2; j++) box(2.4, .07, .08, frame, { p: [0, j * .95, .04], to: w }); box(2.6, .14, .2, frame, { p: [0, -1.95, .06], to: w }); };
   [-3.6, 0, 3.6].forEach(x => win(g, [x, 3.9, -5.48], [0, 0, 0]));
   [-3, 1.5].forEach(z => win(g, [6.48, 3.9, z], [0, -PI / 2, 0]));
   const sign = textTex(['WILDCAT GRAPPLING'], 2048, 300, { edge: GOLD, wear: 9 });
   plane(6.5, .95, new THREE.MeshStandardMaterial({ map: sign, roughness: .75 }), { p: [-6.48, 5.6, -.5], r: [0, PI / 2, 0], to: g });
+  /* the training log on the side wall: last week ticked */
+  const lb = grp({ p: [-6.47, 1.75, -2.9], r: [0, PI / 2, 0], to: g });
+  box(1.3, 1.0, .03, mat(0xb9bec4, { r: .35, m: .7 }), { to: lb });
+  plane(1.24, .93, new THREE.MeshStandardMaterial({ map: logTex(1), roughness: .3 }), { p: [0, 0, .017], to: lb });
   /* heavy bags on chains, a bench, kettlebells, a stack of folded mats */
   const leather = mat(0x6f1f1a, { r: .45, t: 'leather' }), leatherD = mat(0x23262b, { r: .5, t: 'leather' }), chain = mat(0x7d8288, { m: .9, r: .35 });
   [[-4.6, -3.2], [-4.6, -1.4], [4.4, -3.8]].forEach(([x, z], i) => { g.add(bar([x, 7.3, z], [x, 2.5, z], .012, chain)); cap(.19, .95, i % 2 ? leatherD : leather, { p: [x, 1.8, z], to: g, cast: true }, 8, 24); });
@@ -91,6 +97,7 @@ export function week2(C, O, W) {
     return a < 1.8 ? p : stepW(a, 1.8, 2.05, FR[1], FR[2], .06);
   });
   const tmpQ = new THREE.Quaternion(), ax = v3(1, 0, 0), wp = v3(), hand = v3(), thumb = v3();
+  const au0 = t => t - W.a;           /* real seconds into the week (the drone's panel runs on real time, not the speed ramp) */
   function act(a, t) {
     /* the dummy */
     const F = fall(a); dum.visible = true;
@@ -115,35 +122,43 @@ export function week2(C, O, W) {
     });
     /* dust off the mat when it lands, sweat flicked off his head, motes drifting in the window light */
     const land = O.clone().add(v3(0, .05, .66 + .75));
-    burst(fx.dust, a, 1.95, land.toArray(), 70, 410, { dir: [0, .25, 0], spread: 1, speed: [.6, 2.2], drag: 3.8, grav: -.02, life: [.8, 1.8], size: [.06, .38], alpha: .32, color: [.96, .92, .84], jitter: .9, fadeIn: .02 });
+    burst(fx.dust, a, 1.95, land.toArray(), 90, 410, { dir: [0, .25, 0], spread: 1, speed: [.6, 2.2], drag: 3.8, grav: -.02, life: [.8, 1.8], size: [.14, .6], alpha: .14, color: [.96, .92, .84], jitter: .9, fadeIn: .02 });
     burst(fx.chips, a, 1.95, land.toArray(), 30, 430, { dir: [0, 1, 0], spread: .9, speed: [.8, 2.2], drag: 1.2, grav: 9.8, life: [.3, .7], size: [.004, .008], alpha: .9, color: [.85, .8, .7], jitter: .8, streak: 1 / 120 });
     const hp = cat.head.getWorldPosition(wp).add(v3(0, .12, 0));
     burst(fx.drops, a, 1.96, hp.toArray(), 18, 450, { dir: [0, .5, .8], spread: .7, speed: [1.4, 2.8], drag: .4, grav: 9.8, life: [.35, .6], size: [.007, .011], alpha: .9, color: [.85, .92, 1], streak: 1 / 120 });
     for (let i = 0; i < 120; i++) { const x = O.x - 3 + hr(i, 1) * 6, y = .3 + hr(i, 2) * 3.5 + Math.sin(t * .3 + i) * .08, z = O.z - 3 + hr(i, 3) * 6;
-      fx.glints.add(x, y, z, .005 + hr(i, 4) * .008, [1, .88, .66], .32 * Math.sin(t * .9 + i * 2.3) ** 2); }
+      fx.glints.add(x, y, z, .005 + hr(i, 4) * .008, [.95, .95, 1], .26 * Math.sin(t * .9 + i * 2.3) ** 2); }
+    /* teammates at the edge of the mat and the coach, yelling him on; they erupt at the slam */
+    const mid = [O.x, O.y + 1, O.z + .2], hype = a > 1.95 ? 'up' : null;
+    const [m1, m2] = C.mates;
+    m1.wear([]); crewAt(m1, [O.x - 2.45, O.y + .05, O.z - 1.0], mid, hype || 'urge', t, .1, { scale: .96 });
+    m2.wear(['headband'], 0xffffff); crewAt(m2, [O.x + 2.55, O.y + .05, O.z - 1.35], mid, hype || 'clap', t, .45, { scale: .94 });
+    C.coach.wear(['cap', 'whistle']); crewAt(C.coach, [O.x - 2.2, O.y + .05, O.z + 1.9], mid, a > 1.95 ? 'pump' : 'point', t, .2);
+    /* the AI coach at his shoulder */
+    C.buddy.show({ at: [O.x + 1.08, O.y + 1.36, O.z - .62], face: [O.x, O.y + 1.2, O.z], cam: C.camera, stat: STATS[2], k: ss(au0(t), .25, .6), count: ss(au0(t), .3, 1.2), t, side: -1, size: .9 });
     return { focusAt: cat.root.position };
   }
 
   return {
     g, act,
-    /* slow motion as he lets go, a rush into the slam on the beat, then slow again through the dust */
-    ramp: monoRamp([[0, 0], [1.3, 1.3], [1.78, 1.52], [1.95, 1.95], [2.35, 2.16], [2.6, 2.6]]),
+    /* the speed ramp: it freezes just after he lets go (the dummy hanging in the air), snaps into the slam, then slows through the dust */
+    ramp: monoRamp([[0, 0], [1.3, 1.3], [1.7, 1.7], [1.76, 1.755], [2.0, 1.8], [2.1, 1.95], [2.45, 2.18], [2.8, 2.6]]),
     look: { top: 0x15130f, mid: 0x1c1915, hor: 0x1c1915, fog: [0x2c241c, .045], exp: 1.06, env: .45,
-      key: [0xffd7a0, 3.4, [.2, .75, -1]], rim: [0xffc98e, 2.6, [1, .55, -.2]], fill: [0x7d93bf, .55, [-.8, .4, .7]], hemi: [0xffe0c0, 0x24160c, .32], gain: 1.03,
-      pts: [[0xffd2a0, 4, [0, 4.2, .5], 8]], shadow: 3.5 },
+      key: [0xf4f1ea, 3.0, [.2, .75, -1]], rim: [0xe8eef4, 2.3, [1, .55, -.2]], fill: [0x8ea2c0, .6, [-.8, .4, .7]], hemi: [0xe2e6ec, 0x24180f, .34], gain: 1.03,
+      pts: [[0xfff0e0, 3, [0, 4.2, .5], 8]], shadow: 3.5 },
     envAt: [0, 1.4, .3],
     lightAt: [0, 4.2, -5.5],
-    post: { bloom: .55, bloomT: .95, ao: .9, dof: .4, flare: 0, shaft: [.75, .85, 0, .9, .6], shaftTint: 0xffd6a0, grain: .032, vig: .38, sat: 1.04, con: .16 },
+    post: { bloom: .5, bloomT: .97, ao: .9, dof: .4, flare: 0, shaft: [.3, .93, 0, .8, .45], shaftTint: 0xe4ecf4, grain: .032, vig: .4, sat: 1.0, con: .17, warm: .5 },
     shots: [
       /* front three-quarter at chest height, over the dummy's left shoulder: his face as he levels and drives in */
       { a: 0, cam(du) {
         const k = ss(du, 0, 1.3);
-        return { pos: [lerp(1.9, 1.62, k), lerp(1.08, .98, k), lerp(1.05, .92, k)], look: [lerp(.05, .1, k), lerp(.95, .85, k), lerp(-.2, 0, k)], fov: 34, dof: .45, hand: .01 };
+        return { pos: [lerp(2.3, 2.05, k), lerp(1.58, 1.46, k), lerp(.62, .5, k)], look: [lerp(-.05, 0, k), lerp(1.0, .92, k), lerp(-.22, -.1, k)], fov: 34, dof: .45, hand: .01 };
       } },
       /* low and wide from the side, at mat level: the drive, the release and the slam */
       { a: 1.3, cam(du, au) {
         const k = ss(du, 0, 1.3), imp = au > 1.95 ? Math.exp(-(au - 1.95) * 7) : 0;
-        return { pos: [lerp(-2.75, -2.55, k), .2, lerp(.45, .55, k)], look: [0, lerp(.62, .5, k), lerp(.55, .75, k)], fov: 40, dof: .3, hand: .006, shake: imp * 1.4, post: { shaft: [0] } };
+        return { pos: [lerp(-2.75, -2.55, k), .2, lerp(.45, .55, k)], look: [0, lerp(.62, .5, k), lerp(.55, .75, k)], fov: 40, dof: .3, hand: .006, shake: imp * 1.4, post: { shaft: [0], bloom: .32 } };
       } },
     ],
   };

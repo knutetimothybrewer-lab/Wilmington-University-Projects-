@@ -1,11 +1,16 @@
 /* Week 3, BUILDING MATERIALS, rep by rep: a heavy back squat in an old weight room.
    The bar sits across his upper back, both paws locked round it, and bends under a big stack of bumper plates; every plate is
    seated on the sleeve and follows the bend (the bar is bent vertex by vertex and each plate is placed and tilted on the curve).
-   Shots: a camera fixed to the bar as he grips it and sinks into the hole, then a low hero angle as he drives it up in slow motion. */
+   Shots: a camera fixed to the bar as he grips it and sinks into the hole, a low hero angle that freezes him at the bottom and
+   follows him up in slow motion while his teammates yell, then the mirror: he glances at the wall mirror and his reflection is
+   him in cap and gown (the reflection is a second Wildcat in a graduation gown, drawn only into the mirror). */
 import { THREE, PI, TAU, clamp, lerp, seg, ss, v3, mat, glow, mesh, box, cyl, sph, plane, grp, bar, rng } from '../kit.js';
 import { lockArm, torsoPoint, torsoDir, monoRamp } from './rig.js';
 import { burst, hr } from '../fx.js';
-import { textTex, GOLD } from './common.js';
+import { textTex, logTex, GOLD } from './common.js';
+import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
+import { crewAt } from './crew.js';
+import { STATS } from './buddy.js';
 
 const S = .6;                                    /* cat units to metres */
 const GRIP = .63, HB = .66, SLEEVE = [.78, 1.2], END = 1.22;   /* metres from the bar's middle: paws, where the bend starts, the sleeves, the ends */
@@ -47,6 +52,16 @@ export function week3(C, O, W) {
   plane(9, 1.67, new THREE.MeshStandardMaterial({ map: sten, transparent: true, alphaTest: .35, roughness: .8 }), { p: [0, 3.0, -3.985], to: g });
   plane(30, 30, mat(0x101113, { r: 1 }), { p: [0, 4.6, 0], r: [PI / 2, 0, 0], to: g });
   for (let z = -3.5; z < 6; z += 1.6) box(30, .22, .14, mat(0x1a1b1e, { r: .8, m: .3 }), { p: [0, 4.4, z], to: g });
+  /* the mirror wall on his left, and the training log chalked up beside the stencil */
+  const MX = 2.32;
+  plane(6, 4.6, wallM, { p: [MX + .01, 2.3, -1.2], r: [0, -PI / 2, 0], to: g });
+  const mirror = new Reflector(new THREE.PlaneGeometry(2.7, 1.95), { textureWidth: 1280, textureHeight: 924, color: 0xc9cdd1, multisample: 4, clipBias: .002 });
+  mirror.position.set(MX - .005, 1.3, -.15); mirror.rotation.y = -PI / 2; mirror.userData.noAO = true; g.add(mirror);
+  [[0, .99, 2.78, .045], [0, -.99, 2.78, .045]].forEach(([z, y, w, h]) => box(.03, h, w, mat(0x9aa0a6, { m: .9, r: .25 }), { p: [MX - .02, 1.3 + y, -.15 + z], to: g }));
+  [-1.37, 1.37].forEach(z => box(.03, 2.03, .045, mat(0x9aa0a6, { m: .9, r: .25 }), { p: [MX - .02, 1.3, -.15 + z], to: g }));
+  const cb = grp({ p: [-3.6, 1.72, -3.97], to: g });
+  box(1.25, .95, .04, mat(0x3b2a1c, { r: .6, t: 'wood' }), { to: cb });
+  plane(1.16, .87, new THREE.MeshStandardMaterial({ map: logTex(2, { chalk: true }), roughness: .85 }), { p: [0, 0, .021], to: cb });
   /* plate tree, dumbbell rack, chalk bowl on its stand */
   const R = rng(33);
   const tree = grp({ p: [-2.6, 0, -1.7], r: [0, .4, 0], to: g }); cyl(.03, .03, 1.3, steel, { p: [0, .65, 0], to: tree, cast: true });
@@ -92,6 +107,53 @@ export function week3(C, O, W) {
     plates.forEach(p => { const s = p.userData.s, sd = p.userData.sd; p.position.set(sd * s, -k * fN(s), 0); p.rotation.z = -sd * Math.atan(k * fD(s)); });
   }
 
+  /* ---- the reflection: the coach's Wildcat dressed as him at graduation (black gown with a gold stole, cap, diploma), shown only in
+     the mirror. The gown is a pleated robe open down the front; the bell sleeves ride on the arms. A glint sweeps the glass as it changes. ---- */
+  const twin = C.coach;
+  const pleat = (geo, folds, amp) => {          /* push each point out along its spoke: soft folds that grow toward the hem */
+    const P = geo.attributes.position;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i), ph = Math.atan2(x, z), f = 1 + amp(y) * (.7 * Math.sin(ph * folds) + .3 * Math.sin(ph * folds * 2.3 + 1.7));
+      P.setXYZ(i, x * f, y, z * f);
+    }
+    geo.computeVertexNormals(); return geo;
+  };
+  const gown = C.extra(new THREE.Group()); twin.torso.add(gown);
+  const gownM = new THREE.MeshPhysicalMaterial({ color: 0x141518, roughness: .6, sheen: 1, sheenRoughness: .42, sheenColor: new THREE.Color(0x6a7382), side: THREE.DoubleSide });
+  const gp = [[.97, -.62], [1.0, -.6], [.97, -.3], [.93, 0], [.93, .3], [.98, .55], [1.01, .76], [.96, .95], [.75, 1.12], [.46, 1.21], [.36, 1.24]];
+  const GAP = .34;
+  mesh(pleat(new THREE.LatheGeometry(gp.map(q => new THREE.Vector2(q[0], q[1])), 96, GAP / 2, TAU - GAP), 26, y => .045 * ss(y, .62, -.6)), gownM, { s: [1, 1, .74], to: gown, cast: true });
+  const stoleM = new THREE.MeshPhysicalMaterial({ color: 0xf2b21c, roughness: .34, sheen: .6, sheenColor: new THREE.Color(0xfff0b0) });
+  [-1, 1].forEach(sd => { box(.17, 1.36, .02, stoleM, { p: [sd * .2, .44, .745], r: [-.07, 0, sd * .04], to: gown }); box(.17, .03, .021, mat(0x0a6b40, { r: .5 }), { p: [sd * .2, -.17, .70], r: [-.07, 0, sd * .04], to: gown }); });
+  const sleeve = (r0, r1, h) => pleat(new THREE.CylinderGeometry(r0, r1, h, 40, 6, true), 9, y => .07 * ss(y, h / 2, -h / 2));
+  const gownArms = ["L", "R"].map(k => { const a = twin.arm[k], o = C.extra(new THREE.Group()); a.sh.add(o);
+    mesh(sleeve(.23, .29, .6), gownM, { p: [0, -.26, 0], to: o });
+    const b = C.extra(new THREE.Group()); a.el.add(b); mesh(sleeve(.27, .44, .44), gownM, { p: [0, -.19, 0], to: b }); return [o, b]; }).flat();
+  /* the cap goes black to match the gown (its own copies of the materials) */
+  twin.acc.gradcap.traverse(o => { if (o.isMesh && o.material.color) { const c = o.material.color; if (c.g > c.r * 1.2) { o.material = o.material.clone(); o.material.color.set(0x16171a); } } });
+  const diploma = C.extra(new THREE.Group()); C.scene.add(diploma);
+  cyl(.034, .034, .3, mat(0xf4efe2, { r: .7 }), { r: [PI / 2, 0, 0], to: diploma }, 20);
+  cyl(.036, .036, .04, mat(0xd9a51c, { r: .3, m: .6 }), { r: [PI / 2, 0, 0], to: diploma }, 20);
+  /* a glint of light sweeping the glass (a soft slanted band, bright enough to bloom), which covers the change */
+  const gTex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+    x.translate(512, 128); x.transform(1, 0, -.55, 1, 0, 0);
+    [[110, .26], [22, .9]].forEach(([w, al]) => { const gr = x.createLinearGradient(-w, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, `rgba(255,255,255,${al})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(-w, -140, 2 * w, 280); });
+    x.fillStyle = 'rgba(255,255,255,.5)'; x.fillRect(150, -140, 7, 280);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; })();
+  const glint = mesh(new THREE.PlaneGeometry(2.7, 1.95), new THREE.MeshBasicMaterial({ map: gTex, color: new THREE.Color(1.6, 1.5, 1.3), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+    { p: [MX - .012, 1.3, -.15], r: [0, -PI / 2, 0], to: g });
+  glint.userData.noAO = true;
+  let mirrorOn = false;
+  const rob = mirror.onBeforeRender;
+  mirror.onBeforeRender = function (...args) {
+    const gv = glint.visible; glint.visible = false;
+    if (!mirrorOn) { rob.apply(this, args); glint.visible = gv; return; }
+    const vis = [cat.root.visible, twin.root.visible, BB.visible];
+    cat.root.visible = false; twin.root.visible = true; BB.visible = false; [gown, ...gownArms, diploma].forEach(o => { o.visible = true; });
+    rob.apply(this, args);
+    [cat.root.visible, twin.root.visible, BB.visible] = vis; [gown, ...gownArms, diploma].forEach(o => { o.visible = false; }); glint.visible = gv;
+  };
+
   /* ---- the lift (action time a, seconds into the week) ---- */
   const depth = a => {
     if (a < .35) return 0;
@@ -114,11 +176,25 @@ export function week3(C, O, W) {
   function act(a, t) {
     const d = depth(a), back = .17 * d;
     const foot = s => [s * .4, .16, .1 + back / S, .36, .52];
+    const look = ss(a, 2.4, 2.75), puff = a > 2.08 ? .5 + .2 * Math.sin(t * 7) : 0;
     cat.wear(['headband']);
-    cat.pose({ bob: -.45 * d + Math.sin(t * 2.4) * .006 * (1 - d), lean: [.06 + .58 * d, 0, 0], head: [-.06 - .44 * d, 0, 0], footL: foot(1), footR: foot(-1),
-      armL: { to: [.9, 1.2, -.1], t: true }, armR: { to: [-.9, 1.2, -.1], t: true },
-      jaw: a < .35 ? .18 : a < 1.18 ? .32 : a < 2.0 ? 1 : .55, mood: 1, t, pos: L(0, FLOOR, -back), face: 0 });
+    const P = { bob: -.45 * d + Math.sin(t * 2.4) * .006 * (1 - d), lean: [.06 + .58 * d, 0, 0], head: [-.06 - .36 * d + .06 * look, .78 * look, -.05 * look], footL: foot(1), footR: foot(-1),
+      look: [.6 * look, 0], jaw: a < .35 ? .18 : a < 1.18 ? .32 : a < 2.0 ? 1 : lerp(puff, .12, ss(a, 3.0, 3.3)), mood: lerp(1, .35, ss(a, 3.0, 3.4)), t, pos: L(0, FLOOR, -back), face: 0 };
+    cat.pose({ ...P, armL: { to: [.9, 1.2, -.1], t: true }, armR: { to: [-.9, 1.2, -.1], t: true } });
     cat.root.scale.setScalar(S); cat.root.updateMatrixWorld(true);          /* no squash: the paws are planted */
+    /* his reflection, posed where he stands (the mirror draws it), proud in cap and gown with the diploma */
+    mirrorOn = a > 2.95;
+    const gk = seg(a, 2.8, 3.1);
+    glint.visible = gk > 0 && gk < 1; glint.material.opacity = Math.sin(PI * gk) ** .7; gTex.offset.x = lerp(-.62, .62, gk);
+    if (mirrorOn) {
+      const rz = ss(a, 3.0, 3.35);
+      twin.wear(['gradcap'], 0x111214);
+      twin.pose({ ...P, face: .5, lean: [-.04, 0, 0], head: [-.08 - .05 * rz, .78, -.04], look: [0, 0], jaw: lerp(.22, .55, ss(a, 3.05, 3.35)), mood: -.75,
+        armR: { to: [lerp(-.5, -.96, rz), lerp(1.5, 2.2, rz), lerp(.62, .3, rz)], pole: [-1, -.5, -.4], thumb: [.25, .95, .3], curl: 1 },
+        armL: { to: [.7, .98, -.04], pole: [1, -.1, -.5], thumb: [0, .3, 1], curl: 1 } });
+      twin.root.scale.setScalar(S); twin.root.updateMatrixWorld(true);
+      twin.hold('R', diploma); diploma.rotateX(PI / 2);
+    }
     /* the bar rides on his upper back, square to his shoulders */
     BB.visible = true;
     torsoPoint(cat, [0, 1.152, -.322], BB.position); cat.torso.getWorldQuaternion(BB.quaternion);
@@ -141,15 +217,22 @@ export function week3(C, O, W) {
     /* sweat flicked off his head as the bar rings at the lockout */
     const hp = cat.head.getWorldPosition(v3()).add(v3(0, .18, 0));
     burst(fx.drops, a, 2.04, hp.toArray(), 16, 340, { dir: [0, .8, .1], spread: .9, speed: [1.2, 2.6], drag: .4, grav: 9.8, life: [.35, .6], size: [.008, .011], alpha: .9, color: [.85, .92, 1], streak: 1 / 120 });
+    /* teammates around the platform yelling him up; the AI coach logs the rep */
+    const mid = [O.x, O.y + 1.1, O.z], up = a > 2.05 ? 'up' : null;
+    const [m1, m2, m3] = C.mates;
+    m1.wear([]); crewAt(m1, [O.x - 1.85, O.y, O.z + .55], mid, up || 'urge', t, .1);
+    m2.wear(['headband'], 0xffffff); crewAt(m2, [O.x - 1.3, O.y, O.z - 2.15], mid, up || 'pump', t, .35, { scale: .95 });
+    m3.wear([]); crewAt(m3, [O.x - 2.45, O.y, O.z - .75], mid, up || 'clap', t, .6, { scale: .97 });
+    if (a > 1.1 && a < 2.22) C.buddy.show({ at: [O.x - .78, O.y + 1.52, O.z + 1.2], face: mid, cam: C.camera, stat: STATS[3], k: ss(a, 1.24, 1.5), count: ss(a, 1.3, 2.0), t, side: 1, size: .95, off: [.3, -.1] });
     return { focusAt: cat.root.position, bar: BB, k };
   }
 
   return {
     g, act,
-    /* slow motion out of the hole: real seconds -> action seconds */
-    ramp: monoRamp([[0, 0], [1.25, 1.25], [2.08, 1.68], [2.5, 2.5]]),
+    /* the speed ramp: it freezes at the bottom of the squat, snaps back, slow motion up out of the hole, then real time at the mirror */
+    ramp: monoRamp([[0, 0], [1.0, 1.2], [1.28, 1.235], [1.4, 1.34], [1.95, 1.78], [2.15, 2.08], [2.4, 2.3], [3.9, 3.8]]),
     look: { top: 0x101113, mid: 0x141518, hor: 0x16171a, sun: [0, -1, 0], sunK: 0, fog: [0x17181a, .05], exp: 1.08, env: .55,
-      key: [0xffe0b8, 2.6, [-.25, 1, .25]], rim: [0xffb878, 2.4, [.35, .55, -.75]], fill: [0x7f9ac8, .35, [.6, .3, .7]], hemi: [0xffe2c0, 0x121212, .3], gain: 1.06,
+      key: [0xfff0dc, 2.6, [-.25, 1, .25]], rim: [0xffd2a8, 2.4, [.35, .55, -.75]], fill: [0x7f9ac8, .35, [.6, .3, .7]], hemi: [0xffe2c0, 0x121212, .3], gain: 1.06,
       pts: [[0xffd6a0, 5, LAMPS[0], 9], [0xffdcae, 6.5, LAMPS[1], 9], [0xffd6a0, 5, LAMPS[2], 9]], shadow: 3.5 },
     envAt: [0, 1.5, 1.2],
     post: { bloom: .5, bloomT: .9, ao: .9, dof: .35, grain: .03, vig: .4, sat: 1.05, con: .16, flare: 0 },
@@ -161,10 +244,15 @@ export function week3(C, O, W) {
         const f = lerp(B.localToWorld(v3(GRIP, 0, 0)).distanceTo(p), cat.head.getWorldPosition(v3()).distanceTo(p), ss(u, .5, 1.0));
         return { pos: [p.x - O.x, p.y - O.y, p.z - O.z], look: [l.x - O.x, l.y - O.y, l.z - O.z], fov: 46, focus: f, dof: .55, hand: .002 };
       } },
-      /* low hero angle from the front right: he drives the bar out of the hole in slow motion, it rings at the top */
-      { a: 1.25, cam(u) {
-        const k = ss(u, 0, 1.25);
-        return { pos: [lerp(1.9, 1.55, k), lerp(.28, .36, k), lerp(2.75, 2.3, k)], look: [0, lerp(.82, 1.05, k), .1], fov: 34, dof: .3, hand: .004, shake: u > .78 && u < 1.0 ? (1 - seg(u, .78, 1.0)) * .7 : 0 };
+      /* low hero angle from the front right: frozen at the bottom, then he drives the bar out of the hole in slow motion, it rings at the top */
+      { a: 1.2, cam(u) {
+        const k = ss(u, 0, 1.2);
+        return { pos: [lerp(1.9, 1.55, k), lerp(.28, .36, k), lerp(2.75, 2.3, k)], look: [0, lerp(.82, 1.05, k), .1], fov: 34, dof: .3, hand: .004, shake: u > .95 && u < 1.2 ? (1 - seg(u, .95, 1.2)) * .7 : 0 };
+      } },
+      /* the mirror: across him to the wall mirror as he glances at it; the reflection looks back in cap and gown */
+      { a: 2.25, cam(u) {
+        const k = ss(u, 0, 1.6);
+        return { pos: [lerp(-.34, -.2, k), lerp(1.58, 1.54, k), lerp(1.42, 1.3, k)], look: [MX, lerp(1.32, 1.36, k), lerp(.66, .56, k)], fov: lerp(27, 23, k), focus: 2.75, dof: .55, hand: .004 };
       } },
     ],
   };
