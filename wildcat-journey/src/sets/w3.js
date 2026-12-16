@@ -1,13 +1,18 @@
 /* Week 3, The Build Yard: five big bricks, one for each classroom material, stacked into a materials kit. */
-import { THREE, C, mat, glow, puff, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, cloud, path } from '../kit.js';
+import { THREE, C, mat, glow, puff, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, cloud, path, mesh } from '../kit.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { stand, mix, ARM, stroll, walk, jump, CAT_S } from '../cat.js';
 import { ENV, wk, clock } from './index.js';
 
 const P = .5;   /* stud pitch for the big bricks */
+/* moulded plastic: glossy, with the faint ripple and hairline scratches of a real toy brick; studs have a rounded shoulder that catches the light */
+const PLASTIC = { r: .27, t: 'plastic', ts: .6 };
+const stud = (r, h, n = 22) => new THREE.LatheGeometry([[r, 0], [r, h * .76], [r * .96, h * .92], [r * .84, h], [0, h]].map(q => new THREE.Vector2(q[0], q[1])), n);       /* drawn from the foot up, so its faces look outward */
+const STUD = stud(.15, .1);
 function brick(nx, nz, color, o = {}) {
-  const b = grp(o), m = mat(color, { r: .32 }), w = nx * P, d = nz * P, h = o.h || .6;
+  const b = grp(o), m = mat(color, PLASTIC), w = nx * P, d = nz * P, h = o.h || .6;
   rbox(w - .02, h, d - .02, .035, m, { p: [0, h / 2, 0], to: b });
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) cyl(.15, .15, .1, m, { p: [(i - (nx - 1) / 2) * P, h + .05, (j - (nz - 1) / 2) * P], to: b }, 16);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) mesh(STUD, m, { p: [(i - (nx - 1) / 2) * P, h, (j - (nz - 1) / 2) * P], to: b });
   if (o.label) { const s = sign([o.label], w * .9, h * .62, { bg: null, fg: o.fg || '#ffffff', stroke: 'rgba(0,0,0,.35)', px: 512 }); s.position.set(0, h / 2, d / 2 + .005); b.add(s); }
   b.userData.h = h;
   return b;
@@ -16,9 +21,12 @@ function brick(nx, nz, color, o = {}) {
 export default function w3({ cat }) {
   const g = new THREE.Group();
   /* baseplate with studs */
-  plane(160, 120, mat(0xffc81a, { r: .45 }), { r: [-PI / 2, 0, 0], to: g, cast: false });
-  const sm = mat(0xffcf2a, { r: .4 });
-  g.add(inst(new THREE.CylinderGeometry(.24, .24, .12, 14), sm, 56 * 36, (i, d) => { d.position.set((i % 56 - 27.5) * .8, .06, (Math.floor(i / 56) - 26) * .8); }, { cast: false }));
+  plane(160, 120, mat(0xffc81a, { r: .36, t: 'plastic', ts: 1.4 }), { r: [-PI / 2, 0, 0], to: g, cast: false });
+  const sm = mat(0xffcf2a, { r: .3, t: 'plastic', ts: .6 });
+  g.add(inst(stud(.24, .12, 18), sm, 56 * 36, (i, d) => { d.position.set((i % 56 - 27.5) * .8, 0, (Math.floor(i / 56) - 26) * .8); }, { cast: false }));
+  /* the ground is made of big plates: fine seams where they meet */
+  const seam = mat(0xb9860a, { r: .6, t: 0 });
+  [-19.2, -6.4, 6.4, 19.2].forEach(x => box(.03, .008, 30, seam, { p: [x, .002, -6.8], to: g, cast: false })); [-21.2, -8.4, 4.4].forEach(z => box(46, .008, .03, seam, { p: [0, .002, z], to: g, cast: false }));
   /* skyline of brick towers */
   const R = rng(31), cols = [0xd93a2b, 0x2a6fd6, 0x2fae5a, 0xff8a1f, 0xf4f1e6, 0x8a5bd6, 0x16b3c4];
   for (let i = 0; i < 16; i++) {
@@ -31,14 +39,24 @@ export default function w3({ cat }) {
   [-2.2, 2.2].forEach(x => { for (let k = 0; k < 5; k++) sg.add(brick(1, 1, k % 2 ? 0xf4f1e6 : 0xd93a2b, { p: [x, k * .6, 0] })); });
   rbox(5.4, 1.5, .4, .06, mat(0x1d1a16, { r: .5 }), { p: [0, 3.75, 0], to: sg });
   sg.add(sign(['THE BUILD YARD'], 5.0, 1.15, { p: [0, 3.75, .21], bg: '#ffc81a', fg: '#1d1a16', px: 1024, radius: .08 }));
-  for (let i = 0; i < 9; i++) cyl(.15, .15, .1, mat(0x1d1a16, { r: .5 }), { p: [-2.4 + i * .6, 4.55, 0], to: sg }, 12);
+  for (let i = 0; i < 9; i++) mesh(STUD, mat(0x1d1a16, PLASTIC), { p: [-2.4 + i * .6, 4.5, 0], to: sg });
+  /* brick-built trees and flowers around the yard */
+  const leafC = [0x2fae5a, 0x239a4b, 0x3cc06a];
+  [[-11.5, -9.5, 1.5], [13.2, -11.5, 1.7], [15.5, -5.5, 1.3], [-14.5, -4.5, 1.2]].forEach((q, n) => { const tr = grp({ p: [q[0], 0, q[1]], s: q[2], to: g });
+    for (let k = 0; k < 3; k++) tr.add(brick(1, 1, 0x8a5a2b, { p: [0, k * .6, 0] }));
+    [[4, 4, 0], [2, 4, 1], [4, 2, 1], [2, 2, 2], [1, 1, 3]].forEach((l, k) => tr.add(brick(l[0], l[1], leafC[(k + n) % 3], { p: [0, 1.8 + l[2] * .6, 0], r: [0, (k + n) % 2 ? PI / 2 : 0, 0] }))); });
+  [[-3.4, -4.6, 0xd93a2b], [-2.6, -5.2, 0xf4f1e6], [-4.3, -5.4, 0x8a5bd6], [5.6, -4.2, 0xff8a1f], [6.5, -5.0, 0xd93a2b], [4.9, -5.3, 0xf4f1e6], [-9.4, -1.2, 0xff8a1f], [9.6, .6, 0x8a5bd6]].forEach((q, n) => { const fw = grp({ p: [q[0], 0, q[1]], s: .8, to: g });
+    cyl(.07, .07, .5 + (n % 3) * .12, mat(0x2fae5a, PLASTIC), { p: [0, .25 + (n % 3) * .06, 0], to: fw }, 10); const y = .5 + (n % 3) * .12;
+    cyl(.3, .3, .1, mat(q[2], PLASTIC), { p: [0, y + .05, 0], to: fw }, 6); mesh(STUD, mat(0xffc81a, PLASTIC), { p: [0, y + .1, 0], to: fw });
+    [-1, 1].forEach(sd => rbox(.34, .05, .16, .02, mat(0x2fae5a, PLASTIC), { p: [sd * .2, .16 + (n % 2) * .08, 0], r: [0, n, sd * .5], to: fw })); });
   /* spare bricks lying around */
   [[4.6, 2.2, .5, 0x2a6fd6, 2, 4], [5.6, 1.2, -.3, 0xff8a1f, 2, 2], [-5.4, 3.2, .8, 0x2fae5a, 2, 3], [6.4, -2.5, .2, 0xd93a2b, 2, 4], [-7, -1.5, 1.2, 0x8a5bd6, 2, 2], [5.0, 2.0, .9, 0xf4f1e6, 2, 2]].forEach((b, i) => g.add(brick(b[4], b[5], b[3], { p: [b[0], i === 5 ? .6 : 0, b[1]], r: [0, b[2], 0] })));
   /* brick clouds */
   const clouds = [[-14, 11, -26], [9, 13, -30], [22, 9.5, -22], [-28, 8.5, -20]].map((c, i) => { const k = grp({ p: c, s: 2.2, to: g }); [[0, 0, 4], [-1.2, -.6, 3], [1.3, -.6, 3], [.2, .6, 2]].forEach(b => k.add(brick(2, b[2], 0xffffff, { p: [b[0], b[1], 0], r: [0, PI / 2, 0] }))); k.traverse(x => { x.castShadow = false; }); return k; });
   /* bricks tumbling through the sky */
   const NF = 46, FR = rng(77), fl = Array.from({ length: NF }, () => [FR() * 60 - 30, 4 + FR() * 12, -8 - FR() * 22, FR() * 6, .5 + FR(), FR()]);
-  const fly = instDyn(new THREE.BoxGeometry(.9, .5, .45), mat(0xffffff, { r: .35 }), NF, { cast: false }); g.add(fly);
+  const flyG = mergeGeometries([rbox(.9, .42, .45, .03, null).geometry.clone().translate(0, -.04, 0), ...[0, 1, 2, 3].flatMap(i => [-1, 1].map(sd => STUD.clone().toNonIndexed().scale(.5, .8, .5).translate(-.3375 + i * .225, .17, sd * .1125)))]);
+  const fly = instDyn(flyG, mat(0xffffff, { r: .3, t: 0 }), NF, { cast: false }); g.add(fly);
   const tc = new THREE.Color(); fl.forEach((b, i) => fly.setColorAt(i, tc.set(cols[i % cols.length])));
   /* the materials kit: five labelled bricks */
   const kit = [['READING', 0x2a6fd6], ['WORKSHEET', 0xd93a2b], ['SLIDES', 0x2fae5a], ['DATA TABLE', 0xff8a1f], ['ACTIVITY', 0xf4f1e6]].map((k, i) => {

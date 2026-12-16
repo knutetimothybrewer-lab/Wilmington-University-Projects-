@@ -1,14 +1,27 @@
 /* Week 5, The Swole Academy: the Wildcat grinds out a heavy back squat with a coach at his side, while the detector
    machine shouts "100% AI" and then has to admit the rep was 100% authentic. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, path } from '../kit.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, path, mesh, hsec } from '../kit.js';
 import { Wildcat, CAT_S, stand, mix, ARM, jump } from '../cat.js';
 import { ENV, wk, clock } from './index.js';
 
-function plate(r, w, col, o) { const g = grp(o); cyl(r, r, w, mat(col, { r: .6 }), { r: [0, 0, PI / 2], to: g }, 28); cyl(r * .36, r * .36, w + .01, mat(0xd7dbe0, { m: .8, r: .3 }), { r: [0, 0, PI / 2], to: g, cast: false }, 16); return g; }
+/* a rubber bumper plate: a thick rim, a thinner face with its weight printed round it, a steel hub */
+const PG = new Map(), PT = new Map(), KG = { 0xd6312a: '25', 0x2a6fd6: '20', 0xf9c31d: '15', 0x2fae5a: '10' };
+const plateTex = label => { if (!PT.has(label)) PT.set(label, ctex(256, 256, c => { c.translate(128, 128); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; [120, 62].forEach(q => { c.beginPath(); c.arc(0, 0, q, 0, TAU); c.stroke(); });
+  c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `50px ${FONT_D}`; [0, PI].forEach(q => { c.save(); c.rotate(q); c.fillText(label, 0, -90); c.restore(); });
+  c.font = `24px ${FONT_D}`; [PI / 2, -PI / 2].forEach(q => { c.save(); c.rotate(q); c.fillText('KG', 0, -90); c.restore(); }); })); return PT.get(label); };
+function plate(r, w, col, o) {
+  const g = grp(o), k = r + ',' + w;
+  if (!PG.has(k)) PG.set(k, [new THREE.LatheGeometry([[.3 * r, -.36 * w], [.8 * r, -.36 * w], [.84 * r, -.5 * w], [.965 * r, -.5 * w], [r, -.4 * w], [r, .4 * w], [.965 * r, .5 * w], [.84 * r, .5 * w], [.8 * r, .36 * w], [.3 * r, .36 * w]].map(q => new THREE.Vector2(q[0], q[1])), 40), new THREE.RingGeometry(.4 * r, .79 * r, 40)]);
+  mesh(PG.get(k)[0], mat(col, { r: .62, t: 'rubber', ts: .5, tl: true, tmk: 0 }), { r: [0, 0, PI / 2], to: g });
+  cyl(r * .36, r * .36, w * .76, mat(0xd7dbe0, { m: .8, r: .3 }), { r: [0, 0, PI / 2], to: g, cast: false }, 20);
+  const dm = new THREE.MeshStandardMaterial({ map: plateTex(KG[col] || '10'), transparent: true, depthWrite: false, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 });
+  [1, -1].forEach(sd => mesh(PG.get(k)[1], dm, { p: [sd * (w * .36 + .003), 0, 0], r: [0, sd * PI / 2, 0], to: g, cast: false }));
+  return g;
+}
 function dumbbell() {
-  const g = new THREE.Group(), st = mat(0xb9bec6, { m: .9, r: .25 });
+  const g = new THREE.Group(), st = mat(0xb9bec6, { m: .9, r: .25, t: 'metal', tl: true }), rub = { r: .6, t: 'rubber', ts: .5, tl: true, tmk: 0 };
   cyl(.035, .035, .62, st, { r: [PI / 2, 0, 0], to: g }, 10);
-  [-1, 1].forEach(s => { cyl(.2, .2, .1, mat(0x14833f, { r: .6 }), { p: [0, 0, s * .22], r: [PI / 2, 0, 0], to: g }, 24); cyl(.16, .16, .08, mat(0xf9c31d, { r: .5 }), { p: [0, 0, s * .31], r: [PI / 2, 0, 0], to: g }, 24); cyl(.06, .06, .04, st, { p: [0, 0, s * .37], r: [PI / 2, 0, 0], to: g }, 12); });
+  [-1, 1].forEach(s => { cyl(.2, .2, .1, mat(0x14833f, rub), { p: [0, 0, s * .22], r: [PI / 2, 0, 0], to: g }, 6); cyl(.16, .16, .08, mat(0xf9c31d, rub), { p: [0, 0, s * .31], r: [PI / 2, 0, 0], to: g }, 6); cyl(.06, .06, .04, st, { p: [0, 0, s * .37], r: [PI / 2, 0, 0], to: g }, 12); });
   return g;
 }
 
@@ -16,39 +29,87 @@ const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 
 export default function w5({ cat }) {
   const g = new THREE.Group();
-  /* warehouse shell */
-  plane(44, 28, mat(0x8a8c90, { r: .85 }), { r: [-PI / 2, 0, 0], p: [0, 0, 2], to: g, cast: false });
-  const bt = ctex(256, 256, (c) => { c.fillStyle = '#b9a892'; c.fillRect(0, 0, 256, 256); const R = rng(17); for (let r = 0; r < 8; r++) for (let k = -1; k < 4; k++) { c.fillStyle = ['#8f4a34', '#9a5038', '#86432f', '#a25a40'][Math.floor(R() * 4)]; c.fillRect(k * 64 + (r % 2 ? 32 : 0) + 2, r * 32 + 2, 60, 28); } }, { repeat: [11, 3.4] });
-  box(44, 9, .5, new THREE.MeshStandardMaterial({ map: bt, roughness: .95 }), { p: [0, 4.5, -6.4], to: g, cast: false });
-  box(44, .5, .6, mat(0x33373d, { r: .7 }), { p: [0, .25, -6.2], to: g, cast: false });
-  /* tall windows with sun pouring in */
+  /* warehouse shell: a sealed concrete floor with joints, a brick wall on a concrete footing, steel columns and a crane rail */
+  plane(44, 28, mat(0x8a8c90, { r: .6, t: 'concrete', ts: 1.6 }), { r: [-PI / 2, 0, 0], p: [0, 0, 2], to: g, cast: false });
+  [-10, -5, 0, 5, 10].forEach(x => box(.025, .004, 28, mat(0x55585c, { r: .9, t: 0 }), { p: [x, .001, 2], to: g, cast: false })); [-2.5, 2.5, 7.5].forEach(z => box(44, .004, .025, mat(0x55585c, { r: .9, t: 0 }), { p: [0, .001, z], to: g, cast: false }));
+  box(44, 9, .5, mat(0x94492f, { r: .95, t: 'brick', c2: 0xb9a892 }), { p: [0, 4.5, -6.4], to: g, cast: false });
+  box(44, .5, .6, mat(0x33373d, { r: .7, t: 'concrete', ts: .8 }), { p: [0, .25, -6.2], to: g, cast: false });
+  const steelW = mat(0x2a2d33, { m: .5, r: .45, t: 'metal', tl: true });
+  [-10, -5, 0, 5, 10].forEach(x => { hsec(9, .34, .3, steelW, { p: [x, 4.5, -5.98], r: [0, PI / 2, PI / 2], to: g, cast: false }); box(.5, .03, .5, steelW, { p: [x, .515, -5.98], to: g, cast: false });
+    [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]].forEach(q => cyl(.022, .022, .03, mat(0x8b9099, { m: .8, r: .3 }), { p: [x + q[0], .54, -5.98 + q[1]], to: g, cast: false }, 6)); });
+  hsec(44, .4, .3, steelW, { p: [0, 8.1, -5.98], to: g, cast: false });
+  /* tall windows with sun pouring in: old glass, some panes cloudier than others, on stone sills */
+  const glassT = ctex(256, 512, (c, w, h) => { const q = rng(41), gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#fff6dc'); gr.addColorStop(.6, '#ffefc4'); gr.addColorStop(1, '#f6dfae'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) { c.fillStyle = `rgba(${q() < .5 ? '255,255,255' : '190,160,110'},${(.05 + q() * .2).toFixed(2)})`; c.fillRect(i * 128, j * 128, 128, 128); const g2 = c.createRadialGradient(i * 128 + 64, j * 128 + 64, 20, i * 128 + 64, j * 128 + 64, 92); g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(1, 'rgba(150,120,80,.22)'); c.fillStyle = g2; c.fillRect(i * 128, j * 128, 128, 128); } });
+  const glassM = new THREE.MeshBasicMaterial({ map: glassT }); glassM.color.setScalar(1.3);
   [-7.5, -2.5, 2.5, 7.5].forEach(x => {
-    box(2.6, 4.4, .1, glow(0xfff1cf, 1.2), { p: [x, 5.0, -6.1], to: g, cast: false });
-    box(2.8, .12, .16, mat(0x2a2d33, { m: .5 }), { p: [x, 2.8, -6.05], to: g, cast: false }); box(2.8, .12, .16, mat(0x2a2d33, { m: .5 }), { p: [x, 7.2, -6.05], to: g, cast: false });
-    [-.87, 0, .87].forEach(dx => box(.07, 4.4, .16, mat(0x2a2d33, { m: .5 }), { p: [x + dx * 1.5, 5.0, -6.05], to: g, cast: false }));
-    [3.9, 5.0, 6.1].forEach(y => box(2.6, .07, .16, mat(0x2a2d33, { m: .5 }), { p: [x, y, -6.05], to: g, cast: false }));
+    plane(2.6, 4.4, glassM, { p: [x, 5.0, -6.04], to: g, cast: false });
+    box(2.8, .12, .16, steelW, { p: [x, 2.8, -6.05], to: g, cast: false }); box(2.8, .12, .16, steelW, { p: [x, 7.2, -6.05], to: g, cast: false });
+    [-.87, 0, .87].forEach(dx => box(.07, 4.4, .16, steelW, { p: [x + dx * 1.5, 5.0, -6.05], to: g, cast: false }));
+    [3.9, 5.0, 6.1].forEach(y => box(2.6, .07, .16, steelW, { p: [x, y, -6.05], to: g, cast: false }));
+    box(3.0, .14, .34, mat(0xb9a892, { r: .85, t: 'concrete', ts: .6 }), { p: [x, 2.67, -6.0], to: g, cast: false });                       /* sill */
+    box(3.0, .22, .2, mat(0xb9a892, { r: .85, t: 'concrete', ts: .6 }), { p: [x, 7.37, -6.07], to: g, cast: false });                      /* lintel */
     /* light shaft */
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 9), new THREE.MeshBasicMaterial({ color: 0xffe9b8, transparent: true, opacity: .045, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     sh.position.set(x + .8, 2.6, -2.9); sh.rotation.set(-.85, 0, -.16); g.add(sh);
   });
+  /* the sun itself: one lamp far outside, shaped by the panes, so the window pattern falls across the floor, the platform and whoever stands in it */
+  { const SD = new THREE.Vector3(.35, .6, -.7).normalize(), ST = new THREE.Vector3(-1.2, 0, -.4), sun = new THREE.SpotLight(0xffdc9a, 5.5, 0, .3, .06, 0);
+    sun.position.copy(ST).addScaledVector(SD, 36); sun.target.position.copy(ST); g.add(sun, sun.target);
+    const pc = new THREE.PerspectiveCamera(60, 1, 6, 70), pt = new THREE.Vector3(), corner = (x, y) => { pt.set(x, y, -6.1).project(pc); return [(pt.x * .5 + .5) * 1024, (.5 - pt.y * .5) * 1024]; };
+    let ang = .14; for (; ang < .7; ang += .01) { pc.fov = THREE.MathUtils.radToDeg(2 * ang); pc.position.copy(sun.position); pc.lookAt(ST); pc.updateMatrixWorld(); pc.updateProjectionMatrix(); pc.matrixWorldInverse.copy(pc.matrixWorld).invert();
+      if ([[-8.8, 2.8], [8.8, 2.8], [-8.8, 7.2], [8.8, 7.2]].every(q => { pt.set(q[0], q[1], -6.1).project(pc); return Math.abs(pt.x) < .9 && Math.abs(pt.y) < .9; })) break; }
+    sun.angle = ang; sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.camera.near = 8; sun.shadow.camera.far = 60; sun.shadow.bias = -.0008; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
+    sun.map = ctex(1024, 1024, c => { c.fillStyle = '#000'; c.fillRect(0, 0, 1024, 1024); c.filter = 'blur(1.5px)'; const q = rng(43);
+      [-7.5, -2.5, 2.5, 7.5].forEach(x => { for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) { const x0 = x - 1.27 + i * 1.305, y0 = 2.9 + j * 1.1, P4 = [corner(x0, y0), corner(x0 + 1.235, y0), corner(x0 + 1.235, y0 + .98), corner(x0, y0 + .98)], v = Math.round(200 + q() * 55);
+        c.fillStyle = `rgb(${v},${v},${v})`; c.beginPath(); P4.forEach((p4, n) => (n ? c.lineTo(p4[0], p4[1]) : c.moveTo(p4[0], p4[1]))); c.closePath(); c.fill(); } }); });
+    sun.map.colorSpace = THREE.NoColorSpace; }
+  /* dust drifting through the sunlight */
+  const NM = 70, MR = rng(51), mo = Array.from({ length: NM }, () => [MR() * 12 - 7, .4 + MR() * 3.6, MR() * 6 - 3.5, MR(), MR()]);
+  const motes = instDyn(new THREE.SphereGeometry(.012, 6, 4), glow(0xfff1cf, 1.4, { o: .55 }), NM); g.add(motes);
   g.add(sign(['SWOLE ACADEMY'], 4.6, .8, { p: [-5.6, 2.0, -6.1], bg: '#0b5a2b', fg: '#f9c31d', border: '#f9c31d', px: 1024, radius: .1 }));
-  /* lifting platform */
-  box(3.6, .08, 2.6, mat(0xb88a52, { r: .7 }), { p: [-1.3, .04, .2], to: g }); [-2.6, 0].forEach(x => box(1.0, .09, 2.6, mat(0x1b1c20, { r: .9 }), { p: [x, .045, .2], to: g, cast: false }));
-  /* the rig (its hooks are empty: the bar is on the Wildcat's back), plate tree, kettlebells, chalk */
-  const steelK = mat(0x1b1c20, { m: .5, r: .45 }), rig = grp({ p: [-1.3, 0, -3.2], to: g });
-  [[-1.5, -.6], [1.5, -.6], [-1.5, .6], [1.5, .6]].forEach(p => box(.14, 3.3, .14, steelK, { p: [p[0], 1.65, p[1]], to: rig }));
+  /* lifting platform: oak boards between two rubber mats, in a steel frame */
+  box(3.6, .08, 2.6, mat(0xb88a52, { r: .6, t: 'wood', ts: .9, tx: true }), { p: [-1.3, .04, .2], to: g }); [-2.6, 0].forEach(x => box(1.0, .09, 2.6, mat(0x1b1c20, { r: .9, t: 'rubber', ts: .8 }), { p: [x, .045, .2], to: g, cast: false }));
+  const steelK = mat(0x1b1c20, { m: .5, r: .45, t: 'metal', tl: true }), bolt = mat(0x8b9099, { m: .8, r: .3 });
+  [[-1.3, -1.12, 3.66, .04], [-1.3, 1.52, 3.66, .04]].forEach(q => box(q[2], .1, q[3], steelK, { p: [q[0], .05, q[1]], to: g, cast: false })); [-3.12, .52].forEach(x => box(.04, .1, 2.68, steelK, { p: [x, .05, .2], to: g, cast: false }));
+  /* the rig (its hooks are empty: the bar is on the Wildcat's back): bolted feet, a pull-up bar, safety arms; then plate tree, kettlebells, chalk */
+  const rig = grp({ p: [-1.3, 0, -3.2], to: g });
+  [[-1.5, -.6], [1.5, -.6], [-1.5, .6], [1.5, .6]].forEach(p => { box(.14, 3.3, .14, steelK, { p: [p[0], 1.65, p[1]], to: rig }); box(.34, .025, .34, steelK, { p: [p[0], .0125, p[1]], to: rig, cast: false });
+    [[-.12, -.12], [.12, -.12], [-.12, .12], [.12, .12]].forEach(q => cyl(.018, .018, .025, bolt, { p: [p[0] + q[0], .035, p[1] + q[1]], to: rig, cast: false }, 6));
+    for (let k = 0; k < 14; k++) cyl(.022, .022, .145, mat(0x08090b, { r: .8, t: 0 }), { p: [p[0], .5 + k * .19, p[1]], r: [PI / 2, 0, 0], to: rig, cast: false }, 8); });               /* the row of pin holes up each post */
   [-.6, .6].forEach(z => box(3.14, .14, .14, steelK, { p: [0, 3.25, z], to: rig })); [-1.5, 1.5].forEach(x => box(.14, .14, 1.34, steelK, { p: [x, 3.25, 0], to: rig }));
+  rig.add(bar([-1.5, 3.05, .72], [1.5, 3.05, .72], .028, mat(0xb9bec6, { m: .9, r: .3 }))); [-1.5, 1.5].forEach(x => box(.1, .1, 1.3, steelK, { p: [x, .95, 0], to: rig }));
   [-1.5, 1.5].forEach(x => { box(.1, .26, .2, mat(0xf9c31d, { r: .5, m: .3 }), { p: [x, 1.3, .76], to: rig }); box(.1, .1, .1, mat(0xf9c31d, { r: .5, m: .3 }), { p: [x, 1.4, .86], to: rig }); });
   const tree = grp({ p: [3.2, 0, -4.4], to: g }); cyl(.06, .06, 1.6, steelK, { p: [0, .8, 0], to: tree }, 10); cyl(.5, .5, .06, steelK, { p: [0, .03, 0], to: tree }, 20);
   [[.5, 0xd6312a, .5], [.46, 0x2a6fd6, .85], [.4, 0xf9c31d, 1.15], [.34, 0x2fae5a, 1.4]].forEach(p => tree.add(plate(p[0], .08, p[1], { p: [.12, p[2], 0], r: [0, PI / 2, .2] })));
-  [-5.2, -4.6, -4.0].forEach((x, i) => { const k = grp({ p: [x, 0, -3.6 + i * .3], s: .8 + i * .15, to: g }); sph(.26, mat(0x1b1c20, { r: .5, m: .3 }), { p: [0, .26, 0], to: k }, 18, 12); torus(.13, .04, mat(0x1b1c20, { r: .5, m: .3 }), { p: [0, .55, 0], to: k }, TAU, 18); disc(.1, mat(i === 1 ? 0xf9c31d : 0x14833f), { p: [0, .28, .262], to: k, cast: false }); });
-  const chalk = grp({ p: [-4.3, 0, -.6], to: g }); cyl(.3, .24, .5, mat(0xe9e9e4, { r: .9 }), { p: [0, .25, 0], to: chalk }, 18); cyl(.27, .27, .04, mat(0xffffff, { r: 1 }), { p: [0, .49, 0], to: chalk, cast: false }, 18);
-  const pb = grp({ p: [-5.6, 0, .9], r: [0, .5, 0], to: g }); rbox(.9, .9, .9, .03, mat(0xc79a62, { r: .8 }), { p: [0, .45, 0], to: pb }); pb.add(sign(['24'], .6, .5, { p: [0, .5, .455], bg: null, fg: '#1d1a16', px: 128 }));
+  const iron = mat(0x1b1c20, { r: .55, m: .3, t: 'stucco', ts: .14, tk: .35, tl: true }), bellG = new THREE.LatheGeometry([[0, 0], [.17, 0], [.2, .02], [.27, .2], [.26, .36], [.17, .5], [.1, .53], [0, .53]].map(q => new THREE.Vector2(q[0], q[1])), 22);
+  [-5.2, -4.6, -4.0].forEach((x, i) => { const k = grp({ p: [x, 0, -3.6 + i * .3], s: .8 + i * .15, to: g }); mesh(bellG, iron, { to: k }); torus(.14, .04, iron, { p: [0, .6, 0], s: [1, .9, 1], to: k }, TAU, 18);
+    disc(.1, mat(i === 1 ? 0xf9c31d : 0x14833f, { t: 0 }), { p: [0, .26, .272], r: [-.12, 0, 0], to: k, cast: false }); k.add(sign([['12', '16', '20'][i]], .12, .1, { p: [0, .26, .276], bg: null, fg: i === 1 ? '#1d1a16' : '#ffffff', px: 64 })); });
+  const chalk = grp({ p: [-4.3, 0, -.6], to: g }); cyl(.3, .24, .5, mat(0xe9e9e4, { r: .9 }), { p: [0, .25, 0], to: chalk }, 18); cyl(.27, .27, .04, mat(0xffffff, { r: 1, t: 'stucco', ts: .2, tl: true }), { p: [0, .49, 0], to: chalk, cast: false }, 18);
+  torus(.3, .02, mat(0xe9e9e4, { r: .8 }), { p: [0, .5, 0], r: [PI / 2, 0, 0], to: chalk }, TAU, 24); [[.05, .08, .4], [-.1, -.04, 1.3], [.1, -.12, 2.2]].forEach(q => rbox(.13, .07, .09, .012, mat(0xffffff, { r: 1, t: 'stucco', ts: .2, tl: true }), { p: [q[0], .535, q[1]], r: [0, q[2], .1], to: chalk }));
+  disc(.6, new THREE.MeshBasicMaterial({ map: ctex(128, 128, c => { const gr = c.createRadialGradient(64, 64, 16, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false }), { r: [-PI / 2, 0, 0], p: [0, .004, 0], to: chalk, cast: false });   /* chalk dust round the bucket */
+  const ply = mat(0xc79a62, { r: .75, t: 'wood', ts: .35, tl: true, th: .5 });
+  const pb = grp({ p: [-5.6, 0, .9], r: [0, .5, 0], to: g }); rbox(.9, .9, .9, .03, ply, { p: [0, .45, 0], to: pb }); pb.add(sign(['24'], .6, .5, { p: [0, .5, .455], bg: null, fg: '#1d1a16', px: 128 }));
+  { const s2 = sign(['20'], .6, .5, { bg: null, fg: '#1d1a16', px: 128 }); s2.position.set(.455, .5, 0); s2.rotation.y = PI / 2; pb.add(s2); [.455, -.455].forEach(z => rbox(.26, .09, .01, .004, mat(0x3a2a1c, { r: .9 }), { p: [0, .74, z], to: pb, cast: false })); }
+  cyl(.045, .045, .22, mat(0x14833f, { r: .4 }), { p: [.2, 1.01, -.15], to: pb }, 12); cyl(.03, .035, .05, mat(0xffffff, { r: .5 }), { p: [.2, 1.145, -.15], to: pb, cast: false }, 10);        /* his water bottle and a towel */
+  box(.5, .04, .3, mat(0xfbfdfb, { r: 1, t: 'fabric', ts: 2, tk: 3, tl: true }), { p: [-.12, .92, .1], r: [0, .3, 0], to: pb }); box(.5, .012, .05, mat(0x14833f, { r: 1 }), { p: [-.12, .942, .1], r: [0, .3, 0], to: pb, cast: false });
   [[-3.75, 1.5, .5], [-4.15, .95, 1.3]].forEach(d => { const db = dumbbell(); db.position.set(d[0], .2, d[1]); db.rotation.y = d[2]; g.add(db); });
+  /* a rack of dumbbells and a stand of medicine balls along the wall */
+  const rack = grp({ p: [6.2, 0, -5.3], to: g }); [-1.5, 1.5].forEach(x => { box(.08, 1.1, .08, steelK, { p: [x, .55, -.2], to: rack }); box(.08, .08, .7, steelK, { p: [x, .04, .05], to: rack }); rack.add(bar([x, 1.1, -.2], [x, .35, .4], .03, steelK)); });
+  [[.42, .32], [.86, -.02]].forEach((q, row) => { [-.14, .14].forEach(dz => rack.add(bar([-1.5, q[0], q[1] + dz], [1.5, q[0], q[1] + dz], .025, mat(0xb9bec6, { m: .9, r: .3 })))); for (let i = 0; i < 5; i++) { const db = dumbbell(); db.scale.setScalar(.8 + row * .12 + i * .04); db.position.set(-1.2 + i * .6, q[0] + .19, q[1]); rack.add(db); } });
+  const ballS = grp({ p: [9.0, 0, -5.2], to: g }); [-.3, .3].forEach(x => box(.06, 1.9, .06, steelK, { p: [x, .95, 0], to: ballS })); box(.8, .05, .5, steelK, { p: [0, .025, 0], to: ballS });
+  [[0x14833f, .34], [0xf9c31d, .3], [0x2a6fd6, .26]].forEach((q, i) => { const y = .38 + i * .62; [-.16, .16].forEach(z => ballS.add(bar([-.3, y - q[1] * .8, z], [.3, y - q[1] * .8, z], .02, steelK)));
+    sph(q[1], mat(q[0], { r: .7, t: 'stucco', ts: .1, tk: .4, tl: true }), { p: [0, y, 0], to: ballS }, 22, 16); [0, PI / 2].forEach(ry => torus(q[1] + .002, .008, mat(0x1b1c20, { r: .8 }), { p: [0, y, 0], r: [0, ry, 0], to: ballS, cast: false }, TAU, 28)); });
   /* the detector machine */
   const M = grp({ p: [2.9, 0, -.2], r: [0, -.42, 0], to: g });
-  rbox(1.6, 2.1, 1.0, .1, mat(0x2f8f9a, { r: .4, m: .3 }), { p: [0, 1.15, 0], to: M });
-  rbox(1.7, .2, 1.1, .05, mat(0x1f6670, { r: .4, m: .3 }), { p: [0, .1, 0], to: M });
+  rbox(1.6, 2.1, 1.0, .1, mat(0x2f8f9a, { r: .4, m: .3, t: 'metal', tl: true }), { p: [0, 1.15, 0], to: M });
+  rbox(1.7, .2, 1.1, .05, mat(0x1f6670, { r: .4, m: .3, t: 'metal', tl: true }), { p: [0, .1, 0], to: M });
+  { const rv = []; for (let i = 0; i < 9; i++) { rv.push([-.7 + i * .175, 2.1], [-.7 + i * .175, .28]); } for (let j = 1; j < 10; j++) { rv.push([-.7, .28 + j * .182], [.7, .28 + j * .182]); }
+    M.add(inst(new THREE.SphereGeometry(.018, 8, 6), mat(0xb9bec6, { m: .8, r: .3 }), rv.length, (i, d) => { d.position.set(rv[i][0], rv[i][1], .5); d.scale.z = .5; }, { cast: false }));
+    [1, -1].forEach(sd => { for (let k = 0; k < 6; k++) box(.02, .035, .6, mat(0x10141c, { r: .5 }), { p: [sd * .805, 1.5 + k * .08, 0], to: M, cast: false }); rbox(.03, .5, .12, .01, mat(0xb9bec6, { m: .8, r: .3 }), { p: [sd * .82, .9, .2], to: M, cast: false }); });
+    const hz = ctex(256, 32, (c, w, h) => { c.fillStyle = '#f5c518'; c.fillRect(0, 0, w, h); c.fillStyle = '#15171c'; for (let i = -1; i < 9; i++) { c.beginPath(); c.moveTo(i * 32, h); c.lineTo(i * 32 + 16, h); c.lineTo(i * 32 + 32, 0); c.lineTo(i * 32 + 16, 0); c.fill(); } });
+    plane(1.6, .12, new THREE.MeshStandardMaterial({ map: hz, roughness: .6 }), { p: [0, .1, .556], to: M, cast: false }); }
+  g.add(bar([3.3, .03, -.75], [3.7, .03, -3.0], .03, mat(0x10141c, { r: .6 }), { cast: false }), bar([3.7, .03, -3.0], [3.9, .03, -5.9], .03, mat(0x10141c, { r: .6 }), { cast: false })); box(.16, .2, .06, mat(0xe9e9e4, { r: .6 }), { p: [3.9, .75, -6.12], to: g, cast: false }); g.add(bar([3.9, .03, -5.9], [3.9, .7, -6.1], .03, mat(0x10141c, { r: .6 }), { cast: false }));
   M.add(sign(['DETECT-O-METER 9000'], 1.4, .2, { p: [0, 2.02, .51], bg: '#10141c', fg: '#ffe07a', px: 512, glow: 1.1 }));
   /* gauge */
   const dialT = ctex(512, 288, (c, w, h) => { c.fillStyle = '#f4f1e6'; c.fillRect(0, 0, w, h); c.lineWidth = 44; [['#2fae5a', PI, PI * 1.33], ['#f9c31d', PI * 1.33, PI * 1.66], ['#d6312a', PI * 1.66, TAU]].forEach(a => { c.strokeStyle = a[0]; c.beginPath(); c.arc(w / 2, h - 30, 190, a[1], a[2]); c.stroke(); });
@@ -82,7 +143,7 @@ export default function w5({ cat }) {
   const ban = sign(['COACH FIRST.', 'DETECTORS CAN BE WRONG.'], 4.5, 1.02, { bg: '#0b5a2b', fg: '#f9c31d', fgs: ['#f9c31d', '#fff8e6'], sizes: [1.15, .85], px: 1024, border: '#f9c31d', glow: 1.05 }); g.add(ban);
 
   /* the barbell: it rides on the Wildcat's upper back, and its ends droop and whip under the load (cat units) */
-  const steel = mat(0xb9bec6, { m: .9, r: .25 }), BAR = [0, 1.03, -.415];
+  const steel = mat(0xb9bec6, { m: .9, r: .25, t: 'metal', tl: true }), BAR = [0, 1.03, -.415];
   const bb = grp({ p: BAR });
   cyl(.03, .03, 1.24, steel, { r: [0, 0, PI / 2], to: bb }, 12);
   const wing = [-1, 1].map(s => {
@@ -111,7 +172,7 @@ export default function w5({ cat }) {
   const depth = t => path(t, [[0, 0], [1.25, 0], [1.5, -.03], [2.65, 1], [2.92, .95], [3.5, .8], [4.3, .88], [5.0, .72], [5.6, .5], [6.1, .24], [6.55, 0], [12, 0]]);
   return {
     id: 'w5', dur: 10.8, clock: clock(.5, [10.8, 1.25]), group: g, ...wk(5),
-    env: ENV({ sky: [0x8a8c90, 0x8a8c90, 0x8a8c90], fog: [0x8a7a66, 40, 120], hemi: [0xfff2dc, 0x7a6a55, .5], key: [0xffeed2, 1.8, -.35, .75, .65], rim: [0xffe2a8, 1.5, .35, .6, -.7], env: .25, shadow: 9, center: [0, 0, 0], bloom: .18 }),
+    env: ENV({ sky: [0x8a8c90, 0x8a8c90, 0x8a8c90], fog: [0x8a7a66, 40, 120], hemi: [0xfff2dc, 0x7a6a55, .5], key: [0xffeed2, 1.8, -.35, .75, .65], rim: [0xffe2a8, .55, .35, .6, -.7], env: .25, shadow: 9, center: [0, 0, 0], bloom: .18 }),
     enter() { cat.torso.add(bb); }, leave() { cat.torso.remove(bb); },
     update(t, f) {
       cat.wear(['headband']);
@@ -164,6 +225,7 @@ export default function w5({ cat }) {
       /* chalk at the bottom of the squat and at lockout; sweat while he grinds */
       dust.upd((i, d) => { const b = du[i], t0 = i < 10 ? 2.62 : 6.55, k = seg(t, t0, t0 + .9); if (k <= 0 || k >= 1) { d.scale.setScalar(.001); return; } const s = i % 2 ? 1 : -1; d.position.set(CX + s * (.25 + b[0] * .8) * (1 + k * .5), (i < 10 ? .16 : 1.2) + k * .35 * b[1], .25 + (b[2] - .5) * .9); d.scale.set(1.4, .8, 1.4).multiplyScalar((.6 + k * 2.2) * (1 - k * k)); });
       sweat.upd((i, d) => { const b = sw[i], k = ((t * 1.3 + b[0]) % 1); if (strain < .4) { d.scale.setScalar(.001); return; } const s = i % 2 ? 1 : -1; d.position.set(hp.x + s * (.3 + k * (.35 + b[1] * .3)), hp.y + .32 + k * (.5 + b[2] * .3) - k * k * .9, hp.z + .1 + (b[1] - .5) * .3); d.scale.set(1, 1.5, 1).multiplyScalar(strain * (1 - k * .5)); });
+      motes.upd((i, d) => { const q = mo[i], k = t * (.05 + q[3] * .06); d.position.set(q[0] + Math.sin(k * 3 + q[4] * 9) * .3, q[1] + Math.sin(k * 2 + q[3] * 7) * .25 - ((k * .4) % 1) * .3, q[2] + Math.cos(k * 2.3 + q[4] * 5) * .3); d.scale.setScalar(.6 + q[4]); });
       ban.position.set(-.62, 3.22 + Math.sin(t * 2.6) * .04, .5); ban.scale.setScalar(Math.max(.001, pop(t, 7.7)));
       /* camera: close on the lift, then wide enough to take in the coach and the machine */
       if (t >= 4.95 && t < 6.38) {   /* cut in close and low for the grind, the coach urging him on behind */
