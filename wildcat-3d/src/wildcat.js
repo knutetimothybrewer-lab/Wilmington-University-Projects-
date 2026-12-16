@@ -419,6 +419,8 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     const jawIn = grp({ p: [0, -.05, .22], to: this.chin });
     this._coat(mesh(skin(jawSculpt(), [-.26, -.14, -.2], [.26, .14, .22], .0085 * Q.h, paintJaw), fur, { to: jawIn }), { len: .024, cell: .0085, hairs: { density: 14000, len: .045, width: .0022 } });
     this.tongue = mesh(skin(new Sculpt().add(ell(0, .045, .05, .105, .034, .09)).cut(ell(0, .105, .08, .012, .04, .1), .02).fn(), [-.13, -.01, -.06], [.13, .1, .16], .006 * Q.h), mat(0x9c4452, { r: .42, phys: { clearcoat: .35, clearcoatRoughness: .4 } }), { to: jawIn, cast: false });
+    /* the floor of the mouth and the throat: a dark lining that rides with the jaw, so an open mouth never shows the sweater behind it */
+    this.throat = sph(1, new THREE.MeshStandardMaterial({ color: 0x1e1b1c, roughness: .85 }), { p: [0, .05, -.06], s: [.17, .075, .1], to: jawIn, cast: false, recv: false }, 24, 14);
     [1, -1].forEach(s => tube([[s * .098, .05, .112], [s * .098, .1, .122], [s * .093, .165, .116]], u => .03 * (1 - u * .92), tooth, { n: 8, rs: 8, to: jawIn, cast: false }));
     [-.033, 0, .033].forEach(x => rbox(.026, .022, .018, .007, tooth, { p: [x, .08, .128 - Math.abs(x) * .2], to: jawIn, cast: false }));
     head.scale.setScalar(1.12);
@@ -641,7 +643,7 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     this.tail.forEach((j, i) => { j.rotation.x = (i ? (pack ? (i < 4 ? .02 : .5) : (i < 4 ? .12 : .34)) : 0) + D.tx[i]; j.rotation.z = Math.sin(t * 3.1 - i * .55) * .11 * wag * (i ? 1 : .6) + D.tz[i]; });
     /* face */
     const fc = follow(D.face1, D.face1M, [p.jaw ?? .45, p.mood ?? -.1], Kf(.055)), jaw = fc[0], mood = fc[1];
-    this.cav.scale.y = lerp(.012, .2, jaw); this.cav.position.y = -lerp(0, .1, jaw);
+    this.cav.scale.y = lerp(.012, .24, jaw); this.cav.position.y = -lerp(0, .12, jaw); this.throat.visible = jaw > .06;
     this.tongue.visible = jaw > .2;
     this.fangs.forEach(f => { f.scale.y = lerp(.5, 1, ss(jaw, .1, .7)); });   /* closed, only the fang tips show; they bare fully as the mouth opens */
     this.chin.position.y = .195 - jaw * .09; this.chin.rotation.x = jaw * .5;
