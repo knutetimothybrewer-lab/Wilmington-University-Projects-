@@ -25,7 +25,7 @@ export function follow(cur, mid, target, k) {
 export const C = {
   gold: 0xf6b81a, goldHi: 0xffd65a, goldDk: 0xc07f06, goldDeep: 0x8a5406, cream: 0xffe9a6, creamHi: 0xfff6d8,
   green: 0x14833f, greenDk: 0x0b5a2b, greenDeep: 0x07421f,
-  ink: 0x1d1a16, nose: 0x3d3d47, white: 0xffffff, red: 0xd6312a, dark: 0x23262b,
+  ink: 0x1d1a16, nose: 0x444448, white: 0xffffff, red: 0xd6312a, dark: 0x23262b,
 };
 
 /* ---------- materials ---------- */

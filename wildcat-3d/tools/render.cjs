@@ -4,7 +4,7 @@
    node tools/render.cjs --pose wave --view threeq --size 2160x2160 --out renders/wave.png
    node tools/render.cjs --set library            (re-makes every picture in renders/)
 
-   --pose      stand wave cheer thumbsUp hips present point think flex roar walk
+   --pose      stand wave cheer thumbsUp hips present point think flex roar mascot walk
    --view      full front threeq side back bust face low     or  --cam az,el,dist,atX,atY,atZ
    --size      WIDTHxHEIGHT in pixels (default 2160x2160)
    --wear      comma list: backpack gradcap headset hardhat vest headband cap whistle
@@ -21,8 +21,8 @@ const args = {}; process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith
 
 const LIBRARY = [
   ['stand', 'threeq'], ['stand', 'front'], ['wave', 'front'], ['cheer', 'threeq'], ['thumbsUp', 'bust'], ['hips', 'low'], ['present', 'front'],
-  ['point', 'front'], ['think', 'bust'], ['flex', 'front'], ['roar', 'bust'], ['walk', 'side'], ['stand', 'face'], ['stand', 'back'],
-].map(([pose, view]) => ({ pose, view, out: `renders/wildcat-${pose}-${view}.png`, size: view === 'face' || view === 'bust' ? '2400x2400' : pose === 'present' || pose === 'point' ? '2600x2600' : '2000x2600' }));
+  ['point', 'front'], ['think', 'bust'], ['flex', 'front'], ['roar', 'bust'], ['walk', 'side', .3], ['stand', 'face'], ['stand', 'back'], ['mascot', 'front'], ['mascot', 'bust'],
+].map(([pose, view, t]) => ({ pose, view, t, out: `renders/wildcat-${pose}-${view}.png`, size: view === 'face' || view === 'bust' ? '2400x2400' : pose === 'present' || pose === 'point' ? '2600x2600' : '2000x2600' }));
 
 function job(a) {
   const [w, h] = String(a.size || '2160x2160').split('x').map(Number), o = { pose: a.pose || 'stand', view: a.view || 'threeq', width: w, height: h, ss: +(a.ss || 2), backdrop: a.backdrop || 'none' };

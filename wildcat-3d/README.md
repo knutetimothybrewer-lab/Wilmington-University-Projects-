@@ -5,9 +5,12 @@ this Wildcat, so the character looks the same everywhere.
 
 Live page after merge: https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/wildcat-3d/
 
-Original art in the spirit of the Wilmington University Wildcat (it is not the official logo file): a gold bobcat with
-tall dark-tipped ears, a spiky cheek ruff, soft green eyes, a broad grey nose, fangs, and a green knit sweater with
-white WU letters and ribbed collar, cuffs and hem. Paws have four fingers, a thumb on the correct side, claws and pads.
+A 3D sculpt modelled on the official Wilmington University Wildcat mascot picture Knute supplied (the official picture
+itself is not in this folder): gold fur in the official gold, big black-lined ears, a jagged cheek ruff, small green eyes
+under a heavy dark lid line and scowling brows, a wide grey nose, pale whisker pads with dots, a big open mouth with four
+fangs, a broad chest and thick arms in a green knit sweater with a rolled collar, ribbed cuffs and hem, and white WU
+letters stacked on a slant. Paws have four fingers, a thumb on the correct side, claws and pads. The `mascot` pose is
+the stance of the official picture: one paw on the hip, the other fist forward, head turned, roaring.
 
 ## What is in this folder
 
@@ -16,7 +19,7 @@ white WU letters and ribbed collar, cuffs and hem. Paws have four fingers, a thu
 | `index.html` + `app.js` | The model studio page: turn the Wildcat, pick a pose, face, outfit and background, save a picture up to 8K. |
 | `example.html` | The shortest possible page that puts the Wildcat in a scene (one script tag). |
 | `src/wildcat.js` | The model: `Wildcat` class, the pose function, outfits, and pose pieces (`stand`, `walk`, `stroll`, `jump`, `mix`, `ARM`). |
-| `src/poses.js` | Named poses: stand, wave, cheer, thumbsUp, hips, present, point, think, flex, roar, walk. |
+| `src/poses.js` | Named poses: stand, wave, cheer, thumbsUp, hips, present, point, think, flex, roar, mascot, walk. |
 | `src/sculpt.js` | The sculpting tool: soft blends of simple solids, skinned with a smooth mesh (head, ears, jaw, nose, body, paws, feet). |
 | `src/fur.js` | The coat: an undercoat of thin shells plus real guard-hair strands grown in clumps, painted and combed per point. |
 | `src/studio.js` | Lights, soft shadows, camera views, and `still()` for very large cut-out pictures. |
@@ -87,10 +90,11 @@ A second Wildcat can dress differently: `new Wildcat({ sweater: 0xffffff, chest:
 
 ## House rules for the Wildcat (from Knute's reviews)
 
-- Eyes are soft and gentle by default. The fierce look is for a roar or game face, not the resting face.
+- The look follows the official mascot picture. `mood` runs from -1 (friendly: open eyes, relaxed brows) to 1 (the
+  official scowl); `jaw` from 0 (closed, fang tips showing) to 1 (full roar). The `mascot` pose uses the official face.
 - Every paw shows a real thumb in the right place, with fingers, knuckles and claws.
 - The head is big: put props beside it, never over it. A yellow hard hat vanishes on gold fur, so use white or red.
-- No real brands or trademarks in scenes. This model is original art, not the official logo.
+- No real brands or trademarks in scenes. The Wildcat and the WU letters are the university's own mascot, used for its own course.
 
 ## Checked and not checked
 

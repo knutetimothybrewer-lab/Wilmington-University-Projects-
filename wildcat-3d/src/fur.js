@@ -37,8 +37,8 @@ export function dress(geo, paint) {
 const shellMats = new Map();
 function shellMat(o) {
   const key = JSON.stringify(o); if (shellMats.has(key)) return shellMats.get(key);
-  const m = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0xffffff, vertexColors: true, roughness: o.rough ?? .9, sheen: o.sheen ?? .3, sheenRoughness: .5, sheenColor: new THREE.Color(o.sheenColor ?? 0xffe7a0), alphaToCoverage: true });
-  const comb = (o.comb ?? .9).toFixed(3), root = (o.root ?? .6).toFixed(3), fill = (o.fill ?? .7).toFixed(3);
+  const m = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0xffffff, vertexColors: true, roughness: o.rough ?? .9, sheen: o.sheen ?? .2, sheenRoughness: .5, sheenColor: new THREE.Color(o.sheenColor ?? 0xffc864), alphaToCoverage: true });
+  const comb = (o.comb ?? .9).toFixed(3), root = (o.root ?? .74).toFixed(3), fill = (o.fill ?? .7).toFixed(3);
   m.onBeforeCompile = sh => {
     sh.uniforms.furLod = FUR.lod;
     sh.vertexShader = sh.vertexShader
@@ -59,7 +59,9 @@ function shellMat(o) {
         fq += (vec3(fr1, fr2, fr3) - .5) * .42;
         float fhgt = vLayer / mix(.55, 1.0, fr1);
         float fd = length(fq), frad = ${fill} * (1.0 - fhgt * fhgt), faa = max(fwidth(fd), .0001);
-        diffuseColor.a = fhgt > 1.0 ? 0.0 : smoothstep(-faa, faa, frad - fd);
+        /* from far away the hairs are finer than a pixel: use the share of the cell they cover, so the coat keeps its colour at any size */
+        float fcov = clamp(3.1416 * frad * frad, 0.0, 1.0);
+        diffuseColor.a = fhgt > 1.0 ? 0.0 : mix(smoothstep(-faa, faa, frad - fd), fcov, smoothstep(.3, .9, faa));
         if (diffuseColor.a < .03) discard;
         diffuseColor.rgb *= mix(${root}, 1.06, pow(vLayer, .8)) * mix(1.0, mix(.93, 1.07, fr2), vLayer);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -87,7 +89,7 @@ export function shells(base, len, cell, layers, o = {}) {
 const strandMats = new Map();
 function strandMat(o) {
   const key = JSON.stringify(o); if (strandMats.has(key)) return strandMats.get(key);
-  const m = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0xffffff, vertexColors: true, roughness: o.rough ?? .85, sheen: o.sheen ?? .22, sheenRoughness: .45, sheenColor: new THREE.Color(o.sheenColor ?? 0xfff0b8), side: THREE.DoubleSide, alphaToCoverage: true });
+  const m = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0xffffff, vertexColors: true, roughness: o.rough ?? .85, sheen: o.sheen ?? .15, sheenRoughness: .45, sheenColor: new THREE.Color(o.sheenColor ?? 0xffd27a), side: THREE.DoubleSide, alphaToCoverage: true });
   const F = (v, d) => (v ?? d).toFixed(4);
   m.onBeforeCompile = sh => {
     sh.uniforms.furLod = FUR.lod; sh.uniforms.uViewH = FUR.viewH;
@@ -117,7 +119,7 @@ function strandMat(o) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.a = vFade * smoothstep(1.0, .45, abs(vSide)) * smoothstep(1.0, .9, vT);
         if (diffuseColor.a < .04) discard;
-        diffuseColor.rgb *= mix(${F(o.root, .46)}, ${F(o.tip, 1.04)}, pow(vT, .7)) * (.88 + vSeed * .24);`)
+        diffuseColor.rgb *= mix(${F(o.root, .62)}, ${F(o.tip, .92)}, pow(vT, .7)) * (.88 + vSeed * .24);`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         normal = normalize(vNormal); nonPerturbedNormal = normal;`);
   };

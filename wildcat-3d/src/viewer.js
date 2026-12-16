@@ -18,7 +18,7 @@ function boot() {
   const SHOT = qs.has('shot');
   const small = Math.min(innerWidth, innerHeight) < 520;
   const S = {
-    q: qs.get('q') || (small ? 'film' : 'hero'), pose: qs.get('pose') || 'stand', view: qs.get('view') || 'threeq',
+    q: qs.get('q') || (small ? 'film' : 'hero'), pose: qs.get('pose') || 'mascot', view: qs.get('view') || 'threeq',
     mood: qs.has('mood') ? +qs.get('mood') : null, jaw: qs.has('jaw') ? +qs.get('jaw') : null,
     wear: (qs.get('wear') || '').split(',').filter(Boolean), bg: qs.get('bg') || 'green', spin: qs.has('spin'), t: 0,
   };
@@ -60,7 +60,7 @@ function boot() {
     const box = $(sel); box.innerHTML = '';
     items.forEach(([id, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.id = id; b.setAttribute('aria-pressed', String(cur() === id || (Array.isArray(cur()) && cur().includes(id)))); b.onclick = () => { pick(id); box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(cur() === x.dataset.id || (Array.isArray(cur()) && cur().includes(x.dataset.id))))); }; box.append(b); });
   };
-  const POSE_LABEL = { stand: 'Stand', wave: 'Wave', cheer: 'Cheer', thumbsUp: 'Thumbs up', hips: 'Paws on hips', present: 'Present', point: 'Point', think: 'Think', flex: 'Flex', roar: 'Roar', walk: 'Walk' };
+  const POSE_LABEL = { mascot: 'Mascot', stand: 'Stand', wave: 'Wave', cheer: 'Cheer', thumbsUp: 'Thumbs up', hips: 'Paws on hips', present: 'Present', point: 'Point', think: 'Think', flex: 'Flex', roar: 'Roar', walk: 'Walk' };
   btns('#poses', POSE_NAMES.map(n => [n, POSE_LABEL[n] || n]), () => S.pose, id => { S.pose = id; });
   btns('#views', [['threeq', 'Three-quarter'], ['front', 'Front'], ['side', 'Side'], ['back', 'Back'], ['bust', 'Shoulders up'], ['face', 'Face'], ['low', 'Hero angle']], () => S.view, id => setView(id));
   btns('#wear', [['backpack', 'Backpack'], ['gradcap', 'Graduation cap'], ['headset', 'Headset'], ['hardhat', 'Hard hat'], ['vest', 'Safety vest'], ['headband', 'Headband'], ['cap', 'Coach cap'], ['whistle', 'Whistle']], () => S.wear, id => { S.wear = S.wear.includes(id) ? S.wear.filter(x => x !== id) : [...S.wear, id]; });
