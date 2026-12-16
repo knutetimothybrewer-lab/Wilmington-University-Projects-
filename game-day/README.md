@@ -19,8 +19,10 @@ full screen where the browser allows it (Esc or "Close film" returns to the bann
 
 ## Paste at the top of the Canvas homepage (HTML editor)
 
+Canvas drops CSS `aspect-ratio` and `height: auto`, so the iframe needs a fixed height: 619 px is 16:9 at Canvas's 1100 px content width.
+
 ```html
-<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/game-day/" width="1280" height="720" style="border: 0; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9;" title="MED 7830: AI Literacy for Educators. Game day banner: click to see your journey" allow="autoplay; fullscreen" allowfullscreen="allowfullscreen"></iframe></p>
+<p><iframe src="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/game-day/" width="1100" height="619" style="border: 0; width: 100%; max-width: 1100px; height: 619px;" title="MED 7830: AI Literacy for Educators. Game day banner: click to see your journey" allow="autoplay; fullscreen" allowfullscreen="allowfullscreen"></iframe></p>
 <p><a href="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/game-day/" target="_blank" rel="noopener">Open the game day banner and your journey film in a new tab</a></p>
 ```
 
