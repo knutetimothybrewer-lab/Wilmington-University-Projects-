@@ -1,6 +1,7 @@
 /* Shared helpers: math, easing, materials, quick mesh builders, canvas-texture signs. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export { THREE };
 
@@ -85,8 +86,13 @@ export const C = {
 
 /* ---------- materials ---------- */
 const mcache = new Map();
+export const SETS = { auto: false };            /* true while the sets are being built: their plain matte surfaces then get a fine grain. The Wildcat is built before, so his materials stay as they are */
+/* o.t: the surface's kind of detail (see KIND below); ts: its size, 1 = life size; tk: its strength; c2: its second colour (mortar, grout, gaps) and tmk how much of it shows;
+   tv: how much the tone varies; tl: true = it travels with the object; tx: true = turned a quarter turn */
 export function mat(color, o = {}) {
-  const k = color + JSON.stringify(o);
+  let t = o.t;
+  if (t === undefined && SETS.auto && o.o === undefined && o.e === undefined && !o.phys && (o.r ?? .72) >= .4 && !(o.m > .4)) t = 'grain';
+  const k = color + JSON.stringify(o) + (t && o.t === undefined ? '|a' : '');
   if (mcache.has(k)) return mcache.get(k);
   const P = o.phys ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
   const m = new P({ color, roughness: o.r ?? .72, metalness: o.m ?? 0 });
@@ -96,6 +102,7 @@ export function mat(color, o = {}) {
   if (o.flat) m.flatShading = true;
   if (o.phys) Object.assign(m, o.phys);
   if (o.env !== undefined) m.envMapIntensity = o.env;
+  if (t) detail(m, t, o);
   mcache.set(k, m);
   return m;
 }
@@ -106,6 +113,192 @@ export function glow(color, k = 2.2, o = {}) {
   if (o.o !== undefined) { m.transparent = true; m.opacity = o.o; m.depthWrite = false; }
   if (o.add) { m.blending = THREE.AdditiveBlending; m.transparent = true; m.depthWrite = false; }
   if (o.side) m.side = o.side;
+  return m;
+}
+
+/* soft puff for dust, smoke and steam: a ball that thins out toward its rim and is eaten away by a wispy pattern of its own,
+   so a cluster of them reads as a cloud and not as a pile of balls. o: opacity; soft: how fast the rim fades; e, ei: a glow that fills its dark side. */
+export function puff(color, o = {}) {
+  const k = 'puff' + color + JSON.stringify(o);
+  if (mcache.has(k)) return mcache.get(k);
+  const m = new THREE.MeshLambertMaterial({ color, transparent: true, opacity: o.o ?? .6, depthWrite: false });
+  if (o.e !== undefined) { m.emissive = new THREE.Color(o.e); m.emissiveIntensity = o.ei ?? 1; }
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPuff;\nvarying float vSeed;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPuff = normalize(position);\nvSeed = float(gl_InstanceID);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vPuff; varying float vSeed;
+float puffH(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float puffN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(puffH(i), puffH(i + vec3(1, 0, 0)), f.x), mix(puffH(i + vec3(0, 1, 0)), puffH(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(puffH(i + vec3(0, 0, 1)), puffH(i + vec3(1, 0, 1)), f.x), mix(puffH(i + vec3(0, 1, 1)), puffH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`)
+      .replace('#include <opaque_fragment>', `{ float rim = abs(dot(normalize(normal), normalize(vViewPosition)));
+  float wisp = puffN(vPuff * 2.6 + vSeed * 3.71) * .62 + puffN(vPuff * 6.3 - vSeed * 1.37) * .38;
+  diffuseColor.a *= pow(rim, ${(o.soft ?? 1.7).toFixed(2)}) * smoothstep(.12, .62, wisp + rim * .42); }
+#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => k;
+  mcache.set(k, m);
+  return m;
+}
+
+/* ---------- surface detail ----------
+   Set surfaces carry a fine texture of their own kind: brick courses, wood grain, the pores of concrete, the weave of cloth.
+   Each kind is drawn once by a small shader into a tile that repeats (tone, second-colour mask, roughness, height) and is then
+   wrapped onto shapes from their own sides. Nothing needs unwrapping, and because it is a real texture it is filtered at any
+   distance, so nothing shimmers in the film. */
+let RDR = null;
+export const useRenderer = r => { RDR = r; };
+const F = x => (+x).toFixed(5);
+const BK = `precision highp float; varying vec2 vUv;
+float h21(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float pn(vec2 p, vec2 per) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(mod(i, per)), h21(mod(i + vec2(1.0, 0.0), per)), f.x), mix(h21(mod(i + vec2(0.0, 1.0), per)), h21(mod(i + vec2(1.0, 1.0), per)), f.x), f.y); }
+float pf(vec2 uv, vec2 f0, int oct, float seed) { float s = 0.0, a = .5, n = 0.0; vec2 f = f0; for (int i = 0; i < 6; i++) { if (i >= oct) break; s += a * pn(uv * f + seed + float(i) * 19.0, f); n += a; a *= .5; f *= 2.0; } return s / n; }
+vec2 wor(vec2 p, vec2 per) { vec2 i = floor(p), f = fract(p); float d1 = 9.0, id = 0.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), c = mod(i + g, per), r = g + vec2(h21(c), h21(c + 31.7)) - f; float d = dot(r, r); if (d < d1) { d1 = d; id = h21(c + 7.3); } }
+  return vec2(sqrt(d1), id); }`;
+/* bricks, pavers and blocks laid in courses: nx by ny to a tile, each bw by bh metres, half a joint j wide, edges rounded over bev, tone varying by vr */
+const courses = (nx, ny, bw, bh, j, bev, vr) => ({ s: [nx * bw, ny * bh], planar: 1, px: 1024, code: `
+  vec2 b = uv * vec2(${nx}.0, ${ny}.0); float row = floor(b.y); b.x += mod(row, 2.0) * .5; vec2 id = mod(floor(b), vec2(${nx}.0, ${ny}.0)); vec2 q = fract(b);
+  vec2 e = min(q, 1.0 - q) * vec2(${F(bw)}, ${F(bh)}); float face = smoothstep(${F(j)}, ${F(j + bev)}, min(e.x, e.y));
+  float rnd = h21(id + 3.0), rn2 = h21(id + 11.0), grit = pn(uv * vec2(${nx * 46}.0, ${ny * 15}.0), vec2(${nx * 46}.0, ${ny * 15}.0)), blot = pf(uv, vec2(${nx * 2}.0, ${ny * 2}.0), 3, 4.0);
+  v = mix(.5 + (grit - .5) * .2, .5 + (rnd - .5) * ${F(vr)} + (grit - .5) * .16 + (blot - .5) * .14, face);
+  m = 1.0 - face; r = .5 + (rn2 - .5) * .4 * face + (1.0 - face) * .3; h = face * (.82 + (rn2 - .5) * .2 + (grit - .5) * .12);` });
+/* amp: how deep the relief is, in metres. val, mask, rough, mac: how strongly the tile moves tone, second colour and shine, and how much the tone drifts over metres.
+   dark: with no second colour given, the mask darkens the surface's own colour by this much */
+const KIND = {
+  grain: { s: 1.5, amp: .0011, val: .3, rough: .22, mac: .1, code: `
+    v = .5 + (pf(uv, vec2(6.0), 4, 0.0) - .5) * .55 + (pn(uv * 200.0, vec2(200.0)) - .5) * .22; r = .5 + (pf(uv, vec2(12.0), 3, 5.0) - .5) * .8;
+    h = .5 + (pf(uv, vec2(48.0), 3, 9.0) - .5) * .75 + (pn(uv * 250.0, vec2(250.0)) - .5) * .25;` },
+  stucco: { s: 1.2, amp: .0045, val: .3, rough: .2, mac: .14, code: `
+    float a = pf(uv, vec2(22.0), 4, 0.0), b2 = pn(uv * 150.0, vec2(150.0)); v = .5 + (pf(uv, vec2(4.0), 4, 6.0) - .5) * .5 + (a - .5) * .3; r = .5 + (a - .5) * .5; h = a * .8 + b2 * .2;` },
+  brick: { ...courses(6, 12, .46, .153, .007, .009, .5), amp: .009, val: 1, mask: 1, rough: .3, mac: .12, c2: 0xcfc0aa },
+  paver: { ...courses(4, 8, .6, .3, .005, .01, .34), amp: .006, val: 1, mask: .8, rough: .3, mac: .12, dark: .5 },
+  block: { ...courses(3, 6, .8, .4, .006, .012, .22), amp: .006, val: 1, mask: .85, rough: .25, mac: .12, dark: .55 },
+  wood: { s: [2.4, 1.2], planar: 1, px: 1024, amp: .0032, val: 1, mask: .85, rough: .3, mac: .08, dark: .3, code: `
+    float a = uv.y * 8.0; float id = mod(floor(a), 8.0); float q = fract(a); float al = uv.x + h21(vec2(id, 5.0)); float jq = fract(al); float rnd = h21(vec2(id, 7.0));
+    float gap = smoothstep(0.0, .022, min(q, 1.0 - q)) * smoothstep(0.0, .0016, min(jq, 1.0 - jq));
+    float wob = pn(vec2(uv.x * 3.0 + floor(rnd * 16.0), id), vec2(3.0, 8.0));
+    float g = pn(vec2(uv.x * 5.0 + floor(rnd * 16.0), (q + wob * .35) * 22.0 + id * 7.0), vec2(5.0, 4096.0)), g2 = pn(vec2(uv.x * 40.0, q * 90.0 + id * 13.0), vec2(40.0, 4096.0));
+    v = .5 + (rnd - .5) * .34 + (g - .5) * .3 + (g2 - .5) * .1; m = 1.0 - gap; r = .5 + (g - .5) * .5; h = gap * (.75 + (g - .5) * .3 + (g2 - .5) * .1);` },
+  concrete: { s: 2, amp: .0016, val: .55, rough: .3, mac: .16, code: `
+    float c1 = pf(uv, vec2(3.0), 4, 0.0), c2 = pn(uv * 160.0, vec2(160.0)), p = smoothstep(.8, .95, pn(uv * 90.0 + 40.0, vec2(90.0)));
+    v = .5 + (c1 - .5) * .5 + (c2 - .5) * .18 - p * .22; r = .5 + (pf(uv, vec2(5.0), 3, 7.0) - .5) * .6; h = .6 + (pf(uv, vec2(20.0), 3, 3.0) - .5) * .5 - p * .5;` },
+  asphalt: { s: 2, amp: .003, val: 1, rough: .5, mac: .2, code: `
+    float st = smoothstep(.58, .82, pn(uv * 170.0, vec2(170.0))), st2 = pn(uv * 240.0 + 9.0, vec2(240.0));
+    v = .42 + st * .42 * st2 + (pf(uv, vec2(4.0), 3, 0.0) - .5) * .3; r = .55 - st * .35; h = pn(uv * 110.0, vec2(110.0)) * .6 + st * .4;` },
+  shingle: { s: [2.4, 1.6], planar: 1, px: 1024, amp: .016, val: 1, mask: .7, rough: .3, mac: .1, dark: .25, code: `
+    vec2 b = uv * 8.0; float row = mod(floor(b.y), 8.0); b.x += h21(vec2(row, 2.0)); vec2 id = vec2(mod(floor(b.x), 8.0), row); vec2 q = fract(b);
+    float rnd = h21(id + 5.0), tab = smoothstep(0.0, .035, min(q.x, 1.0 - q.x)), lip = smoothstep(0.0, .06, q.y), shade = smoothstep(.7, 1.0, q.y), gr = pn(uv * vec2(320.0, 224.0), vec2(320.0, 224.0));
+    v = .5 + (rnd - .5) * .4 + (gr - .5) * .25; m = max(1.0 - tab, shade * .8); r = .5 + (gr - .5) * .4; h = (1.0 - q.y) * (.7 + rnd * .3) * tab * lip + (gr - .5) * .08;` },
+  siding: { s: [2.4, 1.28], planar: 1, px: 1024, amp: .014, val: 1, mask: .7, rough: .25, mac: .08, dark: .45, code: `
+    float a = uv.y * 8.0; float id = mod(floor(a), 8.0); float q = fract(a); float rnd = h21(vec2(id, 9.0));
+    float g = pn(vec2(uv.x * 6.0 + floor(rnd * 9.0), q * 14.0 + id * 5.0), vec2(6.0, 4096.0)), lip = smoothstep(0.0, .07, q), shade = smoothstep(.78, 1.0, q);
+    v = .5 + (rnd - .5) * .12 + (g - .5) * .14; m = shade * .75; r = .5 + (g - .5) * .3; h = (1.0 - q) * lip + (g - .5) * .05;` },
+  metal: { s: 1, amp: .0003, val: .6, rough: .5, mac: .06, code: `
+    float s1 = pn(uv * vec2(6.0, 300.0), vec2(6.0, 300.0)), s2 = pn(uv * vec2(14.0, 120.0) + 20.0, vec2(14.0, 120.0)), sp = pf(uv, vec2(5.0), 3, 2.0);
+    v = .5 + (s1 - .5) * .1 + (s2 - .5) * .08 + (sp - .5) * .12; r = .5 + (s1 - .5) * .5 + (s2 - .5) * .3 + (sp - .5) * .25; h = .5 + (s1 - .5) * .5;` },
+  plastic: { s: .8, amp: .0004, val: .6, rough: .4, mac: .04, code: `
+    float o1 = pf(uv, vec2(30.0), 2, 0.0), sc = max(smoothstep(.97, 1.0, pn(uv * vec2(4.0, 380.0), vec2(4.0, 380.0))), smoothstep(.97, 1.0, pn(uv * vec2(380.0, 4.0) + 70.0, vec2(380.0, 4.0))));
+    v = .5 - sc * .06 + (o1 - .5) * .04; r = .5 + sc * .5 + (pf(uv, vec2(7.0), 3, 4.0) - .5) * .35; h = .5 + (o1 - .5) * .8 - sc * .3;` },
+  tile: { s: 1.3, planar: 1, px: 1024, amp: .0022, val: 1, mask: 1, rough: .5, mac: .05, code: `
+    vec2 b = uv * 2.0; vec2 id = mod(floor(b), 2.0); vec2 q = fract(b); float t = smoothstep(.006, .016, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
+    float rnd = h21(id + 2.0), cl = pf(uv, vec2(6.0), 3, 0.0); v = mix(.24, .5 + (rnd - .5) * .08 + (cl - .5) * .1, t); m = mod(id.x + id.y, 2.0) * t;
+    r = mix(.95, .5 + (rnd - .5) * .2 + (cl - .5) * .25, t); h = t * (.9 + (rnd - .5) * .1);` },
+  dirt: { s: 3, amp: .02, val: .9, rough: .3, mac: .2, code: `
+    float d1 = pf(uv, vec2(3.0), 5, 0.0), d2 = pf(uv, vec2(14.0), 4, 6.0), pb = smoothstep(.72, .9, pn(uv * 60.0 + 30.0, vec2(60.0)));
+    v = .5 + (d1 - .5) * .6 + (d2 - .5) * .3 - pb * .12 + (pn(uv * 256.0, vec2(256.0)) - .5) * .15; r = .5 + (d2 - .5) * .4; h = d1 * .55 + d2 * .3 + pb * .15;` },
+  fabric: { s: .5, amp: .0009, val: .7, rough: .2, mac: .08, code: `
+    vec2 w = uv * 96.0; float wv = .5 + .5 * sin(w.x * 6.2832) * sin(w.y * 6.2832); v = .5 + (wv - .5) * .3 + (pf(uv, vec2(5.0), 3, 0.0) - .5) * .25; r = .6; h = wv;` },
+  leaf: { s: 1.2, px: 1024, amp: .03, val: 1, mask: .75, rough: .3, mac: .16, dark: .3, code: `
+    vec2 w = wor(uv * 11.0, vec2(11.0)); float L = 1.0 - smoothstep(.2, .66, w.x); v = .3 + L * .45 + (w.y - .5) * .3; m = 1.0 - smoothstep(0.0, .45, L); r = .5 - L * .3; h = L * (.7 + w.y * .3);` },
+  bark: { s: 1, amp: .014, val: 1, mask: .6, rough: .1, mac: .1, dark: .35, code: `
+    float rg = 1.0 - abs(2.0 * pn(uv * vec2(12.0, 2.0) + vec2(pn(uv * vec2(3.0, 5.0), vec2(3.0, 5.0)) * 1.2, 0.0), vec2(12.0, 2.0)) - 1.0), fine = pn(uv * vec2(90.0, 14.0), vec2(90.0, 14.0));
+    v = .34 + rg * .4 + (fine - .5) * .2; m = 1.0 - smoothstep(.1, .5, rg); r = .6; h = rg * .8 + fine * .2;` },
+  turf: { s: 6, amp: .004, val: .7, mask: .16, rough: .1, mac: .22, c2: 0xb8e070, code: `
+    float t1 = pf(uv, vec2(4.0), 5, 0.0), t2 = pn(uv * 240.0, vec2(240.0)); v = .5 + (t1 - .5) * .5 + (t2 - .5) * .3; m = step(.5, fract(uv.x * 2.0)); h = t2;` },
+  rubber: { s: 1, amp: .0012, val: .5, mask: .8, rough: .25, mac: .06, c2: 0x8f9aa6, code: `
+    float fl = smoothstep(.8, .92, pn(uv * 140.0, vec2(140.0))), fl2 = smoothstep(.84, .95, pn(uv * 90.0 + 50.0, vec2(90.0)));
+    v = .5 + (pf(uv, vec2(5.0), 3, 0.0) - .5) * .25 + (pn(uv * 250.0, vec2(250.0)) - .5) * .2; m = max(fl, fl2 * .7); r = .55 - fl * .2; h = .5 + (pn(uv * 200.0, vec2(200.0)) - .5) * .6;` },
+  chalk: { s: [3, 2], planar: 1, amp: 0, val: .9, mask: .35, rough: .2, mac: 0, c2: 0xcfd6d0, code: `
+    v = .5 + (pf(uv, vec2(3.0, 2.0), 5, 0.0) - .5) * .9; m = smoothstep(.5, .85, pf(uv, vec2(2.0, 5.0), 4, 8.0)); r = .5 + (pf(uv, vec2(6.0, 4.0), 3, 3.0) - .5) * .6;` },
+  wet: { s: 4, amp: .002, val: .5, rough: 1, mac: .1, code: `
+    float pd = smoothstep(.46, .58, pf(uv, vec2(3.0), 4, 0.0)), gr = pn(uv * 200.0, vec2(200.0)); v = .5 - pd * .25 + (gr - .5) * .2 * (1.0 - pd); r = .78 - pd * .6; h = (1.0 - pd) * (.5 + (pf(uv, vec2(30.0), 3, 5.0) - .5) * .8);` },
+  flake: { s: .35, amp: .00025, val: .5, rough: .3, mac: 0, code: `
+    float f1 = pn(uv * 256.0, vec2(256.0)), f2 = pn(uv * 180.0 + 31.0, vec2(180.0)); v = .5 + (f1 - .5) * .5 * step(.6, f2); r = .5 + (f2 - .5) * .7; h = f1;` },
+};
+let BCAM = null, MAC = null;
+function bake(code, px = 512) {
+  const rt = new THREE.WebGLRenderTarget(px, px, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping });
+  rt.texture.anisotropy = Math.min(8, RDR.capabilities.getMaxAnisotropy());
+  const m = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: `${BK}\nvoid main(){ vec2 uv = vUv; float v = .5, m = 0.0, r = .5, h = .5;\n${code}\n gl_FragColor = vec4(v, m, r, h); }`, depthTest: false, depthWrite: false });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), sc = new THREE.Scene(); q.frustumCulled = false; sc.add(q);
+  BCAM = BCAM || new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const prev = RDR.getRenderTarget(); RDR.setRenderTarget(rt); RDR.render(sc, BCAM); RDR.setRenderTarget(prev);
+  m.dispose(); q.geometry.dispose();
+  return rt.texture;
+}
+function detail(m, kind, o) {
+  const K = KIND[kind]; if (!K || !RDR) return;
+  K.tex = K.tex || bake(K.code, K.px); MAC = MAC || bake('v = pf(uv, vec2(4.0), 5, 0.0);', 256);
+  const k = o.tk ?? 1, sc = o.ts ?? 1, sx = (K.s[0] || K.s) * sc, sy = (K.s[1] || K.s) * sc, local = o.tl ?? !K.planar;
+  const c2 = new THREE.Color(o.c2 ?? K.c2 ?? m.color); if (o.c2 === undefined && K.c2 === undefined) c2.multiplyScalar(K.dark ?? 1);
+  const amp = K.amp * k * (o.th ?? 1), val = K.val * (o.tv ?? 1), mask = (K.mask || 0) * (o.tmk ?? 1), rough = K.rough, mac = K.mac * (o.tm ?? 1);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.tDet = { value: K.tex }; sh.uniforms.tMac = { value: MAC }; sh.uniforms.dC2 = { value: c2 };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDp; varying vec3 vDn;').replace('#include <begin_vertex>', `#include <begin_vertex>\n` + (local ? `
+  vec3 dSc = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz)); vDp = position;
+#ifdef USE_INSTANCING
+  dSc *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vDp += vec3(float(gl_InstanceID) * .37);
+#endif
+  vDp *= dSc; vDn = normal;` : `
+  vec4 dW = vec4(position, 1.0); vec3 dNw = normal;
+#ifdef USE_INSTANCING
+  dW = instanceMatrix * dW; dNw = mat3(instanceMatrix) * dNw;
+#endif
+  vDp = (modelMatrix * dW).xyz; vDn = normalize(mat3(modelMatrix) * dNw);`));
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform sampler2D tDet; uniform sampler2D tMac; uniform vec3 dC2; varying vec3 vDp; varying vec3 vDn;
+vec3 dBump(vec3 sp, vec3 sn, vec2 dH, float fd) {
+  vec3 dx = dFdx(sp), dy = dFdy(sp); float lx = dot(dx, dx), ly = dot(dy, dy); if (lx < 1e-18 || ly < 1e-18) return sn;
+  vec3 sx = dx * inversesqrt(lx), sy = dy * inversesqrt(ly), r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1) * fd;
+  /* seen edge-on the relief has no room to show and the sum below would be 0/0 (a spark that the glow pass spreads over the frame): fade it out there */
+  vec3 n = abs(det) * sn - sign(det) * (dH.x * r1 + dH.y * r2) * smoothstep(.015, .16, abs(det)); float l = dot(n, n);
+  return l > 1e-12 ? n * inversesqrt(l) : sn; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  vec3 dNn = normalize(vDn);
+  ${K.planar ? `vec2 dHz = vec2(-dNn.z, dNn.x); float dL = length(dHz); vec3 dT = dL > .02 ? vec3(dHz.x, 0.0, dHz.y) / dL : vec3(1.0, 0.0, 0.0);
+  vec4 dS = texture2D(tDet, vec2(dot(vDp, dT), dot(vDp, cross(dT, dNn)))${o.tx ? '.yx' : ''} * vec2(${F(1 / sx)}, ${F(1 / sy)}));`
+    : `vec3 dQ = vDp * ${F(1 / sx)}; vec3 dWt = pow(abs(dNn), vec3(6.0)); dWt /= max(dWt.x + dWt.y + dWt.z, 1e-6);
+  vec4 dS = texture2D(tDet, dQ.zy) * dWt.x + texture2D(tDet, dQ.xz) * dWt.y + texture2D(tDet, dQ.xy) * dWt.z;`}
+  float dMc = texture2D(tMac, vDp.xz * .13 + vDp.y * vec2(.11, .07)).r;
+  diffuseColor.rgb *= (1.0 + (dS.r - .5) * ${F(val)}) * (1.0 + (dMc - .5) * ${F(mac)});
+  diffuseColor.rgb = mix(diffuseColor.rgb, dC2 * (1.0 + (dS.r - .5) * ${F(val * .5)}), clamp(dS.g * ${F(mask)}, 0.0, 1.0));
+  float dHt = dS.a * ${F(amp)};`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n  roughnessFactor = clamp(roughnessFactor + (dS.b - .5) * ${F(rough)}, .04, 1.0);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n  normal = dBump(-vViewPosition, normal, vec2(dFdx(dHt), dFdy(dHt)), faceDirection);`);
+  };
+  m.customProgramCacheKey = () => ['det', kind, sx, sy, amp, val, mask, rough, mac, local, !!o.tx].join('|');
+}
+
+/* ---------- polished and wet floors ----------
+   A scene with such a floor asks for a mirror picture (mirror: { y } in its description): main.js then draws the set once more from under the
+   floor, and a floor material made glossy() shows that picture, stronger at a glancing angle, blurred by the floor's roughness and stirred by its relief. */
+export const MIRROR = { tex: { value: null }, mat: { value: new THREE.Matrix4() }, on: { value: 0 } };
+export function glossy(m, o = {}) {
+  const prev = m.onBeforeCompile, pk = m.customProgramCacheKey ? m.customProgramCacheKey() : '', f0 = o.f0 ?? .05;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    sh.uniforms.tMir = MIRROR.tex; sh.uniforms.mMir = MIRROR.mat; sh.uniforms.kMir = MIRROR.on;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 mMir; varying vec4 vMir;').replace('#include <project_vertex>', '#include <project_vertex>\n  vMir = mMir * modelMatrix * vec4(transformed, 1.0);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tMir; uniform float kMir; varying vec4 vMir;')
+      .replace('#include <opaque_fragment>', `{ float mNv = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), mFr = ${F(f0)} + ${F(1 - f0)} * pow(1.0 - mNv, 5.0);
+  vec2 mUv = vMir.xy / vMir.w + (normal.xy - nonPerturbedNormal.xy) * ${F(o.ripple ?? .5)};
+  vec3 mC = textureLod(tMir, mUv, ${F(o.blur ?? .5)} + roughnessFactor * ${F(o.spread ?? 6)}).rgb; if (!(mC.r + mC.g + mC.b < 60.0)) mC = vec3(0.0);
+  outgoingLight += mC * mFr * kMir * ${F(o.k ?? 1)} * (1.0 - roughnessFactor * ${F(o.dull ?? .8)}) * step(0.0, vMir.w); }
+#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => pk + '|gloss' + [f0, o.ripple, o.blur, o.spread, o.k, o.dull].join();
   return m;
 }
 
@@ -136,6 +329,9 @@ export const cap = (r, len, m, o) => mesh(G(`p${r},${len}`, () => new THREE.Caps
 export const torus = (R, r, m, o, arc = TAU, ts = 40) => mesh(G(`t${R},${r},${arc},${ts}`, () => new THREE.TorusGeometry(R, r, 12, ts, arc)), m, o);
 export const plane = (w, h, m, o) => mesh(G(`pl${w},${h}`, () => new THREE.PlaneGeometry(w, h)), m, o);
 export const disc = (r, m, o, sg = 32) => mesh(G(`d${r},${sg}`, () => new THREE.CircleGeometry(r, sg)), m, o);
+/* a rolled steel section (two flanges and a web) lying along X: h tall, w wide across the flanges */
+export const hsec = (len, h, w, m, o, tf = .045, tw = .04) => mesh(G(`h${len},${h},${w},${tf},${tw}`, () => mergeGeometries([
+  new RoundedBoxGeometry(len, tf, w, 1, .008).translate(0, h / 2 - tf / 2, 0), new RoundedBoxGeometry(len, tf, w, 1, .008).translate(0, -h / 2 + tf / 2, 0), new THREE.BoxGeometry(len, h - 2 * tf + .004, tw).toNonIndexed()])), m, o);
 export function grp(o = {}, ...kids) { const g = new THREE.Group(); kids.forEach(k => k && g.add(k)); return put(g, o); }
 /* a bar (cylinder or box) stretched between two points */
 export function bar(a, b, r, m, o = {}) {
@@ -267,20 +463,97 @@ export function grass(w, d, color, o = {}) {
         diffuseColor.rgb *= mix(vec3(.7, .93, .62), vec3(1.14, 1.1, .7), g2) * mix(.58, 1.14, vLayer);`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + vec3(g1 - .5, g3 - .5, g2 - .5) * .5);');
   };
+  m.customProgramCacheKey = () => ['grass', len, cell, far].join('|');
   const x = new THREE.Mesh(g, m); x.rotation.x = -PI / 2; x.castShadow = false; x.receiveShadow = true; x.userData.fur = true; x.frustumCulled = false;
   return put(x, { ...o, r: undefined });
 }
 
 /* ---------- common scenery ---------- */
-export function tree(x, z, s = 1, tint = 0x2f8f4a) {
-  const g = grp({ p: [x, 0, z], s });
-  cyl(.16, .24, 1.6, mat(0x7a5230, { r: .9 }), { p: [0, .8, 0], to: g }, 10);
-  const leaf = mat(tint, { r: .85 }), leaf2 = mat(new THREE.Color(tint).offsetHSL(.02, 0, .06).getHex(), { r: .85 });
-  sph(1.05, leaf, { p: [0, 2.3, 0], s: [1, .92, 1], to: g }, 18, 12);
-  sph(.78, leaf2, { p: [.62, 2.0, .28], to: g }, 16, 10);
-  sph(.74, leaf, { p: [-.6, 1.95, -.2], to: g }, 16, 10);
-  sph(.66, leaf2, { p: [.1, 3.05, -.1], to: g }, 16, 10);
+/* a crown, hedge or bush: dark lumps for the mass and, over them, single leaves that catch the light and stir in the breeze.
+   lumps: [[x, y, z, radius, squash], ...]. o: density (leaves per square metre), leaf (size), floor (no leaves below this height), cast */
+const leafGeo = () => { const g = new THREE.BufferGeometry();       /* a pointed oval, folded a little along its midrib: stem, three points up each side, tip, two on the rib */
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, -.22, .18, 0, -.36, .42, 0, -.3, .7, 0, 0, 1, 0, .3, .7, 0, .36, .42, 0, .22, .18, 0, 0, .3, .09, 0, .65, .07], 3));
+  g.setIndex([0, 8, 1, 1, 8, 2, 2, 8, 9, 2, 9, 3, 3, 9, 4, 0, 7, 8, 7, 6, 8, 6, 9, 8, 6, 5, 9, 5, 4, 9]); g.computeVertexNormals(); return g; };
+let LEAFM = null;
+function leafMat() {
+  if (LEAFM) return LEAFM;
+  const m = LEAFM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6, side: THREE.DoubleSide });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.gTime = GRASS.time;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aN; uniform float gTime;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  float lw = sin(gTime * 2.6 + float(gl_InstanceID) * 1.37) * .5 + sin(gTime * 1.7 + float(gl_InstanceID) * .61) * .5; transformed.z += lw * .16 * position.y * position.y; transformed.x += lw * .05 * position.y;')
+      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n  transformedNormal = normalize(mix(transformedNormal, normalMatrix * aN, .7));');       /* shade each leaf mostly as part of the round crown, so the crown reads as one soft mass */
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
+  };
+  m.customProgramCacheKey = () => 'leafcard';
+  return m;
+}
+export function foliage(lumps, tint, o = {}) {
+  const g = grp(o), R = rng(o.seed ?? 5), base = new THREE.Color(tint), dark = base.clone().multiplyScalar(.5), lite = base.clone().lerp(new THREE.Color(0xd8e86a), .3).multiplyScalar(1.12);
+  const lm = mat(base.clone().multiplyScalar(.62).getHex(), { r: .9, t: 'leaf' });
+  lumps.forEach(l => sph(l[3] * .94, lm, { p: [l[0], l[1], l[2]], s: [1, l[4] ?? 1, 1], to: g, cast: o.cast ?? true }, 14, 10));
+  const size = o.leaf ?? .19, per = o.density ?? 44, spots = [];
+  lumps.forEach((l, li) => {
+    const sy = l[4] ?? 1, n = Math.round(4 * PI * l[3] * l[3] * per);
+    for (let i = 0; i < n; i++) {
+      const u = R() * 2 - 1, a = R() * TAU, q = Math.sqrt(1 - u * u), nx = q * Math.cos(a), ny = u, nz = q * Math.sin(a);
+      const px = l[0] + nx * l[3], py = l[1] + ny * l[3] * sy, pz = l[2] + nz * l[3];
+      if (py < (o.floor ?? -1e9) || (ny < -.6 && !o.under)) continue;
+      let hid = false;
+      for (let j = 0; j < lumps.length && !hid; j++) if (j !== li) { const m2 = lumps[j], dx = px - m2[0], dy = (py - m2[1]) / (m2[4] ?? 1), dz = pz - m2[2]; hid = dx * dx + dy * dy + dz * dz < m2[3] * m2[3] * .8; }
+      if (!hid) spots.push([px, py, pz, nx, ny, nz]);
+    }
+  });
+  const geo = leafGeo(), aN = new Float32Array(spots.length * 3), im = new THREE.InstancedMesh(geo, leafMat(), spots.length), d = new THREE.Object3D(), col = new THREE.Color();
+  const X = v3(), Y = v3(), Z = v3(), N = v3(), M = new THREE.Matrix4(), roll = new THREE.Quaternion();
+  spots.forEach((sp, i) => {
+    N.set(sp[3], sp[4], sp[5]); aN.set([sp[3], sp[4], sp[5]], i * 3);
+    Y.set(sp[3] * .6 + (R() - .5) * .7, sp[4] * .6 - .45 + (R() - .5) * .5, sp[5] * .6 + (R() - .5) * .7).normalize();           /* each leaf hangs outward and a little down */
+    Z.copy(N).addScaledVector(Y, -N.dot(Y)); if (Z.lengthSq() < 1e-4) Z.set(1, 0, 0); Z.normalize(); X.crossVectors(Y, Z);
+    d.position.set(sp[0], sp[1], sp[2]); d.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z)).multiply(roll.setFromAxisAngle(v3(0, 1, 0), (R() - .5) * 1.1));
+    d.scale.setScalar(size * (.7 + R() * .6)); d.updateMatrix(); im.setMatrixAt(i, d.matrix);
+    im.setColorAt(i, col.copy(dark).lerp(lite, clamp(.5 + .4 * sp[4] + (R() - .5) * .22)));
+  });
+  geo.setAttribute('aN', new THREE.InstancedBufferAttribute(aN, 3));
+  im.castShadow = o.cast ?? true; im.receiveShadow = true; im.frustumCulled = false; g.add(im);
   return g;
+}
+export function tree(x, z, s = 1, tint = 0x2f8f4a, o = {}) {
+  const g = grp({ p: [x, 0, z], s }), bk = mat(0x74502f, { r: .95, t: 'bark' });
+  lathe([[.36, 0], [.26, .1], [.2, .38], [.17, 1.0], [.14, 1.7], [.09, 2.3]], bk, { n: 12, to: g });         /* a trunk with a flared foot, and two boughs into the crown */
+  bar([0, 1.25, 0], [.52, 2.0, .22], .07, bk, { to: g, sg: 8 }); bar([0, 1.4, 0], [-.5, 1.95, -.16], .065, bk, { to: g, sg: 8 });
+  g.add(foliage([[0, 2.3, 0, 1.05, .92], [.62, 2.0, .28, .78], [-.6, 1.95, -.2, .74], [.1, 3.05, -.1, .66]], tint, { seed: Math.round(Math.abs(x * 7 + z * 13)) + 1, density: o.density ?? 40, leaf: o.leaf ?? .2, cast: o.cast }));
+  return g;
+}
+/* flower heads on stems: spots = [[x, y, z, size, colour], ...] with y the height of the bloom */
+export function flowers(spots, o = {}) {
+  const g = grp(o), R = rng(o.seed ?? 3), rot = spots.map(() => [(R() - .5) * .6, R() * TAU, (R() - .5) * .6]);
+  const pet = mergeGeometries([0, 1, 2, 3, 4].map(i => { const q = new THREE.SphereGeometry(.5, 7, 5); q.scale(.55, .16, 1); q.translate(0, 0, .62); q.rotateX(-.35); q.rotateY(i * TAU / 5); return q; }));
+  const mid = new THREE.SphereGeometry(.4, 8, 6); mid.scale(1, .6, 1); mid.translate(0, .08, 0);
+  const stem = new THREE.CylinderGeometry(.06, .08, 1, 5); stem.translate(0, -.5, 0);
+  const place = (i, d, k) => { const s = spots[i]; d.position.set(s[0], s[1], s[2]); d.rotation.set(rot[i][0], rot[i][1], rot[i][2]); d.scale.setScalar(s[3] * k); };
+  g.add(inst(pet, mat(0xffffff, { r: .55, t: 0 }), spots.length, (i, d) => { place(i, d, .085); return spots[i][4]; }, { cast: o.cast ?? false }));
+  g.add(inst(mid, mat(0xf2b01e, { r: .7, t: 0 }), spots.length, (i, d) => place(i, d, .085), { cast: false }));
+  g.add(inst(stem, mat(0x3f8a3a, { r: .8, t: 0 }), spots.length, (i, d) => { const s = spots[i]; d.position.set(s[0], s[1], s[2]); d.scale.set(s[3] * .16, s[1] - (o.ground ?? 0), s[3] * .16); }, { cast: false }));
+  return g;
+}
+/* a round column with flutes down it */
+export const fluted = (rt, rb, h, m, o, n = 18) => mesh(G(`fl${rt},${rb},${h},${n}`, () => {
+  const g = new THREE.CylinderGeometry(rt, rb, h, n * 6, 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (Math.hypot(x, z) < 1e-4) continue; const k = 1 - .06 * Math.pow(Math.abs(Math.sin(Math.atan2(z, x) * n / 2)), 1.5); p.setX(i, x * k); p.setZ(i, z * k); }
+  g.computeVertexNormals(); return g; }), m, o);
+/* a lit window seen from outside: warm light, a blind half down, curtains. Returns a glass material that glows with it */
+export function litWindow(lit = 1, seed = 1, warm = '#ffd98a') {
+  const R = rng(seed * 17 + 3), blind = .2 + R() * .45, cur = R() < .6;
+  const t = ctex(128, 160, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#fff3c8'); gr.addColorStop(.6, warm); gr.addColorStop(1, '#c98a3c'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(120,70,20,.16)'; for (let y = 0; y < h * blind; y += 7) g.fillRect(0, y, w, 2);            /* the slats of a blind */
+    g.fillStyle = 'rgba(255,250,225,.5)'; g.fillRect(0, 0, w, h * blind * .08 + 3);
+    if (cur) { g.fillStyle = 'rgba(160,60,40,.42)'; [[0, 1], [w, -1]].forEach(([x, s]) => { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + s * w * .3, 0); g.quadraticCurveTo(x + s * w * .1, h * .5, x + s * w * .16, h); g.lineTo(x, h); g.fill(); }); }
+    else { g.fillStyle = 'rgba(40,80,40,.5)'; g.beginPath(); g.ellipse(w * (.3 + R() * .4), h * .98, w * .16, h * .2, 0, 0, TAU); g.fill(); }     /* a plant on the sill */
+  });
+  const m = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: .12, metalness: 0, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: lit, envMapIntensity: 1.6 });
+  return m;
 }
 export function cloud(x, y, z, s = 1) {
   const g = grp({ p: [x, y, z], s }), m = mat(0xffffff, { r: 1, e: 0xffffff, ei: .35 });

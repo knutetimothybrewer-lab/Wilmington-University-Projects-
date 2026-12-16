@@ -1,5 +1,5 @@
 /* The Wildcat's Journey: an auto-playing 3D film of the WU Wildcat working through the course. */
-import { THREE, clamp, lerp, seg, ss, eIO, eOut, v3, follow, path } from './kit.js';
+import { THREE, clamp, lerp, seg, ss, eIO, eOut, v3, follow, path, useRenderer, MIRROR } from './kit.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -87,6 +87,7 @@ async function boot() {
   catch (e) { document.body.classList.add('nogl'); $('load').hidden = true; return; }
   await fonts();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;        /* the shadows are drawn once a frame (draw() asks for them), not once for each pass that draws the set */
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -101,6 +102,7 @@ async function boot() {
   scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(0xffffff, 1); scene.add(rim, rim.target);
 
+  useRenderer(renderer);                         /* the sets draw their surface textures with it as they are built */
   const cat = new Wildcat();
   const scenes = buildScenes({ cat, scene });
   /* each scene has a clock: keys of [seconds on screen, seconds of its own story], so the parts with words to read can run slower */
@@ -113,6 +115,9 @@ async function boot() {
   const rt = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(16, 9) });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
+  /* a safety net: one pixel that is not a number (or absurdly bright) would be smeared over the whole frame by the glow and focus passes */
+  composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); if (!(c.r + c.g + c.b < 240.0)) c.rgb = vec3(0.0); gl_FragColor = c; }' }));
   const gtao = new GTAOPass(scene, camera, 16, 9);
   gtao.updateGtaoMaterial({ radius: .5, distanceExponent: 1.2, thickness: 1.2, scale: 1.15, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, radiusExponent: 1.2, rings: 2, samples: 12 });
@@ -131,6 +136,30 @@ async function boot() {
   composer.addPass(new OutputPass());
   const grade = new ShaderPass(GradeShader); composer.addPass(grade);
 
+  /* polished and wet floors: the set drawn once more, at half size, as seen from under the floor (see glossy() in kit.js) */
+  const mirRT = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  const mirCam = new THREE.PerspectiveCamera(), mv = { n: v3(0, 1, 0), P: v3(), c: v3(), look: v3(), view: v3(), tgt: v3(), rot: new THREE.Matrix4(), plane: new THREE.Plane(), clip: new THREE.Vector4(), q: new THREE.Vector4(), hid: [] };
+  MIRROR.tex.value = mirRT.texture;
+  function mirror(y) {
+    const m = mv; m.P.set(0, y, 0); m.c.setFromMatrixPosition(camera.matrixWorld); m.rot.extractRotation(camera.matrixWorld);
+    m.view.subVectors(m.P, m.c); if (m.view.dot(m.n) > 0) return false;                      /* the camera is under the floor */
+    m.view.reflect(m.n).negate().add(m.P);
+    m.look.set(0, 0, -1).applyMatrix4(m.rot).add(m.c); m.tgt.subVectors(m.P, m.look).reflect(m.n).negate().add(m.P);
+    mirCam.position.copy(m.view); mirCam.up.set(0, 1, 0).applyMatrix4(m.rot).reflect(m.n); mirCam.lookAt(m.tgt);
+    mirCam.near = camera.near; mirCam.far = camera.far; mirCam.updateMatrixWorld(); mirCam.projectionMatrix.copy(camera.projectionMatrix);
+    MIRROR.mat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(mirCam.projectionMatrix).multiply(mirCam.matrixWorldInverse);
+    /* nothing under the floor may show in it: tilt the near plane of the mirror's camera to lie in the floor */
+    m.plane.setFromNormalAndCoplanarPoint(m.n, m.P).applyMatrix4(mirCam.matrixWorldInverse); m.clip.set(m.plane.normal.x, m.plane.normal.y, m.plane.normal.z, m.plane.constant);
+    const e = mirCam.projectionMatrix.elements;
+    m.q.set((Math.sign(m.clip.x) + e[8]) / e[0], (Math.sign(m.clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); m.clip.multiplyScalar(2 / m.clip.dot(m.q));
+    e[2] = m.clip.x; e[6] = m.clip.y; e[10] = m.clip.z + 1 - .003; e[14] = m.clip.w;
+    active.group.traverse(o => { if (o.visible && (o.userData.noMirror || o.userData.fur)) { o.visible = false; m.hid.push(o); } });
+    cat.root.traverse(o => { if (o.visible && o.userData.fur) { o.visible = false; m.hid.push(o); } });
+    const prev = renderer.getRenderTarget(); renderer.setRenderTarget(mirRT); renderer.render(scene, mirCam); renderer.setRenderTarget(prev);
+    for (const o of m.hid) o.visible = true; m.hid.length = 0;
+    return true;
+  }
+
   /* quality steps: 0 and 1 have every effect; 2 and 3 drop contact shadows and depth of field; 4 is the bare film */
   const DPR = [2, 1.5, 1.25, 1, .8];
   let q = Number(Q.get('q')) || ((window.devicePixelRatio || 1) > 1.6 ? 1 : 0);
@@ -138,7 +167,7 @@ async function boot() {
     const w = stage.clientWidth || 960, h = stage.clientHeight || 540;
     const dpr = Math.min(window.devicePixelRatio || 1, DPR[q]);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
-    composer.setPixelRatio(dpr); composer.setSize(w, h); gtao.setSize(Math.ceil(w * dpr / 2), Math.ceil(h * dpr / 2));
+    composer.setPixelRatio(dpr); composer.setSize(w, h); gtao.setSize(Math.ceil(w * dpr / 2), Math.ceil(h * dpr / 2)); mirRT.setSize(Math.ceil(w * dpr / 2), Math.ceil(h * dpr / 2));
     camera.aspect = w / h; camera.updateProjectionMatrix();
     const H = h * dpr, mb = Math.max(3, H * .0085);
     dof.uniforms.px.value.set(1 / (w * dpr), 1 / H); dof.uniforms.maxBlur.value = mb; dof.uniforms.radScale.value = mb * mb / 52;
@@ -253,7 +282,11 @@ async function boot() {
       gtao.blendIntensity = f.ao;
     }
     setHud(t, sc, lt, f);
-    if (!dev.norender) composer.render();
+    if (!dev.norender) {
+      renderer.shadowMap.needsUpdate = true;
+      MIRROR.on.value = sc.mirror && q < 3 && mirror(sc.mirror.y) ? 1 : 0;
+      composer.render();
+    }
   }
 
   /* warm-up: draw every set once so shaders are compiled before the film starts */
@@ -338,7 +371,7 @@ async function boot() {
   let accC = null;
   window.__wj = {
     total: TOTAL, wipe: WIPE, scenes: scenes.map(s => ({ id: s.id, start: s.start, dur: s.len, lead: s.lead, clock: s.clock })),
-    seek(t) { time = t; draw(); }, play: setPlay, sound: setSound, track, dev, cat, camera, pass: { gtao, dof, bloom, grade, composer },
+    seek(t) { time = t; draw(); }, play: setPlay, sound: setSound, track, dev, cat, camera, pass: { gtao, dof, bloom, grade, composer, mirRT, MIRROR },
     /* numbers for checking how smooth the motion is: camera, body, head and paws at time t (no picture is drawn) */
     probe(t) { const nr = dev.norender; dev.norender = true; time = t; draw(); dev.norender = nr; const w = o => { const p = o.getWorldPosition(v3()); return [p.x, p.y, p.z]; }; const d = camera.getWorldDirection(v3());
       return { cam: [camera.position.x, camera.position.y, camera.position.z], dir: [d.x, d.y, d.z], fov: camera.fov, root: w(cat.root), head: w(cat.head), hl: w(cat.arm.L.wr), hr: w(cat.arm.R.wr), sy: cat.root.scale.y, focus: dof.uniforms.focus.value, sc: active.id }; }, get time() { return time; }, get q() { return q; }, set q(v) { q = v; resize(); }, renderer,

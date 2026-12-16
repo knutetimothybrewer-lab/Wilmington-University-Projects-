@@ -17,6 +17,7 @@ export const WEEKS = [
    (kept beside the keys as clock.lead, not as a key: a flat key would make the curve ease the whole first part in from a standstill). */
 export const clock = (...parts) => { const k = [[0, 0]]; let r = 0, a = 0; k.lead = typeof parts[0] === 'number' ? parts.shift() : 0; for (const [to, pace] of parts) { r += (to - a) * pace; a = to; k.push([+r.toFixed(3), a]); } return k; };
 export const wk = (n, extra) => ({ week: n, label: `WEEK ${n}<b>·</b>${WEEKS[n - 1].name}`, line: WEEKS[n - 1].line, wipe: 'WEEK ' + n, wipeSub: WEEKS[n - 1].learn, ...extra });
+import { SETS } from '../kit.js';
 import arrival from './arrival.js';
 import hall from './hall.js';
 import w1 from './w1.js';
@@ -31,6 +32,8 @@ import grad from './grad.js';
 export function buildScenes(ctx) {
   const only = new URLSearchParams(location.search).get('only');
   const all = [arrival, hall, w1, w2, w3, w4, w5, w6, w7, grad];
+  SETS.auto = true;                               /* from here on, plain matte surfaces get a fine grain; the Wildcat was built before, so he keeps his own materials */
   const list = all.map(f => f(ctx));
+  SETS.auto = false;
   return only ? list.filter(s => only.split(',').includes(s.id)) : list;
 }

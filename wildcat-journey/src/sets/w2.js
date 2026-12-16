@@ -1,12 +1,12 @@
 /* Week 2, The Game Plan: the coach draws the play, checks off C-R-A-F-T, then kicks it through the uprights. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, clamp, tube, FONT_D, FONT_T, path } from '../kit.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, clamp, tube, FONT_D, FONT_T, path, mesh, grass, lathe } from '../kit.js';
 import { stand, mix, ARM, stroll, walk, jump } from '../cat.js';
 import { ENV, wk, clock } from './index.js';
 
 export default function w2({ cat }) {
   const g = new THREE.Group();
   /* field: 1 yard = .5 units, goal line at x = 18, end zone to x = 26 */
-  const FT = ctex(2048, 1024, (c, w, h) => {
+  const FT = ctex(4096, 2048, (c) => { c.scale(2, 2); const w = 2048, h = 1024;
     const X = x => (x + 34) / 60 * w;
     for (let i = 0; i < 24; i++) { c.fillStyle = i % 2 ? '#2f9a48' : '#278a3f'; c.fillRect(X(-34 + i * 2.5), 0, w / 24 + 1, h); }
     c.fillStyle = '#0b5a2b'; c.fillRect(X(18), 0, X(26) - X(18), h);
@@ -16,20 +16,37 @@ export default function w2({ cat }) {
     [[13, '10'], [8, '20'], [3, '30'], [-2, '40'], [-7, '50'], [-12, '40'], [-17, '30'], [-22, '20']].forEach(n => { c.fillText(n[1], X(n[0]), h * .2); c.save(); c.translate(X(n[0]), h * .8); c.rotate(PI); c.fillText(n[1], 0, 0); c.restore(); });
     c.save(); c.translate(X(22), h / 2); c.rotate(-PI / 2); c.font = `170px ${FONT_D}`; c.fillStyle = '#f9c31d'; c.fillText('WILDCATS', 0, 10); c.restore();
   });
-  plane(60, 28, new THREE.MeshStandardMaterial({ map: FT, roughness: .95 }), { r: [-PI / 2, 0, 0], p: [-4, 0, 0], to: g, cast: false });
-  plane(200, 140, mat(0x1f6a35, { r: 1 }), { r: [-PI / 2, 0, 0], p: [0, -.02, 0], to: g, cast: false });
+  const fieldM = mat(0xffffff, { r: .95, t: 'turf', tmk: 0, ts: .5 }); fieldM.map = FT;
+  plane(60, 28, fieldM, { r: [-PI / 2, 0, 0], p: [-4, 0, 0], to: g, cast: false });
+  const blades = grass(60, 28, 0xffffff, { p: [-4, .003, 0], to: g, len: .05, cell: .035, far: 26 }); blades.material.map = FT;      /* short blades that carry the field's paint */
+  plane(200, 140, mat(0x1f6a35, { r: 1, t: 'turf', tmk: 0 }), { r: [-PI / 2, 0, 0], p: [0, -.02, 0], to: g, cast: false });
+  [[18, 12.9], [18, -12.9], [26, 12.9], [26, -12.9]].forEach(q => rbox(.13, .46, .13, .03, mat(0xff6a3a, { r: .7 }), { p: [q[0], .23, q[1]], to: g }));       /* corner pylons */
   /* goalpost */
   const gold = mat(0xf9c31d, { r: .35, m: .5 });
   cyl(.16, .2, 3, gold, { p: [26.6, 1.5, 0], to: g }, 14); g.add(bar([26.6, 3, 0], [25, 3, 0], .14, gold));
   g.add(bar([25, 3, -2.8], [25, 3, 2.8], .12, gold)); [-2.8, 2.8].forEach(z => g.add(bar([25, 3, z], [25, 10, z], .1, gold)));
   [-2.8, 2.8].forEach(z => box(.02, .5, .3, mat(0xff6a3a, { r: .8, side: THREE.DoubleSide }), { p: [25, 9.8, z + .16], to: g, cast: false }));
-  /* bleachers and crowd along the far side */
-  const R = rng(21), seats = [];
-  for (let r = 0; r < 9; r++) { box(64, .7, 1.3, mat(r % 2 ? 0x2a3550 : 0x232d45, { r: .9 }), { p: [-2, .35 + r * .7, -17 - r * 1.3], to: g, cast: false }); for (let i = 0; i < 70; i++) if (R() > .16) seats.push([-33 + i * .9 + R() * .2, 1.0 + r * .7, -17 - r * 1.3 + .1, R()]); }
+  cyl(.42, .42, 1.9, mat(0x0e6b34, { r: .8, t: 'fabric', ts: 2, tl: true }), { p: [26.6, .95, 0], to: g }, 20); [.25, 1.65].forEach(y => cyl(.43, .43, .1, mat(0xf9c31d, { r: .7 }), { p: [26.6, y, 0], to: g, cast: false }, 20));   /* the post's pad */
+  [[25, 3, -2.8], [25, 3, 2.8], [25, 3, 0]].forEach(q => sph(q[2] ? .13 : .16, gold, { p: q, to: g }, 12, 8));
+  /* bleachers along the far side: concrete steps, aisles, a wall of banners, and a crowd of people */
+  const R = rng(21), seats = [], AISLE = [-22, -6, 10, 26];
+  const stepA = mat(0x2a3550, { r: .85, t: 'concrete', ts: .8 }), stepB = mat(0x232d45, { r: .85, t: 'concrete', ts: .8 });
+  for (let r = 0; r < 9; r++) { box(64, .7, 1.3, r % 2 ? stepA : stepB, { p: [-2, .35 + r * .7, -17 - r * 1.3], to: g, cast: false });
+    box(64, .06, .34, mat(0xb9c0c9, { r: .4, m: .6 }), { p: [-2, .7 + r * .7 + .21, -17 - r * 1.3 - .3], to: g, cast: false });                     /* the bench plank of this row */
+    for (let i = 0; i < 70; i++) { const x = -33 + i * .9 + R() * .2, keep = R() > .16, q = [R(), R(), R()]; if (keep && !AISLE.some(v => Math.abs(x - v) < .8)) seats.push([x, .7 + r * .7, -17 - r * 1.3 + .1, q[0], q[1], q[2]]); } }
+  AISLE.forEach(x => { const st = grp({ p: [x, 0, 0], to: g }); for (let r = 0; r < 18; r++) box(1.3, .35, .66, mat(0x59606c, { r: .8, t: 'concrete', ts: .6 }), { p: [0, .2 + r * .35, -16.4 - r * .65], to: st, cast: false });
+ });
   box(64, 9, .5, mat(0x1b2338, { r: .9 }), { p: [-2, 3.2, -29.2], to: g, cast: false });
-  const cc = [0x14833f, 0xf9c31d, 0xfff8e6, 0x0e6b34, 0xffd84f, 0xe9e2d2];
-  const crowd = instDyn(new THREE.SphereGeometry(.3, 8, 6), mat(0xffffff, { r: .9 }), seats.length); g.add(crowd);
-  const ccol = new THREE.Color(); seats.forEach((s, i) => crowd.setColorAt(i, ccol.set(cc[Math.floor(s[3] * cc.length)])));
+  box(64, 1.15, .25, mat(0x0b5a2b, { r: .8 }), { p: [-2, .575, -16.1], to: g, cast: false }); box(64, .06, .3, mat(0xf9c31d, { r: .4, m: .5 }), { p: [-2, 1.18, -16.1], to: g, cast: false });
+  ['GO WILDCATS', 'PLAN THE PROMPT', 'HOME OF THE WILDCATS', 'CHECK THE ANSWER', 'GO WILDCATS', 'WILDCAT PRIDE', 'PLAN THE PROMPT', 'GO WILDCATS'].forEach((w, i) => g.add(sign([w], 7.2, .8, { p: [-30 + i * 8, .6, -15.965], bg: i % 2 ? '#f9c31d' : '#0e6b34', fg: i % 2 ? '#07351a' : '#f9c31d', px: 1024, radius: .08 })));
+  const cc = [0x14833f, 0xf9c31d, 0xfff8e6, 0x0e6b34, 0xffd84f, 0xe9e2d2], skin = [0xf1c9a5, 0xe0ac7e, 0xc68a5c, 0x9c6a43, 0x6f4a2f], hairC = [0x2b1d14, 0x4a2f1b, 0x15120f, 0xb8863b, 0x8a8a8a, 0xf9c31d, 0x14833f];
+  const N = seats.length, plain = mat(0xffffff, { r: .9, t: 0 });
+  const torso = instDyn(new THREE.CapsuleGeometry(.2, .2, 4, 10), plain, N), heads = instDyn(new THREE.SphereGeometry(.15, 10, 8), mat(0xffffff, { r: .7, t: 0 }), N), hair = instDyn(new THREE.SphereGeometry(.162, 10, 6, 0, TAU, 0, PI * .5), plain, N);
+  const fans = seats.map((q, i) => i).filter(i => seats[i][4] < .4), arms = instDyn(new THREE.CapsuleGeometry(.05, .26, 3, 6), mat(0xffffff, { r: .7, t: 0 }), fans.length * 2);
+  g.add(torso, heads, hair, arms);
+  const ccol = new THREE.Color();
+  seats.forEach((q, i) => { torso.setColorAt(i, ccol.set(cc[Math.floor(q[3] * cc.length)])); heads.setColorAt(i, ccol.set(skin[Math.floor(q[5] * skin.length)])); hair.setColorAt(i, ccol.set(hairC[Math.floor(q[4] * 7.3 % 1 * hairC.length)])); });
+  fans.forEach((si, k) => { ccol.set(skin[Math.floor(seats[si][5] * skin.length)]); arms.setColorAt(k * 2, ccol); arms.setColorAt(k * 2 + 1, ccol); });
   /* light towers */
   const towers = [-26, -2, 22].map(x => {
     const tw = grp({ p: [x, 0, -32], to: g });
@@ -45,6 +62,10 @@ export default function w2({ cat }) {
   sb.add(sign(['WILDCAT STADIUM'], 8.6, .7, { p: [0, 9.35, .27], bg: '#0b5a2b', fg: '#f9c31d', px: 1024, glow: 1.1, radius: .1 }));
   const sbA = sign(['PLAN  ·  PROMPT  ·  VERIFY'], 8.6, 1.5, { p: [0, 7.6, .27], bg: '#10141c', fg: '#ffe07a', px: 1024, glow: 1.3, radius: .05 }); sb.add(sbA);
   const sbB = sign(["IT'S GOOD!"], 8.6, 2.6, { p: [0, 7.3, .28], bg: '#10141c', fg: '#ffd84f', px: 1024, glow: 2.3, radius: .05 }); sb.add(sbB);
+  [[0, 9.95, 9.7, .12], [0, 5.25, 9.7, .12]].forEach(q => box(q[2], q[3], .6, gold, { p: [0, q[1], 0], to: sb })); [-4.8, 4.8].forEach(x => box(.12, 4.8, .6, gold, { p: [x, 7.6, 0], to: sb }));
+  sb.add(bar([-3.4, .4, 0], [3.4, 5, 0], .07, mat(0x59606c, { m: .6, r: .4 })), bar([3.4, .4, 0], [-3.4, 5, 0], .07, mat(0x59606c, { m: .6, r: .4 })));
+  const bulbM = [glow(0xffe9a8, 2.2), glow(0xffe9a8, 2.2)];
+  [0, 1].forEach(k => sb.add(inst(new THREE.SphereGeometry(.09, 8, 6), bulbM[k], 26, (i, d) => { const j = i * 2 + k, top = j < 26; d.position.set(-4.5 + (j % 26) * .36, top ? 10.06 : 5.14, .22); }, { cast: false })));
   /* whiteboard on an easel */
   const wb = grp({ p: [.9, 0, 0], to: g });
   [[-1.5, 0, -.35], [1.5, 0, -.35], [0, 0, -1.1]].forEach(l => wb.add(bar([l[0], 0, l[2]], [l[0] * .8, 2.7, -.08], .045, mat(0x8b9099, { m: .7, r: .35 }))));
@@ -63,6 +84,10 @@ export default function w2({ cat }) {
       c.font = `700 46px ${FONT_T}`; c.fillStyle = '#1d1a16'; c.textAlign = 'left'; c.fillText(wd, 752, y + 3); });
   });
   plane(3.5, 2.13, new THREE.MeshStandardMaterial({ map: BT, roughness: .35 }), { p: [0, 1.6, .05], to: wb, cast: false });
+  box(3.1, .035, .13, mat(0x8b9099, { m: .7, r: .35 }), { p: [0, .44, .1], to: wb });                                                              /* tray, markers and a wiper */
+  [[-1.1, 0xd6312a, .2], [-.86, 0x0e6b34, -.15], [-.6, 0xf2a900, .1], [.2, 0x1d1a16, -.3]].forEach(q => { const mk = grp({ p: [q[0], .475, .1], r: [0, q[2], 0], to: wb }); cyl(.017, .017, .13, mat(0xfbfdfb, { r: .4 }), { r: [0, 0, PI / 2], to: mk, cast: false }, 10); cyl(.018, .018, .04, mat(q[1], { r: .4 }), { p: [.085, 0, 0], r: [0, 0, PI / 2], to: mk, cast: false }, 10); });
+  box(.2, .05, .08, mat(0x2a2d33, { r: 1, t: 'fabric' }), { p: [1.05, .485, .1], to: wb, cast: false });
+  [[-1.85, 2.75], [1.85, 2.75], [-1.85, .45], [1.85, .45]].forEach(q => sph(.05, mat(0x59606c, { m: .7, r: .35 }), { p: [q[0], q[1], 0], to: wb, cast: false }, 10, 8));
   const bx = x => -1.75 + x / 1024 * 3.5, by = y => 1.6 + 1.065 - y / 624 * 2.13;
   const routes = [[[110, 470], [110, 330], [60, 240]], [[470, 470], [470, 320], [560, 240], [560, 150]], [[290, 540], [290, 470], [360, 380], [400, 250], [330, 120]]].map((r, i) => {
     const m = tube(r.map(p => [bx(p[0]), by(p[1]), .07]), .024, mat(i === 2 ? 0xf2a900 : 0x0e6b34, { r: .5 }), { n: 40, rs: 6, cast: false, tension: .3 }); wb.add(m);
@@ -72,12 +97,21 @@ export default function w2({ cat }) {
   });
   const checks = [0, 1, 2, 3, 4].map(i => { const s = sign(['✓'], .3, .3, { bg: null, fg: '#1f9d4d', font: FONT_T, px: 128 }); s.position.set(bx(985), by(78 + i * 116), .07); wb.add(s); return s; });
   /* ball and tee */
-  const ball = grp({ s: 1.45, to: g }); sph(1, mat(0x8a4b22, { r: .6 }), { s: [.33, .2, .2], to: ball }, 20, 14);
+  const ball = grp({ s: 1.45, to: g }); sph(1, mat(0x8a4b22, { r: .55, t: 'stucco', ts: .09, tk: .5, tl: true }), { s: [.33, .2, .2], to: ball }, 32, 20);
+  [-1, 1].forEach(sd => mesh(new THREE.CylinderGeometry(.148, .168, .03, 24, 1, true), mat(0xffffff, { r: .7, side: THREE.DoubleSide }), { p: [sd * .195, 0, 0], r: [0, 0, sd * PI / 2], to: ball, cast: false }));   /* the two white stripes */
+  [[0, 0, 0], [PI / 2, 0, 0]].forEach(r => torus(1, .012, mat(0x5a2f14, { r: .7 }), { r, s: [.331, .201, .2], to: ball, cast: false }, TAU, 48));
   box(.26, .012, .03, mat(0xffffff), { p: [0, .2, 0], to: ball, cast: false }); [-.08, 0, .08].forEach(x => box(.02, .012, .1, mat(0xffffff), { p: [x, .2, 0], to: ball, cast: false }));
   cone(.1, .12, mat(0xff6a3a, { r: .7 }), { p: [5.2, .06, 1.6], to: g }, 10);
   /* sideline bench and cooler */
   const bn = grp({ p: [-5.2, 0, -3.2], to: g }); box(3.4, .1, .6, mat(0xd7dbe0, { m: .6, r: .4 }), { p: [0, .5, 0], to: bn }); [-1.4, 1.4].forEach(x => box(.1, .5, .5, mat(0x59606c, { m: .6 }), { p: [x, .25, 0], to: bn }));
   cyl(.3, .3, .62, mat(0xff7a1a, { r: .6 }), { p: [1.1, .86, 0], to: bn }, 16); cyl(.31, .31, .1, mat(0xffffff, { r: .5 }), { p: [1.1, 1.2, 0], to: bn }, 16);
+  cyl(.035, .035, .08, mat(0xffffff, { r: .5 }), { p: [1.1, .7, .32], r: [PI / 2, 0, 0], to: bn, cast: false }, 8); [-1.4, 1.4].forEach(x => box(.1, .06, .8, mat(0x59606c, { m: .6 }), { p: [x, .03, 0], to: bn }));
+  [[-.95, .3], [-.35, -.5]].forEach(q => { const hm = grp({ p: [q[0], .76, .02], r: [0, q[1], 0], to: bn });                                          /* two helmets waiting on the bench */
+    sph(.21, mat(0xf9c31d, { r: .25, t: 0 }), { to: hm }, 20, 14); torus(.212, .016, mat(0x0e6b34, { r: .4 }), { r: [0, PI / 2, 0], to: hm, cast: false }, PI, 20);
+    [-.06, .02, .1].forEach((y, i) => torus(.2 - i * .012, .012, mat(0x8b9099, { m: .7, r: .35 }), { p: [0, -y, .06], r: [PI / 2, 0, 0], to: hm, cast: false }, PI, 16)); });
+  const crate = grp({ p: [.25, .55, 0], to: bn }); box(.5, .1, .28, mat(0x2a2f38, { r: .6 }), { p: [0, .05, 0], to: crate });
+  for (let i = 0; i < 4; i++) { cyl(.045, .045, .2, mat(0x14833f, { r: .5 }), { p: [-.18 + i * .12, .17, 0], to: crate }, 10); cyl(.03, .04, .05, mat(0xffffff, { r: .5 }), { p: [-.18 + i * .12, .295, 0], to: crate, cast: false }, 10); }
+  box(.5, .03, .32, mat(0xfbfdfb, { r: 1, t: 'fabric', ts: 2, tk: 3 }), { p: [-1.45, .57, 0], r: [0, .2, 0], to: bn });                                 /* a towel */
   /* celebration confetti */
   const NC = 120, CR = rng(8), cf = Array.from({ length: NC }, () => [CR(), CR(), CR(), CR()]);
   const conf = instDyn(new THREE.PlaneGeometry(.16, .1), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), NC); g.add(conf);
@@ -121,7 +155,13 @@ export default function w2({ cat }) {
       ball.visible = bk < 1;
       const good = ss(t, 7.0, 7.15);
       sbA.visible = good < .5; sbB.visible = good >= .5; sbB.material.color.setScalar(1.55 * (.82 + .18 * Math.sin(t * 12)));
-      crowd.upd((i, d) => { const s = seats[i]; d.position.set(s[0], s[1] + good * Math.abs(Math.sin(t * 7 + s[3] * 9)) * .45, s[2]); });
+      const hop = q => good * Math.abs(Math.sin(t * 7 + q[3] * 9)) * .45;
+      torso.upd((i, d) => { const q = seats[i]; d.position.set(q[0], q[1] + .3 + hop(q), q[2]); d.scale.set(1.15, 1, .8); });
+      heads.upd((i, d) => { const q = seats[i]; d.position.set(q[0], q[1] + .72 + hop(q), q[2] + .02); });
+      hair.upd((i, d) => { const q = seats[i]; d.position.set(q[0], q[1] + .735 + hop(q), q[2] - .005); d.rotation.x = -.35; });
+      arms.upd((j, d) => { if (good < .02) { d.scale.setScalar(.001); return; } const q = seats[fans[j >> 1]], sd = j & 1 ? 1 : -1, a = .4 + .3 * Math.sin(t * 9 + q[3] * 20 + j);
+        d.position.set(q[0] + sd * (.24 + Math.sin(a) * .17), q[1] + .52 + hop(q) + Math.cos(a) * .2, q[2]); d.rotation.z = -sd * a; d.scale.setScalar(good); });
+      bulbM.forEach((m, k) => m.color.set(0xffe9a8).multiplyScalar(good > .5 ? (Math.sin(t * 14 + k * PI) > 0 ? 3.2 : .5) : 1.6));
       conf.upd((i, d) => { const c = cf[i], k = (t - 7.05) * (.5 + c[3] * .5); if (k < 0) { d.scale.setScalar(.001); return; } d.position.set(4.6 + (c[0] - .5) * 7, 5.5 - k * 2.4 + c[1] * 2.5, 1.6 + (c[2] - .5) * 5); d.rotation.set(t * 5 + i, t * 3 + i * 2, i); if (d.position.y < .05) d.scale.setScalar(.001); });
       /* cameras */
       if (t < 4.3) { f.pos = path(t, [[0, [.3, 1.5, 7.4]], [4.3, [-.5, 1.55, 6.2]]]); f.look = path(t, [[0, [.2, 1.35, 0]], [4.3, [0, 1.4, 0]]]); f.fov = 36; }

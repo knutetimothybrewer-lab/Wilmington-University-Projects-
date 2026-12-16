@@ -58,7 +58,7 @@ EVENTS = {
     'w1': dict(type0=.7, step1=.9, step2=1.45, bubble=1.5, step3=2.0, step4=2.55, type1=2.6, tokens=2.7, think0=4.0, chart=4.3, bars=4.7, fly=5.75, land=6.7, bulb=6.85),
     'w2': dict(route1=1.0, route2=1.45, route3=1.9, check1=2.0, check2=2.42, check3=2.84, check4=3.26, check5=3.68, cut_run=4.3, run=4.35, kick=5.72, cut_wide=6.35, good=7.0, lands=7.55),
     'w3': dict(land1=1.1, land2=1.7, land3=2.3, land4=2.9, stop=4.3, toss=5.0, land5=5.75, sign=6.0),
-    'w4': dict(wr1a=.9, wr1b=1.9, holoA=1.95, wr2a=2.3, wr2b=3.25, holoB=3.3, hood0=3.64, hood=4.06, lights=4.1, rev0=4.15, spin=4.9, rev1=6.2),
+    'w4': dict(wr1a=.9, wr1b=1.9, holoA=1.95, wr2a=2.3, wr2b=3.25, holoB=3.3, hood0=3.64, hood=4.06, lights=4.1, rev0=4.15, door0=4.3, spin=4.9, burn=4.92, door1=5.0, go=5.3, bumpF=5.92, bumpR=6.23, exit=6.772, away=8.2),
     'w5': dict(down=1.5, scan=1.6, bottom=2.65, alarm=3.3, cardAI=3.32, turn=3.42, cut_close=4.95, cut_wide=6.38, lockout=6.55, flip=6.78, cardOK=6.8, droop=6.95, banner=7.7, thumbs=7.8),
     'w6': dict(swing=.8, land=5.4, cheer=5.8, hook=5.9, banner=6.6),
     'w7': dict(three=.9, two=1.6, one=2.3, press=3.0, lift=3.75, joy=6.2),

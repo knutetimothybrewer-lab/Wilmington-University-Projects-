@@ -1,5 +1,5 @@
 /* Week 6, The Skyline Job: AI is the crane, a power tool. The Wildcat directs it, and the thinking beam goes in last. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, cloud, path } from '../kit.js';
+import { THREE, C, mat, glow, box, rbox, cyl, hsec, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, cloud, path } from '../kit.js';
 import { stand, mix, ARM, jump } from '../cat.js';
 import { ENV, wk, clock } from './index.js';
 
@@ -13,22 +13,56 @@ export default function w6({ cat }) {
   const cg = grp({ to: g });
   for (let i = 0; i < 34; i++) { const w = 3 + R() * 4, h = 8 + R() * 26; box(w, h, w, mat([0x6d6f8f, 0x7b7596, 0x857a8f][i % 3], { r: 1 }), { p: [-80 + i * 5 + R() * 2, h / 2, -62 - R() * 22], to: cg, cast: false }); }
   const clouds = [[-30, 24, -70, 3.6], [22, 30, -80, 4.4], [55, 20, -60, 3]].map(c => { const k = cloud(c[0], c[1], c[2], c[3]); g.add(k); return k; });
-  /* steel frame: three floors, one beam missing */
-  const steel = mat(0xc4472d, { r: .55, m: .25 }), gold = new THREE.MeshStandardMaterial({ color: 0xc4472d, roughness: .5, metalness: .25, emissive: 0xffb02e, emissiveIntensity: 0 });
-  const XS = [2, 5.2, 8.4], ZS = [-3, -6.2], FL = [2.9, 5.8, 8.7], beams = [];
-  XS.forEach(x => ZS.forEach(z => { const c = box(.3, 9.2, .3, gold, { p: [x, 4.6, z], to: g }); box(.7, .12, .7, mat(0x8b9099, { r: .8 }), { p: [x, .06, z], to: g }); }));
-  FL.forEach((y, fi) => {
-    ZS.forEach(z => [0, 1].forEach(i => { if (fi === 1 && z === -3 && i === 0) return; beams.push(box(XS[i + 1] - XS[i], .34, .26, gold, { p: [(XS[i] + XS[i + 1]) / 2, y, z], to: g })); }));
-    XS.forEach(x => beams.push(box(.26, .34, ZS[0] - ZS[1], gold, { p: [x, y, (ZS[0] + ZS[1]) / 2], to: g })));
-    if (fi < 2) plane(XS[2] - XS[1] - .3, ZS[0] - ZS[1] - .3, mat(0x9a9ea6, { r: .9, side: THREE.DoubleSide }), { r: [-PI / 2, 0, 0], p: [(XS[1] + XS[2]) / 2, y + .18, (ZS[0] + ZS[1]) / 2], to: g });
+  /* steel frame: rolled sections bolted at every joint. The left bay stands two floors high, the right bay three, and the
+     top front beam of the left bay is still missing, so nothing is above its slot: the crane can lower the last beam straight in. */
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc4472d, roughness: .5, metalness: .25, emissive: 0xffb02e, emissiveIntensity: 0 });
+  const XS = [2, 5.2, 8.4], ZS = [-3, -6.2], FL = [2.9, 5.8, 8.7], CW = .3, BH = .34, BW = .26, BL = XS[1] - XS[0] - CW, DZ = ZS[0] - ZS[1];
+  const TOPS = [FL[1] + .3, FL[2] + .3, FL[2] + .3], members = [], plate = mat(0x8b9099, { r: .7, m: .5 }), cleats = [], bolts = [];
+  /* the joint at one end of a beam: an angle cleat on each side of the web, three bolts each. ax 0 = beam along X, 1 = along Z */
+  const joint = (x, y, z, ax, dir, into = cleats, bl = bolts) => [-1, 1].forEach(sd => {
+    const off = sd * .032, back = dir * .055;
+    into.push(ax ? [x + off, y, z + back, 1] : [x + back, y, z + off, 0]);
+    [-.08, 0, .08].forEach(dy => bl.push(ax ? [x + sd * .05, y + dy, z + back, 1] : [x + back, y + dy, z + sd * .05, 0]));
   });
-  /* the last beam, hung from the crane */
-  const beam = grp({ to: g }), BL = XS[1] - XS[0]; beam.name = 'beam';
-  box(BL, .34, .26, steel, { to: beam });
-  beam.add(sign(['THE THINKING'], 2.9, .74, { p: [0, 0, .15], bg: '#fff8e6', fg: '#0b5a2b', px: 1024, border: '#0b5a2b', radius: .16, pad: .16 }));
-  [-1, 1].forEach(s => beam.add(bar([s * BL * .32, .17, 0], [0, 1.25, 0], .018, mat(0x23262b, { m: .6 }))));
-  const hook = grp({ p: [0, 1.25, 0], to: beam }); rbox(.3, .42, .22, .05, mat(0xffc81a, { r: .4 }), { p: [0, .22, 0], to: hook }); torus(.1, .03, mat(0x23262b, { m: .7 }), { p: [0, -.02, 0], to: hook }, PI * 1.4, 14);
-  const cable = cyl(.02, .02, 1, mat(0x23262b, { m: .6 }), { to: g, cast: false }, 6);
+  XS.forEach((x, xi) => ZS.forEach(z => {
+    members.push(hsec(TOPS[xi], CW, CW, gold, { p: [x, TOPS[xi] / 2, z], r: [0, 0, PI / 2], to: g }));
+    box(.7, .06, .7, plate, { p: [x, .03, z], to: g }); [[-.24, -.24], [.24, -.24], [-.24, .24], [.24, .24]].forEach(b => cyl(.035, .035, .1, mat(0x59606c, { m: .7, r: .4 }), { p: [x + b[0], .08, z + b[1]], to: g }, 6));
+    box(CW + .04, .03, CW + .04, plate, { p: [x, TOPS[xi] + .015, z], to: g });
+  }));
+  FL.forEach((y, fi) => {
+    ZS.forEach(z => [0, 1].forEach(i => {
+      if (fi === 2 && i === 0) return;                 /* the left bay stops at the second floor */
+      if (fi === 1 && z === ZS[0] && i === 0) return;  /* the slot for the last beam */
+      const cx = (XS[i] + XS[i + 1]) / 2; members.push(hsec(BL, BH, BW, gold, { p: [cx, y, z], to: g })); joint(cx - BL / 2, y, z, 0, 1); joint(cx + BL / 2, y, z, 0, -1);
+    }));
+    XS.forEach((x, xi) => { if (fi === 2 && xi === 0) return; const cz = (ZS[0] + ZS[1]) / 2, L = DZ - .04; members.push(hsec(L, BH, BW, gold, { p: [x, y, cz], r: [0, PI / 2, 0], to: g })); joint(x, y, cz - L / 2, 1, 1); joint(x, y, cz + L / 2, 1, -1); });
+    /* floor decks: concrete on steel, on every finished floor */
+    [0, 1].forEach(i => { if ((fi === 2) || (fi === 1 && i === 0)) return; members.push(box(BL + CW - .34, .1, DZ - .34, mat(0x9a9ea6, { r: .9 }), { p: [(XS[i] + XS[i + 1]) / 2, y + BH / 2 + .05, (ZS[0] + ZS[1]) / 2], to: g })); });
+  });
+  /* tie rods across the back and the far end */
+  const rodM = mat(0x7d2a1a, { r: .5, m: .4 }), lev = [.15, FL[0], FL[1], FL[2]], tie = (a, b) => { const r = bar(a, b, .022, rodM, { sg: 6 }); g.add(r); members.push(r); };
+  for (let k = 0; k < 3; k++) {
+    tie([XS[1] + .2, lev[k] + .25, ZS[1]], [XS[2] - .2, lev[k + 1] - .25, ZS[1]]); tie([XS[2] - .2, lev[k] + .25, ZS[1]], [XS[1] + .2, lev[k + 1] - .25, ZS[1]]);
+    tie([XS[2], lev[k] + .25, ZS[0] - .2], [XS[2], lev[k + 1] - .25, ZS[1] + .2]); tie([XS[2], lev[k] + .25, ZS[1] + .2], [XS[2], lev[k + 1] - .25, ZS[0] - .2]);
+    if (k < 2) { tie([XS[0] + .2, lev[k] + .25, ZS[1]], [XS[1] - .2, lev[k + 1] - .25, ZS[1]]); tie([XS[1] - .2, lev[k] + .25, ZS[1]], [XS[0] + .2, lev[k + 1] - .25, ZS[1]]); }
+  }
+  /* the last beam, hung from the crane: same section, its own cleats, and the sign it carries */
+  const beam = grp({ to: g }); beam.name = 'beam';
+  const beamBody = hsec(BL, BH, BW, gold, { to: beam });
+  beam.add(sign(['THE THINKING'], 2.5, .64, { p: [0, 0, BW / 2 + .03], bg: '#fff8e6', fg: '#0b5a2b', px: 1024, border: '#0b5a2b', radius: .16, pad: .16 }));
+  [-.9, .9].forEach(x => box(.06, .5, .03, plate, { p: [x, 0, BW / 2 + .012], to: beam }));
+  const bCle = [], bBol = []; joint(-BL / 2, 0, 0, 0, 1, bCle, bBol); joint(BL / 2, 0, 0, 0, -1, bCle, bBol);
+  const cleatG = new THREE.BoxGeometry(.11, .24, .014), boltG = new THREE.CylinderGeometry(.02, .02, .03, 6).rotateX(PI / 2), boltM = mat(0xd7dbe0, { m: .85, r: .35 });
+  const place = (list, d) => (i, o) => { const c = list[i]; o.position.set(c[0], c[1], c[2]); o.rotation.y = c[3] ? PI / 2 : 0; };
+  g.add(inst(cleatG, plate, cleats.length, place(cleats), { cast: false })); g.add(inst(boltG, boltM, bolts.length, place(bolts), { cast: false }));
+  beam.add(inst(cleatG, plate, bCle.length, place(bCle), { cast: false })); beam.add(inst(boltG, boltM, bBol.length, place(bBol), { cast: false }));
+  /* rigging: two lifting clamps on the top flange, a sling from each up to the hook. The slings belong to the hook and leave with it. */
+  const SX = BL * .3, HK = 1.25, rig = mat(0x23262b, { m: .6 });
+  [-1, 1].forEach(s => rbox(.12, .07, BW + .04, .02, mat(0xffc81a, { r: .4 }), { p: [s * SX, BH / 2 + .035, 0], to: beam }));
+  const hook = grp({ p: [0, HK, 0], to: beam }); rbox(.3, .42, .22, .05, mat(0xffc81a, { r: .4 }), { p: [0, .22, 0], to: hook }); torus(.1, .03, mat(0x23262b, { m: .7 }), { p: [0, -.02, 0], to: hook }, PI * 1.4, 14);
+  [-1, 1].forEach(s => hook.add(bar([s * SX, BH / 2 + .07 - HK, 0], [0, 0, 0], .018, rig)));
+  const cable = cyl(.02, .02, 1, rig, { to: g, cast: false }, 6);
+  g.userData.members = members; g.userData.moving = () => { const m = [cable]; beam.traverse(o => { if (o.isMesh && !o.isInstancedMesh) m.push(o); }); return m; };   /* for the clearance check */
   /* tower crane */
   const CR = [11.5, 0, -8.5], JH = 15.5, crane = grp({ p: CR, to: g }), cy = mat(0xffc81a, { r: .5 }), lat = [];
   [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]].forEach(c => box(.14, JH, .14, cy, { p: [c[0], JH / 2, c[1]], to: crane }));
@@ -70,13 +104,15 @@ export default function w6({ cat }) {
     update(t, f) {
       cat.wear(['hardhat', 'vest'], 0xf4f4f0);
       /* crane swings the beam over and lowers it into the gap */
-      const k = eIO(seg(t, .8, LAND)), sway = Math.sin(t * 2.2) * .35 * (1 - k);
+      /* The beam swings in from the left above everything, lines up over its slot while it is still higher than the left
+         bay's columns, and only then comes straight down between them. Its turn and its sway are gone before it gets close. */
+      const k = eIO(seg(t, .8, LAND)), free = 1 - ss(t, 2.0, 3.2), sway = Math.sin(t * 2.2) * .35 * (1 - k) * free;
       const bx = path(t, [[0, -2.5], [.6, -2.5], [2.2, 2.3], [3.3, 3.45], [3.9, SLOT[0]]]) + sway * .6, by = path(t, [[0, 13.2], [.8, 13.2], [3.0, 7.9], [4.9, 6.0], [LAND, SLOT[1]]]), bz = SLOT[2] + sway * .25;
-      const settle = t > LAND ? Math.sin((t - LAND) * 30) * Math.exp(-(t - LAND) * 7) * .05 : 0;
-      beam.position.set(bx, by + settle, bz); beam.rotation.set(0, (1 - k) * .5 + sway * .15, sway * .06);
-      const up = ss(t, LAND + .5, LAND + 2.2); hook.position.y = 1.25 + up * 7; beam.children.slice(2, 4).forEach(c => c.visible = up < .02);
+      const settle = t > LAND ? Math.abs(Math.sin((t - LAND) * 30)) * Math.exp(-(t - LAND) * 7) * .012 : 0;   /* a tiny ring as it seats; it never dips below its seat */
+      beam.position.set(bx, by + settle, bz); beam.rotation.set(0, (1 - k) * .5 * free + sway * .15, sway * .06);
+      const up = ss(t, LAND + .5, LAND + 2.2); hook.position.y = HK + up * 7;
       const tw = v(bx, JH + .45, bz).sub(v(CR[0], 0, CR[2])); top.rotation.y = Math.atan2(-tw.z, tw.x) + PI; trolley.position.set(-Math.hypot(tw.x, tw.z), .42, 0);
-      const hy = by + settle + 1.25 + up * 7 + .4, ty = JH + .42; cable.position.set(bx, (hy + ty) / 2, bz); cable.scale.y = Math.max(.01, ty - hy);
+      const hy = by + settle + HK + up * 7 + .4, ty = JH + .42; cable.position.set(bx, (hy + ty) / 2, bz); cable.scale.y = Math.max(.01, ty - hy);
       /* excavator digs */
       const d = Math.sin(t * 1.7); exTop.rotation.y = Math.sin(t * .6) * .5; boom.rotation.z = -.15 + d * .22; stick.rotation.z = .1 - d * .5; bucket.rotation.z = -.4 + Math.cos(t * 1.7) * .7;
       /* the Wildcat signals "lower... lower... hold!", then celebrates */

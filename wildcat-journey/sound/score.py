@@ -51,6 +51,13 @@ def put(sig, t, gain=1.0, pan=0.0, send=.12, desk=None):
     (desk or S).add(sig, t, gain, pan, send)
 
 
+def steer(sig, t, gain, pans, send=.12, desk=None):
+    """add a sound whose place in the stereo picture follows `pans` (a list of pan values spread evenly over the sound)"""
+    d = desk or S; i = int(round(t * SR)); j = min(d.n, i + len(sig)); s = sig[:j - i] * gain
+    a = (np.interp(np.arange(len(s)), np.linspace(0, len(sig) - 1, len(pans)), pans) + 1) * np.pi / 4; l, r = np.cos(a) * 1.414, np.sin(a) * 1.414
+    d.dry[i:j, 0] += s * l; d.dry[i:j, 1] += s * r; d.wet[i:j, 0] += s * l * send; d.wet[i:j, 1] += s * r * send
+
+
 def sweep(sig, t, gain=1.0, p0=-.7, p1=.7, send=.12, desk=None):
     """add a sound that moves across the stereo picture from p0 to p1"""
     d = desk or S; i = int(round(t * SR)); j = min(d.n, i + len(sig)); s = sig[:j - i] * gain
@@ -341,11 +348,33 @@ def w4():
     sweep(X.whoosh(e['hood'] - e['hood0'], 1500, 300, .9, seed=23, peak=.7), e['hood0'], .4, .1, .1, .2)
     put(X.thud(1.0, 68, .3, .7), e['hood'], .4, .05, .15); put(X.clang(.5, 230, .35), e['hood'], .45, .05, .2)
     put(X.zap(1.0), e['lights'], .4, -.2, .25)
-    n = int((e['rev1'] - e['rev0'] + .5) * SR); t = np.arange(n) / SR; d = n / SR
-    rev = X.engine(d, [48, 52, 118, 96, 70, 64, 150, 132, 96, 74, 60, 52], 1.0, .3)[:n] * np.clip(t / .12, 0, 1) * np.clip((d - t) / .7, 0, 1) * (.75 + .25 * np.interp(t, np.linspace(0, d, 12), [0, 0, 1, .7, .3, .2, 1, .9, .5, .3, .1, 0]))
-    put(rev, e['rev0'], .5, .25, .12)
-    put(X.glide(650, 1500, .42, .8, 1.0, .15), e['spin'], .22, -.55, .3); put(X.glide(1500, 950, .3, .7, 1.0, .15), e['spin'] + .5, .2, -.55, .3)
-    put(X.beep(1320, .07, .8), e['spin'] + .95, .25, -.55, .3); put(X.beep(1760, .09, .8), e['spin'] + 1.08, .25, -.55, .3)
+    # the getaway: the engine catches, the door winds up, the tyres spin, and it is gone down the street
+    f4 = lambda st: ft('w4', st)                         # a moment of the scene's story -> film seconds
+    fit = lambda x, n: np.pad(x[:n], (0, max(0, n - len(x))))
+    t0 = e['rev0']; n = int((e['away'] - t0) * SR); t = t0 + np.arange(n) / SR
+    key = lambda ks, tt=None: np.interp(t if tt is None else tt, [f4(a) for a, _ in ks], [b for _, b in ks])
+    away = key([(4.15, 0), (6.2, 0), (6.5, 13), (6.8, 17), (7.3, 33), (7.8, 48), (8.2, 60)])                 # how fast it is leaving us, m/s
+    far = key([(4.15, 8.8), (6.3, 8.6), (6.5, 11), (6.8, 15.7), (7.2, 25.4), (7.8, 49), (8.2, 70)])            # how far away it is, m
+    revs = key([(4.15, 40), (4.22, 80), (4.33, 50), (4.6, 48), (4.71, 94), (4.84, 56), (4.92, 62), (5.12, 150), (5.3, 170), (5.37, 126), (5.9, 178), (5.96, 122),
+                (6.74, 174), (6.8, 132), (7.5, 182), (8.2, 172)]) * 343 / (343 + away)                          # two gear changes, and the pitch sags as it pulls away
+    loud = key([(4.15, 0), (4.2, .55), (4.33, .36), (4.6, .32), (4.71, .56), (4.84, .36), (4.92, .45), (5.12, .9), (5.3, 1), (8.2, 1)]) * 8.6 / far * np.clip((e['away'] - t) / .5, 0, 1)
+    eng = fit(X.engine(n / SR, revs, 1.0, .3), n); near = np.clip(1.25 - far / 34, .12, 1)                  # the further off, the duller
+    steer((eng * near + filt(eng, hi=650) * 1.3 * (1 - near)) * loud, t0, .55, key([(4.15, .25), (5.3, .25), (5.9, .05), (6.3, -.3), (6.8, -.5), (8.2, -.58)]), .14)
+    put(X.rollup(e['door1'] - e['door0'], 1.0), e['door0'], .5, -.5, .25)
+    for a, z, fa, fz, sd, ks, pk in ((4.92, 5.95, 1050, 1420, 5, [(4.92, 0), (5.02, .45), (5.3, .85), (5.38, 1), (5.62, .5), (5.95, 0)], [(4.92, .25), (5.3, .25), (5.95, .02)]),
+                                     (6.02, 6.72, 1500, 1240, 6, [(6.02, 0), (6.25, .5), (6.5, .42), (6.72, 0)], [(6.02, -.02), (6.72, -.45)])):
+        m = int((f4(z) - f4(a)) * SR); tb = f4(a) + np.arange(m) / SR                                       # wheelspin on the turntable, then the tail sliding wide
+        steer(fit(X.screech(m / SR, fa, fz, 1.0, sd), m) * key(ks, tb), f4(a), .5, key(pk, tb), .2)
+    put(X.backfire(.8, 1), e['go'] - .02, .45, .22, .2)
+    sweep(X.whoosh(f4(6.55) - f4(5.75), 240, 1300, 1.0, seed=31, peak=.5), f4(5.75), .5, .12, -.45, .15)
+    put(X.thud(.7, 82, .2, .6), e['bumpF'], .4, 0, .15); put(X.thud(.8, 76, .22, .6), e['bumpR'], .4, -.12, .15)        # each axle dropping off the turntable
+    put(X.backfire(.7, 2), e['exit'], .3, -.5, .3); put(X.backfire(.55, 3), e['exit'] + .1, .26, -.5, .3)
+    sweep(X.whoosh(1.0, 420, 2400, .8, seed=33, peak=.25), e['exit'], .3, -.5, -.62, .25)
+    # the robot: a happy spin, a yelp as the car leaves, dizzy in its wake, then two beeps goodbye
+    put(X.glide(650, 1500, .42, .8, 1.0, .15), e['spin'], .22, -.45, .3)
+    put(X.glide(1300, 2500, .16, .9, 1.0, .1), e['go'] + .02, .2, -.45, .3)
+    put(X.glide(2100, 900, f4(6.5) - f4(5.5), .6, 1.0, .35), f4(5.5), .15, -.45, .3)
+    put(X.beep(1320, .07, .8), f4(6.8), .22, -.4, .3); put(X.beep(1760, .09, .8), f4(6.8) + .13, .22, -.4, .3)
 
 
 # ---------------------------------------------------------------------------------------------- week 5: the heavy squat and the false alarm

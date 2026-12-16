@@ -1,21 +1,31 @@
 /* Week 1, From Rules to Language: the Wildcat's prompt travels to a data center and the model predicts the next word. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, clamp, tube, FONT_D, FONT_T, path } from '../kit.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, clamp, tube, FONT_D, FONT_T, path, mesh, lathe, glossy, foliage } from '../kit.js';
 import { stand, mix, ARM } from '../cat.js';
 import { ENV, wk, clock } from './index.js';
 
 export default function w1({ cat }) {
   const g = new THREE.Group();
-  /* room */
-  const floorT = ctex(256, 256, (c) => { c.fillStyle = '#6a4a32'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#74523a' : '#5f422c'; c.fillRect(0, i * 32, 256, 30); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect((i * 97) % 256, i * 32, 3, 30); } }, { repeat: [5, 5] });
-  plane(26, 16, new THREE.MeshStandardMaterial({ map: floorT, roughness: .5 }), { r: [-PI / 2, 0, 0], p: [0, 0, 2], to: g, cast: false });
-  box(26, 7, .3, mat(0x1b4257, { r: .9 }), { p: [0, 3.5, -3.6], to: g, cast: false });
-  box(26, .9, .36, mat(0x12303f, { r: .8 }), { p: [0, .45, -3.55], to: g, cast: false });
+  /* room: a plank floor with a soft sheen, painted plaster over panelled wainscot */
+  plane(26, 16, glossy(mat(0x7d5536, { r: .4, t: 'wood', ts: 1.2, tx: true, env: .35 }), { k: .55, blur: 1.3, ripple: .25 }), { r: [-PI / 2, 0, 0], p: [0, 0, 2], to: g, cast: false }).userData.noMirror = true;
+  box(26, 7, .3, mat(0x1b4257, { r: .9, t: 'stucco', tk: .7 }), { p: [0, 3.5, -3.6], to: g, cast: false });
+  const pan = mat(0x12303f, { r: .7 }), panL = mat(0x173a4c, { r: .6 });
+  box(26, .9, .36, pan, { p: [0, .45, -3.55], to: g, cast: false });
+  g.add(inst(rbox(.86, .5, .06, .02, panL).geometry, panL, 24, (i, d) => d.position.set(-11.5 + i, .52, -3.385), { cast: false }));     /* raised panels */
+  box(26, .15, .42, mat(0x0d2531, { r: .6 }), { p: [0, .075, -3.53], to: g, cast: false });                                             /* skirting */
   box(26, .08, .4, mat(C.gold, { r: .4, m: .3 }), { p: [0, .92, -3.5], to: g, cast: false });
-  cyl(2.3, 2.3, .03, mat(0x0e6b34, { r: 1 }), { p: [-1.6, .015, .1], to: g, cast: false }, 40);
-  cyl(2.0, 2.0, .035, mat(0x14833f, { r: 1 }), { p: [-1.6, .016, .1], to: g, cast: false }, 40);
+  box(26, .025, .46, mat(C.gold, { r: .4, m: .3 }), { p: [0, .972, -3.5], to: g, cast: false });                                        /* the rail's cap */
+  /* a round woven rug with stitched bands */
+  const weave = { r: 1, t: 'fabric', ts: 4, tk: 3 };
+  cyl(2.3, 2.3, .03, mat(0x0e6b34, weave), { p: [-1.6, .015, .1], to: g, cast: false }, 72);
+  cyl(2.0, 2.0, .035, mat(0x14833f, weave), { p: [-1.6, .016, .1], to: g, cast: false }, 72);
+  [[2.15, .045, 0xe0a81a, .0312], [1.9, .022, 0xf4ecd2, .0345], [1.25, .02, 0x0e6b34, .0345], [.66, .02, 0x0e6b34, .0345]].forEach(b => mesh(new THREE.RingGeometry(b[0] - b[1], b[0] + b[1], 72), mat(b[2], weave), { r: [-PI / 2, 0, 0], p: [-1.6, b[3], .1], to: g, cast: false }));
   /* timeline board on the wall: the history in four steps */
-  box(8.3, 1.62, .12, mat(0x6b4423, { r: .7 }), { p: [-1.75, 3.0, -3.42], to: g, cast: false });
-  box(8.0, 1.34, .14, mat(0x16261f, { r: .95 }), { p: [-1.75, 3.0, -3.41], to: g, cast: false });
+  const frameW = mat(0x6b4423, { r: .6, t: 'wood', ts: .9, tl: true });
+  box(8.3, 1.62, .12, frameW, { p: [-1.75, 3.0, -3.42], to: g, cast: false });
+  box(8.0, 1.34, .14, mat(0x16261f, { r: .95, t: 'chalk', tmk: .3 }), { p: [-1.75, 3.0, -3.41], to: g, cast: false });
+  box(7.7, .035, .16, frameW, { p: [-1.75, 2.2, -3.3], to: g });                                                                         /* chalk tray, chalk and a felt eraser */
+  [[-4.9, 0xfdfdf6, .09, .3], [-4.72, 0xffe07a, .07, -.2], [-1.2, 0xfdfdf6, .08, .1], [1.25, 0xf7a8c0, .06, -.4]].forEach(c => cyl(.012, .012, c[2], mat(c[1], { r: 1 }), { p: [c[0], 2.23, -3.27], r: [0, c[3], PI / 2], to: g, cast: false }, 8));
+  box(.2, .035, .075, mat(0x2a2d33, { r: 1, t: 'fabric' }), { p: [.9, 2.235, -3.29], to: g, cast: false }); box(.2, .02, .075, frameW, { p: [.9, 2.262, -3.29], to: g, cast: false });
   const heading = sign(['HOW AI LEARNED TO TALK'], 3.6, .28, { p: [-1.75, 3.47, -3.33], bg: null, fg: '#ffe07a', px: 768, glow: 1 }); g.add(heading);
   const steps = [['1950s', 'RULES', '#e8f1ea'], ['1990s', 'MACHINE LEARNING', '#e8f1ea'], ['2010s', 'NEURAL NETWORKS', '#e8f1ea'], ['TODAY', 'LANGUAGE MODELS', '#ffd84f']].map((s, i) => {
     const n = sign([s[0], s[1]], 1.72, .74, { bg: null, fg: s[2], fgs: ['#8fd3a8', s[2]], sizes: [.7, 1], px: 512, glow: 1.05, border: s[2], radius: .18, pad: .2 });
@@ -24,38 +34,109 @@ export default function w1({ cat }) {
     if (a) { a.position.set(-3.75 + i * 2.0, 2.86, -3.32); g.add(a); }
     return { n, a };
   });
-  /* bookshelf, plant and lamp for a lived-in room */
+  /* a real bookcase: sides, back and shelves, with rows of books, a basket, a cup, and a globe on top */
   const shelf = grp({ p: [-6.2, 0, -2.9], to: g });
-  box(2.2, 2.6, .5, mat(0x5a3b22, { r: .8 }), { p: [0, 1.3, 0], to: shelf });
+  const shW = mat(0x5a3b22, { r: .65, t: 'wood', ts: .7, tl: true }), brass = mat(C.gold, { r: .3, m: .85 });
+  [-1.07, 1.07].forEach(x => box(.07, 2.62, .5, shW, { p: [x, 1.31, 0], to: shelf }));
+  box(2.3, .07, .56, shW, { p: [0, 2.655, .01], to: shelf }); box(2.2, .14, .48, shW, { p: [0, .07, 0], to: shelf });
+  box(2.14, 2.5, .03, mat(0x3d2716, { r: .85 }), { p: [0, 1.36, -.23], to: shelf, cast: false });
   const R = rng(3), bc = [0xd6312a, 0xf9c31d, 0x2aa6c9, 0x14833f, 0xff8a3a, 0x8a5bd6, 0xfff8e6];
-  [.5, 1.2, 1.9].forEach(y => { box(2.0, .04, .46, mat(0x7a5230), { p: [0, y - .28, .04], to: shelf, cast: false }); let x = -.92; while (x < .85) { const w = .08 + R() * .09, h = .42 + R() * .16; box(w, h, .34, mat(bc[Math.floor(R() * bc.length)], { r: .7 }), { p: [x + w / 2, y - .26 + h / 2, .1], to: shelf, cast: false }); x += w + .012; } });
+  [.14, .96, 1.78].forEach((y, row) => {
+    if (row) box(2.08, .045, .44, shW, { p: [0, y - .0225, .01], to: shelf });
+    let x = -1.0; const end = [.5, .62, .42][row];
+    while (x < end) { const w = .07 + R() * .08, h = .44 + R() * .2, d = .3 + R() * .05, c = bc[Math.floor(R() * bc.length)];
+      rbox(w, h, d, .012, mat(c, { r: .75 }), { p: [x + w / 2, y + h / 2, .04], to: shelf, cast: false });
+      if (R() < .65) box(w + .004, .045, .012, mat(c === 0xfff8e6 || R() < .4 ? C.gold : 0xfff8e6, { r: .6 }), { p: [x + w / 2, y + h * (.66 + R() * .14), .04 + d / 2], to: shelf, cast: false });
+      x += w + .008; }
+    const lb = grp({ p: [x + .03, y, .04], r: [0, 0, .24], to: shelf });                                                               /* the last book leans on its row */
+    rbox(.09, .52, .32, .012, mat(bc[(row * 3 + 1) % bc.length], { r: .75 }), { p: [.045, .26, 0], to: lb, cast: false });
+  });
+  const basket = mat(0xb98a4e, { r: .9, t: 'fabric', ts: 5, tk: 5, tl: true });
+  lathe([[0, 0], [.17, 0], [.2, .26], [.215, .27], [.2, .28], [.17, .03], [0, .03]], basket, { p: [.82, .14, .03], to: shelf, n: 20 });
+  lathe([[0, 0], [.07, 0], [.07, .015], [.02, .03], [.015, .1], [.06, .15], [.085, .27], [.075, .27], [.05, .16], [0, .14]], brass, { p: [.86, .96, .05], to: shelf, n: 20 });   /* a small cup */
+  [[.18, 0xd6312a, .08], [.15, 0x2aa6c9, -.1]].forEach((b, i) => rbox(.34, .07, .26, .012, mat(b[1], { r: .75 }), { p: [.74, 1.78 + .036 + i * .072, .04], r: [0, b[2], 0], to: shelf, cast: false }));
+  const globe = grp({ p: [-.5, 2.69, .02], to: shelf });
+  cyl(.13, .15, .03, shW, { p: [0, .015, 0], to: globe }, 20); cyl(.015, .015, .12, brass, { p: [0, .08, 0], to: globe }, 8);
+  const gt = ctex(256, 128, c => { c.fillStyle = '#2f7fc4'; c.fillRect(0, 0, 256, 128); const q = rng(11); c.fillStyle = '#5cab52'; for (let i = 0; i < 26; i++) { c.beginPath(); c.ellipse(q() * 256, 18 + q() * 92, 8 + q() * 20, 5 + q() * 12, q() * 3, 0, 7); c.fill(); } c.fillStyle = '#eef6fa'; c.fillRect(0, 0, 256, 7); c.fillRect(0, 121, 256, 7); });
+  const ball = sph(.2, new THREE.MeshStandardMaterial({ map: gt, roughness: .45 }), { p: [0, .34, 0], r: [0, .8, .4], to: globe }, 28, 18);
+  torus(.215, .01, brass, { p: [0, .34, 0], r: [0, 0, .4], to: globe }, PI, 24);
+  [[.22, 0x8a5bd6, .2], [.2, 0xf9c31d, -.15], [.17, 0x14833f, .3]].forEach((b, i) => rbox(.36, .065, .27, .012, mat(b[1], { r: .75 }), { p: [.55, 2.69 + .033 + i * .066, .02], r: [0, b[2], 0], to: shelf, cast: false }));
+  /* a leafy plant in a clay pot */
   const plant = grp({ p: [-4.3, 0, -2.6], to: g });
-  cyl(.3, .22, .5, mat(0xc96f3a, { r: .8 }), { p: [0, .25, 0], to: plant }, 16);
-  for (let i = 0; i < 7; i++) sph(.24, mat(i % 2 ? 0x2f8f4a : 0x3b9a4f, { r: .9 }), { p: [Math.cos(i * 2.4) * .22, .75 + (i % 3) * .2, Math.sin(i * 2.4) * .22], s: [.8, 1.25, .8], to: plant }, 10, 8);
+  const terra = mat(0xc96f3a, { r: .85, t: 'concrete', ts: .3, tl: true });
+  cyl(.31, .27, .03, terra, { p: [0, .015, 0], to: plant }, 24);
+  lathe([[0, .02], [.2, .02], [.22, .04], [.29, .46], [.33, .47], [.33, .54], [.29, .54], [.27, .49], [0, .49]], terra, { to: plant, n: 28 });
+  cyl(.27, .27, .02, mat(0x3a2a1c, { r: 1, t: 'dirt', ts: .2, tl: true }), { p: [0, .495, 0], to: plant, cast: false }, 20);
+  foliage([[0, .98, 0, .34, 1.2], [-.17, .82, .1, .24], [.18, .8, -.06, .24], [.03, 1.26, .02, .2]], 0x2f8f4a, { density: 70, leaf: .11, seed: 8, to: plant });
   /* desk, stool, laptop, lamp */
-  const wood = mat(0xa7703c, { r: .55 }), woodD = mat(0x6b4423, { r: .7 });
+  const wood = mat(0xa7703c, { r: .5, t: 'wood', ts: .55, tl: true, th: .6 }), woodD = mat(0x6b4423, { r: .65, t: 'wood', ts: .5, tl: true });
   rbox(1.5, .07, 1.2, .025, wood, { p: [-1.1, .535, 0], to: g });
   [[-1.75, .5], [-1.75, -.5], [-.45, .5], [-.45, -.5]].forEach(l => box(.07, .5, .07, woodD, { p: [l[0], .25, l[1]], to: g }));
-  cyl(.24, .24, .05, mat(0x0e6b34, { r: .7 }), { p: [-2.25, .165, 0], to: g }, 20); cyl(.04, .04, .16, mat(C.dark, { m: .6, r: .4 }), { p: [-2.25, .08, 0], to: g }, 8);
+  [.5, -.5].forEach(z => box(1.24, .09, .03, woodD, { p: [-1.1, .455, z], to: g })); [-1.75, -.45].forEach(x => box(.03, .09, .94, woodD, { p: [x, .455, 0], to: g }));   /* rails under the top */
+  rbox(.52, .075, .02, .008, wood, { p: [-1.1, .455, .522], to: g }); sph(.017, brass, { p: [-1.1, .455, .54], to: g }, 10, 8);                                             /* a drawer */
+  cyl(.24, .24, .05, mat(0x0e6b34, { r: .7, t: 'fabric', ts: 2, tl: true }), { p: [-2.25, .165, 0], to: g }, 20); cyl(.04, .04, .16, mat(C.dark, { m: .6, r: .4 }), { p: [-2.25, .08, 0], to: g }, 8);
+  cyl(.2, .2, .012, mat(C.dark, { m: .6, r: .4 }), { p: [-2.25, .006, 0], to: g }, 20);
+  const alu = mat(0xc9ccd2, { r: .3, m: .7, t: 'metal', tl: true });
   const lap = grp({ p: [-1.15, .575, 0], to: g });
-  rbox(.42, .025, .6, .01, mat(0xc9ccd2, { r: .3, m: .7 }), { to: lap });
+  rbox(.42, .025, .6, .01, alu, { to: lap });
   box(.3, .004, .5, mat(0x2a2d33, { r: .6 }), { p: [-.02, .015, 0], to: lap, cast: false });
+  lap.add(inst(new THREE.BoxGeometry(.024, .005, .031), mat(0x15171b, { r: .5 }), 65, (i, d) => d.position.set(.1 - Math.floor(i / 13) * .03, .0185, -.222 + (i % 13) * .037), { cast: false }));   /* keys */
+  rbox(.1, .004, .17, .0015, mat(0xb4b8bf, { r: .35, m: .5 }), { p: [-.115, .0155, 0], to: lap, cast: false });                                                                              /* touch pad */
   const lid = grp({ p: [.21, .01, 0], r: [0, 0, -.33], to: lap });
-  rbox(.02, .4, .6, .008, mat(0xc9ccd2, { r: .3, m: .7 }), { p: [0, .2, 0], to: lid });
-  const scr = box(.006, .35, .55, glow(0x8fe6ff, 1.5), { p: [-.012, .2, 0], to: lid, cast: false });
+  rbox(.02, .4, .6, .008, alu, { p: [0, .2, 0], to: lid });
+  const scrT = ctex(320, 200, c => { c.fillStyle = '#eaf8ff'; c.fillRect(0, 0, 320, 200); c.fillStyle = '#17384a'; c.fillRect(0, 0, 320, 22); c.fillStyle = '#8fe6ff'; [10, 24, 38].forEach(x => { c.beginPath(); c.arc(x, 11, 4, 0, 7); c.fill(); });
+    c.fillStyle = '#cfeefb'; c.fillRect(14, 36, 200, 44); c.fillStyle = '#7fb6cc'; [46, 58, 70].forEach((y, i) => c.fillRect(24, y, [170, 150, 96][i], 4));
+    c.fillStyle = '#fff'; c.strokeStyle = '#2aa6c9'; c.lineWidth = 3; c.fillRect(14, 150, 292, 36); c.strokeRect(14, 150, 292, 36); c.fillStyle = '#17384a'; c.font = "bold 20px " + FONT_T; c.fillText('Once upon a', 26, 175); c.fillRect(150, 158, 2, 20); });
+  const scr = plane(.55, .35, new THREE.MeshBasicMaterial({ map: scrT }), { p: [-.0125, .2, 0], r: [0, -PI / 2, 0], to: lid, cast: false });
   disc(.07, glow(0xf9c31d, 1.3), { p: [.012, .2, 0], r: [0, PI / 2, 0], to: lid, cast: false });
   const lamp = grp({ p: [-.6, .57, -.46], to: g });
   cyl(.11, .13, .03, mat(C.dark, { m: .6, r: .4 }), { to: lamp }, 16); lamp.add(bar([0, 0, 0], [-.08, .42, 0], .014, mat(C.dark, { m: .6, r: .4 }))); lamp.add(bar([-.08, .42, 0], [-.3, .56, .08], .014, mat(C.dark, { m: .6, r: .4 })));
+  sph(.022, brass, { p: [-.08, .42, 0], to: lamp }, 10, 8);
   cone(.13, .16, mat(0x0e6b34, { r: .5 }), { p: [-.33, .55, .09], r: [0, 0, -.8], to: lamp }, 16); sph(.04, glow(0xffe4a0, 1.5), { p: [-.31, .51, .09], to: lamp, cast: false }, 10, 8);
   const lampL = new THREE.PointLight(0xffd9a0, 1.5, 6, 1.6); lampL.position.set(-.95, 1.55, .25); g.add(lampL);
   const scrL = new THREE.PointLight(0x8fe6ff, .9, 3.5, 1.6); scrL.position.set(-1.4, 1.0, 0); g.add(scrL);
-  /* the data center: three racks with blinking lights */
+  /* on the desk: a mug of pencils, a notebook, two books and the teacher's apple */
+  const mug = grp({ p: [-.55, .57, .3], to: g }), china = mat(0xf4ecd2, { r: .3 });
+  lathe([[0, 0], [.045, 0], [.05, .01], [.05, .1], [.044, .1], [.044, .012], [0, .012]], china, { to: mug, n: 20 }); torus(.03, .008, china, { p: [.055, .055, 0], to: mug }, TAU, 16);
+  [[0xf9c31d, .2, .3], [0xd6312a, .25, 1.4], [0x2aa6c9, .15, 2.6], [0x14833f, .22, 4.2]].forEach(q => { const pc = grp({ p: [Math.cos(q[2]) * .016, .014, Math.sin(q[2]) * .016], r: [q[1] * Math.sin(q[2]), 0, -q[1] * Math.cos(q[2])], to: mug });
+    cyl(.006, .006, .15, mat(q[0], { r: .6 }), { p: [0, .075, 0], to: pc, cast: false }, 6); cone(.006, .018, mat(0xe8c9a0, { r: .8 }), { p: [0, .159, 0], to: pc, cast: false }, 6); });
+  const note = grp({ p: [-.93, .571, .44], r: [0, .2, 0], to: g });
+  box(.3, .012, .22, mat(0x17384a, { r: .8 }), { p: [0, .006, 0], to: note, cast: false });
+  plane(.285, .205, new THREE.MeshStandardMaterial({ map: ctex(256, 184, c => { c.fillStyle = '#fffdf3'; c.fillRect(0, 0, 256, 184); c.strokeStyle = '#b9d7e6'; c.lineWidth = 1.5; for (let y = 22; y < 184; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(256, y); c.stroke(); } c.strokeStyle = '#e59a9a'; c.beginPath(); c.moveTo(128, 0); c.lineTo(128, 184); c.stroke();
+    c.strokeStyle = '#27485a'; c.lineWidth = 2; const q = rng(4); for (let k = 0; k < 2; k++) for (let y = 20; y < 150; y += 16) { if (q() < .25) continue; c.beginPath(); let x = 12 + k * 128; c.moveTo(x, y); const e = x + 50 + q() * 55; while (x < e) { x += 5; c.lineTo(x, y - 3 + q() * 6); } c.stroke(); } }), roughness: .9 }), { r: [-PI / 2, 0, 0], p: [0, .0125, 0], to: note, cast: false });
+  const pencil = grp({ p: [.03, .019, .03], r: [0, .7, 0], to: note }); cyl(.006, .006, .17, mat(0xf9c31d, { r: .6 }), { r: [0, 0, PI / 2], to: pencil, cast: false }, 6); cone(.006, .02, mat(0xe8c9a0, { r: .8 }), { p: [-.095, 0, 0], r: [0, 0, PI / 2], to: pencil, cast: false }, 6); cyl(.0065, .0065, .014, mat(0xf7a8c0, { r: .8 }), { p: [.09, 0, 0], r: [0, 0, PI / 2], to: pencil, cast: false }, 6);
+  [[0x2aa6c9, .05], [0xd6312a, -.12]].forEach((b, i) => rbox(.27, .042, .2, .01, mat(b[0], { r: .75 }), { p: [-.63, .571 + .021 + i * .043, -.1], r: [0, b[1], 0], to: g }));
+  const apple = grp({ p: [-.63, .571 + .086, -.1], to: g });
+  sph(.05, mat(0xd6312a, { r: .3, t: 0 }), { p: [0, .044, 0], s: [1, .9, 1], to: apple }, 18, 12); cyl(.004, .005, .03, mat(0x5a3b22, { r: .8 }), { p: [.004, .095, 0], r: [0, 0, -.2], to: apple, cast: false }, 6);
+  sph(.02, mat(0x3b9a4f, { r: .6 }), { p: [.026, .1, 0], s: [1, .25, .55], r: [0, 0, .3], to: apple, cast: false }, 10, 6);
+  /* his backpack waits by the stool */
+  const pack = grp({ p: [-3.6, 0, -.2], r: [-.1, .35, 0], to: g }), canvas = { r: .85, t: 'fabric', ts: 1.4, tk: 2, tl: true };
+  rbox(.74, .82, .36, .12, mat(0x0c6a33, canvas), { p: [0, .42, 0], to: pack });
+  rbox(.52, .34, .12, .05, mat(C.gold, canvas), { p: [0, .25, .21], to: pack });
+  rbox(.5, .08, .38, .03, mat(C.greenDeep, canvas), { p: [0, .82, 0], to: pack });
+  torus(.06, .014, mat(C.greenDeep, { r: .85 }), { p: [0, .88, 0], r: [0, PI / 2, 0], to: pack }, PI, 16);
+  box(.44, .012, .012, mat(C.ink, { r: .5 }), { p: [0, .39, .272], to: pack, cast: false }); box(.02, .05, .012, mat(0xc9ccd2, { r: .3, m: .8 }), { p: [.2, .365, .274], to: pack, cast: false });   /* the pocket's zip */
+  [1, -1].forEach(s => torus(.3, .04, mat(C.greenDeep, canvas), { p: [s * .22, .42, -.2], r: [0, PI / 2, 0], s: [1, 1.15, .6], to: pack }, PI, 20));
+  /* the data center: three racks on a raised floor, each with ten machines behind a framed door */
   const racks = grp({ p: [3.7, 0, -1.2], s: [1, .84, 1], to: g });
-  const led = [];
+  const led = [], steel = mat(0x14171c, { r: .38, m: .6, t: 'metal', tl: true }), chrome = mat(0xc9ccd2, { r: .25, m: .9 });
+  box(4.0, .08, 1.6, mat(0x3a4048, { r: .5, m: .3, t: 'tile', ts: .46, c2: 0x2c3138 }), { p: [0, .04, 0], to: racks, cast: false });
+  box(4.04, .03, 1.64, mat(0x8b9099, { r: .35, m: .7 }), { p: [0, .02, 0], to: racks, cast: false });
+  const faceT = ctex(256, 640, c => { c.fillStyle = '#07090c'; c.fillRect(0, 0, 256, 640);
+    for (let r = 0; r < 10; r++) { const y1 = 640 * (1 - (.0583 + .0979 * r)), y0 = y1 - 62.7;                                      /* one machine: vents above, a row of sockets for its lights below */
+      c.fillStyle = '#191d24'; c.fillRect(8, y0 + 3, 240, 52); c.fillStyle = '#39404b'; c.fillRect(8, y0 + 3, 240, 1.5); c.fillStyle = '#030406'; c.fillRect(8, y0 + 53.5, 240, 1.5);
+      c.fillStyle = '#07090c'; for (let x = 26; x < 188; x += 6) c.fillRect(x, y0 + 9, 3, 17);
+      c.fillStyle = '#aab3bf'; c.fillRect(196, y0 + 11, 36, 12); c.fillStyle = '#191d24'; c.fillRect(200, y0 + 15, 22, 1.5); c.fillRect(200, y0 + 19, 14, 1.5);
+      c.fillStyle = '#0a0c10'; for (let k = 0; k < 6; k++) c.fillRect(39 + k * 35.7 - 10, y1 - 31, 20, 17);
+      c.fillStyle = '#5d6673'; [15, 241].forEach(x => { c.beginPath(); c.arc(x, y0 + 29, 2.4, 0, 7); c.fill(); }); } });
+  const faceM = new THREE.MeshStandardMaterial({ map: faceT, roughness: .45, metalness: .5 });
   [-1.15, 0, 1.15].forEach((x, k) => {
-    rbox(1.05, 2.7, 1.0, .05, mat(0x14171c, { r: .35, m: .6 }), { p: [x, 1.38, 0], to: racks });
-    box(.86, 2.4, .02, mat(0x0a0c10, { r: .3, m: .4 }), { p: [x, 1.38, .5], to: racks, cast: false });
+    rbox(1.05, 2.7, 1.0, .05, steel, { p: [x, 1.38, 0], to: racks });
+    box(.86, 2.4, .02, faceM, { p: [x, 1.38, .5], to: racks, cast: false });
     [-.46, .46].forEach(dx => box(.03, 2.5, .03, glow(0x39c8ff, 2.2), { p: [x + dx, 1.38, .51], to: racks, cast: false }));
+    [[0, 1.24, .98, .035], [0, -1.24, .98, .035]].forEach(f => box(f[2], f[3], .035, steel, { p: [x + f[0], 1.38 + f[1], .51], to: racks, cast: false }));                      /* the door's top and bottom rails */
+    box(.022, .46, .03, chrome, { p: [x + .4, 1.38, .535], to: racks, cast: false }); [.2, -.2].forEach(dy => box(.022, .022, .03, chrome, { p: [x + .4, 1.38 + dy, .52], to: racks, cast: false }));   /* handle */
+    box(.9, .02, .7, mat(0x0a0c10, { r: .6, m: .4 }), { p: [x, 2.735, 0], to: racks, cast: false });                                                                           /* roof vent */
     for (let r = 0; r < 10; r++) { box(.8, .03, .03, mat(0x2a2f38, { m: .6, r: .4 }), { p: [x, .32 + r * .235, .51], to: racks, cast: false }); for (let c = 0; c < 6; c++) led.push([x - .3 + c * .12, .4 + r * .235, .515, k]); }
   });
   const leds = instDyn(new THREE.BoxGeometry(.05, .05, .02), new THREE.MeshBasicMaterial({ color: 0xffffff }), led.length);
@@ -64,6 +145,8 @@ export default function w1({ cat }) {
   g.add(sign(['DATA CENTER'], 1.9, .28, { p: [3.7, 2.5, -.66], bg: '#0a0c10', fg: '#39c8ff', px: 512, glow: 1.2 }));
   const rackL = new THREE.PointLight(0x39c8ff, 6, 7, 1.6); rackL.position.set(3.4, 1.6, .9); g.add(rackL);
   g.add(tube([[-1.0, .03, -.7], [.2, .03, -1.3], [1.6, .03, -.8], [2.4, .03, -.75]], .035, mat(0x14171c, { r: .5 }), { n: 40 }));
+  g.add(tube([[-1.02, .02, -.62], [.1, .02, -1.12], [1.5, .02, -.66], [2.4, .02, -.62]], .018, mat(0xf9c31d, { r: .5 }), { n: 40 }));          /* a thinner network cable beside it */
+  box(.1, .09, .16, mat(0x14171c, { r: .5 }), { p: [-1.0, .045, -.68], to: g });
   const pulse = sph(.09, glow(0x39c8ff, 3), { to: g, cast: false }, 12, 8);
   /* the prompt bubble above the laptop: "Once upon a ____" */
   const bub = grp({ p: [-.35, 1.92, .25], to: g });
@@ -93,7 +176,7 @@ export default function w1({ cat }) {
   const rays = inst(new THREE.BoxGeometry(.03, .16, .03), glow(0xffe07a, 2.4), 8, (i, d) => { const a = i / 8 * TAU; d.position.set(Math.cos(a) * .36, Math.sin(a) * .36, 0); d.rotation.z = a - PI / 2; }, { cast: false }); bulb.add(rays);
 
   return {
-    id: 'w1', dur: 9.6, clock: clock(.5, [6.7, 1.45], [9.6, 1.28]), group: g, ...wk(1),
+    id: 'w1', dur: 9.6, clock: clock(.5, [6.7, 1.45], [9.6, 1.28]), group: g, mirror: { y: 0 }, ...wk(1),
     env: ENV({ sky: [0x10202b, 0x10202b, 0x10202b], fog: [0x10202b, 30, 90], hemi: [0xbfe4ff, 0x3a3a4a, .5], key: [0xffe8c8, 1.7, -.25, .8, .7], rim: [0x39c8ff, 1.3, .8, .35, -.3], env: .2, shadow: 8, center: [0, 0, 0], bloom: .55 }),
     update(t, f) {
       cat.wear([]);

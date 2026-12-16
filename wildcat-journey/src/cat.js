@@ -432,7 +432,8 @@ export class Wildcat {
      p.pos [x,y,z] world, p.face heading (radians, 0 = +Z), p.bob, p.lean [x,y,z], p.head [x,y,z], p.look [x,y],
      p.jaw 0..1, p.mood -1 happy .. 1 determined, p.blink 0..1, p.t seconds (blink, tail, breathing),
      p.legL/legR [swing, knee, ankle, out] or p.footL/footR [x,y,z,toe-out] for a planted foot,
-     p.armL/armR { to:[x,y,z], w:true if world space, t:true if torso space (rides with the lean), pole, thumb, curl } */
+     p.armL/armR { to:[x,y,z], w:true if world space, t:true if torso space (rides with the lean), pole, thumb, curl,
+       palm:true if `to` is for the centre of the palm instead of the wrist, now:true to skip the smoothing for this frame } */
   pose(p) {
     const t = p.t || 0, R = this.root, D = this.dyn;
     /* time since the last pose: a normal step (1), the same frame again (0), or a jump such as a cut, a seek or a new scene (-1) */
@@ -526,7 +527,12 @@ export class Wildcat {
       const pole = sp.pole ? v3(sp.pole[0], sp.pole[1], sp.pole[2]) : v3(s * .5, -.4, -1);
       const th = sp.thumb ? v3(sp.thumb[0], sp.thumb[1], sp.thumb[2]) : v3(-s * .25, .5, 1);
       const ka = K(sp.w ? .02 : .042);
-      follow(A.T, A.Tm, [T.x, T.y, T.z], ka); follow(A.P, A.Pm, [pole.x, pole.y, pole.z], ka); follow(A.H, A.Hm, [th.x, th.y, th.z], ka);
+      follow(A.P, A.Pm, [pole.x, pole.y, pole.z], ka); follow(A.H, A.Hm, [th.x, th.y, th.z], ka);
+      /* palm: `to` says where the centre of the palm goes, not the wrist. now: be there on this very frame, with no smoothing, for a paw that
+         has to stay on something that moves; the filter's memory is kept in step, so the next smoothed gesture carries on at the paw's speed. */
+      if (sp.palm) { const w = this.wristFor(k, [T.x, T.y, T.z], A.P, A.H); T.set(w[0], w[1], w[2]); }
+      if (sp.now) { const y = [T.x, T.y, T.z], kn = K(.042); for (let i = 0; i < 3; i++) { if (kn > 0) A.Tm[i] = A.T[i] + (y[i] - A.T[i]) / kn; A.T[i] = y[i]; } }
+      else follow(A.T, A.Tm, [T.x, T.y, T.z], ka);
       follow(A.c, A.cm, [sp.curl ?? .9, sp.tcurl ?? sp.curl ?? .9], K(.05));
       this._reach(k, T.set(A.T[0], A.T[1], A.T[2]), pole.set(A.P[0], A.P[1], A.P[2]), th.set(A.H[0], A.H[1], A.H[2]));
       this.setCurl(k, A.c[0], A.c[1]);

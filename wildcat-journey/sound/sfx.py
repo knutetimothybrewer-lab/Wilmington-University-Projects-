@@ -202,3 +202,33 @@ def hum(dur, f=95, vel=1.0, whine=(400, 340)):
     t = tarr(dur); ph = TAU * f * t; s = sum(np.sin(k * ph + k) / k for k in range(1, 9))
     w = np.sin(phase(np.linspace(whine[0], whine[1], len(t)), t)) * .25 * (1 + .1 * np.sin(TAU * 7 * t))
     return (filt(s, hi=500) * .5 + w) * vel * .14
+
+
+def screech(dur, f0=1180, f1=1420, vel=1.0, seed=3, rough=.5):
+    """tyres spinning on a painted floor: a narrow, wavering squeal over torn air"""
+    n = int(dur * SR); t = np.arange(n) / SR; u = t / max(dur, 1e-6)
+    f = f0 + (f1 - f0) * u + 38 * np.sin(TAU * 5.3 * t) + 22 * np.sin(TAU * 11.7 * t + 1)
+    ph = phase(f, t); tone = np.sin(ph) + .45 * np.sin(2 * ph + .6) + .22 * np.sin(3.02 * ph)
+    grit = np.clip(1 + rough * noise(n, 25, 110, 1, seed=seed + 400), .15, 2.2)
+    return (tone * .34 * grit + noise(n, 1100, 5600, 2, seed=seed + 401) * .26) * vel * .2
+
+
+def rollup(dur, vel=1.0, seed=2):
+    """a steel roller door winding up: the motor, the slats ticking over the drum, and the stop at the top"""
+    m = int(dur * SR); n = m + int(.6 * SR); out = np.zeros(n); rng = np.random.default_rng(seed); t = tarr(.03)
+    h = fade(hum(dur, 78, 1.0, (240, 330)), .06, .08); out[:len(h)] += h * 1.1
+    out[:m] += noise(m, 60, 420, 2, seed=330 + seed) * np.sin(np.pi * np.arange(m) / m) ** .5 * .035
+    x = .03
+    while x < dur - .03:
+        c = (np.sin(TAU * (1500 + rng.random() * 500) * t) * .6 + np.sin(TAU * (2900 + rng.random() * 600) * t) * .3) * np.exp(-t / .005)
+        c += noise(len(t), 700, 6000, 2, seed=int(310 + rng.integers(0, 9))) * np.exp(-t / .004) * .5
+        i = int(x * SR); out[i:i + len(t)] += c * (.5 + .5 * rng.random()) * .16; x += .052 * (1 + .25 * (rng.random() - .5))
+    for s in (thud(.55, 74, .22, .6), clang(.22, 410, .3)): out[m:m + len(s)] += s[:n - m]
+    return out * vel
+
+
+def backfire(vel=1.0, seed=0):
+    """flame from the tailpipes: a sharp crack with a hollow boom under it"""
+    t = tarr(.5)
+    s = noise(len(t), 250, 5200, 1, seed=280 + seed) * np.exp(-t / .028) + 1.1 * np.sin(phase(72 * (1 + 1.4 * np.exp(-t / .018)), t)) * np.exp(-t / .11)
+    return fade(s * vel * .45, .0004, .12)
