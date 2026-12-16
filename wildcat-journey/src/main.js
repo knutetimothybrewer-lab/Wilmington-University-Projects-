@@ -87,6 +87,7 @@ async function boot() {
   catch (e) { document.body.classList.add('nogl'); $('load').hidden = true; return; }
   await fonts();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.localClippingEnabled = true;         /* a set may cut an opening in one of its own shapes (the car's engine bay in Week 4) */
   renderer.shadowMap.autoUpdate = false;        /* the shadows are drawn once a frame (draw() asks for them), not once for each pass that draws the set */
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
 

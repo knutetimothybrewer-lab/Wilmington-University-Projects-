@@ -23,7 +23,13 @@ const rubberM = () => mat(0x0b0c0f, { r: .8, t: 'rubber', ts: .5, tl: true, tmk:
 function car(body) {
   const g = new THREE.Group(), paint = mat(body, { r: .28, m: .55, phys: { clearcoat: 1, clearcoatRoughness: .12 }, t: 'flake', tl: true });
   const dark = mat(0x0c0d10, { r: .25, m: .5 }), glass = mat(0x10202c, { r: .08, m: .7, env: 1.6 }), goldM = mat(0xf9c31d, { r: .3, m: .8 }), chrome = mat(0xd7dbe0, { m: .95, r: .2 }), trim = mat(0x15171c, { r: .5, m: .3 });
-  rbox(4.3, .5, 1.86, .2, paint, { p: [0, .62, 0], to: g });
+  /* the body shell has a real engine bay: its top is cut away under the hood (the cut follows the car, see clip below) and a dark liner closes the hole */
+  const shell = mat(body, { r: .28, m: .55, phys: { clearcoat: 1, clearcoatRoughness: .12 }, t: 'flake', tl: true, part: 'shell' });
+  const bayL = [[-1, 0, 0, .72], [1, 0, 0, -2.01], [0, 0, -1, -.7], [0, 0, 1, -.7], [0, -1, 0, .47]].map(q => new THREE.Plane(new THREE.Vector3(q[0], q[1], q[2]), q[3])), bayW = bayL.map(q => q.clone());
+  shell.clippingPlanes = bayW; shell.clipIntersection = true; shell.clipShadows = true;
+  const clip = () => { g.updateWorldMatrix(true, false); bayW.forEach((q, i) => q.copy(bayL[i]).applyMatrix4(g.matrixWorld)); };
+  rbox(4.3, .5, 1.86, .2, shell, { p: [0, .62, 0], to: g });
+  { const liner = mat(0x14161b, { r: .6, m: .3, t: 0 }); box(1.3, .03, 1.42, liner, { p: [1.365, .485, 0], to: g, cast: false }); [-.71, .71].forEach(z => box(1.3, .38, .02, liner, { p: [1.365, .68, z], to: g, cast: false })); [.71, 2.02].forEach(x => box(.02, .38, 1.42, liner, { p: [x, .68, 0], to: g, cast: false })); }
   rbox(1.5, .3, 1.8, .14, paint, { p: [-1.45, .86, 0], to: g });            /* rear deck */
   rbox(2.0, .5, 1.56, .22, glass, { p: [-.35, 1.05, 0], to: g });
   rbox(1.5, .08, 1.5, .03, paint, { p: [-.4, 1.31, 0], to: g });
@@ -63,17 +69,16 @@ function car(body) {
   [.6, -.6].forEach(z => box(.06, .1, .5, glow(0xff2a3a, 1.6), { p: [-2.15, .72, z], to: g, cast: false }));
   box(.05, .16, .9, dark, { p: [2.15, .5, 0], to: g, cast: false });
   [.62, -.62].forEach(z => { box(.05, .17, .5, trim, { p: [2.115, .68, z], to: g, cast: false }); box(.05, .1, .56, trim, { p: [-2.135, .72, -z], to: g, cast: false }); });       /* lamp housings */
-  /* engine bay and hood */
-  box(1.25, .05, 1.5, dark, { p: [1.3, .84, 0], to: g, cast: false });
-  rbox(.7, .22, .9, .05, mat(0x8b9099, { m: .8, r: .3, t: 'metal', tl: true }), { p: [1.3, .9, 0], to: g });
-  [.25, -.25].forEach(z => { rbox(.6, .05, .2, .02, goldM, { p: [1.3, 1.0, z], to: g, cast: false }); for (let i = 0; i < 4; i++) cyl(.012, .012, .012, chrome, { p: [1.07 + i * .153, 1.03, z + .08], to: g, cast: false }, 6); });   /* cam covers and their bolts */
-  for (let i = 0; i < 4; i++) g.add(tube([[1.08 + i * .147, 1.0, .36], [1.08 + i * .147, 1.08, .46], [1.08 + i * .147, 1.02, .58]], .022, chrome, { n: 10, rs: 8, cast: false }));                                    /* intake pipes */
-  rbox(.62, .07, .09, .03, trim, { p: [1.3, 1.0, .6], to: g, cast: false });
-  rbox(.26, .16, .2, .02, mat(0x1d1f26, { r: .5 }), { p: [1.72, .93, -.52], to: g, cast: false }); [-.06, .06].forEach(x => cyl(.016, .016, .03, mat(x < 0 ? 0xd6312a : 0x15171c, { r: .4 }), { p: [1.72 + x, 1.02, -.52], to: g, cast: false }, 8));      /* battery */
-  cyl(.07, .07, .14, mat(0xe9f2f4, { r: .3, o: .8, dw: true }), { p: [1.74, .93, .52], to: g, cast: false }, 14); cyl(.03, .03, .03, mat(0x2aa6c9, { r: .4 }), { p: [1.74, 1.01, .52], to: g, cast: false }, 10);                                      /* coolant bottle */
-  g.add(bar([.78, 1.03, -.66], [.78, 1.03, .66], .018, chrome, { cast: false }));                                                                                                                                      /* strut brace */
-  g.add(tube([[1.62, .97, .52], [1.5, 1.06, .3], [1.36, 1.05, .1]], .016, mat(0x0c0d10, { r: .6 }), { n: 12, rs: 6, cast: false }));
-  const eng = [[1.3, 1.03, .25], [1.3, 1.03, -.25], [1.05, 1.0, 0]].map((p, i) => cyl(.09, .09, .1, glow(i === 2 ? 0x39e6ff : 0xc86bff, 1.2), { p, to: g, cast: false }, 12));
+  /* the engine, down in its bay, and the hood over it */
+  rbox(.7, .22, .9, .05, mat(0x8b9099, { m: .8, r: .3, t: 'metal', tl: true }), { p: [1.3, .66, 0], to: g });
+  [.25, -.25].forEach(z => { rbox(.6, .05, .2, .02, goldM, { p: [1.3, .76, z], to: g, cast: false }); for (let i = 0; i < 4; i++) cyl(.012, .012, .012, chrome, { p: [1.07 + i * .153, .79, z + .08], to: g, cast: false }, 6); });   /* cam covers and their bolts */
+  for (let i = 0; i < 4; i++) g.add(tube([[1.08 + i * .147, .76, .36], [1.08 + i * .147, .81, .46], [1.08 + i * .147, .78, .58]], .022, chrome, { n: 10, rs: 8, cast: false }));                                    /* intake pipes */
+  rbox(.62, .07, .09, .03, trim, { p: [1.3, .76, .6], to: g, cast: false });
+  rbox(.26, .16, .2, .02, mat(0x1d1f26, { r: .5 }), { p: [1.72, .69, -.52], to: g, cast: false }); [-.06, .06].forEach(x => cyl(.016, .016, .03, mat(x < 0 ? 0xd6312a : 0x15171c, { r: .4 }), { p: [1.72 + x, .78, -.52], to: g, cast: false }, 8));      /* battery */
+  cyl(.07, .07, .14, mat(0xe9f2f4, { r: .3, o: .8, dw: true }), { p: [1.74, .69, .52], to: g, cast: false }, 14); cyl(.03, .03, .03, mat(0x2aa6c9, { r: .4 }), { p: [1.74, .77, .52], to: g, cast: false }, 10);                                      /* coolant bottle */
+  g.add(bar([.78, .79, -.66], [.78, .79, .66], .018, chrome, { cast: false }));                                                                                                                                      /* strut brace */
+  g.add(tube([[1.62, .73, .52], [1.5, .82, .3], [1.36, .81, .1]], .016, mat(0x0c0d10, { r: .6 }), { n: 12, rs: 6, cast: false }));
+  const eng = [[1.3, .79, .25], [1.3, .79, -.25], [1.05, .76, 0]].map((p, i) => cyl(.09, .09, .1, glow(i === 2 ? 0x39e6ff : 0xc86bff, 1.2), { p, to: g, cast: false }, 12));
   const hood = grp({ p: [.62, .88, 0], to: g }); rbox(1.5, .06, 1.8, .03, paint, { p: [.76, 0, 0], to: hood });
   box(.9, .07, .16, goldM, { p: [.9, .012, 0], to: hood, cast: false });
   /* underglow */
@@ -81,7 +86,7 @@ function car(body) {
   /* twin exhausts, and the flames they spit when the engine is pushed */
   const flames = [.5, -.5].map(z => { cyl(.07, .07, .26, mat(0xc9ced6, { m: .95, r: .2 }), { p: [-2.2, .4, z], r: [0, 0, PI / 2], to: g }, 14);
     const f = cone(.085, .7, glow(0x7fd4ff, 3, { add: true }), { p: [-2.7, .4, z], r: [0, 0, PI / 2], to: g, cast: false }, 12); f.geometry = f.geometry.clone().translate(0, .35, 0); f.position.x = -2.32; f.scale.setScalar(.001); return f; });
-  return { g, wheels, hubs, head, hood, eng, ug, paint, flames };
+  return { g, wheels, hubs, head, hood, eng, ug, paint, flames, clip };
 }
 
 export default function w4({ cat }) {
@@ -228,8 +233,8 @@ export default function w4({ cat }) {
   const NSP = 40, SR = rng(6), sp = Array.from({ length: NSP }, () => [SR() * TAU, SR(), SR(), SR()]);
   const sparks = instDyn(new THREE.BoxGeometry(.03, .03, .12), glow(0xffd27a, 4), NSP); g.add(sparks);
 
-  const CP = [-.29, .42, -1.32];    /* the Wildcat works from behind the front fender, facing us, far enough toward the nose that its head is clear of the raised hood */
-  const EP = new THREE.Vector3(.51, 1.2, -.17);  /* the engine */
+  const CP = [-.34, .42, -1.43];    /* the Wildcat works from behind the front fender, facing us, far enough toward the nose that its head is clear of the raised hood */
+  const EP = new THREE.Vector3(.51, .96, -.17);  /* the engine */
 
   /* ---- the getaway ---- */
   const GO = 5.3, BURN = 4.92, A1 = 12, A2 = 30, TD = Math.sqrt(2 * SL / A1);        /* when it goes; when the tyres start to spin; how hard it pulls in the garage and on the street; how long it takes to reach the door */
@@ -260,13 +265,14 @@ export default function w4({ cat }) {
       const b1 = win(t, .9, 1.9, .12), b2 = win(t, 2.3, 3.25, .12), work = Math.max(b1, b2), crank = Math.sin(t * 15) * work;
       const done = ss(t, 3.25, 3.68), show = ss(t, 4.5, 4.9);   /* the Wildcat straightens up before the hood comes down */
       const lean = { ...stand(t), pos: CP, face: .42, lean: [.3, 0, 0], bob: -.04,
-        armR: { to: [EP.x - .12, EP.y + .1 + crank * .1, EP.z - .1 + crank * .06], w: true, pole: [-1, -.3, -.6], thumb: [.4, .6, .4], curl: 1 }, armL: { to: [.37, 1.15, -1.07], w: true, pole: [1, -.6, -.6], curl: .15 }, head: [.22 - .2 * (1 - work), 0, 0], look: [0, -.5 * work], jaw: .3 + work * .3, mood: .9 };
+        armR: { to: [EP.x - .12, EP.y + .1 + crank * .1, EP.z - .1 + crank * .06], w: true, pole: [-1, -.3, -.6], thumb: [.8, .55, .2], curl: 1 }, armL: { to: [.37, 1.15, -1.07], w: true, pole: [1, -.6, -.6], curl: .15 }, head: [.22 - .2 * (1 - work), 0, 0], look: [0, -.5 * work], jaw: .3 + work * .3, mood: .9 };
       const proud = { ...stand(t), pos: CP, face: .2, armL: ARM.thumbsUp(1), armR: { to: [-1.32, 2.2 + Math.sin(t * 7) * .05, .12], pole: [-1, -.5, -.3], thumb: [-.38, 1, .1], curl: 1 }, jaw: .9, mood: -.9, head: [-.05, 0, Math.sin(t * 3.5) * .06], bob: Math.sin(t * 7) * .012 * show };
       /* the engine roars: he looks round at it; it goes: he rocks back with his paws up; then he waves it off down the street */
       const heed = ss(t, BURN + .05, BURN + .3), blast = win(t, GO - .06, GO + .75, .2), bye = ss(t, GO + .5, GO + 1.05);
       const jolt = { ...stand(t), pos: CP, face: .05, lean: [-.26, 0, .05], bob: -.03, armL: { to: [1.0, 1.95, .5], pole: [1, -.4, -.5], curl: .1 }, armR: { to: [-1.05, 2.0, .45], pole: [-1, -.4, -.5], thumb: [-.38, 1, .1], curl: 1 }, jaw: 1, mood: .3, head: [-.12, -.35, 0], look: [-.6, 0] };
       const wave = { ...stand(t), pos: CP, face: -.5, lean: [-.03, 0, 0], armL: ARM.hip(1), armR: { ...ARM.wave(-1, t), curl: 1 }, jaw: .85, mood: -.9, head: [-.04, -.62, Math.sin(t * 3.2) * .04], look: [-.5, .05] };
       let p = mix(lean, proud, done); p.face = lerp(lean.face, proud.face, done);
+      const away = ss(t, GO - .1, GO + .15); if (away > 0) p.armL = mix({ armL: p.armL }, { armL: ARM.hip(1) }, away).armL;      /* once it goes, that paw keeps clear of the car as its cabin passes */
       if (heed > 0) { p.head = [p.head[0] + .05 * heed, p.head[1] - .42 * heed, p.head[2] * (1 - heed)]; p.look = [-.7 * heed, 0]; p.jaw = lerp(p.jaw, .55, heed); p.mood = lerp(p.mood, .1, heed); }
       if (blast > 0) { const f0 = p.face; p = mix(p, jolt, blast); p.face = lerp(f0, jolt.face, blast); }
       if (bye > 0) { const f0 = p.face; p = mix(p, wave, bye); p.face = lerp(f0, wave.face, bye); }
@@ -288,6 +294,7 @@ export default function w4({ cat }) {
       const squat = .016 * burn + (a > 0 ? .05 * ss(a, 0, .1) * (1 - .7 * ss(a, .12, .8)) : 0);                 /* the tail sits down as it digs in */
       K.g.position.set(c.x - P0[0], -.12 * (dF + dR) / 2 + Math.sin(t * 46) * .012 * rev - .012 * (boing(t - tF) + boing(t - tR)), c.z - P0[1]);
       K.g.rotation.set(c.drift * .22 + Math.sin(t * 31) * .004 * rev, c.yaw, squat - (dF - dR) * .12 / 2.8 + Math.sin(t * 38) * .006 * rev + .012 * (boing(t - tR) - boing(t - tF)));
+      K.clip();
       const roll = c.d / .44, wheelspin = 62 * Math.pow(clamp(t - BURN, 0, GO + .5 - BURN), 2) / (clamp(t - BURN, 0, GO + .5 - BURN) + .15), steer = clamp(c.turn * 2.8, -.5, .5) - c.drift * .9;
       K.hubs.forEach((h, i) => { h.rotation.y = i < 2 ? steer : 0; }); K.wheels.forEach((w, i) => { w.rotation.z = -(roll + (i < 2 ? 0 : wheelspin)); });
       K.flames.forEach((fl, i) => { const k = Math.max(burn, win(t, GO - .05, GO + .5, .12), 1.3 * win(t, GO + TD - .05, GO + TD + .6, .1)) * (.75 + .25 * Math.sin(t * 61 + i * 2)); fl.scale.set(Math.max(.001, k), Math.max(.001, k * (1 + .5 * Math.sin(t * 43 + i))), Math.max(.001, k)); });

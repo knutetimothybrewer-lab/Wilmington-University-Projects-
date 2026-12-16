@@ -404,11 +404,11 @@ export function sign(lines, w, h, o = {}) {
   let m;
   const cut = o.bg !== null && (o.radius ?? .12) > 0 ? .5 : 0;   /* a rounded sign has empty corners: cut them away instead of drawing them black */
   if (o.glow) { m = new THREE.MeshBasicMaterial({ map: t, transparent: o.bg === null, alphaTest: cut, toneMapped: true }); m.color.setScalar(o.glow); }
-  else { m = new THREE.MeshStandardMaterial({ map: t, roughness: o.r ?? .6, transparent: o.bg === null, alphaTest: o.bg === null ? .02 : cut }); }
+  else { m = new THREE.MeshStandardMaterial({ map: t, roughness: typeof o.r === 'number' ? o.r : (o.r2 ?? .6), transparent: o.bg === null, alphaTest: o.bg === null ? .02 : cut }); }     /* r is a roughness when it is a number, and the sign's turn when it is a list (then r2 is the roughness) */
   if (o.double) m.side = THREE.DoubleSide;
   const x = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
   x.castShadow = false; x.receiveShadow = !o.glow;
-  return put(x, o);
+  return put(x, typeof o.r === 'number' ? { ...o, r: undefined } : o);
 }
 
 /* instanced helper: fn(i, dummy) positions each instance; optional per-instance colour */
