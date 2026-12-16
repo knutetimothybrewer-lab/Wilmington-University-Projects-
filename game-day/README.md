@@ -20,7 +20,8 @@ A click anywhere plays the full Wildcat's Journey film with sound, full screen w
 | File | What it is |
 | --- | --- |
 | `index.html` | The banner page: the loop video, the course title, the call-to-action button and the film player. |
-| `training-montage-loop.mp4` | The 21.3-second loop (1920 x 1080, 60 frames a second, no sound). |
+| `training-montage-loop.mp4` | The 21.3-second loop (1920 x 1080, 60 frames a second) with its music track. It autoplays muted; the **Play music** button unmutes it. |
+| `sound/montage.py`, `sound/synth.py`, `sound/master_lib.py` | The original montage music, made from scratch with numpy (nothing sampled). Each week's cut lands on a downbeat and the tempo climbs as he trains; a full brass chord hits when he points at you. |
 | `poster.jpg` | The still shown before the video loads, and when "reduce motion" is on. |
 | `film/wildcat-journey.mp4` | The full film the button plays (with its soundtrack). |
 | `montage.html`, `montage.js`, `src/montage.js` | The 3D training montage the loop is recorded from (three.js 0.187, bundled with esbuild). |
@@ -42,7 +43,9 @@ Canvas drops CSS `aspect-ratio` and `height: auto`, so the iframe needs a fixed 
 cd game-day && npm install && npm run build
 node tools/still.cjs --page montage --t 1.5,3.6,6.6,8.6,11.4,13.6,16.5,19.8 --size 1920x1080 --q film --out /tmp/stills
 for k in 1 2 3 4; do node tools/record.cjs --page montage --q film --fps 60 --size 1920x1080 --out /tmp/frames --part $k/4 & done; wait
-ffmpeg -framerate 60 -i /tmp/frames/f%05d.jpg -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart training-montage-loop.mp4
+ffmpeg -framerate 60 -i /tmp/frames/f%05d.jpg -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart /tmp/silent.mp4
+python3 sound/montage.py /tmp/raw.wav     # then bring it to about -16 LUFS with master_lib.limit (loop-aware), see the script header
+ffmpeg -i /tmp/silent.mp4 -i /tmp/master.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -t 21.3 -movflags +faststart training-montage-loop.mp4
 ```
 
 Both tools need Playwright with Chromium and `NODE_PATH=$(npm root -g)`; parts are numbered from 1. They draw with
