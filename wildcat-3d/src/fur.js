@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { clamp, rng } from './kit.js';
 
-export const FUR = { lod: { value: 1 }, viewH: { value: 1080 }, time: { value: 0 } };
+export const FUR = { lod: { value: 1 }, viewH: { value: 1080 }, time: { value: 0 }, gain: { value: new THREE.Color(1, 1, 1) } };
 
 /* give a geometry its coat data. paint(x, y, z, nx, ny, nz, out) fills out = [r, g, b, length, flowX, flowY, flowZ]
    (linear colour; flow is the way the hair is combed, in the mesh's own space). Geometry from skin() has it already. */
@@ -40,7 +40,7 @@ function shellMat(o) {
   const m = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0xffffff, vertexColors: true, roughness: o.rough ?? .9, sheen: o.sheen ?? .2, sheenRoughness: .5, sheenColor: new THREE.Color(o.sheenColor ?? 0xffc864), alphaToCoverage: true });
   const comb = (o.comb ?? .9).toFixed(3), root = (o.root ?? .74).toFixed(3), fill = (o.fill ?? .7).toFixed(3);
   m.onBeforeCompile = sh => {
-    sh.uniforms.furLod = FUR.lod;
+    sh.uniforms.furLod = FUR.lod; sh.uniforms.furGain = FUR.gain;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec3 aFur; attribute float aLen; attribute vec3 aComb; uniform float furLod; varying float vLayer; varying vec3 vCellP;`)
@@ -51,7 +51,7 @@ function shellMat(o) {
         vCellP = position / (aFur.z * mix(.5, 1.0, smoothstep(.12, .7, aLen))) + sin(position.yzx * 61.0) * .45;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying float vLayer; varying vec3 vCellP;
+        varying float vLayer; varying vec3 vCellP; uniform vec3 furGain;
         float fh(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 fq = vCellP; vec3 fid = floor(fq); fq = fract(fq) - .5;
@@ -63,7 +63,7 @@ function shellMat(o) {
         float fcov = clamp(3.1416 * frad * frad, 0.0, 1.0);
         diffuseColor.a = fhgt > 1.0 ? 0.0 : mix(smoothstep(-faa, faa, frad - fd), fcov, smoothstep(.3, .9, faa));
         if (diffuseColor.a < .03) discard;
-        diffuseColor.rgb *= mix(${root}, 1.06, pow(vLayer, .8)) * mix(1.0, mix(.93, 1.07, fr2), vLayer);`)
+        diffuseColor.rgb *= mix(${root}, 1.06, pow(vLayer, .8)) * mix(1.0, mix(.93, 1.07, fr2), vLayer) * furGain;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal = normalize(normal + (vec3(fr1, fr2, fr3) - .5) * (.3 * vLayer));`);
   };
@@ -92,7 +92,7 @@ function strandMat(o) {
   const m = new THREE.MeshPhysicalMaterial({ color: o.color ?? 0xffffff, vertexColors: true, roughness: o.rough ?? .85, sheen: o.sheen ?? .15, sheenRoughness: .45, sheenColor: new THREE.Color(o.sheenColor ?? 0xffd27a), side: THREE.DoubleSide, alphaToCoverage: true });
   const F = (v, d) => (v ?? d).toFixed(4);
   m.onBeforeCompile = sh => {
-    sh.uniforms.furLod = FUR.lod; sh.uniforms.uViewH = FUR.viewH;
+    sh.uniforms.furLod = FUR.lod; sh.uniforms.uViewH = FUR.viewH; sh.uniforms.furGain = FUR.gain;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec3 aDir; attribute vec4 aSt; uniform float furLod; uniform float uViewH; varying float vT; varying float vSide; varying float vFade; varying float vSeed;`)
@@ -115,11 +115,11 @@ function strandMat(o) {
         gl_Position = projectionMatrix * mvPosition;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying float vT; varying float vSide; varying float vFade; varying float vSeed;`)
+        varying float vT; varying float vSide; varying float vFade; varying float vSeed; uniform vec3 furGain;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.a = vFade * smoothstep(1.0, .45, abs(vSide)) * smoothstep(1.0, .9, vT);
         if (diffuseColor.a < .04) discard;
-        diffuseColor.rgb *= mix(${F(o.root, .62)}, ${F(o.tip, .92)}, pow(vT, .7)) * (.88 + vSeed * .24);`)
+        diffuseColor.rgb *= mix(${F(o.root, .62)}, ${F(o.tip, .92)}, pow(vT, .7)) * (.88 + vSeed * .24) * furGain;`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         normal = normalize(vNormal); nonPerturbedNormal = normal;`);
   };

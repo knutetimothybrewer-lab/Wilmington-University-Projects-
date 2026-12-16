@@ -88,6 +88,10 @@ A second Wildcat can dress differently: `new Wildcat({ sweater: 0xffffff, chest:
 | film | about 70,000 | about 1.6 million | full-body animation |
 | lite | none (undercoat only) | under 1 million | small on screen, or several Wildcats |
 
+In a dark or tinted scene the gold fur can read as orange. `cat.coatGain(1.3)` brightens the whole coat, and
+`cat.coatGain([r, g, b])` tints it as well (the Inside the Machine lab uses `[1.28, 1.52, 1.1]`). Check the result on a
+still: too much lift makes the fur glow where a scene has bloom.
+
 ## House rules for the Wildcat (from Knute's reviews)
 
 - The look follows the official mascot picture. `mood` runs from -1 (friendly: open eyes, relaxed brows) to 1 (the
