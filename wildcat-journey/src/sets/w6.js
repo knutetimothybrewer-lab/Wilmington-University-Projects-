@@ -1,7 +1,7 @@
 /* Week 6, The Skyline Job: AI is the crane, a power tool. The Wildcat directs it, and the thinking beam goes in last. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, cloud } from '../kit.js';
-import { stand, mix, ARM } from '../cat.js';
-import { ENV, wk } from './index.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, cloud, path } from '../kit.js';
+import { stand, mix, ARM, jump } from '../cat.js';
+import { ENV, wk, clock } from './index.js';
 
 export default function w6({ cat }) {
   const g = new THREE.Group();
@@ -23,9 +23,9 @@ export default function w6({ cat }) {
     if (fi < 2) plane(XS[2] - XS[1] - .3, ZS[0] - ZS[1] - .3, mat(0x9a9ea6, { r: .9, side: THREE.DoubleSide }), { r: [-PI / 2, 0, 0], p: [(XS[1] + XS[2]) / 2, y + .18, (ZS[0] + ZS[1]) / 2], to: g });
   });
   /* the last beam, hung from the crane */
-  const beam = grp({ to: g }), BL = XS[1] - XS[0];
+  const beam = grp({ to: g }), BL = XS[1] - XS[0]; beam.name = 'beam';
   box(BL, .34, .26, steel, { to: beam });
-  beam.add(sign(['THE THINKING'], BL * .78, .3, { p: [0, 0, .135], bg: null, fg: '#ffffff', px: 768 }));
+  beam.add(sign(['THE THINKING'], 2.9, .74, { p: [0, 0, .15], bg: '#fff8e6', fg: '#0b5a2b', px: 1024, border: '#0b5a2b', radius: .16, pad: .16 }));
   [-1, 1].forEach(s => beam.add(bar([s * BL * .32, .17, 0], [0, 1.25, 0], .018, mat(0x23262b, { m: .6 }))));
   const hook = grp({ p: [0, 1.25, 0], to: beam }); rbox(.3, .42, .22, .05, mat(0xffc81a, { r: .4 }), { p: [0, .22, 0], to: hook }); torus(.1, .03, mat(0x23262b, { m: .7 }), { p: [0, -.02, 0], to: hook }, PI * 1.4, 14);
   const cable = cyl(.02, .02, 1, mat(0x23262b, { m: .6 }), { to: g, cast: false }, 6);
@@ -44,7 +44,7 @@ export default function w6({ cat }) {
   top.add(bar([0, .6, 0], [0, 3.4, 0], .1, cy)); top.add(bar([0, 3.4, 0], [-JL * .7, 1.2, 0], .03, mat(0x23262b))); top.add(bar([0, 3.4, 0], [4.8, .8, 0], .03, mat(0x23262b)));
   const trolley = box(.7, .3, .9, mat(0x23262b, { m: .5 }), { to: top });
   /* excavator at work */
-  const ex = grp({ p: [-7.2, 0, -5.5], r: [0, .7, 0], to: g }), ey = mat(0xffb81a, { r: .5 }), dk = mat(0x23262b, { r: .6, m: .3 });
+  const ex = grp({ p: [10.8, 0, -4.2], r: [0, -2.3, 0], to: g }), ey = mat(0xffb81a, { r: .5 }), dk = mat(0x23262b, { r: .6, m: .3 });
   [-.85, .85].forEach(z => { rbox(3.2, .7, .6, .28, dk, { p: [0, .38, z], to: ex }); });
   const exTop = grp({ p: [0, .8, 0], to: ex }); rbox(2.6, 1.0, 1.9, .14, ey, { p: [-.3, .55, 0], to: exTop }); rbox(1.1, 1.2, .9, .1, ey, { p: [.5, 1.55, .45], to: exTop }); box(1.0, .8, .04, mat(0x7fc4e8, { r: .1, m: .4 }), { p: [.5, 1.6, .92], to: exTop, cast: false }); box(.04, .8, .8, mat(0x7fc4e8, { r: .1, m: .4 }), { p: [1.06, 1.6, .45], to: exTop, cast: false });
   const boom = grp({ p: [.9, .9, -.4], to: exTop }); boom.add(bar([0, 0, 0], [2.6, 1.9, 0], .17, ey, { square: true }));
@@ -56,22 +56,22 @@ export default function w6({ cat }) {
   const bpT = ctex(512, 320, (c, w, h) => { c.fillStyle = '#1d4f91'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; for (let x = 0; x < w; x += 32) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y < h; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } c.strokeStyle = '#fff'; c.lineWidth = 5; c.strokeRect(120, 70, 280, 190); c.beginPath(); c.moveTo(120, 133); c.lineTo(400, 133); c.moveTo(120, 196); c.lineTo(400, 196); c.moveTo(260, 70); c.lineTo(260, 260); c.stroke(); c.font = `34px ${FONT_D}`; c.fillStyle = '#fff'; c.fillText('ASSIGNMENT REDESIGN', 120, 46); });
   plane(1.5, .9, new THREE.MeshStandardMaterial({ map: bpT, roughness: .8 }), { r: [-PI / 2, 0, 0], p: [0, .756, 0], to: tbl, cast: false });
   cyl(.06, .06, .9, mat(0xdfe9f5, { r: .7 }), { p: [.3, .81, -.5], r: [0, 0, PI / 2], to: tbl }, 10);
-  const rs = grp({ p: [-5.4, 0, -1.4], r: [0, .45, 0], to: g }); [-1.2, 1.2].forEach(x => box(.1, 2.9, .1, mat(0x9a6a3a), { p: [x, 1.45, 0], to: rs }));
+  const rs = grp({ p: [-3.45, 0, -3.2], r: [0, .12, 0], to: g }); [-1.2, 1.2].forEach(x => box(.1, 2.9, .1, mat(0x9a6a3a), { p: [x, 1.45, 0], to: rs }));
   rs.add(sign(['SITE RULES', '1. Think first', '2. Use the tool', '3. Say how you used it'], 2.9, 1.9, { p: [0, 2.05, .06], bg: '#fff8e6', fg: '#1d1a16', fgs: ['#0e6b34', '#1d1a16', '#1d1a16', '#1d1a16'], fonts: [FONT_D, FONT_T, FONT_T, FONT_T], sizes: [1.25, 1, 1, 1], px: 768, border: '#ff7a1a', radius: .06 }));
   /* welding sparks, dust, the closing banner */
   const NSP = 44, SR = rng(8), sp = Array.from({ length: NSP }, () => [SR() * TAU, SR(), SR()]);
   const sparks = instDyn(new THREE.BoxGeometry(.04, .04, .16), glow(0xffd27a, 4), NSP); g.add(sparks);
-  const ban = sign(['AI SUPPORTS THE THINKING.', 'IT NEVER REPLACES IT.'], 6.4, 1.25, { bg: '#0b5a2b', fg: '#f9c31d', fgs: ['#f9c31d', '#fff8e6'], px: 1024, border: '#f9c31d', glow: 1.05 }); g.add(ban);
+  const ban = sign(['AI SUPPORTS THE THINKING.', 'IT NEVER REPLACES IT.'], 6.4, 1.25, { bg: '#0b5a2b', fg: '#f9c31d', fgs: ['#f9c31d', '#fff8e6'], px: 1024, border: '#f9c31d', glow: 1.05 }); g.add(ban); ban.rotation.order = 'YXZ';
 
-  const SLOT = [(XS[0] + XS[1]) / 2, FL[1], ZS[0]], LAND = 5.0;
+  const SLOT = [(XS[0] + XS[1]) / 2, FL[1], ZS[0]], LAND = 5.4;
   return {
-    id: 'w6', dur: 9.0, group: g, ...wk(6),
+    id: 'w6', dur: 10.2, clock: clock([10.2, 1.5]), group: g, ...wk(6),
     env: ENV({ sky: [0x3f78c8, 0xffc98a, 0xb58d5c], sun: [0xffc27a, -.55, .28, -.8], fog: [0xf0b98a, 55, 210], hemi: [0xcfe0ff, 0x8a6a48, .6], key: [0xffd9a8, 2.0, -.55, .55, .6], rim: [0xffb46a, 1.2, .5, .4, -.75], env: .25, shadow: 16, center: [2, 0, -1], bloom: .25 }),
     update(t, f) {
       cat.wear(['hardhat', 'vest'], 0xf4f4f0);
       /* crane swings the beam over and lowers it into the gap */
       const k = eIO(seg(t, .8, LAND)), sway = Math.sin(t * 2.2) * .35 * (1 - k);
-      const bx = lerp(-2.5, SLOT[0], eOut(seg(t, .6, 3.6))) + sway * .6, by = lerp(13.2, SLOT[1], Math.pow(k, 1.4)), bz = SLOT[2] + sway * .25;
+      const bx = path(t, [[0, -2.5], [.6, -2.5], [2.2, 2.3], [3.3, 3.45], [3.9, SLOT[0]]]) + sway * .6, by = path(t, [[0, 13.2], [.8, 13.2], [3.0, 7.9], [4.9, 6.0], [LAND, SLOT[1]]]), bz = SLOT[2] + sway * .25;
       const settle = t > LAND ? Math.sin((t - LAND) * 30) * Math.exp(-(t - LAND) * 7) * .05 : 0;
       beam.position.set(bx, by + settle, bz); beam.rotation.set(0, (1 - k) * .5 + sway * .15, sway * .06);
       const up = ss(t, LAND + .5, LAND + 2.2); hook.position.y = 1.25 + up * 7; beam.children.slice(2, 4).forEach(c => c.visible = up < .02);
@@ -83,15 +83,18 @@ export default function w6({ cat }) {
       const sig = 1 - ss(t, LAND - .15, LAND + .2), yay = ss(t, LAND + .4, LAND + .8);
       let p = { ...stand(t), pos: [-.9, 0, 1.3], face: -.1, lean: [-.08 * sig, .35 * sig, 0], head: [-.42 * sig, .5 * sig, 0], look: [.5 * sig, .6 * sig],
         armL: { to: [1.0 + Math.cos(t * 6) * .16, 2.2 + Math.sin(t * 6) * .16 - ss(t, 3.6, LAND) * .5, .25], pole: [1, -.6, -.3], thumb: [-.7, .3, .4], curl: .1 }, armR: ARM.hip(-1), jaw: .5 + .3 * Math.max(0, Math.sin(t * 6)), mood: .5 };
-      if (t > LAND - .15) p = mix(p, { ...stand(t), pos: [-.9, 0, 1.3], face: .1, armL: ARM.thumbsUp(1), armR: ARM.cheer(-1, t), jaw: 1, mood: -1, bob: Math.abs(Math.sin((t - LAND) * 6.5)) * .05 }, yay), p.pos = [-.9, Math.abs(Math.sin((t - LAND - .4) * 6.5)) * .22 * yay * (1 - ss(t, 7.2, 7.8)), 1.3];
+      const J = jump(t, LAND + .4, { h: .22, k: yay * (1 - ss(t, LAND + 2.2, LAND + 2.8)) });
+      if (t > LAND - .15) p = mix(p, { ...stand(t), pos: [-.9, 0, 1.3], face: .1, armL: ARM.thumbsUp(1), armR: ARM.cheer(-1, t), jaw: 1, mood: -1, bob: J.bob, legL: J.legL, legR: J.legR }, yay), p.pos = [-.9, J.y, 1.3];
       cat.pose({ ...p, t });
       /* sparks at both ends as it locks in, then the whole frame glows */
       sparks.upd((i, dd) => { const s = sp[i], kk = seg(t, LAND + s[1] * .25, LAND + .7 + s[1] * .5); if (kk <= 0 || kk >= 1) { dd.scale.setScalar(.001); return; } const e = i % 2 ? XS[0] : XS[1], r = kk * (.6 + s[2] * 1.6); dd.position.set(e + Math.cos(s[0]) * r, SLOT[1] + Math.sin(s[0]) * r * .5 + .4 * Math.sin(kk * PI) - kk * kk * 1.6, SLOT[2] + .3 + s[2] * .8 * kk); dd.rotation.set(s[0], s[0] * 3, 0); dd.scale.setScalar(1.5 * (1 - kk)); });
       gold.emissiveIntensity = win(t, LAND + .1, LAND + 1.6, .35) * .9 + ss(t, LAND + 1.4, LAND + 2) * .12;
-      ban.position.set(2.2, 4.05 + Math.sin(t * 2.6) * .04, 1.2); ban.rotation.y = -.12; ban.scale.setScalar(Math.max(.001, pop(t, LAND + 1.2)));
+      ban.position.set(3.7, 3.2 + Math.sin(t * 2.6) * .04, 0); ban.rotation.set(.1, -.36, 0); ban.scale.setScalar(Math.max(.001, .92 * pop(t, LAND + 1.2)));
       clouds.forEach((c, i) => { c.position.x = [-30, 22, 55][i] + t * .5; });
-      f.pos = key(t, [[0, [-3.4, .85, 5.3]], [3.6, [-3.0, 1.0, 5.6]], [LAND + .6, [-2.7, 1.3, 6.6]], [9, [-2.0, 1.5, 7.4]]]);
-      f.look = key(t, [[0, [.6, 3.9, -2]], [2.2, [1.2, 3.6, -2]], [LAND, [1.5, 3.0, -1.5]], [9, [1.5, 2.6, -1]]]); f.fov = 50;
+      f.pos = path(t, [[0, [-1.6, 11.4, 4.2]], [1.1, [-1.8, 10.8, 4.5]], [2.2, [-2.6, 5.8, 5.8]], [3.3, [-2.95, 1.9, 6.3]], [LAND + .6, [-2.7, 1.3, 6.6]], [10.2, [-2.0, 1.5, 7.4]]]);
+      const wide = path(t, [[1.4, [1.0, 4.4, -2]], [3.1, [1.3, 3.2, -2]], [LAND, [1.5, 2.9, -1.5]], [10.2, [1.5, 2.35, -1]]]), w = ss(t, 1.4, 3.6);
+      f.look = [lerp(bx, wide[0], w), lerp(by + .1, wide[1], w), lerp(bz, wide[2], w)]; f.fov = 50;
+      f.focus = lerp(Math.hypot(f.pos[0] - bx, f.pos[1] - by, f.pos[2] - bz), Math.hypot(f.pos[0] + .9, f.pos[1] - 1.9, f.pos[2] - 1.3), ss(t, 1.9, 3.4));
     },
   };
 }

@@ -1,7 +1,7 @@
 /* Week 3, The Build Yard: five big bricks, one for each classroom material, stacked into a materials kit. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, cloud } from '../kit.js';
-import { stand, mix, ARM, stroll, walk } from '../cat.js';
-import { ENV, wk } from './index.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, cloud, path } from '../kit.js';
+import { stand, mix, ARM, stroll, walk, jump } from '../cat.js';
+import { ENV, wk, clock } from './index.js';
 
 const P = .5;   /* stud pitch for the big bricks */
 function brick(nx, nz, color, o = {}) {
@@ -55,7 +55,7 @@ export default function w3({ cat }) {
 
   const BY = i => .2 + i * .51, S = .85, drop = [.9, 1.5, 2.1, 2.7], TOSS = 5.0, LAND = 5.75;
   return {
-    id: 'w3', dur: 8.8, group: g, ...wk(3),
+    id: 'w3', dur: 9.6, clock: clock([4.3, 1.55], [5.75, 1.3], [9.6, 1.45]), group: g, ...wk(3),
     env: ENV({ sky: [0x1f8fea, 0xc8ecff, 0xffd84f], sun: [0xfff3c0, .4, .7, -.5], fog: [0xffe9a0, 45, 150], hemi: [0xffffff, 0xffe08a, .7], key: [0xfff6dc, 2.1, .45, .85, .55], rim: [0xbfe6ff, 1.0, -.6, .5, -.6], env: .35, shadow: 13, center: [0, 0, 0], bloom: .25 }),
     update(t, f) {
       cat.wear(['hardhat'], 0xe2382b);
@@ -75,8 +75,8 @@ export default function w3({ cat }) {
         const squat = wind * .2;
         p = { ...stand(t), pos: [X1, 0, .5], face: PI / 2, bob: -squat, legL: [squat * 1.8, squat * 3.4, -squat * 1.6, .06], legR: [squat * 1.8, squat * 3.4, -squat * 1.6, .06], lean: [wind * .12 - thr * .12, 0, 0],
           armL: { to: [.56, 1.02 - wind * .3 + thr * 1.45, .66 + thr * .1], pole: [1, -.6, -.4], thumb: [0, .3, 1], curl: .2 }, armR: { to: [-.56, 1.02 - wind * .3 + thr * 1.45, .66 + thr * .1], pole: [-1, -.6, -.4], thumb: [0, .3, 1], curl: .2 }, head: [-.2 - thr * .25, 0, 0], jaw: .5 + thr * .5, mood: .2 };
-        const yay = ss(t, LAND + .05, LAND + .3), j = Math.abs(Math.sin((t - LAND) * 6.5)) * yay;
-        if (yay > 0) p = mix(p, { ...stand(t), pos: [X1, 0, .5], face: lerp(PI / 2, .35, yay), armL: ARM.cheer(1, t), armR: ARM.cheer(-1, t + .3), jaw: 1, mood: -1, legL: [.2 * j, .5 * j, 0, .1], legR: [.2 * j, .5 * j, 0, .1] }, yay), p.pos = [X1, j * .45, .5], p.face = lerp(PI / 2, .35, yay);
+        const yay = ss(t, LAND + .05, LAND + .3), J = jump(t, LAND + .05, { h: .3, k: yay });
+        if (yay > 0) p = mix(p, { ...stand(t), pos: [X1, 0, .5], face: lerp(PI / 2, .35, yay), armL: ARM.cheer(1, t), armR: ARM.cheer(-1, t + .3), jaw: 1, mood: -1, bob: J.bob, legL: J.legL, legR: J.legR }, yay), p.pos = [X1, J.y, .5], p.face = lerp(PI / 2, .35, yay);
       }
       cat.pose({ ...p, t });
       const b5 = kit[4];
@@ -95,8 +95,8 @@ export default function w3({ cat }) {
       done.position.set(TX - .4, 3.42 + Math.sin(t * 3) * .05, TZ + .4); done.scale.setScalar(Math.max(.001, pop(t, LAND + .25)));
       fly.upd((i, d) => { const b = fl[i]; d.position.set(b[0] + Math.sin(t * .3 + b[3]) * 1.5, b[1] + Math.sin(t * .7 + b[3] * 2) * .8, b[2]); d.rotation.set(t * b[4] * .6 + b[3], t * b[4] * .4, b[3]); d.scale.setScalar(.7 + b[5] * 1.3); });
       clouds.forEach((c, i) => { c.position.x += 0; c.position.x = [-14, 9, 22, -28][i] + t * .35; });
-      f.pos = key(t, [[0, [-3.2, .9, 7.2]], [4.4, [-.4, 1.1, 6.9]], [5.9, [.6, 1.3, 7.4]], [8.8, [1.6, 1.45, 6.9]]]);
-      f.look = key(t, [[0, [-.6, 1.45, 0]], [4.4, [.4, 1.55, 0]], [5.9, [.6, 2.0, 0]], [8.8, [.5, 2.0, 0]]]); f.fov = 38;
+      f.pos = path(t, [[0, [-3.4, .9, 7.4]], [1.6, [-3.2, .9, 7.3]], [4.4, [-.4, 1.1, 6.9]], [5.9, [.6, 1.3, 7.4]], [9.6, [1.6, 1.45, 6.9]]]);
+      f.look = path(t, [[0, [-1.6, 1.45, 0]], [1.6, [-1.5, 1.45, 0]], [4.4, [.4, 1.55, 0]], [5.9, [.6, 2.0, 0]], [9.6, [.5, 2.0, 0]]]); f.fov = 38;
     },
   };
 }

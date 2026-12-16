@@ -1,7 +1,7 @@
 /* The hallway: seven classroom doors, one for each week. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, plane, disc, grp, sign, ctex, inst, PI, TAU, rng, lerp, ss, seg, key, win, bar } from '../kit.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, plane, disc, grp, sign, ctex, inst, PI, TAU, rng, lerp, ss, seg, key, win, bar, path } from '../kit.js';
 import { stand, mix, ARM, stroll } from '../cat.js';
-import { ENV, WEEKS } from './index.js';
+import { ENV, WEEKS, clock } from './index.js';
 
 export default function hall({ cat }) {
   const g = new THREE.Group();
@@ -64,17 +64,17 @@ export default function hall({ cat }) {
   const doorLight = new THREE.PointLight(WEEKS[0].col, 0, 9, 1.6); doorLight.position.set(W - .8, 1.6, -3.5); g.add(doorLight);
 
   return {
-    id: 'hall', dur: 5.6, group: g, track: false,
+    id: 'hall', dur: 5.6, clock: clock([5.6, 1.6]), group: g, track: false,
     label: 'SEVEN WEEKS, SEVEN CLASSROOMS', line: 'Every door opens a new world. First stop: Week 1.',
     wipe: 'INSIDE', wipeSub: 'SEVEN DOORS, SEVEN WEEKS',
     env: ENV({ sky: [0xf1e7cf, 0xf1e7cf, 0xf1e7cf], fog: [0xd9ceb4, 30, 95], hemi: [0xfff4dc, 0x9a8a66, .55], key: [0xfff1d6, 1.15, .25, .9, .45], rim: [0xcfe8ff, .5, -.5, .5, -.6], env: .3, shadow: 10, center: [0, 0, -1], bloom: .22 }),
     update(t, f) {
       cat.wear(['backpack']);
       const zT = -3.5, cut = 1.9, turn = 4.25;
-      let p = stroll(t, -.6, turn, [-.3, 0, 9.6], [.2, 0, zT], { amp: 1.05 });
+      let p = stroll(t, -.6, turn, [-.3, 0, 9.6], [.2, 0, zT], { amp: 1.15, stride: 1.35 });
       p.head = [-.06, Math.sin(t * 2.6) * .5, 0]; p.look = [Math.sin(t * 2.6) * .8, .1]; p.jaw = .5 + .3 * Math.sin(t * 3); p.mood = -.3;
       if (t > turn) {
-        p = stroll(t, turn, 6.0, [.2, 0, zT], [4.9, 0, zT], { amp: 1.05 });
+        p = stroll(t, turn, 6.0, [.2, 0, zT], [4.9, 0, zT], { amp: 1.15, stride: 1.35 });
         p.face = lerp(PI, PI / 2, ss(t, turn, turn + .3)); p.mood = -.6; p.jaw = .8;
       }
       const open = ss(t, 3.0, 4.0);
@@ -86,8 +86,8 @@ export default function hall({ cat }) {
       if (t < cut) {            /* front: the Wildcat strides down the hall */
         f.pos = [-1.3, 1.2, p.pos[2] - 4.4]; f.look = [p.pos[0] * .6, 1.12, p.pos[2]]; f.fov = 40;
       } else {                  /* behind: seven numbered doors ahead */
-        f.pos = key(t, [[cut, [-.9, 2.3, 9.2]], [5.6, [-1.5, 1.9, 3.2]]]);
-        f.look = key(t, [[cut, [.4, 1.5, -14]], [4.2, [.6, 1.4, -10]], [5.6, [1.6, 1.3, -5]]]); f.fov = 44;
+        f.pos = path(t, [[cut, [-.9, 2.3, 9.2]], [5.6, [-1.5, 1.9, 3.2]]]);
+        f.look = path(t, [[cut, [.4, 1.5, -14]], [4.2, [.6, 1.4, -10]], [5.6, [1.6, 1.3, -5]]]); f.fov = 44;
       }
     },
   };

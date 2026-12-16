@@ -1,7 +1,7 @@
 /* Week 5, The Swole Academy: the Wildcat puts in real reps while the detector machine gets it wrong. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T } from '../kit.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, path } from '../kit.js';
 import { stand, mix, ARM } from '../cat.js';
-import { ENV, wk } from './index.js';
+import { ENV, wk, clock } from './index.js';
 
 function plate(r, w, col, o) { const g = grp(o); cyl(r, r, w, mat(col, { r: .6 }), { r: [0, 0, PI / 2], to: g }, 28); cyl(r * .36, r * .36, w + .01, mat(0xd7dbe0, { m: .8, r: .3 }), { r: [0, 0, PI / 2], to: g, cast: false }, 16); return g; }
 function dumbbell() {
@@ -75,7 +75,7 @@ export default function w5({ cat }) {
 
   const CX = -1.3, REST = [[-.9, .19, .62], [-1.72, .19, .62]];
   return {
-    id: 'w5', dur: 9.0, group: g, ...wk(5),
+    id: 'w5', dur: 9.8, clock: clock([6.2, 1.7], [9.8, 1.5]), group: g, ...wk(5),
     env: ENV({ sky: [0x8a8c90, 0x8a8c90, 0x8a8c90], fog: [0x8a7a66, 40, 120], hemi: [0xfff2dc, 0x7a6a55, .5], key: [0xffeed2, 1.8, -.35, .75, .65], rim: [0xffe2a8, 1.5, .35, .6, -.7], env: .25, shadow: 9, center: [0, 0, 0], bloom: .18 }),
     update(t, f) {
       cat.wear(['headband']);
@@ -87,7 +87,7 @@ export default function w5({ cat }) {
       let p = { ...stand(t), pos: [CX, .08, .2], face: .2, bob: -.05 * effort + (H < 1 ? -.03 : 0), legL: [0, .12 + effort * .2, 0, .16], legR: [0, .12 + effort * .2, 0, .16],
         armL: { to: hand(1), pole: [1, -.5, -.6], thumb: [-1, .2, .3], curl: 1 }, armR: { to: hand(-1), pole: [-1, -.5, -.6], thumb: [1, .2, .3], curl: 1 },
         head: [-.04, .75 * ss(t, 3.45, 3.75) * (1 - ss(t, 5.0, 5.4)) + Math.sin(t * 9) * .22 * win(t, 5.0, 5.9, .15), 0], look: [alarm * .6, 0], jaw: .35 + effort * .6, mood: lerp(1, -.4, ss(t, 3.5, 3.8)) + oops * .8 };
-      if (flex > 0) p = mix(p, { ...stand(t), pos: [CX, .08, .2], face: .05, armL: { to: [.95, 2.05, .1], pole: [1, -1, -.2], thumb: [0, 0, 1], curl: 1 }, armR: { to: [-.95, 2.05, .1], pole: [-1, -1, -.2], thumb: [0, 0, 1], curl: 1 }, jaw: 1, mood: 1, lean: [0, Math.sin(t * 4) * .1, 0], bob: Math.abs(Math.sin(t * 5)) * .03 }, flex);
+      if (flex > 0) p = mix(p, { ...stand(t), pos: [CX, .08, .2], face: .05, armL: { to: [.95, 2.05, .1], pole: [1, -1, -.2], thumb: [0, 0, 1], curl: 1 }, armR: { to: [-.95, 2.05, .1], pole: [-1, -1, -.2], thumb: [0, 0, 1], curl: 1 }, jaw: 1, mood: 1, lean: [0, Math.sin(t * 4) * .1, 0], bob: Math.sin(t * 5) * .012 }, flex);
       cat.pose({ ...p, t });
       /* dumbbells: in the paws, then set down with a bounce */
       [[dbL, 'L', 0], [dbR, 'R', 1]].forEach(([d, k, i]) => {
@@ -105,10 +105,10 @@ export default function w5({ cat }) {
       dome.material.color.set(0xff2a1a).multiplyScalar(.4 + alarm * 4 * (.5 + .5 * Math.sin(t * 20))); alarmL.intensity = alarm * 30 * (.5 + .5 * Math.sin(t * 20));
       dish.rotation.y = t * (2 + scan * 8); ant.rotation.z = oops * -1.9 * eBounce(seg(t, 4.8, 5.5));
       M.position.y = alarm * Math.abs(Math.sin(t * 30)) * .03; M.rotation.z = alarm * Math.sin(t * 30) * .015;
-      smoke.upd((i, d) => { const b = sm[i], k = ((t - 4.8) * .5 + b[0]) % 1; if (t < 4.8 || t > 8.6) { d.scale.setScalar(.001); return; } d.position.set(.3 + (b[1] - .5) * .5, 2.3 + k * 1.6, (b[2] - .5) * .4); d.scale.setScalar((.5 + k * 1.6) * (1 - k) * 1.6); });
+      smoke.upd((i, d) => { const b = sm[i], k = ((t - 4.8) * .5 + b[0]) % 1; if (t < 4.8 || t > 8.6) { d.scale.setScalar(.001); return; } d.position.set(.3 + (b[1] - .5) * .5, 2.3 + k * 1.6, (b[2] - .5) * .4); d.scale.setScalar((.5 + k * 1.6) * (1 - k) * 1.6 * ss(t, 4.8, 5.1) * (1 - ss(t, 7.4, 8.6))); });
       ban.position.set(.6, 2.95 + Math.sin(t * 2.6) * .04, .8); ban.scale.setScalar(Math.max(.001, pop(t, 6.35)));
-      f.pos = key(t, [[0, [-2.4, 1.15, 6.0]], [3.0, [-1.6, 1.25, 6.6]], [3.6, [.2, 1.4, 7.2]], [5.6, [.4, 1.4, 7.4]], [6.6, [-.3, 1.3, 7.6]], [9, [.4, 1.35, 7.2]]]);
-      f.look = key(t, [[0, [-.9, 1.35, 0]], [3.0, [-.6, 1.45, 0]], [3.6, [.8, 1.5, 0]], [5.6, [.8, 1.5, 0]], [6.6, [.5, 1.7, 0]], [9, [.5, 1.7, 0]]]); f.fov = 38;
+      f.pos = path(t, [[0, [-2.4, 1.15, 6.0]], [3.0, [-1.6, 1.25, 6.6]], [3.6, [.2, 1.4, 7.2]], [5.6, [.4, 1.4, 7.4]], [6.6, [-.3, 1.3, 7.6]], [9.8, [.4, 1.35, 7.2]]]);
+      f.look = path(t, [[0, [-.9, 1.35, 0]], [3.0, [-.6, 1.45, 0]], [3.6, [.8, 1.5, 0]], [5.6, [.8, 1.5, 0]], [6.6, [.5, 1.7, 0]], [9.8, [.5, 1.7, 0]]]); f.fov = 38;
     },
   };
 }

@@ -1,5 +1,5 @@
 /* The school front: used for the arrival and again, at golden hour, for graduation. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, bar, extrude, sign, ctex, tree, cloud, inst, PI, TAU, rng, lerp, torus } from '../kit.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, bar, extrude, sign, ctex, tree, cloud, inst, PI, TAU, rng, lerp, torus, grass, GRASS } from '../kit.js';
 
 function brickTex(rx, ry) {
   return ctex(256, 256, (g) => {
@@ -30,6 +30,8 @@ export function buildSchool(o = {}) {
 
   /* ground */
   plane(240, 240, mat(o.evening ? 0x4f9a4c : 0x62b257, { r: 1 }), { r: [-PI / 2, 0, 0], p: [0, 0, 0], to: g, cast: false });
+  /* the lawns either side of the walk are real grass */
+  [-1, 1].forEach(s => grass(44, 15.4, o.evening ? 0x4f9a4c : 0x62b257, { p: [s * 23.8, .002, 3.9], to: g }));
   box(3.6, .06, 21, stone, { p: [0, .03, 10.4], to: g, cast: false });
   box(60, .06, 3.2, stone, { p: [0, .03, 13.2], to: g, cast: false });
   box(120, .05, 8, mat(0x3b3f46, { r: .95 }), { p: [0, .025, 19], to: g, cast: false });
@@ -105,7 +107,7 @@ export function buildSchool(o = {}) {
   const flag = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: ft, side: THREE.DoubleSide, roughness: .8 }));
   flag.position.set(7.08, 7.55, 4.5); flag.castShadow = true; g.add(flag);
   const base = fg.attributes.position.array.slice();
-  out.wave = t => { const a = fg.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const x = base[i]; a[i + 2] = Math.sin(x * 2.6 - t * 5) * .16 * (x / 2.6) + Math.sin(x * 5 - t * 7 + base[i + 1] * 2) * .04 * (x / 2.6); a[i + 1] = base[i + 1] - x * .06 + Math.sin(x * 2 - t * 4) * .03 * x; } fg.attributes.position.needsUpdate = true; fg.computeVertexNormals(); };
+  out.wave = t => { GRASS.time.value = t; const a = fg.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const x = base[i]; a[i + 2] = Math.sin(x * 2.6 - t * 5) * .16 * (x / 2.6) + Math.sin(x * 5 - t * 7 + base[i + 1] * 2) * .04 * (x / 2.6); a[i + 1] = base[i + 1] - x * .06 + Math.sin(x * 2 - t * 4) * .03 * x; } fg.attributes.position.needsUpdate = true; fg.computeVertexNormals(); };
   /* across the street: houses, trees and far hills */
   const R = rng(11), hc = [0xe8c9a0, 0xb9d4e8, 0xf0e0b8, 0xd9b0a0, 0xc8dcc0, 0xe6d3e8];
   for (let i = 0; i < 9; i++) {
@@ -138,6 +140,7 @@ export function buildSchool(o = {}) {
     [-1, 1].forEach(s => sph(.12, glow(0xff3b30, 1.8), { p: [3.7, 1.3, s * .9], to: bus, cast: false }, 10, 8));
   }
   /* height of the ground along the path (steps up to the porch) */
-  out.groundY = z => (z > .65 ? 0 : z < -1.35 ? .8 : (Math.floor((.65 - z) / .5) + 1) * .2);
+  /* four risers at z = .65, .15, -.35, -.85; the body rises through each one in a smooth curve instead of popping up a step at a time */
+  out.groundY = z => { const u = Math.min(4, Math.max(0, (.65 - z) / .5 + .5)), m = Math.floor(u), fr = u - m; return .2 * (m + fr + (fr * fr * (3 - 2 * fr) - fr) * .6); };
   return out;
 }

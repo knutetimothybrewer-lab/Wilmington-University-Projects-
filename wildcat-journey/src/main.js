@@ -1,9 +1,12 @@
 /* The Wildcat's Journey: an auto-playing 3D film of the WU Wildcat working through the course. */
-import { THREE, clamp, lerp, seg, ss, eIO, eOut, v3 } from './kit.js';
+import { THREE, clamp, lerp, seg, ss, eIO, eOut, v3, follow, path } from './kit.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Wildcat } from './cat.js';
 import { buildScenes } from './sets/index.js';
@@ -11,7 +14,8 @@ import { buildScenes } from './sets/index.js';
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const WIPE = .95;            /* seconds a wipe covers the cut */
+const WIPE = 2.0;                               /* seconds a wipe covers the cut: long enough to read the week's name */
+const PACE = 1.3;                               /* a scene with no clock of its own plays this much slower than it was first timed */
 
 async function fonts() {
   if (!document.fonts || !document.fonts.load) return;
@@ -40,6 +44,42 @@ function skyDome() {
   return s;
 }
 
+/* depth of field: things nearer or farther than the subject go soft, like a film lens */
+const DofShader = {
+  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, cameraNear: { value: .1 }, cameraFar: { value: 900 }, focus: { value: 8 }, amount: { value: .5 }, maxBlur: { value: 6 }, radScale: { value: .6 }, px: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `#include <packing>
+    uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform float cameraNear, cameraFar, focus, amount, maxBlur, radScale; uniform vec2 px; varying vec2 vUv;
+    float dist(vec2 uv){ return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, cameraNear, cameraFar); }
+    float coc(float d){ return clamp(abs(1.0 - focus / d) * amount, 0.0, 1.0) * maxBlur; }
+    void main(){
+      float dc = dist(vUv), sizeC = coc(dc);
+      vec3 col = texture2D(tDiffuse, vUv).rgb; float tot = 1.0, r = 1.0;
+      for (float ang = 0.0; r < maxBlur; ang += 2.39996323) {
+        vec2 tc = vUv + vec2(cos(ang), sin(ang)) * px * r;
+        vec3 sc = texture2D(tDiffuse, tc).rgb; float sd = dist(tc), sz = coc(sd);
+        if (sd > dc) sz = clamp(sz, 0.0, sizeC * 2.0);
+        float m = smoothstep(r - .5, r + .5, sz);
+        col += mix(col / tot, sc, m); tot += 1.0; r += radScale / r;
+      }
+      gl_FragColor = vec4(col / tot, 1.0); }`,
+};
+/* the final grade, done on the finished picture: a little more colour and contrast, warm lights, cool shadows, soft dark corners */
+const GradeShader = {
+  uniforms: { tDiffuse: { value: null }, vig: { value: .2 }, sat: { value: 1.1 }, con: { value: .16 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float vig, sat, con; varying vec2 vUv;
+    void main(){ vec3 c = clamp(texture2D(tDiffuse, vUv).rgb, 0.0, 1.0);
+      float l = dot(c, vec3(.2126, .7152, .0722));
+      c = mix(vec3(l), c, sat);
+      c = mix(c, c * c * (3.0 - 2.0 * c), con);
+      c *= mix(vec3(1.0), vec3(1.035, 1.0, .955), smoothstep(.35, 1.0, l));
+      c += vec3(-.006, .0, .014) * (1.0 - smoothstep(0.0, .4, l));
+      vec2 q = (vUv - .5) * vec2(1.0, .86);
+      c *= 1.0 - vig * smoothstep(.34, .78, length(q));
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`,
+};
+
 async function boot() {
   const stage = $('stage'), canvas = $('gl');
   let renderer;
@@ -57,35 +97,56 @@ async function boot() {
   scene.fog = new THREE.Fog(0xffffff, 50, 400);
   const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffffff, 3); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .03; key.shadow.radius = 4;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .03; key.shadow.radius = 5;
   scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(0xffffff, 1); scene.add(rim, rim.target);
 
   const cat = new Wildcat();
   const scenes = buildScenes({ cat, scene });
-  let T0 = 0; scenes.forEach(s => { s.start = T0; T0 += s.dur; s.group.visible = false; scene.add(s.group); });
+  /* each scene has a clock: keys of [seconds on screen, seconds of its own story], so the parts with words to read can run slower */
+  let T0 = 0; scenes.forEach(s => { s.clock = s.clock || [[0, 0], [s.dur * PACE, s.dur]]; s.len = s.clock[s.clock.length - 1][0]; s.start = T0; T0 += s.len; s.group.visible = false; scene.add(s.group); });
   const TOTAL = T0;
+  let active = null;
 
-  /* post: MSAA render, bloom for the glowing things, tone mapping */
+  /* post: MSAA render, soft contact shadows, bloom for the glowing things, depth of field, tone mapping, grade */
   const size = new THREE.Vector2(16, 9);
-  const rt = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(16, 9) });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
+  const gtao = new GTAOPass(scene, camera, 16, 9);
+  gtao.updateGtaoMaterial({ radius: .5, distanceExponent: 1.2, thickness: 1.2, scale: 1.15, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, radiusExponent: 1.2, rings: 2, samples: 12 });
+  gtao.blendIntensity = .9;
+  /* the shadows are worked out at half size (they are soft anyway) and multiplied onto the picture in place */
+  gtao.output = GTAOPass.OUTPUT.Off; gtao.needsSwap = false;
+  const aoBlend = new Pass(); aoBlend.needsSwap = false; aoBlend.quad = new FullScreenQuad(gtao.blendMaterial);
+  aoBlend.render = (r, wb, rb) => { gtao.blendMaterial.uniforms.intensity.value = gtao.blendIntensity; gtao.blendMaterial.uniforms.tDiffuse.value = gtao.pdRenderTarget.texture; const ac = r.autoClear; r.autoClear = false; r.setRenderTarget(rb); aoBlend.quad.render(r); r.autoClear = ac; };
+  /* see-through glows must not cast contact shadows */
+  const hid = [];
+  gtao._overrideVisibility = () => { (active ? active.group : scene).traverse(o => { if (o.visible && (o.isPoints || o.isLine || o.userData.fur || (o.isMesh && o.material && o.material.transparent && !o.material.depthWrite))) { o.visible = false; hid.push(o); } }); };
+  gtao._restoreVisibility = () => { for (const o of hid) o.visible = true; hid.length = 0; };
+  composer.addPass(gtao); composer.addPass(aoBlend);
   const bloom = new UnrealBloomPass(size.clone(), .5, .6, 1.5); composer.addPass(bloom);
+  const dof = new ShaderPass(DofShader); composer.addPass(dof);
   composer.addPass(new OutputPass());
+  const grade = new ShaderPass(GradeShader); composer.addPass(grade);
 
-  let q = 0, dprCap = [2, 1.5, 1, .8][0];
+  /* quality steps: 0 and 1 have every effect; 2 and 3 drop contact shadows and depth of field; 4 is the bare film */
+  const DPR = [2, 1.5, 1.25, 1, .8];
+  let q = Number(Q.get('q')) || ((window.devicePixelRatio || 1) > 1.6 ? 1 : 0);
   function resize() {
     const w = stage.clientWidth || 960, h = stage.clientHeight || 540;
-    const dpr = Math.min(window.devicePixelRatio || 1, [2, 1.4, 1, .75][q]);
+    const dpr = Math.min(window.devicePixelRatio || 1, DPR[q]);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
-    composer.setPixelRatio(dpr); composer.setSize(w, h);
+    composer.setPixelRatio(dpr); composer.setSize(w, h); gtao.setSize(Math.ceil(w * dpr / 2), Math.ceil(h * dpr / 2));
     camera.aspect = w / h; camera.updateProjectionMatrix();
+    const H = h * dpr, mb = Math.max(3, H * .0085);
+    dof.uniforms.px.value.set(1 / (w * dpr), 1 / H); dof.uniforms.maxBlur.value = mb; dof.uniforms.radScale.value = mb * mb / 52;
+    gtao.enabled = aoBlend.enabled = dof.enabled = q < 2; key.castShadow = q < 4;
   }
   new ResizeObserver(() => { resize(); if (!playing) draw(); }).observe(stage);
 
   /* ---------- per-scene look ---------- */
-  const col = new THREE.Color();
   function applyEnv(e, f) {
     const u = sky.material.uniforms;
     u.top.value.set(e.sky[0]); u.hor.value.set(e.sky[1]); u.bot.value.set(e.sky[2]);
@@ -97,37 +158,37 @@ async function boot() {
     key.color.set(e.key[0]); key.intensity = e.key[1];
     key.position.set(c[0] + e.key[2] * 40, c[1] + e.key[3] * 40, c[2] + e.key[4] * 40); key.target.position.set(c[0], c[1], c[2]);
     const sc = key.shadow.camera; sc.left = -sz; sc.right = sz; sc.top = sz; sc.bottom = -sz; sc.near = 1; sc.far = 120; sc.updateProjectionMatrix();
-    key.castShadow = q < 3;
     rim.color.set(e.rim[0]); rim.intensity = e.rim[1]; rim.position.set(c[0] + e.rim[2] * 40, c[1] + e.rim[3] * 40, c[2] + e.rim[4] * 40); rim.target.position.set(c[0], c[1], c[2]);
     scene.environmentIntensity = e.env ?? .5;
-    f.exposure = e.exposure ?? 1; f.bloom = e.bloom ?? .35;
+    f.exposure = e.exposure ?? 1; f.bloom = e.bloom ?? .35; f.ao = e.ao ?? .9; f.dof = e.dof ?? .5;
   }
 
   /* ---------- HUD ---------- */
   const hud = { lower: $('lower'), chip: $('chip'), line: $('line'), wipe: $('wipe'), wipeTx: $('wipeTx'), wipeSub: $('wipeSub'), big: $('big'), title: $('title'), end: $('end'), nodes: [...document.querySelectorAll('#track .n')], track: $('track'), fade: $('fade') };
-  let lastScene = null, lastChip = '', lastBig = '', lastWipe = -1;
+  let lastChip = '', lastBig = '', lastWipe = -1, loops = 0;
   function setHud(t, sc, lt, f) {
+    const L = sc.len;
     /* lower third */
-    const a = sc.label ? ss(lt, .9, 1.5) * (1 - ss(lt, sc.dur - 1.0, sc.dur - .55)) * (f.lower ?? 1) : 0;
+    const a = sc.label ? ss(lt, 1.1, 1.8) * (1 - ss(lt, L - 1.5, L - .95)) * (f.lower ?? 1) : 0;
     hud.lower.style.opacity = a.toFixed(3);
     hud.lower.style.transform = `translateY(${((1 - a) * 1.2).toFixed(2)}cqw)`;
     const ln = f.line || sc.line || '';
     if (sc.label !== lastChip || hud.line.textContent !== ln) { hud.chip.innerHTML = sc.label || ''; hud.line.textContent = ln; lastChip = sc.label; }
-    /* wipes at each cut (and the loop point) */
+    /* wipes at each cut (and the loop point): the band slides in, holds with the next scene's name, and slides away */
     let w = -1, k = 0, target = sc;
     if (lt < WIPE / 2 && sc.start > 0) { k = .5 + lt / WIPE; w = scenes.indexOf(sc); }
-    else if (lt > sc.dur - WIPE / 2) { k = (lt - (sc.dur - WIPE / 2)) / WIPE; w = (scenes.indexOf(sc) + 1) % scenes.length; target = scenes[w]; }
+    else if (lt > L - WIPE / 2) { k = (lt - (L - WIPE / 2)) / WIPE; w = (scenes.indexOf(sc) + 1) % scenes.length; target = scenes[w]; }
     else if (lt < WIPE / 2 && sc.start === 0 && loops > 0) { k = .5 + lt / WIPE; w = 0; }
     if (w >= 0) {
-      const x = k < .5 ? lerp(-150, 0, eOut(seg(k, 0, .36))) : lerp(0, 150, eIO(seg(k, .64, 1)));
+      const x = k < .5 ? lerp(-150, 0, eOut(seg(k, 0, .3))) : lerp(0, 150, eIO(seg(k, .7, 1)));
       hud.wipe.style.display = 'block'; hud.wipe.style.transform = `translateX(${x.toFixed(2)}%)`;
       if (w !== lastWipe) { hud.wipeTx.textContent = target.wipe || ''; hud.wipeSub.textContent = target.wipeSub || ''; lastWipe = w; }
     } else if (hud.wipe.style.display !== 'none') hud.wipe.style.display = 'none';
     /* progress paws */
     const wk = sc.week || 0;
-    hud.track.style.opacity = (sc.track === false ? 0 : ss(lt, .6, 1.2) * (1 - ss(lt, sc.dur - .8, sc.dur - .5))).toFixed(3);
+    hud.track.style.opacity = (sc.track === false ? 0 : ss(lt, .8, 1.4) * (1 - ss(lt, L - 1.2, L - .85))).toFixed(3);
     hud.nodes.forEach((n, i) => {
-      const done = sc.allDone || i + 1 < wk || (i + 1 === wk && lt > sc.dur - 1.6), on = i + 1 === wk && !done;
+      const done = sc.allDone || i + 1 < wk || (i + 1 === wk && lt > L - 2.2), on = i + 1 === wk && !done;
       const c = 'n' + (done ? ' done' : '') + (on ? ' on' : ''); if (n.className !== c) n.className = c;
     });
     /* big centre text (countdowns and shout-outs) */
@@ -140,37 +201,67 @@ async function boot() {
   }
 
   /* ---------- timeline ---------- */
-  let time = Number(Q.get('t')) || 0, playing = !Q.has('t') && !reduce, loops = 0, active = null;
-  const f = {};
-  const tgt = v3();
+  let time = Number(Q.get('t')) || 0, playing = !Q.has('t') && !reduce;
+  const f = {}, dev = { cam: null, norender: false };
+  const tgt = v3(), hp = v3(), fw = v3();
+  /* the camera follows its planned path through a soft filter, like a camera operator, and snaps only on a cut */
+  const cam = { t: -1e9, raw: [0, 0, 0], rawL: [0, 0, 0], pos: [0, 0, 0], posM: [0, 0, 0], look: [0, 0, 0], lookM: [0, 0, 0], fov: [35], fovM: [35], foc: [8], focM: [8] };
   function at(t) { for (let i = scenes.length - 1; i >= 0; i--) if (t >= scenes[i].start) return scenes[i]; return scenes[0]; }
   function draw() {
     const t = ((time % TOTAL) + TOTAL) % TOTAL, sc = at(t), lt = t - sc.start;
+    let cut = false;
     if (sc !== active) {
       if (active) { active.group.visible = false; active.leave && active.leave(); }
-      active = sc; sc.group.visible = true; sc.group.add(cat.root); sc.enter && sc.enter();
+      active = sc; sc.group.visible = true; sc.group.add(cat.root); sc.enter && sc.enter(); cut = true;
     }
     for (const k in f) delete f[k];
     applyEnv(sc.env, f);
     f.pos = [0, 2, 10]; f.look = [0, 1, 0]; f.fov = 35;
-    sc.update(lt, f, t);
-    camera.position.set(f.pos[0], f.pos[1], f.pos[2]); tgt.set(f.look[0], f.look[1], f.look[2]);
+    sc.update(path(lt, sc.clock), f, t);
+    if (dev.after) dev.after(f, cat);
+    if (dev.cam) { f.pos = dev.cam.pos; f.look = dev.cam.look; if (dev.cam.fov) f.fov = dev.cam.fov; if (dev.cam.dof !== undefined) f.dof = dev.cam.dof; }
+    /* camera smoothing */
+    const dt = time - cam.t, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    if (cut || dt <= 1e-5 || dt > .13 || d3(f.pos, cam.raw) > 12 * dt || d3(f.look, cam.rawL) > 45 * dt) cut = true;
+    const kc = cut ? 1 : 1 - Math.exp(-dt / .075);
+    if (dt > 1e-5 || cut) {
+      follow(cam.pos, cam.posM, f.pos, kc); follow(cam.look, cam.lookM, f.look, kc); follow(cam.fov, cam.fovM, [f.fov], kc);
+      cam.t = time; cam.raw = f.pos.slice(); cam.rawL = f.look.slice();
+    }
+    /* a touch of handheld drift, and any shake the scene asks for */
+    const sh = f.shake || 0, dr = .011;
+    camera.position.set(cam.pos[0] + Math.sin(t * .53 + 1) * dr + Math.sin(t * 27) * sh, cam.pos[1] + Math.sin(t * .71 + 2) * dr * .7 + Math.sin(t * 34 + 1) * sh, cam.pos[2] + Math.sin(t * .43) * dr + Math.sin(t * 41 + 2) * sh);
+    tgt.set(cam.look[0] + Math.sin(t * .61 + 4) * dr, cam.look[1] + Math.sin(t * .47 + 5) * dr * .7, cam.look[2]);
     camera.up.set(Math.sin(f.rollCam || 0), Math.cos(f.rollCam || 0), 0);
     camera.lookAt(tgt);
-    if (camera.fov !== f.fov) { camera.fov = f.fov; camera.updateProjectionMatrix(); }
+    if (Math.abs(camera.fov - cam.fov[0]) > 1e-4) { camera.fov = cam.fov[0]; camera.updateProjectionMatrix(); }
+    camera.updateMatrixWorld();
     sky.position.copy(camera.position); sky.material.uniforms.time.value = t;
     renderer.toneMappingExposure = f.exposure;
-    bloom.strength = f.bloom; bloom.enabled = q < 2 && f.bloom > .01;
+    bloom.strength = f.bloom; bloom.enabled = q < 4 && f.bloom > .01;
+    /* how big the Wildcat is on screen decides how much fur is worth drawing */
+    cat.head.getWorldPosition(hp); camera.getWorldDirection(fw);
+    const hd = hp.sub(camera.position).dot(fw), ppu = hd > .3 ? renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360) * hd) : 0;
+    cat.furLod(q > 2 ? 0 : ss(ppu, 95, 190));
+    /* focus: on the Wildcat's face unless the scene picks another distance */
+    if (q < 2) {
+      let fd = f.focus;
+      if (!fd) { fd = hd; if (!(fd > .6)) fd = Math.max(1, d3(f.pos, f.look)); }
+      follow(cam.foc, cam.focM, [fd], cut ? 1 : 1 - Math.exp(-Math.max(dt, 0) / .12));
+      dof.uniforms.focus.value = cam.foc[0]; dof.uniforms.amount.value = f.dof; dof.enabled = f.dof > .01;
+      dof.uniforms.cameraNear.value = camera.near; dof.uniforms.cameraFar.value = camera.far; dof.uniforms.tDepth.value = composer.readBuffer.depthTexture;
+      gtao.blendIntensity = f.ao;
+    }
     setHud(t, sc, lt, f);
-    composer.render();
+    if (!dev.norender) composer.render();
   }
 
   /* warm-up: draw every set once so shaders are compiled before the film starts */
   resize();
-  for (const s of scenes) { time = s.start + Math.min(2, s.dur / 2); draw(); await new Promise(r => setTimeout(r, 0)); }
+  for (const s of scenes) { time = s.start + Math.min(2, s.len / 2); draw(); await new Promise(r => setTimeout(r, 0)); }
   time = Number(Q.get('t')) || 0; draw();
 
-  let last = performance.now(), acc = 0, frames = 0, visible = true;
+  let last = performance.now(), acc = 0, frames = 0, visible = true, settle = 2;
   function tick(now) {
     requestAnimationFrame(tick);
     const dt = Math.min(.1, (now - last) / 1000); last = now;
@@ -178,9 +269,9 @@ async function boot() {
     const before = time; time += dt;
     if (Math.floor(time / TOTAL) > Math.floor(before / TOTAL)) loops++;
     draw();
-    /* step quality down if this device cannot keep up */
+    /* step quality down if this device cannot keep the film smooth */
     acc += dt; frames++;
-    if (frames >= 90) { const ms = acc / frames * 1000; if (ms > 40 && q < 3) { q++; resize(); } acc = 0; frames = 0; }
+    if (frames >= 45) { const ms = acc / frames * 1000; if (settle > 0) settle--; else if (ms > 24 && q < 4) { q++; resize(); settle = 1; } acc = 0; frames = 0; }
   }
   if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; last = performance.now(); }), { threshold: .05 }).observe(stage);
 
@@ -198,11 +289,28 @@ async function boot() {
     else if (e.key === 'ArrowRight') { time += 5; draw(); } else if (e.key === 'ArrowLeft') { time = Math.max(0, time - 5); draw(); }
     else if (e.key === 'f') bFs.onclick();
   });
-  if (reduce && !Q.has('t')) { time = scenes[scenes.length - 1].start + scenes[scenes.length - 1].dur - 3.2; }
+  if (reduce && !Q.has('t')) { time = TOTAL - 4.5; }
   setPlay(playing);
   if (Q.has('t')) document.body.classList.add('dev');
   $('load').classList.add('gone'); setTimeout(() => { $('load').hidden = true; }, 800); document.body.classList.add('ready');
-  window.__wj = { total: TOTAL, scenes: scenes.map(s => ({ id: s.id, start: s.start, dur: s.dur })), seek(t) { time = t; draw(); }, play: setPlay, get time() { return time; }, get q() { return q; }, renderer };
+
+  /* for making stills and video: step the clock by hand. shot() blends a few moments inside one frame into motion blur. */
+  let accC = null;
+  window.__wj = {
+    total: TOTAL, scenes: scenes.map(s => ({ id: s.id, start: s.start, dur: s.len })),
+    seek(t) { time = t; draw(); }, play: setPlay, dev, cat, camera, pass: { gtao, dof, bloom, grade, composer },
+    /* numbers for checking how smooth the motion is: camera, body, head and paws at time t (no picture is drawn) */
+    probe(t) { const nr = dev.norender; dev.norender = true; time = t; draw(); dev.norender = nr; const w = o => { const p = o.getWorldPosition(v3()); return [p.x, p.y, p.z]; }; const d = camera.getWorldDirection(v3());
+      return { cam: [camera.position.x, camera.position.y, camera.position.z], dir: [d.x, d.y, d.z], fov: camera.fov, root: w(cat.root), head: w(cat.head), hl: w(cat.arm.L.wr), hr: w(cat.arm.R.wr), sy: cat.root.scale.y, focus: dof.uniforms.focus.value, sc: active.id }; }, get time() { return time; }, get q() { return q; }, set q(v) { q = v; resize(); }, renderer,
+    shot(t, n = 1, shutter = 1 / 120) {
+      if (n <= 1) { if (accC) accC.style.display = 'none'; time = t; draw(); return; }
+      if (!accC) { accC = document.createElement('canvas'); accC.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; canvas.after(accC); }
+      if (accC.width !== canvas.width || accC.height !== canvas.height) { accC.width = canvas.width; accC.height = canvas.height; }
+      accC.style.display = 'block';
+      const g = accC.getContext('2d');
+      for (let i = 0; i < n; i++) { time = t + shutter * i / n; draw(); g.globalAlpha = 1 / (i + 1); g.drawImage(canvas, 0, 0); }
+    },
+  };
   requestAnimationFrame(tick);
 }
 boot().catch(e => { console.error(e); document.body.classList.add('nogl'); const l = $('load'); if (l) l.hidden = true; });

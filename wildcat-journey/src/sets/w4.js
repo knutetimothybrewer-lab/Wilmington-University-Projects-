@@ -1,7 +1,7 @@
 /* Week 4, The Custom Garage: one lesson (the car) tuned for every learner. Accommodate, then modify. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, clamp, tube, FONT_D, FONT_T } from '../kit.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, clamp, tube, FONT_D, FONT_T, path } from '../kit.js';
 import { stand, mix, ARM, stroll } from '../cat.js';
-import { ENV, wk } from './index.js';
+import { ENV, wk, clock } from './index.js';
 
 function holo(title, sub, icon, col) {
   const t = ctex(768, 448, (c, w, h) => {
@@ -61,9 +61,9 @@ export default function w4({ cat }) {
   box(40, .08, .1, glow(0xff3dd0, 2.6), { p: [0, 4.9, -5.36], to: g, cast: false });
   box(40, .08, .1, glow(0x39e6ff, 2.2), { p: [0, .22, -5.36], to: g, cast: false });
   /* neon sign */
-  const ns = grp({ p: [-5.4, 4.0, -5.3], to: g });
+  const ns = grp({ p: [.45, 4.1, -5.3], to: g }); ns.scale.setScalar(.72);
   ns.add(sign(['CUSTOM GARAGE'], 5.2, 1.0, { bg: null, fg: '#ff7ae6', px: 1024, glow: 2.6 }));
-  const frame = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 8, 4, TAU), glow(0x39e6ff, 2.4)); frame.rotation.z = PI / 4; frame.scale.set(3.95, .82, 1); ns.add(frame);
+  { const W = 2.65, H = .6, fm = glow(0x39e6ff, 2.4); [[[-W, H], [W, H]], [[-W, -H], [W, -H]], [[-W, -H], [-W, H]], [[W, -H], [W, H]]].forEach(([a, b]) => ns.add(bar([a[0], a[1], 0], [b[0], b[1], 0], .032, fm, { sg: 8, cast: false }))); [[-W, H], [W, H], [-W, -H], [W, -H]].forEach(c => sph(.032, fm, { p: [c[0], c[1], 0], to: ns, cast: false }, 8, 6)); }   /* a real rectangle of neon tube around the words */
   /* window to the rainy neon city */
   const cityT = ctex(1024, 512, (c, w, h) => {
     const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#120a2e'); gr.addColorStop(1, '#3a1458'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
@@ -95,8 +95,8 @@ export default function w4({ cat }) {
   /* holo screens */
   const hA = holo('ACCOMMODATE', 'Same goal, a new way in', (c, w, h) => { c.beginPath(); c.moveTo(150, 300); c.lineTo(250, 300); c.lineTo(250, 255); c.lineTo(330, 255); c.lineTo(330, 210); c.lineTo(410, 210); c.stroke(); c.setLineDash([16, 16]); c.beginPath(); c.moveTo(640, 300); c.lineTo(430, 212); c.stroke(); c.setLineDash([]); flag(c, 420, 208, '#ffd84f'); }, '#39e6ff');
   const hB = holo('MODIFY', 'A goal that fits the learner', (c, w, h) => { c.beginPath(); c.moveTo(140, 300); c.lineTo(630, 300); c.stroke(); c.globalAlpha = .4; flag(c, 520, 296, '#e8f6ff'); c.globalAlpha = 1; flag(c, 300, 296, '#ffd84f'); c.beginPath(); c.moveTo(470, 250); c.lineTo(360, 250); c.moveTo(385, 232); c.lineTo(360, 250); c.lineTo(385, 268); c.stroke(); }, '#ff7ae6');
-  hA.position.set(-3.3, 2.9, -2.6); hA.rotation.set(-.05, .34, 0); hB.position.set(4.9, 2.85, -2.2); hB.rotation.set(-.05, -.34, 0); g.add(hA, hB);
-  const ok = [hA, hB].map(h => { const s = sign(['✓'], .62, .62, { bg: '#1f9d4d', fg: '#ffffff', font: FONT_T, px: 128, radius: .5, glow: 1.5 }); s.position.set(1.22, .6, .05); h.add(s); return s; });
+  hA.position.set(-2.5, 2.95, -2.6); hA.rotation.set(-.05, .26, 0); hB.position.set(4.1, 2.9, -2.2); hB.rotation.set(-.05, -.3, 0); g.add(hA, hB);
+  const ok = [hA, hB].map(h => { const s = sign(['✓'], .62, .62, { bg: '#1f9d4d', fg: '#ffffff', font: FONT_T, px: 128, radius: .5, glow: 1.5 }); s.position.set(1.42, .8, .05); h.add(s); return s; });
   /* robot helper */
   const bot = grp({ to: g });
   sph(.3, mat(0xb9c2d2, { r: .3, m: .2 }), { s: [1, .9, .9], to: bot }, 22, 16);
@@ -115,7 +115,7 @@ export default function w4({ cat }) {
   const CP = [0, .42, -1.36];    /* the Wildcat works from behind the fender, facing us */
   const EP = new THREE.Vector3(.51, 1.2, -.17);  /* the engine */
   return {
-    id: 'w4', dur: 8.8, group: g, ...wk(4),
+    id: 'w4', dur: 9.4, clock: clock([4.0, 1.75], [9.4, 1.4]), group: g, ...wk(4),
     env: ENV({ sky: [0x07060f, 0x07060f, 0x07060f], fog: [0x0b0818, 30, 80], hemi: [0xb0a4ff, 0x1a1026, .5], key: [0xf0e8ff, 1.5, -.2, .85, .6], rim: [0xff4dd8, 1.4, .75, .4, -.4], env: .5, shadow: 9, center: [1, 0, 0], bloom: .36 }),
     update(t, f) {
       cat.wear([]);
@@ -123,14 +123,14 @@ export default function w4({ cat }) {
       const done = ss(t, 3.35, 3.9), show = ss(t, 4.5, 4.9);
       const lean = { ...stand(t), pos: CP, face: .42, lean: [.3, 0, 0], bob: -.04,
         armR: { to: [EP.x - .12, EP.y + .1 + crank * .1, EP.z - .1 + crank * .06], w: true, pole: [-1, -.3, -.6], thumb: [.4, .6, .4], curl: 1 }, armL: { to: [EP.x + .5, 1.2, EP.z - .42], w: true, pole: [1, -.6, -.6], curl: .15 }, head: [.22 - .2 * (1 - work), 0, 0], look: [0, -.5 * work], jaw: .3 + work * .3, mood: .9 };
-      const proud = { ...stand(t), pos: CP, face: .2, armL: ARM.thumbsUp(1), armR: { to: [-1.2, 2.15 + Math.sin(t * 7) * .05, .05], pole: [-1, -.4, -.3], thumb: [.6, .3, .5], curl: 1 }, jaw: .9, mood: -.9, head: [-.05, 0, Math.sin(t * 3.5) * .06], bob: Math.abs(Math.sin(t * 7)) * .03 * show };
+      const proud = { ...stand(t), pos: CP, face: .2, armL: ARM.thumbsUp(1), armR: { to: [-1.2, 2.15 + Math.sin(t * 7) * .05, .05], pole: [-1, -.4, -.3], thumb: [.6, .3, .5], curl: 1 }, jaw: .9, mood: -.9, head: [-.05, 0, Math.sin(t * 3.5) * .06], bob: Math.sin(t * 7) * .012 * show };
       const p = mix(lean, proud, done); p.pos = CP; p.face = lerp(lean.face, proud.face, done);
       cat.pose({ ...p, t });
       cat.hold('R', wr);
       /* sparks fly when the wrench is working */
       sparks.upd((i, d) => { const s = sp[i], k = ((t * 2.6 + s[1]) % 1); if (work < .5 || s[3] > work) { d.scale.setScalar(.001); return; } const r = k * (.5 + s[2] * .9); d.position.set(EP.x + Math.cos(s[0]) * r * .8, EP.y + .1 + Math.sin(k * PI) * .5 * s[2] + k * .2 - k * k * .5, EP.z + Math.sin(s[0]) * r * .8); d.rotation.set(s[0], s[0] * 2, 0); d.scale.setScalar(1.3 * (1 - k)); });
       /* holo screens light up as each job is done */
-      [[hA, 1.95], [hB, 3.3]].forEach(([h, t0], i) => { const on = ss(t, t0, t0 + .25); h.material.color.setScalar(lerp(.38, 1.5, on) + Math.sin(t * 5 + i) * .04); h.scale.setScalar(1 + .12 * Math.sin(clamp((t - t0) * 5, 0, PI))); h.position.y = (i ? 2.85 : 2.9) + Math.sin(t * 1.6 + i * 2) * .05; ok[i].scale.setScalar(Math.max(.001, pop(t, t0, .35))); });
+      [[hA, 1.95], [hB, 3.3]].forEach(([h, t0], i) => { const on = ss(t, t0, t0 + .25); h.material.color.setScalar(lerp(.38, 1.5, on) + Math.sin(t * 5 + i) * .04); h.scale.setScalar(1 + .12 * Math.sin(clamp((t - t0) * 5, 0, PI))); h.position.y = (i ? 2.9 : 2.95) + Math.sin(t * 1.6 + i * 2) * .05; ok[i].scale.setScalar(Math.max(.001, pop(t, t0, .35))); });
       /* hood shuts, lights on, engine revs, turntable shows it off */
       K.hood.rotation.z = lerp(1.05, 0, ss(t, 3.5, 4.0));
       const rev = win(t, 4.15, 6.2, .2), on = ss(t, 4.1, 4.2);
@@ -141,10 +141,10 @@ export default function w4({ cat }) {
       
       K.wheels.forEach(w => { w.rotation.z = -Math.max(0, t - 4.3) * 5 * rev; });
       /* the robot hovers by the engine, then does a happy spin */
-      bot.position.set(lerp(-1.75, -2.1, done), lerp(1.95, 2.0, done) + Math.sin(t * 2.6) * .08, lerp(-.5, -.2, done)); bot.rotation.y = lerp(.9, .35, done) + show * TAU * eOut(seg(t, 4.9, 5.9)); bot.rotation.z = Math.sin(t * 2) * .08;
+      bot.position.set(lerp(-1.75, -2.2, done), lerp(1.95, 1.5, done) + Math.sin(t * 2.6) * .08, lerp(-.5, -.1, done)); bot.rotation.y = lerp(.9, .35, done) + show * TAU * eOut(seg(t, 4.9, 5.9)); bot.rotation.z = Math.sin(t * 2) * .08;
       be.forEach(e => e.scale.y = (t % 2.9) < .12 ? .15 : 1);
-      f.pos = key(t, [[0, [-2.2, 1.8, 5.6]], [3.2, [-1.8, 1.85, 6.0]], [4.8, [-.9, 1.7, 7.2]], [8.8, [1.2, 1.6, 6.9]]]);
-      f.look = key(t, [[0, [.3, 1.3, -.6]], [3.2, [.3, 1.35, -.6]], [4.8, [.9, 1.45, -.6]], [8.8, [1.0, 1.45, -.6]]]); f.fov = 37;
+      f.pos = path(t, [[0, [-1.7, 1.8, 6.3]], [3.2, [-1.3, 1.85, 6.8]], [4.8, [-.5, 1.75, 7.5]], [9.4, [.6, 1.65, 7.3]]]);
+      f.look = path(t, [[0, [.25, 1.55, -.6]], [3.2, [.3, 1.6, -.6]], [4.8, [.5, 1.62, -.6]], [9.4, [.55, 1.62, -.6]]]); f.fov = 37;
       f.bloom = .36 + rev * .06;
     },
   };

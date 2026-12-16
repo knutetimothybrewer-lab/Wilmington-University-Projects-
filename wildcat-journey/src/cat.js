@@ -1,7 +1,7 @@
 /* The WU Wildcat in 3D: fierce face, green WU sweater with ribbed collar, cuffs and hem,
    fur paws with four fingers, claws and a thumb on the correct side. Original art.
    Built facing +Z with feet at y = 0. Sides: 'L' is the cat's left (+X), 'R' its right (-X). */
-import { THREE, C, mat, sph, cap, cone, cyl, lathe, torus, rbox, box, grp, ctex, v3, clamp, lerp, PI, TAU, FONT_D, tube, bar } from './kit.js';
+import { THREE, C, mat, sph, cap, cone, cyl, lathe, torus, rbox, box, grp, ctex, v3, clamp, lerp, PI, TAU, FONT_D, tube, bar, follow } from './kit.js';
 
 export const CAT_S = 0.6;
 const HIP_Y = .84, SHX = .60, SHY = .86, UA = .50, FA = .46;
@@ -26,10 +26,83 @@ function wuTex() {
   });
 }
 
+/* eyeball texture: white of the eye with a green iris and pupil facing forward (u = .25 on the sphere) */
+function eyeTex() {
+  return ctex(1024, 512, (g, w, h) => {
+    const sh = g.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, '#cfc7b8'); sh.addColorStop(.36, '#ffffff'); sh.addColorStop(.68, '#fbf7ee'); sh.addColorStop(1, '#cdc5b6');
+    g.fillStyle = sh; g.fillRect(0, 0, w, h);
+    const R = 84;
+    g.save(); g.translate(w * .25, h * .5); g.scale(1, 1.44);   /* the eyeball is wider than it is tall, so the iris is pre-stretched to look round */
+    const ir = g.createRadialGradient(0, 0, R * .3, 0, 0, R);
+    ir.addColorStop(0, '#baf7ac'); ir.addColorStop(.45, '#3fd075'); ir.addColorStop(.8, '#15934a'); ir.addColorStop(.93, '#0a5a2a'); ir.addColorStop(1, '#052a14');
+    g.fillStyle = ir; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+    g.globalAlpha = .2; g.strokeStyle = '#eafff0'; g.lineWidth = 1.6;
+    for (let i = 0; i < 64; i++) { const a = i / 64 * TAU + (i % 3) * .03, r1 = R * (.8 + (i % 4) * .04); g.beginPath(); g.moveTo(Math.cos(a) * R * .47, Math.sin(a) * R * .47); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke(); }
+    g.globalAlpha = 1;
+    const pu = g.createRadialGradient(0, 0, R * .36, 0, 0, R * .48); pu.addColorStop(0, '#030303'); pu.addColorStop(1, 'rgba(3,3,3,0)');
+    g.fillStyle = pu; g.beginPath(); g.arc(0, 0, R * .48, 0, TAU); g.fill();
+    g.fillStyle = '#030303'; g.beginPath(); g.arc(0, 0, R * .4, 0, TAU); g.fill();
+    g.restore();
+  });
+}
+
+/* ---------- plush fur ----------
+   Each fur part is drawn again as a stack of thin shells standing off the surface. A shell keeps only the dots
+   where a strand passes through it, and the dots shrink with height, so every strand tapers to a tip. */
+const FUR = { lod: { value: 1 }, mats: new Map() };
+function furMat(color, head) {
+  const id = color + (head ? 'h' : '');
+  if (FUR.mats.has(id)) return FUR.mats.get(id);
+  const m = new THREE.MeshStandardMaterial({ color, roughness: .92, alphaToCoverage: true });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.furLod = FUR.lod;
+    if (head) Object.assign(sh.uniforms, head);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute vec3 aFur; attribute vec3 aScale; uniform float furLod; varying float vLayer; varying vec3 vCellP;
+        ${head ? 'uniform vec3 fEye[2]; uniform vec3 fMuz; varying vec3 vObj;' : ''}`)
+      .replace('#include <begin_vertex>', `vec3 transformed = vec3(position);
+        vLayer = aFur.x; float fLen = aFur.y * furLod;
+        ${head ? 'vObj = position; fLen *= smoothstep(.36, .62, min(distance(position, fEye[0]), distance(position, fEye[1]))) * smoothstep(.4, .7, distance(position, fMuz));' : ''}
+        transformed += normalize(objectNormal / aScale) / aScale * (fLen * aFur.x);
+        vCellP = position * aScale / aFur.z;`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying float vLayer; varying vec3 vCellP;
+        ${head ? 'uniform vec3 fStA[7]; uniform vec3 fStB[7]; uniform vec3 fDark; varying vec3 vObj;' : ''}
+        float fh(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 fq = vCellP + vec3(0.0, 1.3, 0.0) * vLayer;                 /* strands lean a little, as if combed down */
+        vec3 fid = floor(fq); fq = fract(fq) - .5;
+        float fr1 = fh(fid), fr2 = fh(fid + 19.7), fr3 = fh(fid + 41.3);
+        fq += (vec3(fr1, fr2, fr3) - .5) * .42;
+        float fhgt = vLayer / mix(.6, 1.0, fr1);
+        float fd = length(fq), frad = .7 * (1.0 - fhgt * fhgt), faa = max(fwidth(fd), .0001);
+        diffuseColor.a = fhgt > 1.0 ? 0.0 : smoothstep(-faa, faa, frad - fd);
+        if (diffuseColor.a < .03) discard;
+        ${head ? `float fsd = 9.0;
+        for (int i = 0; i < 7; i++) { vec3 pa = vObj - fStA[i], ba = fStB[i] - fStA[i]; fsd = min(fsd, length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0))); }
+        diffuseColor.rgb = mix(diffuseColor.rgb, fDark, smoothstep(.072, .04, fsd));` : ''}
+        diffuseColor.rgb *= mix(.74, 1.07, pow(vLayer, .75)) * mix(.95, 1.06, fr2);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize(normal + (vec3(fr1, fr2, fr3) - .5) * .4);`);
+  };
+  m.customProgramCacheKey = () => 'fur' + (head ? 'H' : '');
+  FUR.mats.set(id, m);
+  return m;
+}
+
 export class Wildcat {
   constructor() {
-    const fur = this.fur = mat(C.gold, { r: .8 });
-    const furDk = mat(C.goldDk, { r: .85 });
+    this.furs = [];
+    /* plush fur: a soft sheen lights up the edges like a stuffed toy */
+    const fur = this.fur = new THREE.MeshPhysicalMaterial({ color: C.gold, roughness: .78, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(0xffe7a0) });
+    const furDk = new THREE.MeshPhysicalMaterial({ color: C.goldDk, roughness: .82, sheen: .8, sheenRoughness: .5, sheenColor: new THREE.Color(0xf0c458) });
+    /* state for follow-through: smoothed arm targets, squash and stretch, tail and ear lag */
+    const z3 = () => [0, 0, 0];
+    this.dyn = { t: -1e9, pos: z3(), face: 0, h: 0, vy: 0, vyRaw: 0, sx: 0, sv: 0, tz: new Array(8).fill(0), tx: new Array(8).fill(0), ear: 0,
+      lean: z3(), leanM: z3(), head: z3(), headM: z3(), look: [0, 0], lookM: [0, 0], face1: [.45, .7], face1M: [.45, .7],
+      L: { T: z3(), Tm: z3(), P: z3(), Pm: z3(), H: z3(), Hm: z3(), c: [.9, .9], cm: [.9, .9] }, R: { T: z3(), Tm: z3(), P: z3(), Pm: z3(), H: z3(), Hm: z3(), c: [.9, .9], cm: [.9, .9] } };
     const sweater = new THREE.MeshPhysicalMaterial({ color: C.green, roughness: .95, sheen: 1, sheenRoughness: .55, sheenColor: new THREE.Color(0x58c784) });
     const rib = n => new THREE.MeshStandardMaterial({ map: ribTex(n), roughness: .95 });
     const ink = mat(C.ink, { r: .6 }), claw = mat(0xfff6dc, { r: .35 });
@@ -41,12 +114,12 @@ export class Wildcat {
 
     /* --- sweater body --- */
     const prof = [[0, -.10], [.40, -.10], [.47, -.05], [.50, .10], [.55, .38], [.61, .68], [.60, .88], [.50, 1.02], [.32, 1.09], [0, 1.11]];
-    lathe(prof, sweater, { s: [1, 1, .78], to: torso });
+    this._furry(lathe(prof, sweater, { s: [1, 1, .78], to: torso }), .013, .011);
     lathe([[.40, -.13], [.50, -.12], [.525, -.02], [.52, .07], [.50, .09]], rib(26), { s: [1, 1, .78], to: torso });
     cyl(.285, .32, .17, rib(16), { p: [0, 1.085, .01], s: [1, 1, .9], to: torso }, 32);
     torus(.285, .035, mat(C.green, { r: .95 }), { p: [0, 1.17, .01], r: [PI / 2, 0, 0], s: [1, .9, 1], to: torso });
     /* WU on the chest, wrapped to the curve of the sweater */
-    const wuProf = []; for (let i = 0; i <= 10; i++) { const y = lerp(.20, .84, i / 10); wuProf.push([this._rad(prof, y) + .008, y]); }
+    const wuProf = []; for (let i = 0; i <= 10; i++) { const y = lerp(.20, .84, i / 10); wuProf.push([this._rad(prof, y) + .016, y]); }
     const wu = lathe(wuProf, new THREE.MeshStandardMaterial({ map: wuTex(), transparent: true, alphaTest: .35, roughness: .8 }), { n: 24, phi0: -.82, phi: 1.64, s: [1, 1, .78], to: torso, cast: false });
     wu.renderOrder = 1;
 
@@ -54,13 +127,13 @@ export class Wildcat {
     this.leg = {};
     [['L', 1], ['R', -1]].forEach(([k, s]) => {
       const hip = grp({ p: [s * .23, 0, 0], to: pelvis });
-      cap(.19, .34, fur, { p: [0, -.17, 0], to: hip });
+      this._furry(cap(.19, .34, fur, { p: [0, -.17, 0], to: hip }), .034);
       const knee = grp({ p: [0, -.34, 0], to: hip });
-      cap(.175, .3, fur, { p: [0, -.17, 0], to: knee });
+      this._furry(cap(.175, .3, fur, { p: [0, -.17, 0], to: knee }), .034);
       const ank = grp({ p: [0, -.34, 0], to: knee });
-      sph(1, fur, { p: [s * .03, -.045, .12], s: [.2, .118, .3], to: ank });
+      this._furry(sph(1, fur, { p: [s * .03, -.045, .12], s: [.2, .118, .3], to: ank }), .022);
       [-.11, 0, .11].forEach((dx, i) => {
-        sph(.072, fur, { p: [s * .03 + dx, -.075, .36 - Math.abs(dx) * .35], s: [1, .8, 1.1], to: ank }, 14, 10);
+        this._furry(sph(.072, fur, { p: [s * .03 + dx, -.075, .36 - Math.abs(dx) * .35], s: [1, .8, 1.1], to: ank }, 14, 10), .014);
         cone(.02, .06, claw, { p: [s * .03 + dx, -.09, .445 - Math.abs(dx) * .35], r: [PI / 2 + .25, 0, 0], to: ank }, 8);
       });
       this.leg[k] = { hip, knee, ank, s };
@@ -71,39 +144,39 @@ export class Wildcat {
     let par = this.tailBase = grp({ p: [0, .02, -.3], r: [1.75, 0, 0], to: pelvis });
     for (let i = 0; i < 8; i++) {
       const j = grp({ p: [0, i ? -.15 : 0, 0], to: par });
-      cap(.082 - i * .002, .15, fur, { p: [0, -.075, 0], to: j });
+      this._furry(cap(.082 - i * .002, .15, fur, { p: [0, -.075, 0], to: j }), .034);
       this.tail.push(j); par = j;
     }
-    sph(.095, furDk, { p: [0, -.16, 0], to: par }, 16, 12);
+    this._furry(sph(.095, furDk, { p: [0, -.16, 0], to: par }, 16, 12), .05);
 
     /* --- arms: shoulder, elbow, wrist, paw --- */
     this.arm = {};
     [['L', 1], ['R', -1]].forEach(([k, s]) => {
       const sh = grp({ p: [s * SHX, SHY, 0], to: torso });
-      sph(.215, sweater, { to: sh });
-      cap(.172, UA, sweater, { p: [0, -UA / 2, 0], to: sh });
+      this._furry(sph(.215, sweater, { to: sh }), .013, .011);
+      this._furry(cap(.172, UA, sweater, { p: [0, -UA / 2, 0], to: sh }), .013, .011);
       const el = grp({ p: [0, -UA, 0], to: sh });
-      sph(.17, sweater, { to: el }, 18, 12);
-      cap(.158, FA - .14, sweater, { p: [0, -(FA - .14) / 2, 0], to: el });
+      this._furry(sph(.17, sweater, { to: el }, 18, 12), .013, .011);
+      this._furry(cap(.158, FA - .14, sweater, { p: [0, -(FA - .14) / 2, 0], to: el }), .013, .011);
       cyl(.176, .168, .13, rib(14), { p: [0, -FA + .1, 0], to: el }, 24);
       const wr = grp({ p: [0, -FA, 0], to: el });
       const grip = grp({ p: [-s * .1, -.16, 0], to: wr });
       const hand = grp({ s: [s * 1.12, 1.12, 1.12], to: wr });
-      sph(1, fur, { p: [0, -.115, 0], s: [.118, .152, .168], to: hand }, 20, 14);
+      this._furry(sph(1, fur, { p: [0, -.115, 0], s: [.118, .152, .168], to: hand }, 20, 14), .011, .01);
       const fingers = [];
       [.118, .04, -.04, -.118].forEach((z, i) => {
         const len = i === 1 || i === 2 ? .075 : .062;
         const f1 = grp({ p: [-.012, -.215, z], to: hand });
-        cap(.05, len, fur, { p: [0, -len / 2 - .01, 0], to: f1 });
+        this._furry(cap(.05, len, fur, { p: [0, -len / 2 - .01, 0], to: f1 }), .008, .01);
         const f2 = grp({ p: [0, -len - .04, 0], to: f1 });
-        cap(.046, .05, fur, { p: [0, -.035, 0], to: f2 });
+        this._furry(cap(.046, .05, fur, { p: [0, -.035, 0], to: f2 }), .008, .01);
         cone(.022, .07, claw, { p: [0, -.115, 0], r: [PI, 0, 0], to: f2 }, 8);
         fingers.push([f1, f2]);
       });
       const t1 = grp({ p: [-.025, -.075, .15], to: hand });
-      cap(.056, .07, fur, { p: [0, -.045, 0], to: t1 });
+      this._furry(cap(.056, .07, fur, { p: [0, -.045, 0], to: t1 }), .008, .01);
       const t2 = grp({ p: [0, -.105, 0], to: t1 });
-      cap(.05, .045, fur, { p: [0, -.03, 0], to: t2 });
+      this._furry(cap(.05, .045, fur, { p: [0, -.03, 0], to: t2 }), .008, .01);
       cone(.022, .065, claw, { p: [0, -.105, 0], r: [PI, 0, 0], to: t2 }, 8);
       this.arm[k] = { sh, el, wr, hand, grip, fingers, t1, t2, s };
     });
@@ -117,38 +190,46 @@ export class Wildcat {
     /* --- head --- */
     const head = this.head = grp({ p: [0, 1.13, 0], to: torso });
     const HC = this.HC = v3(0, .44, .05), HR = this.HR = v3(.5, .41, .44);
-    sph(1, fur, { p: [HC.x, HC.y, HC.z], s: [HR.x, HR.y, HR.z], to: head }, 40, 28);
+    const skull = sph(1, fur, { p: [HC.x, HC.y, HC.z], s: [HR.x, HR.y, HR.z], to: head }, 40, 28);
     /* ears */
-    this.ears = grp({ to: head });
+    this.ears = grp({ to: head }); this.ear = [];
     [1, -1].forEach(s => {
-      const e = grp({ p: [s * .31, .80, .0], r: [0, 0, -s * .34], to: this.ears });
-      cone(.2, .44, fur, { s: [1, 1, .6], to: e }, 24);
+      const e = grp({ p: [s * .31, .80, .0], r: [0, 0, -s * .34], to: this.ears }); this.ear.push(e);
+      this._furry(cone(.2, .44, fur, { s: [1, 1, .6], to: e }, 24), .02);
       cone(.125, .3, mat(0x2a1d0c, { r: .9 }), { p: [0, -.04, .055], s: [1, 1, .5], to: e }, 20);
     });
     /* cheek ruff: three spikes a side */
     [1, -1].forEach(s => {
       [[.41, .52, -.02, 1, .3, -.25, .44, .2], [.45, .37, 0, 1, -.08, -.25, .48, .21], [.4, .22, .02, .85, -.5, -.2, .44, .2], [.29, .1, .05, .55, -.85, -.1, .32, .16]].forEach(a => {
-        const c = cone(a[7], a[6], fur, { p: [s * a[0], a[1], a[2]], s: [1, 1, .5], to: head }, 16);
+        const c = this._furry(cone(a[7], a[6], fur, { p: [s * a[0], a[1], a[2]], s: [1, 1, .5], to: head }, 16), .034);
         c.quaternion.setFromUnitVectors(Y_UP, dir(s * a[3], a[4], a[5]));
       });
     });
     /* forehead and cheek stripes */
-    [-12, 0, 12].forEach(az => { this._stick(az, az ? 37 : 35, az, az ? 54 : 58, .022, furDk, .012); });
-    [1, -1].forEach(s => { this._stick(s * 62, 6, s * 78, 3, .018, furDk, .01); this._stick(s * 60, -10, s * 76, -16, .018, furDk, .01); });
-    /* eyes */
+    const marks = [];
+    const stripe = (az1, el1, az2, el2, r) => { this._stick(az1, el1, az2, el2, r, furDk, .012); marks.push([this._dir(az1, el1), this._dir(az2, el2)]); };
+    [-12, 0, 12].forEach(az => stripe(az, az ? 37 : 35, az, az ? 54 : 58, .022));
+    [1, -1].forEach(s => { stripe(s * 62, 6, s * 78, 3, .018); stripe(s * 60, -10, s * 76, -16, .018); });
+    /* the head's fur: shorter round the eyes and muzzle so the face stays clear, with the same dark marks painted into it */
+    this._furry(skull, .05, .013, { fEye: { value: [this._dir(23, 9), this._dir(-23, 9)] }, fMuz: { value: v3(0, -.32, .947) }, fStA: { value: marks.map(m => m[0]) }, fStB: { value: marks.map(m => m[1]) }, fDark: { value: new THREE.Color(C.goldDk) } });
+    /* eyes: round, glossy eyeballs that turn to look, with an upper and a lower lid that really close */
     this.eye = [];
-    const white = mat(0xffffff, { r: .25 }), irisM = mat(0x1fae57, { r: .2, e: 0x0c5e2c, ei: .5 }), black = mat(0x050505, { r: .2 });
+    const eyeM = new THREE.MeshPhysicalMaterial({ map: eyeTex(), roughness: .16, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.6 });
+    const lidM = new THREE.MeshPhysicalMaterial({ color: 0xe6a812, roughness: .8, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(0xffe7a0), side: THREE.DoubleSide });
+    const shine = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff).multiplyScalar(1.5) });
+    const ballG = new THREE.SphereGeometry(1, 36, 24), lidGU = new THREE.SphereGeometry(1.075, 30, 14, 0, TAU, 0, PI / 2), lidGL = new THREE.SphereGeometry(1.06, 30, 14, 0, TAU, PI / 2, PI / 2);
     [1, -1].forEach(s => {
       const o = this._on(s * 23, 9), g = grp({ p: [o.p.x, o.p.y, o.p.z], to: head });
       g.lookAt(o.p.clone().add(o.n)); g.rotateZ(-s * .2);
-      const lid = grp({ to: g });
-      sph(1, ink, { s: [.162, .118, .03], p: [0, 0, -.004], to: lid, cast: false }, 24, 16);
-      sph(1, white, { s: [.14, .097, .04], to: lid, cast: false }, 24, 16);
-      const ir = grp({ p: [0, 0, .036], to: lid });
-      sph(1, irisM, { s: [.07, .07, .014], to: ir, cast: false }, 20, 12);
-      sph(1, black, { s: [.036, .036, .012], p: [0, 0, .008], to: ir, cast: false }, 16, 10);
-      sph(1, mat(0xffffff, { r: .1, e: 0xffffff, ei: .8 }), { s: [.016, .016, .006], p: [-.02, .022, .016], to: ir, cast: false }, 10, 8);
-      this.eye.push({ g, lid, ir, s });
+      sph(1, ink, { s: [.166, .123, .03], p: [0, 0, -.01], to: g, cast: false }, 24, 16);
+      const E = grp({ p: [0, 0, -.034], s: [.143, .104, .088], to: g });
+      const ball = grp({ to: E }); const bm = new THREE.Mesh(ballG, eyeM); ball.add(bm);
+      const lidU = grp({ to: E }), lidL = grp({ to: E }); lidU.rotation.order = 'ZXY';
+      lidU.add(new THREE.Mesh(lidGU, lidM)); lidL.add(new THREE.Mesh(lidGL, lidM));
+      torus(1.075, .05, ink, { r: [PI / 2, 0, 0], to: lidU, cast: false }, TAU, 36);
+      sph(.12, shine, { p: [-.29, .35, .82], to: E, cast: false }, 12, 8);
+      sph(.055, shine, { p: [.27, -.26, .9], to: E, cast: false }, 10, 6);
+      this.eye.push({ g, ball, lidU, lidL, s });
     });
     /* brows: thick, dark and angry; they move with the mood */
     this.brow = [];
@@ -156,7 +237,7 @@ export class Wildcat {
     /* muzzle, nose, whiskers */
     const muz = mat(C.muzzle, { r: .8 });
     [1, -1].forEach(s => {
-      sph(1, muz, { p: [s * .105, .30, .425], s: [.158, .118, .12], to: head }, 22, 16);
+      this._furry(sph(1, muz, { p: [s * .105, .30, .425], s: [.158, .118, .12], to: head }, 22, 16), .009, .01);
       [[.14, .33, .52], [.20, .30, .49], [.13, .27, .525]].forEach(d => sph(.011, mat(0x6b4a12), { p: [s * d[0], d[1], d[2]], to: head, cast: false }, 8, 6));
       [.1, 0, -.11].forEach((dy, i) => {
         const a = v3(s * .215, .30 + dy * .25, .46), b = v3(s * (.66 - i * .01), .30 + dy * 1.3 + .05, .40);
@@ -170,7 +251,7 @@ export class Wildcat {
     this.cav = sph(1, mat(0x230c0c, { r: .6 }), { s: [.175, .1, .1], to: this.mouth, cast: false }, 20, 14);
     [1, -1].forEach(s => cone(.036, .125, mat(0xffffff, { r: .25 }), { p: [s * .112, -.01, .105], r: [PI, 0, 0], to: this.mouth, cast: false }, 10));
     this.chin = grp({ p: [0, .12, .34], to: head });
-    sph(1, fur, { s: [.215, .095, .16], to: this.chin }, 20, 14);
+    this._furry(sph(1, fur, { s: [.215, .095, .16], to: this.chin }, 20, 14), .028);
     this.tongue = sph(1, mat(0xe0566b, { r: .5 }), { p: [0, .07, .075], s: [.1, .035, .075], to: this.chin, cast: false }, 16, 10);
     [1, -1].forEach(s => cone(.022, .06, mat(0xffffff, { r: .25 }), { p: [s * .075, .085, .12], to: this.chin, cast: false }, 8));
     head.scale.setScalar(1.2);
@@ -180,6 +261,23 @@ export class Wildcat {
     this.pose({});
   }
 
+  /* unit direction on the skull at azimuth/elevation (degrees) */
+  _dir(az, el) { const a = az * PI / 180, e = el * PI / 180; return v3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); }
+  /* give a fur mesh its shells. len = strand length, cell = strand spacing (both in the units of the mesh's parent) */
+  _furry(base, len, cell = .013, head) {
+    const n = clamp(Math.round(len / .0042), 4, 12), g0 = base.geometry, g = new THREE.InstancedBufferGeometry(), sc = base.scale;
+    g.index = g0.index; g.setAttribute('position', g0.attributes.position); g.setAttribute('normal', g0.attributes.normal); g.setAttribute('uv', g0.attributes.uv);
+    const a = new Float32Array(n * 3), s = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { a.set([(i + 1) / n, len, cell], i * 3); s.set([sc.x, sc.y, sc.z], i * 3); }
+    g.setAttribute('aFur', new THREE.InstancedBufferAttribute(a, 3)); g.setAttribute('aScale', new THREE.InstancedBufferAttribute(s, 3)); g.instanceCount = n;
+    if (!g0.boundingSphere) g0.computeBoundingSphere();
+    g.boundingSphere = g0.boundingSphere.clone(); g.boundingSphere.radius += len / Math.min(sc.x, sc.y, sc.z);
+    const m = new THREE.Mesh(g, furMat(base.material.color.getHex(), head));
+    m.castShadow = false; m.receiveShadow = true; m.userData.fur = true; base.add(m); this.furs.push(m);
+    return base;
+  }
+  /* how much fur to draw: k = 1 full length up close, 0 none when the Wildcat is small on screen (strands would only flicker) */
+  furLod(k) { FUR.lod.value = k; const on = k > .02; if (this.furs[0].visible !== on) this.furs.forEach(m => { m.visible = on; }); }
   /* radius of the sweater profile at height y */
   _rad(prof, y) { for (let i = 1; i < prof.length; i++) if (y <= prof[i][1]) { const a = prof[i - 1], b = prof[i]; return lerp(a[0], b[0], (y - a[1]) / (b[1] - a[1] || 1)); } return 0; }
   /* point and normal on the skull at azimuth/elevation (degrees) */
@@ -275,18 +373,40 @@ export class Wildcat {
      p.jaw 0..1, p.mood -1 happy .. 1 fierce, p.blink 0..1, p.t seconds (blink, tail, breathing),
      p.legL/legR [swing, knee, ankle, out], p.armL/armR { to:[x,y,z], w:true if world space, pole, thumb, curl } */
   pose(p) {
-    const t = p.t || 0, R = this.root;
-    if (p.pos) R.position.set(p.pos[0], p.pos[1], p.pos[2]);
-    if (p.face !== undefined) R.rotation.y = p.face;
+    const t = p.t || 0, R = this.root, D = this.dyn;
+    /* time since the last pose: a normal step (1), the same frame again (0), or a jump such as a cut, a seek or a new scene (-1) */
+    const dt = t - D.t; let step = dt > 1e-5 && dt < .13 ? 1 : (Math.abs(dt) <= 1e-5 ? 0 : -1);
+    const pos = p.pos || [R.position.x, R.position.y, R.position.z], face = p.face !== undefined ? p.face : R.rotation.y;
+    if (step === 1 && Math.hypot(pos[0] - D.pos[0], pos[1] - D.pos[1], pos[2] - D.pos[2]) > .9) step = -1;
+    const K = tau => (step === 1 ? 1 - Math.exp(-dt / tau) : step === 0 ? 0 : 1);
+    R.position.set(pos[0], pos[1], pos[2]); R.rotation.y = face;
     R.rotation.x = p.pitch || 0; R.rotation.z = p.roll || 0;
-    R.scale.setScalar(CAT_S * (p.scale || 1));
+    /* squash and stretch, tail and ear follow-through: all driven by how the body is moving */
+    const h = pos[1] + (p.bob || 0) * CAT_S;
+    if (step === 1) {
+      const vyRaw = (h - D.h) / dt, vx = (pos[0] - D.pos[0]) / dt, vz = (pos[2] - D.pos[2]) / dt, cy = Math.cos(face), sy = Math.sin(face);
+      let wy = face - D.face; wy = Math.atan2(Math.sin(wy), Math.cos(wy)) / dt;
+      const vl = vx * cy - vz * sy, vf = vx * sy + vz * cy;
+      if (D.vyRaw < -1.1 && vyRaw - D.vyRaw > .9) D.sv -= Math.min(3.5, -D.vyRaw) * 1.15;   /* landing: the fall stops short, so squash */
+      D.vyRaw = vyRaw; D.vy += (vyRaw - D.vy) * K(.04);
+      const tgt = clamp(Math.abs(D.vy) * .04, 0, .13), n = Math.max(1, Math.ceil(dt / .008)), hh = dt / n;
+      for (let i = 0; i < n; i++) { D.sv += ((tgt - D.sx) * 620 - D.sv * 22) * hh; D.sx += D.sv * hh; }
+      D.sx = clamp(D.sx, -.2, .16);
+      let az = clamp(-vl * .12 + wy * .05, -.14, .14), ax = clamp(-D.vy * .05 - vf * .02, -.12, .12); const kt = K(.045);
+      for (let i = 0; i < 8; i++) { D.tz[i] += (az - D.tz[i]) * kt; D.tx[i] += (ax - D.tx[i]) * kt; az = D.tz[i]; ax = D.tx[i]; }
+      D.ear += (clamp(D.vy * .08, -.3, .3) - D.ear) * K(.07);
+    } else if (step === -1) { D.sx = D.sv = D.vy = D.vyRaw = D.ear = 0; D.tz.fill(0); D.tx.fill(0); }
+    D.t = t; D.h = h; D.face = face; D.pos[0] = pos[0]; D.pos[1] = pos[1]; D.pos[2] = pos[2];
+    const sy1 = 1 + D.sx, sxz = 1 / Math.sqrt(sy1), S = CAT_S * (p.scale || 1);
+    R.scale.set(S * sxz, S * sy1, S * sxz);
     const breath = Math.sin(t * 2.4) * .006;
     this.pelvis.position.y = HIP_Y + (p.bob || 0);
-    const ln = p.lean || [0, 0, 0];
+    const ln = follow(D.lean, D.leanM, p.lean || [0, 0, 0], K(.05));
     this.torso.rotation.set(ln[0], ln[1], ln[2]);
     this.torso.scale.set(1 + breath, 1, 1 + breath * 2);
-    const hd = p.head || [0, 0, 0];
+    const hd = follow(D.head, D.headM, p.head || [0, 0, 0], K(.05));
     this.head.rotation.set(hd[0] + Math.sin(t * 1.7) * .012, hd[1], hd[2]);
+    this.ear.forEach(e => { e.rotation.x = -D.ear; });
     /* legs */
     ['L', 'R'].forEach(k => {
       const l = this.leg[k], a = p['leg' + k] || [0, 0, 0, 0];
@@ -294,36 +414,47 @@ export class Wildcat {
       l.knee.rotation.x = a[1] || 0;
       l.ank.rotation.x = a[2] || 0;
     });
-    /* tail */
+    /* tail: a slow sway plus the lag from the body's motion, passed down joint by joint */
     const wag = p.wag ?? 1;
     const pack = this.acc.backpack.visible;
     this.tailBase.rotation.x = pack ? 1.25 : 1.75;
-    this.tail.forEach((j, i) => { j.rotation.x = i ? (pack ? (i < 4 ? .02 : .5) : (i < 4 ? .12 : .34)) : 0; j.rotation.z = Math.sin(t * 3.1 - i * .55) * .11 * wag * (i ? 1 : .6); });
+    this.tail.forEach((j, i) => { j.rotation.x = (i ? (pack ? (i < 4 ? .02 : .5) : (i < 4 ? .12 : .34)) : 0) + D.tx[i]; j.rotation.z = Math.sin(t * 3.1 - i * .55) * .11 * wag * (i ? 1 : .6) + D.tz[i]; });
     /* face */
-    const jaw = p.jaw ?? .45, mood = p.mood ?? .7;
+    const fc = follow(D.face1, D.face1M, [p.jaw ?? .45, p.mood ?? .7], K(.055)), jaw = fc[0], mood = fc[1];
     this.cav.scale.y = lerp(.02, .135, jaw); this.cav.position.y = -lerp(0, .06, jaw);
     this.tongue.visible = jaw > .2;
     this.chin.position.y = .15 - jaw * .13;
-    const auto = (t % 3.7) < .13 ? 1 : 0, bl = Math.max(p.blink || 0, auto);
-    const lk = p.look || [0, 0];
-    this.eye.forEach(e => { e.lid.scale.y = lerp(1, .1, bl) * lerp(1.12, .98, clamp(mood)); e.ir.position.x = lk[0] * .04; e.ir.position.y = lk[1] * .022; });
+    /* blink: lids sweep shut and open again; the eyes also make small darting looks so they never go glassy */
+    const bp = t % 3.9, auto = bp < .22 ? Math.pow(Math.sin(bp / .22 * PI), .7) : 0, bl = Math.max(p.blink || 0, auto);
+    const hs = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, sc = Math.floor(t / 1.15);
+    const l0 = p.look || [0, 0], am = p.look ? .5 : 1;
+    const lk = follow(D.look, D.lookM, [l0[0] + (hs(sc) - .5) * .26 * am, l0[1] + (hs(sc + 57) - .5) * .14 * am], K(.022));
+    const mk = clamp(mood * .5 + .5);
+    this.eye.forEach(e => {
+      e.ball.rotation.set(-lk[1] * .22, lk[0] * .29, 0);
+      e.lidU.rotation.set(lerp(lerp(-1.2, -.97, mk), 1.22, bl), 0, e.s * lerp(.02, .34, mk) * (1 - bl));
+      e.lidL.rotation.x = lerp(lerp(.5, .82, mk), .3, bl);
+    });
     this.brow.forEach(({ b, s }) => {
-      const inn = this._on(s * 6.5, lerp(22, 12.5, clamp(mood * .5 + .5)), .028).p, out = this._on(s * 41, lerp(27, 25, clamp(mood * .5 + .5)), .02).p;
+      const inn = this._on(s * 6.5, lerp(22, 12.5, clamp(mood * .5 + .5)), .04).p, out = this._on(s * 41, lerp(27, 25, clamp(mood * .5 + .5)), .04).p;
       b.position.copy(inn).add(out).multiplyScalar(.5);
       b.quaternion.setFromUnitVectors(Y_UP, out.sub(inn).normalize());
     });
-    if (this.acc.gradcap.visible) { this.tasselDrop.rotation.z = Math.sin(t * 3) * .18; this.tasselDrop.rotation.x = Math.cos(t * 2.3) * .12; }
-    /* arms */
+    if (this.acc.gradcap.visible) { this.tasselDrop.rotation.z = Math.sin(t * 3) * .18 + D.tz[2] * 2; this.tasselDrop.rotation.x = Math.cos(t * 2.3) * .12 + D.tx[2] * 2; }
+    /* arms: the reach targets are smoothed so a change of gesture flows instead of snapping */
     R.updateWorldMatrix(true, false); R.updateMatrixWorld(true);
     ['L', 'R'].forEach(k => {
-      const a = this.arm[k], s = a.s, sp = p['arm' + k] || {};
+      const a = this.arm[k], s = a.s, sp = p['arm' + k] || {}, A = D[k];
       const T = sp.to ? v3(sp.to[0], sp.to[1], sp.to[2]) : v3(s * .76, .80, .06);
       if (sp.w) this.torso.worldToLocal(T);
       else { T.y -= this.pelvis.position.y; T.applyQuaternion(this.torso.quaternion.clone().invert()); }
       const pole = sp.pole ? v3(sp.pole[0], sp.pole[1], sp.pole[2]) : v3(s * .5, -.4, -1);
       const th = sp.thumb ? v3(sp.thumb[0], sp.thumb[1], sp.thumb[2]) : v3(-s * .25, .5, 1);
-      this._reach(k, T, pole, th);
-      this.setCurl(k, sp.curl ?? .9, sp.tcurl ?? sp.curl ?? .9);
+      const ka = K(sp.w ? .02 : .042);
+      follow(A.T, A.Tm, [T.x, T.y, T.z], ka); follow(A.P, A.Pm, [pole.x, pole.y, pole.z], ka); follow(A.H, A.Hm, [th.x, th.y, th.z], ka);
+      follow(A.c, A.cm, [sp.curl ?? .9, sp.tcurl ?? sp.curl ?? .9], K(.05));
+      this._reach(k, T.set(A.T[0], A.T[1], A.T[2]), pole.set(A.P[0], A.P[1], A.P[2]), th.set(A.H[0], A.H[1], A.H[2]));
+      this.setCurl(k, A.c[0], A.c[1]);
     });
     R.updateMatrixWorld(true);
     return this;
@@ -337,7 +468,7 @@ export class Wildcat {
 export const STRIDE = .26 * CAT_S;
 export function walk(ph, amp = 1, o = {}) {
   const sw = Math.sin(ph) * .56 * amp, swR = -sw;
-  const kn = a => (.12 + .95 * Math.max(0, Math.cos(a - .35))) * amp;
+  const kn = a => (.12 + .95 * Math.pow(Math.max(0, Math.cos(a - .35)), 1.5)) * amp;
   const arm = (s, swing) => ({ to: [s * (.74 + .04 * amp), .84 + .07 * Math.abs(swing) * amp, .06 + .62 * swing], pole: [s * .4, -.2, -1], curl: o.curl ?? .9 });
   return {
     bob: (.035 * Math.cos(2 * ph) - .02) * amp,
@@ -348,7 +479,7 @@ export function walk(ph, amp = 1, o = {}) {
   };
 }
 export function stand(t = 0) {
-  return { bob: Math.sin(t * 2.4) * .008, lean: [0, 0, 0], head: [0, 0, 0], legL: [0, 0, 0, .04], legR: [0, 0, 0, .04] };
+  return { bob: Math.sin(t * 2.4) * .008, lean: [Math.sin(t * 1.1) * .012, Math.sin(t * .8) * .02, Math.sin(t * 1.3) * .012], head: [0, 0, 0], legL: [0, 0, 0, .04], legR: [0, 0, 0, .04] };
 }
 /* blend two poses (numbers and arrays; arm targets too) */
 export function mix(a, b, k) {
@@ -381,8 +512,22 @@ export const ARM = {
 
 /* walk in a straight line from a to b between t0 and t1; returns a full pose with pos and face */
 export function stroll(t, t0, t1, a, b, o = {}) {
-  const k = clamp((t - t0) / (t1 - t0)), d = Math.hypot(b[0] - a[0], b[2] - a[2]);
+  const u = clamp((t - t0) / (t1 - t0)), r = Math.min(.3, .42 / (t1 - t0)), d = Math.hypot(b[0] - a[0], b[2] - a[2]);
+  const k = u < r ? u * u / (2 * r) / (1 - r) : u > 1 - r ? 1 - (1 - u) * (1 - u) / (2 * r) / (1 - r) : (u - r / 2) / (1 - r);
   const sm = x => x * x * (3 - 2 * x), ramp = Math.min(sm(clamp((t - t0) / .3)), 1 - sm(clamp((t - (t1 - .3)) / .3)));
   const pos = [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
   return { ...walk(k * d / STRIDE / (o.stride || 1), (o.amp || 1) * ramp, o), pos, face: Math.atan2(b[0] - a[0], b[2] - a[2]) };
+}
+
+/* a joyful jump on the spot that repeats: crouch, push off, hang in the air, land. Spread the result into a pose.
+   Returns y (world height to add to pos), bob, legL and legR. o: period (s), h (height), k (0..1 strength). */
+export function jump(t, t0, o = {}) {
+  const per = o.period || .68, k = o.k ?? 1, g = .36;
+  if (t < t0 || k <= 0) return { y: 0, bob: 0, legL: [0, 0, 0, .04], legR: [0, 0, 0, .04], crouch: 0, air: 0 };
+  const x = (t - t0) / per, u = x - Math.floor(x);
+  let c = 0, a = 0;
+  if (u < g) { const q = u / g; c = Math.sin(q * PI); } else { const q = (u - g) / (1 - g); a = 4 * q * (1 - q); }
+  c *= k; a *= k;
+  const leg = [.6 * c + .22 * a, 1.2 * c + .5 * a, -.6 * c, .08];
+  return { y: a * (o.h ?? .3), bob: -.119 * c, legL: leg, legR: leg.slice(), crouch: c, air: a };
 }

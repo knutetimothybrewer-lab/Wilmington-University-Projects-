@@ -1,14 +1,14 @@
 /* Week 7, Go for Launch: the capstone lesson is cleared for launch. The Wildcat hits the button. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, extrude, lathe } from '../kit.js';
-import { stand, mix, ARM } from '../cat.js';
-import { ENV, wk } from './index.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, eIn, eBounce, clamp, FONT_D, FONT_T, extrude, lathe, path } from '../kit.js';
+import { stand, mix, ARM, jump } from '../cat.js';
+import { ENV, wk, clock } from './index.js';
 
 export default function w7({ cat }) {
   const g = new THREE.Group();
   const PAD = [9, 0, -58];
   /* ground: deck in front, grass and water beyond, the pad far off */
   plane(600, 400, mat(0x3f6a4a, { r: 1 }), { r: [-PI / 2, 0, 0], p: [0, -.05, -100], to: g, cast: false });
-  plane(600, 60, mat(0x3a5f8a, { r: .25, m: .3, env: 1.2 }), { r: [-PI / 2, 0, 0], p: [0, -.03, -26], to: g, cast: false });
+  plane(600, 60, mat(0x3a5f8a, { r: .36, m: .3, env: 1.2 }), { r: [-PI / 2, 0, 0], p: [0, -.03, -26], to: g, cast: false });
   cyl(11, 12, .5, mat(0x8e9299, { r: .9 }), { p: [PAD[0], .2, PAD[2]], to: g, cast: false }, 40);
   box(60, .12, 5, mat(0x8e9299, { r: .9 }), { p: [PAD[0] - 30, .02, PAD[2] + 6], to: g, cast: false });
   /* observation deck */
@@ -35,7 +35,7 @@ export default function w7({ cat }) {
   [-.7, 0, .7].forEach(x => cone(.5, 1.0, black, { p: [x, -.3, x ? 0 : .5], to: orb }, 14));
   /* engine flames and their light */
   const flames = [[0, 3.0, 1.2, 1.0], [-2.85, .2, -1.3, 1.5], [2.85, .2, -1.3, 1.5]].map(fl => { const c = cone(.9 * fl[3], 9, glow(0xffc36a, 4.5, { o: .95 }), { p: [fl[0], fl[1] - 4.5, fl[2]], r: [PI, 0, 0], to: ship, cast: false }, 16); const c2 = cone(.5 * fl[3], 6, glow(0xfff4d6, 6), { p: [fl[0], fl[1] - 3, fl[2]], r: [PI, 0, 0], to: ship, cast: false }, 12); return [c, c2]; });
-  const fireL = new THREE.PointLight(0xffb060, 0, 0, 0); fireL.position.set(0, -2, 4); ship.add(fireL);
+  const fireL = new THREE.PointLight(0xffb060, 0, 62, 0); fireL.position.set(0, -2, 4); ship.add(fireL);
   /* smoke: billows at the pad, then a trail */
   const NS = 110, SR = rng(71), sm = Array.from({ length: NS }, () => [SR(), SR(), SR(), SR()]);
   const smoke = instDyn(new THREE.SphereGeometry(1, 10, 8), mat(0xf1ece6, { r: 1, e: 0xffc890, ei: .25 }), NS); g.add(smoke);
@@ -60,7 +60,7 @@ export default function w7({ cat }) {
   const T = [.9, 1.6, 2.3], PRESS = 3.0, LIFT = 3.75, alt = t => (t < LIFT ? 0 : 2.1 * Math.pow(t - LIFT, 2.1));
   const CP = [-1.75, .3, 1.55];
   return {
-    id: 'w7', dur: 10.6, group: g, ...wk(7),
+    id: 'w7', dur: 11.2, clock: clock([3.0, 1.43], [6.0, 1.5], [11.2, 1.4]), group: g, ...wk(7),
     env: ENV({ sky: [0x0a1c4a, 0xff9858, 0x3f6a4a], stars: .7, sun: [0xffb070, .25, .04, -.95], fog: [0x8a6a7a, 90, 420], hemi: [0xa9b8ff, 0x4a3a3a, .55], key: [0xffc890, 1.5, .45, .4, -.6], rim: [0xcfdcff, 1.55, -.45, .5, .7], env: .25, shadow: 9, center: [0, 0, 1], bloom: .5 }),
     update(t, f) {
       cat.wear(['headset']);
@@ -68,13 +68,13 @@ export default function w7({ cat }) {
       /* the Wildcat: paw hovering, slam, look back, then pure joy */
       const press = ss(t, PRESS - .16, PRESS) * (1 - ss(t, PRESS + .12, PRESS + .4));
       const bx = -1.0, bz = 1.75, by = 1.47;
-      const ready = { ...stand(t), pos: CP, face: .25, armL: { to: [bx + .02, by + .62 - Math.abs(Math.sin(t * 4.5)) * .12 - press * .6, bz], w: true, pole: [1, -.2, -.6], thumb: [-.6, .3, .6], curl: .05 }, armR: ARM.hip(-1), head: [.05, .25, 0], look: [.4, -.3], jaw: .45, mood: .8, lean: [.05 + press * .12, .12, 0] };
+      const ready = { ...stand(t), pos: CP, face: .25, armL: { to: [bx + .02, by + .62 - (.5 + .5 * Math.sin(t * 6)) * .1 - press * .6, bz], w: true, pole: [1, -.2, -.6], thumb: [-.6, .3, .6], curl: .05 }, armR: ARM.hip(-1), head: [.05, .25, 0], look: [.4, -.3], jaw: .45, mood: .8, lean: [.05 + press * .12, .12, 0] };
       const back = { ...stand(t), pos: CP, face: .25 + 1.9, lean: [-.1, 0, 0], head: [-.45, .2, 0], armL: { to: [.8, 1.9, .5], pole: [1, -.6, 0], curl: 0 }, armR: { to: [-.8, 1.9, .5], pole: [-1, -.6, 0], curl: 0 }, jaw: .9, mood: -.6 };
-      const j = Math.abs(Math.sin((t - 6.2) * 6.4)) * ss(t, 6.2, 6.4);
-      const joy = { ...stand(t), pos: [CP[0], CP[1] + j * .5, CP[2]], face: .15, armL: ARM.cheer(1, t), armR: ARM.cheer(-1, t + .3), jaw: 1, mood: -1, legL: [.2 * j, .5 * j, 0, .1], legR: [.2 * j, .5 * j, 0, .1] };
+      const J = jump(t, 6.2, { h: .34, k: ss(t, 6.2, 6.45) });
+      const joy = { ...stand(t), pos: [CP[0], CP[1] + J.y, CP[2]], face: .15, armL: ARM.cheer(1, t), armR: ARM.cheer(-1, t + .3), jaw: 1, mood: -1, bob: J.bob, legL: J.legL, legR: J.legR };
       const k1 = ss(t, PRESS + .35, PRESS + .8), k2 = ss(t, 5.9, 6.3);
       let p = mix(mix(ready, back, k1), joy, k2); p.pos = k2 > 0 ? joy.pos : CP; p.face = lerp(lerp(ready.face, back.face, k1), joy.face, k2);
-      p.pos = [p.pos[0] + Math.sin(t * 61) * .006 * rumble, p.pos[1], p.pos[2]];
+      p.pos = [p.pos[0] + Math.sin(t * 38) * .006 * rumble, p.pos[1], p.pos[2]];
       cat.pose({ ...p, t });
       btn.position.y = 1.08 - press * .08; btn.material.emissiveIntensity = .6 + Math.sin(t * 8) * .3 + press * 3;
       /* countdown board */
@@ -82,7 +82,7 @@ export default function w7({ cat }) {
       hold.visible = stage < 0; cnt.forEach((c, i) => { c.visible = i === stage; if (c.visible) c.scale.setScalar(1 + .12 * Math.sin(clamp((t - (i < 3 ? T[i] : PRESS)) * 6, 0, PI))); });
       scr.forEach((s, i) => s.material.color.setScalar(1.3 + .3 * Math.sin(t * 7 + i * 2)));
       /* liftoff */
-      ship.position.set(PAD[0] + Math.sin(t * 50) * .04 * burn * (y < 3 ? 1 : 0), .5 + y, PAD[2]); ship.rotation.z = -ss(t, 6, 10.6) * .1;
+      ship.position.set(PAD[0] + Math.sin(t * 50) * .04 * burn * (y < 3 ? 1 : 0), .5 + y, PAD[2]); ship.rotation.z = -ss(t, 6, 11.2) * .1;
       arms.forEach((a, i) => a.rotation.y = -ss(t, PRESS - .6 + i * .2, PRESS + .3 + i * .2) * 1.3);
       flames.forEach(([a, b], i) => { const fl = burn * (1 + .15 * Math.sin(t * 43 + i * 2)); a.scale.set(fl, fl * (1 + ss(t, LIFT, LIFT + 2) * .8), fl); b.scale.copy(a.scale); a.visible = b.visible = burn > .02; a.position.y = (i ? .2 : 3.0) - 4.5 * a.scale.y; b.position.y = (i ? .2 : 3.0) - 3 * b.scale.y; });
       fireL.intensity = burn * 1.1 * (1 + .1 * Math.sin(t * 40)) * (1 - ss(t, 6.5, 9.5) * .6);
@@ -92,12 +92,12 @@ export default function w7({ cat }) {
       conf.upd((i, d) => { const c = cf[i], k = (t - 6.25) * (.45 + c[3] * .5); if (k < 0) { d.scale.setScalar(.001); return; } d.position.set(CP[0] + (c[0] - .5) * 6, 4.6 - k * 2.2 + c[1] * 2, CP[2] + (c[2] - .5) * 4); d.rotation.set(t * 5 + i, t * 3 + i * 2, i); if (d.position.y < .35) d.scale.setScalar(.001); });
       /* camera: over the console to the pad, tilt up with the climb, then back to the Wildcat */
       const sh = rumble * .03;
-      f.pos = key(t, [[0, [-3.6, 1.6, 6.4]], [PRESS, [-3.2, 1.55, 5.9]], [6.0, [-3.9, 1.3, 6.6]], [10.6, [-3.4, 1.45, 6.2]]]).map((v, i) => v + Math.sin(t * (47 + i * 13)) * sh);
-      f.look = key(t, [[0, [.6, 2.3, 0]], [PRESS, [.8, 2.5, 0]], [4.4, [3.2, 4.5, -20]], [6.0, [3.4, 6.5 + Math.min(y, 26) * .16, -20]], [7.0, [.2, 3.2, 0]], [10.6, [.4, 3.6, 0]]]); f.fov = key(t, [[0, 40], [4.4, 44], [10.6, 44]]);
-      f.exposure = 1 + burn * .05; f.bloom = .5 + burn * .12;
+      f.pos = path(t, [[0, [-3.6, 1.6, 6.4]], [PRESS, [-3.2, 1.55, 5.9]], [6.0, [-3.9, 1.3, 6.6]], [11.2, [-3.4, 1.45, 6.2]]]); f.shake = sh;
+      f.look = path(t, [[0, [.6, 2.3, 0]], [PRESS, [.8, 2.5, 0]], [4.4, [3.2, 4.5, -20]], [6.0, [3.4, 6.5 + Math.min(y, 26) * .16, -20]], [7.0, [.2, 3.2, 0]], [11.2, [.4, 3.6, 0]]]); f.fov = path(t, [[0, 40], [4.4, 44], [11.2, 44]]);
+      f.exposure = 1 + burn * .05; f.bloom = .5 - burn * .15;
       /* big countdown */
       if (stage >= 0 && stage < 3) { const k = (t - T[stage]) / .7; f.big = String(3 - stage); f.bigS = lerp(1.5, .9, eOut(clamp(k * 2.2))); f.bigA = 1 - ss(k, .7, 1); }
-      else if (t >= PRESS && t < PRESS + 1.7) { const k = (t - PRESS) / 1.7; f.big = 'LIFTOFF!'; f.bigY = -15.5; f.bigS = lerp(.5, .62, eOut(clamp(k * 3))); f.bigA = 1 - ss(k, .75, 1); }
+      else if (t >= PRESS && t < PRESS + 1.7) { const k = (t - PRESS) / 1.7; f.big = 'LIFTOFF!'; f.bigY = -11.5; f.bigS = lerp(.5, .62, eOut(clamp(k * 3))); f.bigA = 1 - ss(k, .75, 1); }
     },
   };
 }

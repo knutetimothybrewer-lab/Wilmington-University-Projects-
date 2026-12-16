@@ -1,7 +1,7 @@
 /* Week 1, From Rules to Language: the Wildcat's prompt travels to a data center and the model predicts the next word. */
-import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, clamp, tube, FONT_D, FONT_T } from '../kit.js';
+import { THREE, C, mat, glow, box, rbox, cyl, sph, cone, plane, disc, grp, sign, ctex, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, win, pop, bar, torus, eOut, eIO, clamp, tube, FONT_D, FONT_T, path } from '../kit.js';
 import { stand, mix, ARM } from '../cat.js';
-import { ENV, wk } from './index.js';
+import { ENV, wk, clock } from './index.js';
 
 export default function w1({ cat }) {
   const g = new THREE.Group();
@@ -16,7 +16,7 @@ export default function w1({ cat }) {
   /* timeline board on the wall: the history in four steps */
   box(8.3, 1.62, .12, mat(0x6b4423, { r: .7 }), { p: [-1.75, 3.0, -3.42], to: g, cast: false });
   box(8.0, 1.34, .14, mat(0x16261f, { r: .95 }), { p: [-1.75, 3.0, -3.41], to: g, cast: false });
-  g.add(sign(['HOW AI LEARNED TO TALK'], 3.6, .28, { p: [-1.75, 3.47, -3.33], bg: null, fg: '#ffe07a', px: 768, glow: 1 }));
+  const heading = sign(['HOW AI LEARNED TO TALK'], 3.6, .28, { p: [-1.75, 3.47, -3.33], bg: null, fg: '#ffe07a', px: 768, glow: 1 }); g.add(heading);
   const steps = [['1950s', 'RULES', '#e8f1ea'], ['1990s', 'MACHINE LEARNING', '#e8f1ea'], ['2010s', 'NEURAL NETWORKS', '#e8f1ea'], ['TODAY', 'LANGUAGE MODELS', '#ffd84f']].map((s, i) => {
     const n = sign([s[0], s[1]], 1.72, .74, { bg: null, fg: s[2], fgs: ['#8fd3a8', s[2]], sizes: [.7, 1], px: 512, glow: 1.05, border: s[2], radius: .18, pad: .2 });
     n.position.set(-4.75 + i * 2.0, 2.86, -3.32); g.add(n);
@@ -47,8 +47,8 @@ export default function w1({ cat }) {
   const lamp = grp({ p: [-.6, .57, -.46], to: g });
   cyl(.11, .13, .03, mat(C.dark, { m: .6, r: .4 }), { to: lamp }, 16); lamp.add(bar([0, 0, 0], [-.08, .42, 0], .014, mat(C.dark, { m: .6, r: .4 }))); lamp.add(bar([-.08, .42, 0], [-.3, .56, .08], .014, mat(C.dark, { m: .6, r: .4 })));
   cone(.13, .16, mat(0x0e6b34, { r: .5 }), { p: [-.33, .55, .09], r: [0, 0, -.8], to: lamp }, 16); sph(.04, glow(0xffe4a0, 1.5), { p: [-.31, .51, .09], to: lamp, cast: false }, 10, 8);
-  const lampL = new THREE.PointLight(0xffd9a0, 5, 5, 1.8); lampL.position.set(-1.0, 1.15, .1); g.add(lampL);
-  const scrL = new THREE.PointLight(0x8fe6ff, 3, 3.5, 1.8); scrL.position.set(-1.45, .95, 0); g.add(scrL);
+  const lampL = new THREE.PointLight(0xffd9a0, 1.5, 6, 1.6); lampL.position.set(-.95, 1.55, .25); g.add(lampL);
+  const scrL = new THREE.PointLight(0x8fe6ff, .9, 3.5, 1.6); scrL.position.set(-1.4, 1.0, 0); g.add(scrL);
   /* the data center: three racks with blinking lights */
   const racks = grp({ p: [3.7, 0, -1.2], s: [1, .84, 1], to: g });
   const led = [];
@@ -93,13 +93,13 @@ export default function w1({ cat }) {
   const rays = inst(new THREE.BoxGeometry(.03, .16, .03), glow(0xffe07a, 2.4), 8, (i, d) => { const a = i / 8 * TAU; d.position.set(Math.cos(a) * .36, Math.sin(a) * .36, 0); d.rotation.z = a - PI / 2; }, { cast: false }); bulb.add(rays);
 
   return {
-    id: 'w1', dur: 9.2, group: g, ...wk(1),
+    id: 'w1', dur: 9.4, clock: clock([6.7, 1.7], [9.4, 1.45]), group: g, ...wk(1),
     env: ENV({ sky: [0x10202b, 0x10202b, 0x10202b], fog: [0x10202b, 30, 90], hemi: [0xbfe4ff, 0x3a3a4a, .5], key: [0xffe8c8, 1.7, -.25, .8, .7], rim: [0x39c8ff, 1.3, .8, .35, -.3], env: .2, shadow: 8, center: [0, 0, 0], bloom: .55 }),
     update(t, f) {
       cat.wear([]);
       /* seated, typing, then watching the tokens, then the big idea */
       const type = win(t, .7, 2.6, .25), aha = ss(t, 6.75, 7.05);
-      const sit = { pos: [-2.25, 0, 0], face: PI / 2 - .12, bob: -.34 + Math.abs(Math.sin(t * 10)) * .05 * aha, legL: [1.45, 1.5, -.15, .05], legR: [1.45, 1.5, -.15, .05], lean: [.1 - aha * .16, 0, 0], wag: 1.6 };
+      const sit = { pos: [-2.25, 0, 0], face: PI / 2 - .12, bob: -.34 + (.5 + .5 * Math.sin(t * 10)) * .05 * aha, legL: [1.45, 1.5, -.15, .05], legR: [1.45, 1.5, -.15, .05], lean: [.1 - aha * .16, 0, 0], wag: 1.6 };
       const ky = (s, ph) => [-1.2 + .02 * s, .64 + Math.max(0, Math.sin(t * 17 + ph)) * .05 * type, s * .15];
       const typing = { face: PI / 2 - .12, armL: { to: ky(-1, 0), w: true, pole: [-.4, -.6, -1], thumb: [-1, .2, 0], curl: .25 }, armR: { to: ky(1, PI), w: true, pole: [-.4, -.6, 1], thumb: [1, .2, 0], curl: .25 }, head: [.2, -.1, 0], look: [0, -.4], jaw: .25, mood: .4 };
       const watch = { face: PI / 2 - .12, armL: typing.armL, armR: typing.armR, head: [-.2, -.55, 0], look: [.2, .5], jaw: .6, mood: -.2 };
@@ -109,6 +109,7 @@ export default function w1({ cat }) {
       if (t > 2.8 && t < 6.75) { const sw = t < 5.5 ? ss(t, 2.8, 4.2) : 1 - ss(t, 5.7, 6.6); p.head = [-.22, -.35 - sw * .5, 0]; }
       cat.pose({ ...sit, ...p, t });
       /* board steps */
+      heading.scale.setScalar(Math.max(.001, pop(t, 2.7)));      /* the heading arrives as the camera pulls back to show the whole board */
       steps.forEach((s, i) => { const k = pop(t, .9 + i * .55); s.n.scale.setScalar(Math.max(.001, k)); if (s.a) s.a.scale.setScalar(Math.max(.001, pop(t, 1.2 + i * .55))); });
       /* bubble, tokens, chart */
       bub.scale.setScalar(Math.max(.001, pop(t, 1.5)));
@@ -125,9 +126,9 @@ export default function w1({ cat }) {
       word.visible = wkk > 0; word.position.copy(wp); word.scale.setScalar(wkk < 1 ? .5 + .5 * wkk : 1 + .25 * Math.sin(clamp((t - 6.7) * 5, 0, PI)));
       blank.visible = wkk < 1;
       bulb.position.set(-2.7, 2.0 + Math.sin(t * 3) * .03, .0); bulb.scale.setScalar(Math.max(.001, pop(t, 6.85, .4))); rays.rotation.z = t * 1.5;
-      scrL.intensity = 3 + Math.sin(t * 13) * .3; scr.material.color.setRGB(.56 * 1.5, .9 * 1.5, 1.5);
+      scrL.intensity = .9 + Math.sin(t * 13) * .08; scr.material.color.setRGB(.56 * 1.5, .9 * 1.5, 1.5);
       /* camera: slow push and drift */
-      f.pos = key(t, [[0, [-1.2, 1.3, 4.6]], [2.3, [-.9, 1.35, 4.9]], [3.5, [.75, 1.6, 8.3]], [6.6, [.6, 1.6, 8.0]], [8.2, [-.9, 1.45, 5.6]]]); f.look = key(t, [[0, [-1.6, 1.12, 0]], [2.3, [-1.4, 1.2, 0]], [3.5, [.75, 1.6, 0]], [6.6, [.6, 1.6, 0]], [8.2, [-1.3, 1.4, 0]]]); f.fov = 37;
+      f.pos = path(t, [[0, [-1.2, 1.3, 4.6]], [2.3, [-.9, 1.35, 4.9]], [3.5, [.75, 1.6, 8.3]], [6.6, [.6, 1.6, 8.0]], [8.2, [-.9, 1.45, 5.6]], [9.4, [-.86, 1.45, 5.5]]]); f.look = path(t, [[0, [-1.6, 1.12, 0]], [2.3, [-1.4, 1.2, 0]], [3.5, [.75, 1.6, 0]], [6.6, [.6, 1.6, 0]], [8.2, [-1.3, 1.4, 0]], [9.4, [-1.3, 1.4, 0]]]); f.fov = 37;
       f.bloom = .55 + think * .15;
     },
   };

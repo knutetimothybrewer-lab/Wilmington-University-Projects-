@@ -44,6 +44,38 @@ export function key(t, keys, ease = eIO) {
   return keys[keys.length - 1][1];
 }
 
+/* smooth camera path through keys [[time, value|array], ...]: the move keeps its speed through the
+   middle keys instead of stopping at each one, and settles gently where a key starts a hold. */
+export function path(t, keys) {
+  const n = keys.length;
+  if (t <= keys[0][0]) return keys[0][1];
+  if (t >= keys[n - 1][0]) return keys[n - 1][1];
+  let i = 1; while (t > keys[i][0]) i++;
+  const arr = Array.isArray(keys[0][1]), dim = arr ? keys[0][1].length : 1;
+  const val = (k, j) => (arr ? keys[k][1][j] : keys[k][1]);
+  const sec = (k, j) => (val(k + 1, j) - val(k, j)) / Math.max(1e-6, keys[k + 1][0] - keys[k][0]);
+  const slope = (k, j) => {
+    if (k === 0) return sec(0, j);
+    if (k === n - 1) return sec(n - 2, j);
+    const a = sec(k - 1, j), b = sec(k, j);
+    if (a * b <= 0) return 0;
+    const h0 = keys[k][0] - keys[k - 1][0], h1 = keys[k + 1][0] - keys[k][0], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
+    return (w1 + w2) / (w1 / a + w2 / b);
+  };
+  const t0 = keys[i - 1][0], h = keys[i][0] - t0, x = (t - t0) / h, x2 = x * x, x3 = x2 * x;
+  const out = [];
+  for (let j = 0; j < dim; j++) {
+    const p0 = val(i - 1, j), p1 = val(i, j), m0 = slope(i - 1, j) * h, m1 = slope(i, j) * h;
+    out.push((2 * x3 - 3 * x2 + 1) * p0 + (x3 - 2 * x2 + x) * m0 + (-2 * x3 + 3 * x2) * p1 + (x3 - x2) * m1);
+  }
+  return arr ? out : out[0];
+}
+/* two-pole smoothing filter state for a scalar or vector: follows a target with a soft start and stop */
+export function follow(cur, mid, target, k) {
+  for (let i = 0; i < cur.length; i++) { mid[i] += (target[i] - mid[i]) * k; cur[i] += (mid[i] - cur[i]) * k; }
+  return cur;
+}
+
 /* ---------- palette ---------- */
 export const C = {
   gold: 0xf6bd1c, goldHi: 0xffd84f, goldDk: 0xc98a06, green: 0x14833f, greenDk: 0x0b5a2b, greenDeep: 0x07421f,
@@ -94,7 +126,8 @@ export function mesh(geo, m, o = {}) {
 }
 const gcache = new Map();
 const G = (k, f) => { if (!gcache.has(k)) gcache.set(k, f()); return gcache.get(k); };
-export const box = (w, h, d, m, o) => mesh(G(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), m, o);
+/* boxes get a small bevel so edges catch the light (thin slabs and strips stay plain) */
+export const box = (w, h, d, m, o) => mesh(G(`b${w},${h},${d}`, () => { const mn = Math.min(w, h, d); return mn < .09 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, Math.min(.03, mn * .1)); }), m, o);
 export const rbox = (w, h, d, r, m, o) => mesh(G(`rb${w},${h},${d},${r}`, () => new RoundedBoxGeometry(w, h, d, 3, r)), m, o);
 export const cyl = (rt, rb, h, m, o, sg = 24) => mesh(G(`c${rt},${rb},${h},${sg}`, () => new THREE.CylinderGeometry(rt, rb, h, sg)), m, o);
 export const sph = (r, m, o, ws = 28, hs = 18) => mesh(G(`s${r},${ws},${hs}`, () => new THREE.SphereGeometry(r, ws, hs)), m, o);
@@ -198,6 +231,43 @@ export function instDyn(geo, m, n, o = {}) {
   im.castShadow = o.cast ?? false; im.receiveShadow = false; im.frustumCulled = false;
   im.upd = fn => { for (let i = 0; i < n; i++) { d.position.set(0, 0, 0); d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1); fn(i, d); d.updateMatrix(); im.setMatrixAt(i, d.matrix); } im.instanceMatrix.needsUpdate = true; };
   return put(im, o);
+}
+
+/* ---------- grass ----------
+   A lawn of real blades: thin shells stacked over the ground, each keeping only the dots where a blade passes through it.
+   Blades lean and sway in a breeze, and thin out with distance so that far lawns stay calm. */
+export const GRASS = { time: { value: 0 } };
+export function grass(w, d, color, o = {}) {
+  const n = o.layers || 10, len = o.len || .12, cell = o.cell || .07, far = o.far || 34;
+  const g = new THREE.InstancedBufferGeometry(), p = new THREE.PlaneGeometry(w, d);
+  g.index = p.index; g.setAttribute('position', p.attributes.position); g.setAttribute('normal', p.attributes.normal); g.setAttribute('uv', p.attributes.uv);
+  const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = (n - i) / n;
+  g.setAttribute('aLayer', new THREE.InstancedBufferAttribute(a, 1)); g.instanceCount = n;
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 1, alphaToCoverage: true });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.gTime = GRASS.time;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aLayer; varying float vLayer; varying vec3 vGW;')
+      .replace('#include <begin_vertex>', `vec3 transformed = vec3(position) + normal * (aLayer * ${len.toFixed(4)}); vLayer = aLayer; vGW = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float gTime; varying float vLayer; varying vec3 vGW;\nfloat gh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float gLod = 1.0 - smoothstep(${(far * .6).toFixed(2)}, ${far.toFixed(2)}, distance(vGW, cameraPosition));
+        vec2 gq = vGW.xz / ${cell.toFixed(4)};
+        float gWave = sin(gTime * 1.25 + vGW.x * .33 + vGW.z * .21) * .5 + sin(gTime * .7 + vGW.z * .5 - vGW.x * .13) * .3;
+        gq += vec2(.7 + gWave * .8, .3) * vLayer;
+        vec2 gid = floor(gq); gq = fract(gq) - .5;
+        float g1 = gh(gid), g2 = gh(gid + 13.7), g3 = gh(gid + 71.3);
+        gq += (vec2(g1, g2) - .5) * .6;
+        float gHgt = vLayer / max(mix(.45, 1.0, g3) * gLod, .0001);
+        float gd = length(gq), gaa = max(fwidth(gd), .0001);
+        diffuseColor.a = gHgt > 1.0 ? 0.0 : smoothstep(-gaa, gaa, .44 * (1.0 - gHgt) + .03 - gd);
+        if (diffuseColor.a < .03) discard;
+        diffuseColor.rgb *= mix(vec3(.7, .93, .62), vec3(1.14, 1.1, .7), g2) * mix(.58, 1.14, vLayer);`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + vec3(g1 - .5, g3 - .5, g2 - .5) * .5);');
+  };
+  const x = new THREE.Mesh(g, m); x.rotation.x = -PI / 2; x.castShadow = false; x.receiveShadow = true; x.userData.fur = true; x.frustumCulled = false;
+  return put(x, { ...o, r: undefined });
 }
 
 /* ---------- common scenery ---------- */

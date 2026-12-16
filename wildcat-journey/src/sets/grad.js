@@ -1,14 +1,14 @@
 /* Graduation: back out through the school doors at dusk, seven weeks done. */
-import { THREE, C, mat, glow, box, cyl, torus, grp, sign, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, pop, eOut, eIO, clamp, v3 } from '../kit.js';
-import { stand, mix, ARM, stroll } from '../cat.js';
+import { THREE, C, mat, glow, box, cyl, torus, grp, sign, inst, instDyn, PI, TAU, rng, lerp, ss, seg, key, pop, eOut, eIO, clamp, v3, path } from '../kit.js';
+import { stand, mix, ARM, stroll, jump } from '../cat.js';
 import { buildSchool } from './school.js';
-import { ENV, WEEKS } from './index.js';
+import { ENV, WEEKS, clock } from './index.js';
 
 export default function grad({ cat }) {
   const S = buildSchool({ evening: true }), g = S.g;
   const SPOT = [0, 0, 4.2];
   /* banner between the columns and bunting out to the lamp posts */
-  g.add(sign(['CONGRATULATIONS, WILDCAT!'], 6.6, .62, { p: [0, 5.3, -1.38], bg: '#f9c31d', fg: '#07351a', px: 1024, radius: .1, pad: .16 }));
+  const banner = sign(['CONGRATULATIONS, WILDCAT!'], 6.6, .62, { p: [0, 4.6, -1.38], bg: '#f9c31d', fg: '#07351a', px: 1024, radius: .1, pad: .16 }); g.add(banner);
   const lines = [[[-4.7, 6.2, -1.3], [-5.3, 3.35, 2.2]], [[4.7, 6.2, -1.3], [5.3, 3.35, 2.2]], [[-5.3, 3.35, 2.2], [-3.3, 3.35, 9.6]], [[5.3, 3.35, 2.2], [3.3, 3.35, 9.6]]];
   const NB = 13, flagM = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8 });
   const flagPos = (l, k) => { const a = lines[l][0], b = lines[l][1]; return [lerp(a[0], b[0], k), lerp(a[1], b[1], k) - Math.sin(k * PI) * .55, lerp(a[2], b[2], k)]; };
@@ -41,7 +41,7 @@ export default function grad({ cat }) {
   const TOSS = 7.45, CATCH = 9.95, CUT = 8.0;
   const hp = v3(), hq = new THREE.Quaternion(), hs = v3(), p0 = v3();
   return {
-    id: 'grad', dur: 12.6, group: g, allDone: true, week: 8,
+    id: 'grad', dur: 13.6, clock: clock([3.45, 1.4], [8.0, 1.5], [13.6, 1.5]), group: g, allDone: true, week: 8,
     label: 'GRADUATION DAY', line: 'Seven weeks done. One Wildcat, ready to teach with AI.',
     wipe: 'GRADUATION DAY', wipeSub: 'SEVEN WEEKS LATER',
     env: ENV({ sky: [0x18245e, 0xff9a62, 0x4f7a55], stars: .55, sun: [0xffb070, .1, .07, -.99], fog: [0x7a5f7c, 70, 330], hemi: [0x8fa0ff, 0x463c34, .4], key: [0xffc090, 1.45, -.5, .5, .7], rim: [0xffa868, 1.2, .35, .4, -.85], env: .2, shadow: 16, center: [0, 0, 3], bloom: .3 }),
@@ -56,12 +56,12 @@ export default function grad({ cat }) {
       const w = stroll(t, .45, 3.5, [0, 0, -4.4], SPOT, { stride: 1.3, amp: 1.1 });
       w.pos[1] = S.groundY(w.pos[2]); w.armR = carry; w.jaw = .8; w.mood = -.5; w.head = [-.06, Math.sin(t * 1.6) * .12, 0];
       const up = ARM.up(-1);
-      const raise = { ...stand(t), pos: SPOT, face: 0, armR: { ...up, to: [up.to[0], up.to[1] + Math.sin(t * 6) * .05, up.to[2]] }, armL: t < 5.2 ? ARM.hip(1) : ARM.cheer(1, t), jaw: .95, mood: -.8, head: [-.12, 0, Math.sin(t * 3) * .05], bob: Math.abs(Math.sin(t * 6)) * .03 };
+      const raise = { ...stand(t), pos: SPOT, face: 0, armR: { ...up, to: [up.to[0], up.to[1] + Math.sin(t * 6) * .05, up.to[2]] }, armL: mix({ armL: ARM.hip(1) }, { armL: ARM.cheer(1, t) }, ss(t, 5.05, 5.5)).armL, jaw: .95, mood: -.8, head: [-.12, 0, Math.sin(t * 3) * .05], bob: Math.sin(t * 6) * .012 };
       const crouch = ss(t, 6.95, 7.3) * (1 - ss(t, 7.36, 7.5));
       const air = clamp((t - 7.4) / .62), jy = t > 7.4 && t < 8.02 ? Math.sin(air * PI) * .75 : 0;
-      const hop = Math.abs(Math.sin((t - 8.1) * 5.6)) * .34 * ss(t, 8.1, 8.2) * (1 - ss(t, 9.1, 9.5));
-      const toss = { ...stand(t), pos: [SPOT[0], jy + hop, SPOT[2]], face: 0, bob: -crouch * .2, armR: up, armL: { to: [.95, 2.62, .1], pole: [1, -.3, -.4], thumb: [-1, 0, .2], curl: t > TOSS && t < CATCH - .15 ? 0 : .9 }, jaw: 1, mood: -1, head: [-.2 * (1 - ss(t, 9.3, 9.9)), 0, 0], legL: [.3 * crouch + (jy + hop) * .5, .7 * crouch + (jy + hop) * .9, 0, .1], legR: [.3 * crouch + (jy + hop) * .5, .7 * crouch + (jy + hop) * .9, 0, .1] };
-      const proud = { ...stand(t), pos: SPOT, face: 0, armR: up, armL: ARM.thumbsUp(1), jaw: .9, mood: -.9, head: [-.04, 0, Math.sin(t * 2.6) * .05], bob: Math.abs(Math.sin(t * 5)) * .02 };
+      const J = jump(t, 8.06, { period: .66, h: .3, k: 1 - ss(t, 8.95, 9.35) });
+      const toss = { ...stand(t), pos: [SPOT[0], jy + J.y, SPOT[2]], face: 0, bob: -crouch * .155 + J.bob, armR: up, armL: { to: [.95, 2.62, .1], pole: [1, -.3, -.4], thumb: [-1, 0, .2], curl: t > TOSS && t < CATCH - .15 ? 0 : .9 }, jaw: 1, mood: -1, head: [-.2 * (1 - ss(t, 9.3, 9.9)), 0, 0], legL: [.78 * crouch + jy * .5 + J.legL[0], 1.56 * crouch + jy * .9 + J.legL[1], -.78 * crouch + J.legL[2], .1], legR: [.78 * crouch + jy * .5 + J.legL[0], 1.56 * crouch + jy * .9 + J.legL[1], -.78 * crouch + J.legL[2], .1] };
+      const proud = { ...stand(t), pos: SPOT, face: 0, armR: up, armL: ARM.thumbsUp(1), jaw: .9, mood: -.9, head: [-.04, 0, Math.sin(t * 2.6) * .05], bob: Math.sin(t * 5) * .01 };
       let p = mix(w, raise, ss(t, 3.3, 3.75)); p.pos = t < 3.5 ? w.pos : SPOT; p.face = 0;
       if (t > 6.9) { const k = ss(t, 6.9, 7.15); p = mix(raise, toss, k); p.pos = toss.pos; p.face = 0; }
       if (t > CATCH + .1) { const k = ss(t, CATCH + .1, CATCH + .55); p = mix(toss, proud, k); p.pos = SPOT; p.face = 0; }
@@ -88,9 +88,10 @@ export default function grad({ cat }) {
         const r = eOut(k) * b.r * q[3]; d.position.set(b.c[0] + q[0] * r, b.c[1] + q[1] * r - k * k * 1.6, b.c[2] + q[2] * r); d.scale.setScalar(.3 * Math.pow(1 - k, .6) * (1 + .4 * Math.sin(t * 30 + i))); });
       conf.upd((i, d) => { const c = cf[i], k = (t - 7.35) * (.42 + c[3] * .45); if (k < 0) { d.scale.setScalar(.001); return; } d.position.set(SPOT[0] + (c[0] - .5) * 8 + Math.sin(t * 2 + i) * .15, 5.4 - k * 2.0 + c[1] * 2.4, SPOT[2] + (c[2] - .5) * 5); d.rotation.set(t * 5 + i, t * 3 + i * 2, i); if (d.position.y < .05) d.scale.setScalar(.001); });
       /* camera */
-      if (t < 3.45) { f.pos = key(t, [[0, [1.9, 1.25, 10.6]], [3.45, [1.1, 1.2, 9.4]]]); f.look = key(t, [[0, [0, 2.1, -3]], [3.45, [0, 1.3, 4]]]); f.fov = 36; }
-      else if (t < CUT) { f.pos = key(t, [[3.45, [-1.7, 1.15, 10.3]], [7.0, [-.3, 1.25, 11.3]], [CUT, [0, 1.25, 11.4]]]); f.look = key(t, [[3.45, [0, 1.35, 4]], [5.2, [0, 1.75, 4]], [CUT, [0, 1.9, 4]]]); f.fov = 38; }
-      else { const k = eIO(seg(t, CUT, 12.6)); f.pos = [0, lerp(1.15, 1.0, k), lerp(13.6, 17.6, k)]; f.look = [0, lerp(2.55, 4.3, k), 0]; f.fov = lerp(40, 45, k); }
+      banner.position.y = t < CUT ? 4.6 : 5.3;      /* hung low for the close shots, raised above the badges for the wide finale (the change hides in the cut) */
+      if (t < 3.45) { f.pos = path(t, [[0, [1.9, 1.25, 10.6]], [3.45, [1.1, 1.2, 9.4]]]); f.look = path(t, [[0, [0, 2.1, -3]], [3.45, [0, 1.3, 4]]]); f.fov = 36; }
+      else if (t < CUT) { f.pos = path(t, [[3.45, [-1.7, 1.15, 10.3]], [7.0, [-.3, 1.25, 11.3]], [CUT, [0, 1.25, 11.4]]]); f.look = path(t, [[3.45, [0, 1.35, 4]], [5.2, [0, 1.75, 4]], [CUT, [0, 1.9, 4]]]); f.fov = 38; }
+      else { const k = eIO(seg(t, CUT, 13.6)); f.pos = [0, lerp(1.15, 1.0, k), lerp(13.6, 17.6, k)]; f.look = [0, lerp(2.55, 4.3, k), 0]; f.fov = lerp(40, 45, k); }
       f.lower = 1 - ss(t, CUT - .45, CUT - .05);
       f.end = ss(t, CUT + .5, CUT + 1.2);
       f.bloom = .3;

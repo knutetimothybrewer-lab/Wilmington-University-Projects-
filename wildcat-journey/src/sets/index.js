@@ -11,6 +11,8 @@ export const WEEKS = [
   { n: 6, name: 'THE SKYLINE JOB', col: 0xff9a1a, line: 'AI is a power tool. Teach students to use it while the thinking stays theirs.' },
   { n: 7, name: 'GO FOR LAUNCH', col: 0x3d7bff, line: 'The capstone: one redesigned lesson, checked and cleared for launch.' },
 ];
+/* a scene's clock from its parts: clock([story time the part ends, how many times slower it plays], ...) */
+export const clock = (...parts) => { const k = [[0, 0]]; let r = 0, a = 0; for (const [to, pace] of parts) { r += (to - a) * pace; a = to; k.push([+r.toFixed(3), a]); } return k; };
 export const wk = (n, extra) => ({ week: n, label: `WEEK ${n}<b>·</b>${WEEKS[n - 1].name}`, line: WEEKS[n - 1].line, wipe: 'WEEK ' + n, wipeSub: WEEKS[n - 1].name, ...extra });
 import arrival from './arrival.js';
 import hall from './hall.js';
