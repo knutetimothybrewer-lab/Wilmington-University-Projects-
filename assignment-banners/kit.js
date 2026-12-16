@@ -1,6 +1,8 @@
 /* Wildcat assignment banners: shared kit. Each banner page sets a config and calls runBanner(cfg). */
 (function(){
 "use strict";
+/* the growl (shared with the Canvas buttons) */
+(function(){var g=document.createElement("script");g.src="../canvas-buttons/growl.js";document.head.appendChild(g);})();
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 var token=0;
 function lerp(a,b,t){return a+(b-a)*t}
@@ -94,6 +96,17 @@ function catLife(o){
     L.tr=dy<-(o.rows||45)?0:dy>(o.rows||45)?2:1;
   }
   document.addEventListener("pointermove",move,{passive:true});
+  /* a click or tap on the Wildcat himself: he growls (o.onCat lets the page make him react too) */
+  L.growlUntil=0;
+  o.svg.addEventListener("click",function(e){
+    pt.x=e.clientX; pt.y=e.clientY; var m=o.svg.getScreenCTM(); if(!m) return;
+    var p=pt.matrixTransform(m.inverse()), b=o.box;
+    if(p.x>b[0]&&p.x<b[2]&&p.y>b[1]&&p.y<b[3]){
+      if(window.wildcatGrowl) wildcatGrowl();
+      L.growlUntil=performance.now()+1300; if(o.onCat) o.onCat(e);
+    }
+  });
+  o.svg.style.cursor="";
   document.addEventListener("pointerdown",move,{passive:true});
   document.documentElement.addEventListener("pointerleave",function(){L.last=-1e9;L.over=false});
   /* call every frame; returns the look picture to show, or "" when he should get on with his own animation */
@@ -324,7 +337,7 @@ window.runBanner=function(cfg){
   function frame(t){
     var talk=S.talk*(reduce?0:Math.max(0,Math.sin(t/95)));
     var look=life.tick(t), idle=catFrame(catBase,{t:t,still:reduce,talk:talk});
-    if(S.f>.5||life.over) showCat("cat-cheer",idle);
+    if(S.f>.5||life.over||t<life.growlUntil) showCat("cat-cheer",idle);
     else if(look) showCat(look,idle);
     else showCat(idle);
     var hop=-Math.sin(Math.min(1,S.hop)*Math.PI)*8;

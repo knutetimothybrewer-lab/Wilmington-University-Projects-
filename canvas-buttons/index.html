@@ -116,6 +116,7 @@
   </svg>
 </a>
 
+<script src="growl.js"></script>
 <script>
 (function(){
   var BASE = "https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/";
@@ -175,6 +176,16 @@
   document.documentElement.addEventListener("pointerleave", function(){ last = -1e9; });
   var roarT = 0, wasRoar = false;
   function on(){ roar = true; } function off(){ roar = false; }
+  /* click or tap on the Wildcat himself (not the button face): he growls and rakes, and the link does not open */
+  var growlUntil = 0;
+  btn.addEventListener("click", function(e){
+    pt.x = e.clientX; pt.y = e.clientY; var m = svg.getScreenCTM(); if(!m) return;
+    var p = pt.matrixTransform(m.inverse());
+    var onCat = (p.x > 60 && p.x < 240 && p.y < 150) || (p.x > 60 && p.x < 240 && p.y < 226 && (p.x < 135 || p.x > 165));
+    if(!onCat || e.detail === 0) return;
+    e.preventDefault(); if(window.wildcatGrowl) wildcatGrowl();
+    growlUntil = performance.now() + 1300; roarT = performance.now(); wasRoar = true; roar = true;
+  });
   btn.addEventListener("mouseleave", off);
   btn.addEventListener("focus", on); btn.addEventListener("blur", off);
   btn.addEventListener("touchstart", function(){ roar = true; setTimeout(off, 700); }, {passive:true});
@@ -193,6 +204,7 @@
     if(roar && !wasRoar) roarT = t; wasRoar = roar;
     var since = t - roarT;
     if(roar && reduce) show("rake-0", "roar");
+    if(t < growlUntil) roar = true;
     /* rake down (frames 0, 1, 2), then lift back up to frame 0 so the fresh marks show right under the claw tips */
     var rk = reduce ? 0 : since < 90 ? -1 : since < 210 ? 0 : since < 330 ? 1 : since < 470 ? 2 : since < 560 ? 1 : 0;
     var cut = reduce ? 2 : since < 210 ? 0 : since < 330 ? 1 : 2;   /* how far the marks reach: the lowest frame reached so far */
