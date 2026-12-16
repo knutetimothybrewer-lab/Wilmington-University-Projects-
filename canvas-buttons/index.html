@@ -52,7 +52,6 @@
   a.btn:hover .jaw, a.btn:focus-visible .jaw, a.btn.roar .jaw{transform:scaleY(1.4)}
   a.btn:hover .claw, a.btn:focus-visible .claw, a.btn.roar .claw{transform:scaleY(1.15)}
   a.btn:hover .head, a.btn:focus-visible .head{animation-duration:.5s}
-  a.btn:hover .scratch, a.btn:focus-visible .scratch{animation:scratch .4s .05s forwards}
   a.btn:hover .arrow, a.btn:focus-visible .arrow{transform:translateX(10px)}
   a.btn:hover .face-btn, a.btn:focus-visible .face-btn{filter:brightness(1.12)}
   a.btn:hover .shine, a.btn:focus-visible .shine{animation:shine .9s ease-out}
@@ -96,10 +95,8 @@
       <rect x="24" y="160" width="592" height="104" rx="16" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/>
       <g clip-path="url(#btnClip)">
         <rect class="shine" x="0" y="140" width="80" height="150" fill="#fff" transform="skewX(-20)"/>
-        <!-- scratch marks appear on hover -->
-        <g class="scratch" stroke="#ffe07a" stroke-width="4" stroke-linecap="round" stroke-dasharray="40" fill="none">
-          <path d="M62 224 l-3 30 M82 232 l-3 28 M104 228 l-3 28 M186 224 l-3 30 M206 232 l-3 28 M228 228 l-3 28"/>
-        </g>
+        <!-- claw marks: drawn by the script as his claws rake down the button -->
+        <g id="marks" stroke="#ffe07a" stroke-width="4" stroke-linecap="round" fill="none"></g>
       </g>
       <!-- label -->
       <g transform="skewX(-9)">
@@ -151,9 +148,10 @@
   var catG = document.getElementById("cat3d"), SC = .4, FX = 350, FY = 434, imgs = {}, ready = {}, cur = null;
   function add(k){
     if(imgs[k]) return;
+    var tall = k.indexOf("rake") === 0, fy = tall ? 507 : FY, h = tall ? 720 : 560;   /* the rake pictures are taller, with the edge lower down */
     var url = "img/dlm-cat-" + k + ".webp", im = document.createElementNS(SVGNS, "image");
-    im.setAttribute("href", url); im.setAttribute("x", (150 - FX*SC).toFixed(1)); im.setAttribute("y", (150 - FY*SC).toFixed(1));
-    im.setAttribute("width", (700*SC).toFixed(1)); im.setAttribute("height", (560*SC).toFixed(1)); im.setAttribute("visibility", "hidden");
+    im.setAttribute("href", url); im.setAttribute("x", (150 - FX*SC).toFixed(1)); im.setAttribute("y", (150 - fy*SC).toFixed(1));
+    im.setAttribute("width", (700*SC).toFixed(1)); im.setAttribute("height", (h*SC).toFixed(1)); im.setAttribute("visibility", "hidden");
     catG.appendChild(im); imgs[k] = im;
     var pre = new Image(); pre.onload = function(){ ready[k] = true; }; pre.src = url;
   }
@@ -162,7 +160,7 @@
     if(cur) imgs[cur].setAttribute("visibility", "hidden");
     imgs[k].setAttribute("visibility", "visible"); cur = k;
   }
-  ["idle","blink","roar"].forEach(add);
+  ["idle","blink","roar","rake-0","rake-1","rake-2"].forEach(add);
   var svg = document.querySelector("svg"), pt = svg.createSVGPoint(), loaded = false, last = -1e9, tc = 2, tr = 1, c = 2, r = 1, step = 0, roar = false;
   function move(e){
     if(reduce) return;
@@ -175,16 +173,29 @@
   }
   document.addEventListener("pointermove", move, {passive:true});
   document.documentElement.addEventListener("pointerleave", function(){ last = -1e9; });
+  var roarT = 0, wasRoar = false;
   function on(){ roar = true; } function off(){ roar = false; }
   btn.addEventListener("mouseleave", off);
   btn.addEventListener("focus", on); btn.addEventListener("blur", off);
   btn.addEventListener("touchstart", function(){ roar = true; setTimeout(off, 700); }, {passive:true});
+  /* one mark under each claw tip (x from the rake pictures, in button units) */
+  var marksG = document.getElementById("marks"), CLAWX = [81.6, 95.2, 108.8, 120.4, 180, 191.6, 205.2, 218.4], markP = -1;
+  function drawMarks(p){
+    if(Math.abs(p - markP) < .01) return; markP = p;
+    var d = ""; if(p > 0) CLAWX.forEach(function(x, i){ var y0 = 201, y1 = y0 + p*58 + (i % 4 === 1 || i % 4 === 2 ? 4 : 0); d += "M" + x.toFixed(1) + " " + y0 + " L" + (x - 3*p).toFixed(1) + " " + y1.toFixed(1); });
+    marksG.innerHTML = d ? '<path d="' + d + '"/>' : "";
+  }
   (function frame(t){
     var active = t - last < 2600; if(!active){ tc = 2; tr = 1; }
     if(t - step > 70){ step = t; if(c !== tc) c += c < tc ? 1 : -1; else if(r !== tr) r += r < tr ? 1 : -1; }
-    if(roar) show("roar", "idle");
+    /* roar: claws slide out, then rake down the button, leaving claw marks behind the tips */
+    if(roar && !wasRoar) roarT = t; wasRoar = roar;
+    var since = t - roarT;
+    if(roar && reduce) show("rake-2", "roar");
+    else if(roar) show(since < 90 ? "roar" : since < 200 ? "rake-0" : since < 320 ? "rake-1" : "rake-2", "roar");
     else if(active || c !== 2 || r !== 1) show("look-"+c+r, "idle");
     else show(!reduce && (t % 4300) < 150 ? "blink" : "idle", "idle");
+    drawMarks(roar ? (reduce ? 1 : Math.max(0, Math.min(1, (since - 190) / 260))) : 0);
     if(!reduce) catG.setAttribute("transform", "translate(0 " + (roar ? -Math.abs(Math.sin(t/90))*2.5 : Math.sin(t/650)*1.2).toFixed(2) + ")");
     requestAnimationFrame(frame);
   })(0);
