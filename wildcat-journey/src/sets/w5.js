@@ -110,7 +110,7 @@ export default function w5({ cat }) {
   /* how deep the squat is, 0 standing to 1 at the bottom: down, a bounce, a long grind with a stall, then up to lockout */
   const depth = t => path(t, [[0, 0], [1.25, 0], [1.5, -.03], [2.65, 1], [2.92, .95], [3.5, .8], [4.3, .88], [5.0, .72], [5.6, .5], [6.1, .24], [6.55, 0], [12, 0]]);
   return {
-    id: 'w5', dur: 10.4, clock: clock([10.4, 1.3]), group: g, ...wk(5),
+    id: 'w5', dur: 10.8, clock: clock(.5, [10.8, 1.25]), group: g, ...wk(5),
     env: ENV({ sky: [0x8a8c90, 0x8a8c90, 0x8a8c90], fog: [0x8a7a66, 40, 120], hemi: [0xfff2dc, 0x7a6a55, .5], key: [0xffeed2, 1.8, -.35, .75, .65], rim: [0xffe2a8, 1.5, .35, .6, -.7], env: .25, shadow: 9, center: [0, 0, 0], bloom: .18 }),
     enter() { cat.torso.add(bb); }, leave() { cat.torso.remove(bb); },
     update(t, f) {
@@ -129,11 +129,11 @@ export default function w5({ cat }) {
       const bend = .045 + .03 * clamp(sq) + whip + Math.sin(t * 37) * .006 * strain;
       wing.forEach(w => { w.a.rotation.z = -w.s * bend * .5; w.b.rotation.z = -w.s * bend * .5; });
       /* ---- the coach ---- */
-      const turn = ss(t, 3.42, 3.78) * (1 - ss(t, 4.5, 4.9)), cheerK = ss(t, 6.55, 6.75) * (1 - ss(t, 7.85, 8.2)), proud = ss(t, 7.9, 8.3);
+      const turn = ss(t, 3.42, 3.78) * (1 - ss(t, 4.5, 4.9)), cheerK = ss(t, 6.55, 6.75) * (1 - ss(t, 7.75, 8.1)), proud = ss(t, 7.8, 8.2);
       const scoopT = t * 9.5 + (t > 5.5 ? (t - 5.5) * (t - 5.5) * 3 : 0), scoop = .5 - .5 * Math.cos(scoopT), urge = (ss(t, 2.75, 3.0) * (1 - ss(t, 3.35, 3.5)) + ss(t, 4.8, 5.0)) * (1 - ss(t, 6.5, 6.6));
       const J = jump(t, 6.62, { h: .2, period: .6, k: cheerK });
       const hold = { to: [.74, .8, .1], pole: [1, -.2, -.9], thumb: [-1, 0, .15], curl: 1 };
-      let p = { ...stand(t), lean: [.1, 0, 0], armL: hold, armR: ARM.point(-1, -.3, 1.3, .86), head: [.05 + .12 * ss(t, 1.6, 2.6), -.12, 0], jaw: .7 + Math.sin(t * 11) * .15, mood: -.2 };
+      let p = { ...stand(t), lean: [.1, 0, 0], armL: hold, armR: ARM.hip(-1), head: [.05 + .12 * ss(t, 1.6, 2.6), -.12, 0], jaw: .7 + Math.sin(t * 11) * .15, mood: -.2 };
       const down = ss(t, 1.3, 1.6) * (1 - ss(t, 2.7, 2.9));
       if (down > 0) p = mix(p, { ...p, bob: -.05 * ss(t, 1.5, 2.6), armR: { to: [-.42, lerp(1.4, .78, ss(t, 1.5, 2.6)), .72], pole: [-1, -.4, -.5], thumb: [1, 0, .3], curl: .1 } }, down);
       if (urge > 0) p = mix(p, { ...p, bob: -.07 * (1 - scoop), lean: [.16, 0, 0], armR: { to: [-.5, .8 + .62 * scoop, .66 + .08 * Math.sin(scoopT)], pole: [-1, -.6, -.4], thumb: [-1, .2, .4], curl: .15 }, head: [.12 - .1 * scoop, -.12, 0], jaw: .75 + .25 * scoop, mood: .1 }, urge);
@@ -164,7 +164,7 @@ export default function w5({ cat }) {
       /* chalk at the bottom of the squat and at lockout; sweat while he grinds */
       dust.upd((i, d) => { const b = du[i], t0 = i < 10 ? 2.62 : 6.55, k = seg(t, t0, t0 + .9); if (k <= 0 || k >= 1) { d.scale.setScalar(.001); return; } const s = i % 2 ? 1 : -1; d.position.set(CX + s * (.25 + b[0] * .8) * (1 + k * .5), (i < 10 ? .16 : 1.2) + k * .35 * b[1], .25 + (b[2] - .5) * .9); d.scale.set(1.4, .8, 1.4).multiplyScalar((.6 + k * 2.2) * (1 - k * k)); });
       sweat.upd((i, d) => { const b = sw[i], k = ((t * 1.3 + b[0]) % 1); if (strain < .4) { d.scale.setScalar(.001); return; } const s = i % 2 ? 1 : -1; d.position.set(hp.x + s * (.3 + k * (.35 + b[1] * .3)), hp.y + .32 + k * (.5 + b[2] * .3) - k * k * .9, hp.z + .1 + (b[1] - .5) * .3); d.scale.set(1, 1.5, 1).multiplyScalar(strain * (1 - k * .5)); });
-      ban.position.set(-.62, 3.22 + Math.sin(t * 2.6) * .04, .5); ban.scale.setScalar(Math.max(.001, pop(t, 8.0)));
+      ban.position.set(-.62, 3.22 + Math.sin(t * 2.6) * .04, .5); ban.scale.setScalar(Math.max(.001, pop(t, 7.7)));
       /* camera: close on the lift, then wide enough to take in the coach and the machine */
       if (t >= 4.95 && t < 6.38) {   /* cut in close and low for the grind, the coach urging him on behind */
         f.pos = path(t, [[4.95, [-3.0, .72, 3.25]], [6.38, [-2.75, .8, 3.0]]]); f.look = path(t, [[4.95, [-.72, .98, .4]], [6.38, [-.7, 1.12, .4]]]); f.fov = 34;
@@ -173,6 +173,7 @@ export default function w5({ cat }) {
         f.look = path(t, [[0, [-.45, 1.1, .3]], [1.3, [-.5, 1.05, .3]], [3.1, [-.65, .92, .3]], [3.85, [.6, 1.78, 0]], [6.38, [.6, 1.8, 0]], [7.8, [.55, 1.86, 0]], [10.4, [.55, 1.88, 0]]]); f.fov = 38;
       }
       f.shake = alarm * .006;
+      f.lower = 1 - ss(t, 3.5, 3.8);     /* the caption steps aside for the wide shot, so both Wildcats are seen head to toe */
     },
   };
 }

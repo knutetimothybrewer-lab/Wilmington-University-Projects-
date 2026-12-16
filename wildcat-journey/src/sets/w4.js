@@ -115,7 +115,7 @@ export default function w4({ cat }) {
   const CP = [-.29, .42, -1.32];    /* the Wildcat works from behind the front fender, facing us, far enough toward the nose that its head is clear of the raised hood */
   const EP = new THREE.Vector3(.51, 1.2, -.17);  /* the engine */
   return {
-    id: 'w4', dur: 9.4, clock: clock([4.0, 1.75], [9.4, 1.4]), group: g, ...wk(4),
+    id: 'w4', dur: 8.6, clock: clock(.5, [4.0, 1.5], [8.6, 1.24]), group: g, ...wk(4),
     env: ENV({ sky: [0x07060f, 0x07060f, 0x07060f], fog: [0x0b0818, 30, 80], hemi: [0xb0a4ff, 0x1a1026, .5], key: [0xf0e8ff, 1.5, -.2, .85, .6], rim: [0xff4dd8, 1.4, .75, .4, -.4], env: .5, shadow: 9, center: [1, 0, 0], bloom: .36 }),
     update(t, f) {
       cat.wear([]);
@@ -143,8 +143,8 @@ export default function w4({ cat }) {
       /* the robot hovers by the engine, then does a happy spin */
       bot.position.set(lerp(-1.42, -2.2, done), lerp(1.62, 1.5, done) + Math.sin(t * 2.6) * .08, lerp(-.5, -.1, done)); bot.rotation.y = lerp(.9, .35, done) + show * TAU * eOut(seg(t, 4.9, 5.9)); bot.rotation.z = Math.sin(t * 2) * .08;
       be.forEach(e => e.scale.y = (t % 2.9) < .12 ? .15 : 1);
-      f.pos = path(t, [[0, [-1.7, 1.8, 6.3]], [3.2, [-1.3, 1.85, 6.8]], [4.8, [-.5, 1.75, 7.5]], [9.4, [.6, 1.65, 7.3]]]);
-      f.look = path(t, [[0, [.25, 1.55, -.6]], [3.2, [.3, 1.6, -.6]], [4.8, [.5, 1.62, -.6]], [9.4, [.55, 1.62, -.6]]]); f.fov = 37;
+      f.pos = path(t, [[0, [-1.7, 1.8, 6.3]], [3.2, [-1.3, 1.85, 6.8]], [4.8, [-.5, 1.75, 7.5]], [8.4, [.6, 1.65, 7.3]]]);
+      f.look = path(t, [[0, [.25, 1.55, -.6]], [3.2, [.3, 1.6, -.6]], [4.8, [.5, 1.62, -.6]], [8.4, [.55, 1.62, -.6]]]); f.fov = 37;
       f.bloom = .36 + rev * .06;
     },
   };

@@ -93,7 +93,7 @@ export default function w1({ cat }) {
   const rays = inst(new THREE.BoxGeometry(.03, .16, .03), glow(0xffe07a, 2.4), 8, (i, d) => { const a = i / 8 * TAU; d.position.set(Math.cos(a) * .36, Math.sin(a) * .36, 0); d.rotation.z = a - PI / 2; }, { cast: false }); bulb.add(rays);
 
   return {
-    id: 'w1', dur: 9.4, clock: clock([6.7, 1.7], [9.4, 1.45]), group: g, ...wk(1),
+    id: 'w1', dur: 9.6, clock: clock(.5, [6.7, 1.45], [9.6, 1.28]), group: g, ...wk(1),
     env: ENV({ sky: [0x10202b, 0x10202b, 0x10202b], fog: [0x10202b, 30, 90], hemi: [0xbfe4ff, 0x3a3a4a, .5], key: [0xffe8c8, 1.7, -.25, .8, .7], rim: [0x39c8ff, 1.3, .8, .35, -.3], env: .2, shadow: 8, center: [0, 0, 0], bloom: .55 }),
     update(t, f) {
       cat.wear([]);

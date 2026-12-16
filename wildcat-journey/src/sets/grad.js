@@ -41,19 +41,19 @@ export default function grad({ cat }) {
   const TOSS = 7.45, CATCH = 9.95, CUT = 8.0;
   const hp = v3(), hq = new THREE.Quaternion(), hs = v3(), p0 = v3();
   return {
-    id: 'grad', dur: 13.6, clock: clock([3.45, 1.4], [8.0, 1.5], [13.6, 1.5]), group: g, allDone: true, week: 8,
+    id: 'grad', dur: 13.6, clock: clock(.5, [3.45, 1.25], [8.0, 1.32], [13.6, 1.35]), group: g, allDone: true, week: 8,
     label: 'GRADUATION DAY', line: 'Seven weeks done. One Wildcat, ready to teach with AI.',
     wipe: 'GRADUATION DAY', wipeSub: 'SEVEN WEEKS LATER',
     env: ENV({ sky: [0x18245e, 0xff9a62, 0x4f7a55], stars: .55, sun: [0xffb070, .1, .07, -.99], fog: [0x7a5f7c, 70, 330], hemi: [0x8fa0ff, 0x463c34, .4], key: [0xffc090, 1.45, -.5, .5, .7], rim: [0xffa868, 1.2, .35, .4, -.85], env: .2, shadow: 16, center: [0, 0, 3], bloom: .3 }),
     update(t, f) {
       S.wave(t);
       S.clouds.forEach((c, i) => { c.position.x = [-22, 16, 40, -48, 2][i] + 6 + t * (.4 + i * .1); });
-      const open = ss(t, .15, .9) * (1 - ss(t, 3.2, 4.2) * .75);
+      const open = ss(t, .3, .95) * (1 - ss(t, 3.2, 4.2) * .75);   /* the doors swing open as the wipe clears, so the lobby is seen behind him */
       S.doors.forEach(d => { d.rotation.y = d.userData.s * open * 1.5; });
       const wide = ss(t, CUT - .01, CUT);
       /* the Wildcat: out the doors, diploma high, cap in the air */
       const carry = { to: [-.62, 1.5, .5], pole: [-1, -.7, -.2], thumb: [.2, 1, .1], curl: 1 };
-      const w = stroll(t, .45, 3.5, [0, 0, -4.4], SPOT, { stride: 1.3, amp: 1.1 });
+      const w = stroll(t, .7, 3.5, [0, 0, -4.4], SPOT, { stride: 1.3, amp: 1.1 });
       w.pos[1] = S.groundY(w.pos[2]); w.armR = carry; w.jaw = .8; w.mood = -.5; w.head = [-.06, Math.sin(t * 1.6) * .12, 0];
       const up = ARM.up(-1);
       const raise = { ...stand(t), pos: SPOT, face: 0, armR: { ...up, to: [up.to[0], up.to[1] + Math.sin(t * 6) * .05, up.to[2]] }, armL: mix({ armL: ARM.hip(1) }, { armL: ARM.cheer(1, t) }, ss(t, 5.05, 5.5)).armL, jaw: .95, mood: -.8, head: [-.12, 0, Math.sin(t * 3) * .05], bob: Math.sin(t * 6) * .012 };

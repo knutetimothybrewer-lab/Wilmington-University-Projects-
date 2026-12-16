@@ -6,7 +6,7 @@ import { ENV, clock } from './index.js';
 export default function arrival({ cat }) {
   const S = buildSchool({ bus: true });
   return {
-    id: 'arrive', dur: 10.4, clock: clock([3.7, 1.85], [7.5, 1.35], [10.4, 1.3]), group: S.g, track: false,
+    id: 'arrive', dur: 11.7, clock: clock([3.7, 1.55], [7.5, 1.2], [11.7, 1.15]), group: S.g, track: false,
     label: 'DAY ONE', line: 'A new Wildcat shows up, ready to learn about AI.',
     wipe: 'WELCOME', wipeSub: 'AI LITERACY FOR EDUCATORS',
     env: ENV({ sky: [0x3f97e8, 0xffe6c4, 0x8fbf80], sun: [0xffd9a0, .55, .32, -.75], fog: [0xf3e6d2, 70, 330], hemi: [0xcfe6ff, 0x6f8a55, .6], key: [0xffe2b4, 2.1, .55, .5, .62], rim: [0xbfe0ff, .8, -.6, .5, -.7], shadow: 22, center: [0, 0, 4], bloom: .25, env: .22 }),
@@ -35,10 +35,10 @@ export default function arrival({ cat }) {
         /* the cat walks toward -Z, so turning to face the camera (which is at -Z) needs no turn at all */
         p.face = PI;
         f.pos = path(t, [[3.7, [-2.2, 1.5, -.6]], [7.5, [-1.2, 1.35, .9]]]); f.look = path(t, [[3.7, [0, 1.15, 6]], [5.3, [0, 1.25, 4.9]], [7.5, [0, 1.25, 4.9]]]); f.fov = 34;
-      } else {                  /* from behind: up the steps and in through the doors */
-        p = stroll(t, 7.3, 10.5, [0, 0, 4.6], [0, 0, -4.6], { stride: 1.45, amp: 1.2 });
+      } else {                  /* from behind: up the steps, in through the doors and on down the lobby */
+        p = stroll(t, 7.3, 11.16, [0, 0, 4.6], [0, 0, -6.5], { stride: 1.45, amp: 1.2 });
         p.pos[1] = S.groundY(p.pos[2]);
-        f.pos = path(t, [[7.5, [1.9, 1.5, 7.6]], [10.4, [.7, 2.0, 2.6]]]); f.look = path(t, [[7.5, [0, 1.6, -2]], [10.4, [0, 2.2, -3.3]]]); f.fov = 36;
+        f.pos = path(t, [[7.5, [1.9, 1.5, 7.6]], [10.4, [.7, 2.0, 2.6]], [11.4, [.55, 2.0, 2.0]]]); f.look = path(t, [[7.5, [0, 1.6, -2]], [10.4, [0, 2.2, -3.3]], [11.4, [0, 2.1, -4.2]]]); f.fov = 36;
         f.bloom = lerp(.25, .5, open);
       }
       f.lower = ss(t, 3.75, 4.1);      /* the caption waits until the title has gone */

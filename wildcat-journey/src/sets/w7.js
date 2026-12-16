@@ -60,7 +60,7 @@ export default function w7({ cat }) {
   const T = [.9, 1.6, 2.3], PRESS = 3.0, LIFT = 3.75, alt = t => (t < LIFT ? 0 : 2.1 * Math.pow(t - LIFT, 2.1));
   const CP = [-1.75, .3, 1.55];
   return {
-    id: 'w7', dur: 11.2, clock: clock([3.0, 1.43], [6.0, 1.5], [11.2, 1.4]), group: g, ...wk(7),
+    id: 'w7', dur: 10.6, clock: clock(.65, [3.0, 1.28], [6.0, 1.32], [10.6, 1.24]), group: g, ...wk(7),
     env: ENV({ sky: [0x0a1c4a, 0xff9858, 0x3f6a4a], stars: .7, sun: [0xffb070, .25, .04, -.95], fog: [0x8a6a7a, 90, 420], hemi: [0xa9b8ff, 0x4a3a3a, .55], key: [0xffc890, 1.5, .45, .4, -.6], rim: [0xcfdcff, 1.55, -.45, .5, .7], env: .25, shadow: 9, center: [0, 0, 1], bloom: .5 }),
     update(t, f) {
       cat.wear(['headset']);

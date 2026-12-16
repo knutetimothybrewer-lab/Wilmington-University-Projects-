@@ -65,7 +65,7 @@ export default function w6({ cat }) {
 
   const SLOT = [(XS[0] + XS[1]) / 2, FL[1], ZS[0]], LAND = 5.4;
   return {
-    id: 'w6', dur: 10.2, clock: clock([10.2, 1.5]), group: g, ...wk(6),
+    id: 'w6', dur: 10.4, clock: clock(.5, [10.4, 1.32]), group: g, ...wk(6),
     env: ENV({ sky: [0x3f78c8, 0xffc98a, 0xb58d5c], sun: [0xffc27a, -.55, .28, -.8], fog: [0xf0b98a, 55, 210], hemi: [0xcfe0ff, 0x8a6a48, .6], key: [0xffd9a8, 2.0, -.55, .55, .6], rim: [0xffb46a, 1.2, .5, .4, -.75], env: .25, shadow: 16, center: [2, 0, -1], bloom: .25 }),
     update(t, f) {
       cat.wear(['hardhat', 'vest'], 0xf4f4f0);

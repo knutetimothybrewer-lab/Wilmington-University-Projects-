@@ -14,7 +14,7 @@ import { buildScenes } from './sets/index.js';
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const WIPE = 2.0;                               /* seconds a wipe covers the cut: long enough to read the week's name */
+const WIPE = 3.0, WIPE_IN = 1 / 6;              /* seconds a wipe covers the cut, and the share of that spent sliding in (and out): the card in between holds 2 s, time to read what the week teaches */
 const PACE = 1.3;                               /* a scene with no clock of its own plays this much slower than it was first timed */
 
 async function fonts() {
@@ -104,7 +104,7 @@ async function boot() {
   const cat = new Wildcat();
   const scenes = buildScenes({ cat, scene });
   /* each scene has a clock: keys of [seconds on screen, seconds of its own story], so the parts with words to read can run slower */
-  let T0 = 0; scenes.forEach(s => { s.clock = s.clock || [[0, 0], [s.dur * PACE, s.dur]]; s.len = s.clock[s.clock.length - 1][0]; s.start = T0; T0 += s.len; s.group.visible = false; scene.add(s.group); });
+  let T0 = 0; scenes.forEach(s => { s.clock = s.clock || [[0, 0], [s.dur * PACE, s.dur]]; s.lead = s.clock.lead || 0; s.len = s.lead + s.clock[s.clock.length - 1][0]; s.start = T0; T0 += s.len; s.group.visible = false; scene.add(s.group); });
   const TOTAL = T0;
   let active = null;
 
@@ -169,7 +169,7 @@ async function boot() {
   function setHud(t, sc, lt, f) {
     const L = sc.len;
     /* lower third */
-    const a = sc.label ? ss(lt, 1.1, 1.8) * (1 - ss(lt, L - 1.5, L - .95)) * (f.lower ?? 1) : 0;
+    const a = sc.label ? ss(lt, 1.3, 2.0) * (1 - ss(lt, L - 1.75, L - 1.2)) * (f.lower ?? 1) : 0;
     hud.lower.style.opacity = a.toFixed(3);
     hud.lower.style.transform = `translateY(${((1 - a) * 1.2).toFixed(2)}cqw)`;
     const ln = f.line || sc.line || '';
@@ -180,15 +180,15 @@ async function boot() {
     else if (lt > L - WIPE / 2) { k = (lt - (L - WIPE / 2)) / WIPE; w = (scenes.indexOf(sc) + 1) % scenes.length; target = scenes[w]; }
     else if (lt < WIPE / 2 && sc.start === 0 && loops > 0) { k = .5 + lt / WIPE; w = 0; }
     if (w >= 0) {
-      const x = k < .5 ? lerp(-150, 0, eOut(seg(k, 0, .3))) : lerp(0, 150, eIO(seg(k, .7, 1)));
+      const x = k < .5 ? lerp(-150, 0, eOut(seg(k, 0, WIPE_IN))) : lerp(0, 150, eIO(seg(k, 1 - WIPE_IN, 1)));
       hud.wipe.style.display = 'block'; hud.wipe.style.transform = `translateX(${x.toFixed(2)}%)`;
       if (w !== lastWipe) { hud.wipeTx.textContent = target.wipe || ''; hud.wipeSub.textContent = target.wipeSub || ''; lastWipe = w; }
     } else if (hud.wipe.style.display !== 'none') hud.wipe.style.display = 'none';
     /* progress paws */
     const wk = sc.week || 0;
-    hud.track.style.opacity = (sc.track === false ? 0 : ss(lt, .8, 1.4) * (1 - ss(lt, L - 1.2, L - .85))).toFixed(3);
+    hud.track.style.opacity = (sc.track === false ? 0 : ss(lt, 1.0, 1.6) * (1 - ss(lt, L - 1.45, L - 1.05))).toFixed(3);
     hud.nodes.forEach((n, i) => {
-      const done = sc.allDone || i + 1 < wk || (i + 1 === wk && lt > L - 2.2), on = i + 1 === wk && !done;
+      const done = sc.allDone || i + 1 < wk || (i + 1 === wk && lt > L - 2.5), on = i + 1 === wk && !done;
       const c = 'n' + (done ? ' done' : '') + (on ? ' on' : ''); if (n.className !== c) n.className = c;
     });
     /* big centre text (countdowns and shout-outs) */
@@ -217,7 +217,7 @@ async function boot() {
     for (const k in f) delete f[k];
     applyEnv(sc.env, f);
     f.pos = [0, 2, 10]; f.look = [0, 1, 0]; f.fov = 35;
-    sc.update(path(lt, sc.clock), f, t);
+    sc.update(path(Math.max(0, lt - sc.lead), sc.clock), f, t);
     if (dev.after) dev.after(f, cat);
     if (dev.cam) { f.pos = dev.cam.pos; f.look = dev.cam.look; if (dev.cam.fov) f.fov = dev.cam.fov; if (dev.cam.dof !== undefined) f.dof = dev.cam.dof; }
     /* camera smoothing */
@@ -297,7 +297,7 @@ async function boot() {
   /* for making stills and video: step the clock by hand. shot() blends a few moments inside one frame into motion blur. */
   let accC = null;
   window.__wj = {
-    total: TOTAL, scenes: scenes.map(s => ({ id: s.id, start: s.start, dur: s.len })),
+    total: TOTAL, wipe: WIPE, scenes: scenes.map(s => ({ id: s.id, start: s.start, dur: s.len, lead: s.lead, clock: s.clock })),
     seek(t) { time = t; draw(); }, play: setPlay, dev, cat, camera, pass: { gtao, dof, bloom, grade, composer },
     /* numbers for checking how smooth the motion is: camera, body, head and paws at time t (no picture is drawn) */
     probe(t) { const nr = dev.norender; dev.norender = true; time = t; draw(); dev.norender = nr; const w = o => { const p = o.getWorldPosition(v3()); return [p.x, p.y, p.z]; }; const d = camera.getWorldDirection(v3());

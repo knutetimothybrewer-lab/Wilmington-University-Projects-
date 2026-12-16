@@ -64,7 +64,7 @@ export default function hall({ cat }) {
   const doorLight = new THREE.PointLight(WEEKS[0].col, 0, 9, 1.6); doorLight.position.set(W - .8, 1.6, -3.5); g.add(doorLight);
 
   return {
-    id: 'hall', dur: 5.6, clock: clock([5.6, 1.6]), group: g, track: false,
+    id: 'hall', dur: 5.8, clock: clock(.5, [5.8, 1.38]), group: g, track: false,
     label: 'SEVEN WEEKS, SEVEN CLASSROOMS', line: 'Every door opens a new world. First stop: Week 1.',
     wipe: 'INSIDE', wipeSub: 'SEVEN DOORS, SEVEN WEEKS',
     env: ENV({ sky: [0xf1e7cf, 0xf1e7cf, 0xf1e7cf], fog: [0xd9ceb4, 30, 95], hemi: [0xfff4dc, 0x9a8a66, .55], key: [0xfff1d6, 1.15, .25, .9, .45], rim: [0xcfe8ff, .5, -.5, .5, -.6], env: .3, shadow: 10, center: [0, 0, -1], bloom: .22 }),

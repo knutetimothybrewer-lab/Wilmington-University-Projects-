@@ -85,7 +85,7 @@ export default function w2({ cat }) {
 
   const B0 = [5.2, .36, 1.6], KT = 5.72;
   return {
-    id: 'w2', dur: 10, clock: clock([4.3, 1.85], [6.35, 1.3], [10, 1.4]), group: g, ...wk(2),
+    id: 'w2', dur: 10.2, clock: clock(.5, [4.3, 1.55], [6.35, 1.15], [10.2, 1.22]), group: g, ...wk(2),
     env: ENV({ sky: [0x040818, 0x1b2c52, 0x0c1830], stars: 1, fog: [0x0c1830, 50, 170], hemi: [0xa9c0ff, 0x1c3a22, .5], key: [0xf2f6ff, 2.1, -.2, .85, -.5], rim: [0xbfd0ff, 1.5, .3, .6, .75], env: .2, shadow: 16, center: [4, 0, 0], bloom: .6 }),
     update(t, f) {
       cat.wear(['headset']);

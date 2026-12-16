@@ -55,7 +55,7 @@ export default function w3({ cat }) {
 
   const BY = i => .2 + i * .51, S = .85, drop = [.9, 1.5, 2.1, 2.7], TOSS = 5.0, LAND = 5.75;
   return {
-    id: 'w3', dur: 9.6, clock: clock([4.3, 1.55], [5.75, 1.3], [9.6, 1.45]), group: g, ...wk(3),
+    id: 'w3', dur: 9.8, clock: clock(.5, [4.3, 1.35], [5.75, 1.15], [9.8, 1.27]), group: g, ...wk(3),
     env: ENV({ sky: [0x1f8fea, 0xc8ecff, 0xffd84f], sun: [0xfff3c0, .4, .7, -.5], fog: [0xffe9a0, 45, 150], hemi: [0xffffff, 0xffe08a, .7], key: [0xfff6dc, 2.1, .45, .85, .55], rim: [0xbfe6ff, 1.0, -.6, .5, -.6], env: .35, shadow: 13, center: [0, 0, 0], bloom: .25 }),
     update(t, f) {
       cat.wear(['hardhat'], 0xe2382b);
