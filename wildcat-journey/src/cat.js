@@ -6,23 +6,25 @@ import { THREE, C, mat, sph, cap, cone, cyl, lathe, torus, rbox, box, grp, ctex,
 export const CAT_S = 0.6;
 const HIP_Y = .84, SHX = .60, SHY = .86, UA = .50, FA = .46;
 const Y_DOWN = new THREE.Vector3(0, -1, 0), Y_UP = new THREE.Vector3(0, 1, 0);
-const _b = new THREE.Vector3();
+const _b = new THREE.Vector3(), X_AXIS = new THREE.Vector3(1, 0, 0);
 const q = () => new THREE.Quaternion();
 
-function ribTex(n) {
+function ribTex(n, c = ['#0d6330', '#064a22', '#12793b']) {
   return ctex(64, 8, (g, w, h) => {
-    g.fillStyle = '#0d6330'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#064a22'; for (let x = 0; x < w; x += 16) g.fillRect(x, 0, 6, h);
-    g.fillStyle = '#12793b'; for (let x = 8; x < w; x += 16) g.fillRect(x, 0, 3, h);
+    g.fillStyle = c[0]; g.fillRect(0, 0, w, h);
+    g.fillStyle = c[1]; for (let x = 0; x < w; x += 16) g.fillRect(x, 0, 6, h);
+    g.fillStyle = c[2]; for (let x = 8; x < w; x += 16) g.fillRect(x, 0, 3, h);
   }, { repeat: [n, 1] });
 }
-function wuTex() {
+function wuTex(text = 'WU', fg = '#ffffff', ink = '#1d1a16') {
   return ctex(512, 300, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     g.save(); g.translate(w / 2 + 14, h / 2 + 8); g.transform(1, 0, -.2, 1, 0, 0);
-    g.font = `230px ${FONT_D}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineJoin = 'round'; g.lineWidth = 30; g.strokeStyle = '#1d1a16'; g.strokeText('WU', 0, 0);
-    g.fillStyle = '#ffffff'; g.fillText('WU', 0, 0);
+    let px = 230; g.font = `${px}px ${FONT_D}`;
+    const mw = g.measureText(text).width; if (mw > 400) { px = Math.floor(px * 400 / mw); g.font = `${px}px ${FONT_D}`; }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.lineWidth = px * .13; g.strokeStyle = ink; g.strokeText(text, 0, 0);
+    g.fillStyle = fg; g.fillText(text, 0, 0);
     g.restore();
   });
 }
@@ -30,8 +32,9 @@ function wuTex() {
 /* eyeball texture, worked out point by point so the iris stays a true circle on the stretched eyeball: a warm white,
    a soft green iris that is lighter low down (where the light pools) and a big, gentle pupil. u = .25 faces forward.
    sx, sy = the eyeball's half width and half height, R = the iris radius, in the same units. */
+let EYE_TEX = null;
 function eyeTex(sx, sy, R) {
-  return ctex(1024, 512, (g, w, h) => {
+  return EYE_TEX || (EYE_TEX = ctex(1024, 512, (g, w, h) => {
     const im = g.createImageData(w, h), d = im.data;
     const st = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
     const hsh = n => { const x = Math.sin(n * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
@@ -62,7 +65,7 @@ function eyeTex(sx, sy, R) {
       }
     }
     g.putImageData(im, 0, 0);
-  });
+  }));
 }
 
 /* ---------- plush fur ----------
@@ -112,7 +115,8 @@ function furMat(color, head) {
 }
 
 export class Wildcat {
-  constructor() {
+  /* o: sweater, sheen (colours), rib ([base, dark, light] css colours), chest (text), chestFg, chestInk: a second Wildcat can dress differently */
+  constructor(o = {}) {
     this.furs = [];
     /* plush fur: a soft sheen lights up the edges like a stuffed toy */
     const fur = this.fur = new THREE.MeshPhysicalMaterial({ color: C.gold, roughness: .78, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(0xffe7a0) });
@@ -122,8 +126,8 @@ export class Wildcat {
     this.dyn = { t: -1e9, pos: z3(), face: 0, h: 0, vy: 0, vyRaw: 0, sx: 0, sv: 0, tz: new Array(8).fill(0), tx: new Array(8).fill(0), ear: 0,
       lean: z3(), leanM: z3(), head: z3(), headM: z3(), look: [0, 0], lookM: [0, 0], face1: [.45, -.1], face1M: [.45, -.1],
       L: { T: z3(), Tm: z3(), P: z3(), Pm: z3(), H: z3(), Hm: z3(), c: [.9, .9], cm: [.9, .9] }, R: { T: z3(), Tm: z3(), P: z3(), Pm: z3(), H: z3(), Hm: z3(), c: [.9, .9], cm: [.9, .9] } };
-    const sweater = new THREE.MeshPhysicalMaterial({ color: C.green, roughness: .95, sheen: 1, sheenRoughness: .55, sheenColor: new THREE.Color(0x58c784) });
-    const rib = n => new THREE.MeshStandardMaterial({ map: ribTex(n), roughness: .95 });
+    const sweater = new THREE.MeshPhysicalMaterial({ color: o.sweater ?? C.green, roughness: .95, sheen: 1, sheenRoughness: .55, sheenColor: new THREE.Color(o.sheen ?? 0x58c784) });
+    const rib = n => new THREE.MeshStandardMaterial({ map: ribTex(n, o.rib), roughness: .95 });
     const ink = mat(C.ink, { r: .6 }), claw = mat(0xfff6dc, { r: .35 });
     this.m = { fur, sweater, ink, claw };
 
@@ -136,10 +140,10 @@ export class Wildcat {
     this._furry(lathe(prof, sweater, { s: [1, 1, .78], to: torso }), .013, .011);
     lathe([[.40, -.13], [.50, -.12], [.525, -.02], [.52, .07], [.50, .09]], rib(26), { s: [1, 1, .78], to: torso });
     cyl(.285, .32, .17, rib(16), { p: [0, 1.085, .01], s: [1, 1, .9], to: torso }, 32);
-    torus(.285, .035, mat(C.green, { r: .95 }), { p: [0, 1.17, .01], r: [PI / 2, 0, 0], s: [1, .9, 1], to: torso });
+    torus(.285, .035, mat(o.sweater ?? C.green, { r: .95 }), { p: [0, 1.17, .01], r: [PI / 2, 0, 0], s: [1, .9, 1], to: torso });
     /* WU on the chest, wrapped to the curve of the sweater */
     const wuProf = []; for (let i = 0; i <= 10; i++) { const y = lerp(.20, .84, i / 10); wuProf.push([this._rad(prof, y) + .016, y]); }
-    const wu = lathe(wuProf, new THREE.MeshStandardMaterial({ map: wuTex(), transparent: true, alphaTest: .35, roughness: .8 }), { n: 24, phi0: -.82, phi: 1.64, s: [1, 1, .78], to: torso, cast: false });
+    const wu = lathe(wuProf, new THREE.MeshStandardMaterial({ map: wuTex(o.chest, o.chestFg, o.chestInk), transparent: true, alphaTest: .35, roughness: .8 }), { n: 24, phi0: -.82, phi: 1.64, s: [1, 1, .78], to: torso, cast: false });
     wu.renderOrder = 1;
 
     /* --- legs --- */
@@ -354,6 +358,16 @@ export class Wildcat {
     /* gym headband */
     const hb = A.headband = grp({ to: head, vis: false });
     torus(.455, .05, mat(0xe03a30, { r: .8 }), { p: [0, .66, .04], r: [PI / 2, 0, 0], s: [1, .88, .9], to: hb });
+    /* coach's cap (ears poke through) and a whistle on a lanyard */
+    const cp = A.cap = grp({ to: head, vis: false }), capM = mat(0x0e6b34, { r: .75 }), capG = mat(C.gold, { r: .6 });
+    cp.add(new THREE.Mesh(new THREE.SphereGeometry(.5, 32, 16, 0, TAU, 0, PI / 2), capM)); cp.children[0].position.set(0, .655, .02); cp.children[0].scale.set(1.03, .56, .98); cp.children[0].castShadow = true;
+    cyl(.34, .34, .035, capM, { p: [0, .672, .36], r: [.2, 0, 0], s: [1, 1, .9], to: cp }, 28);
+    cyl(.35, .35, .02, capG, { p: [0, .655, .365], r: [.2, 0, 0], s: [1, 1, .9], to: cp, cast: false }, 28);
+    sph(.045, capG, { p: [0, .94, .02], to: cp }, 10, 8);
+    rbox(.26, .15, .03, .02, mat(0xfff8e6, { r: .8 }), { p: [0, .8, .43], r: [-.5, 0, 0], to: cp, cast: false });
+    const wh = A.whistle = grp({ to: torso, vis: false }), whM = mat(0xd7dbe0, { m: .85, r: .25 });
+    torus(.33, .014, mat(0xd6312a, { r: .7 }), { p: [0, 1.0, .1], r: [PI / 2 - .5, 0, 0], s: [1, 1.25, 1], to: wh, cast: false }, TAU, 30);
+    cyl(.05, .05, .07, whM, { p: [0, .76, .5], r: [0, 0, PI / 2], to: wh }, 14); box(.05, .035, .11, whM, { p: [0, .775, .57], to: wh });
     /* graduation cap */
     const gc = A.gradcap = grp({ p: [0, .86, .0], to: head, vis: false });
     cyl(.27, .3, .16, mat(C.greenDeep, { r: .7 }), { p: [0, .0, 0], to: gc }, 24);
@@ -399,10 +413,26 @@ export class Wildcat {
     a.wr.quaternion.copy(qf).invert().multiply(qh);
   }
 
+  /* plant a foot: two-bone IK from the hip to an ankle target ft = [x, y, z, toe-out, knee-out] in root space (cat units; a standing
+     ankle is .16 above the floor). The knee points the way the toes do and the foot stays flat. */
+  _plant(k, ft) {
+    const l = this.leg[k], s = l.s, a = .34, out = ft[3] ?? .3, ko = ft[4] ?? out;
+    const d = v3(ft[0] - s * .23, ft[1] - this.pelvis.position.y, ft[2]), L = clamp(d.length(), .12, a * 2 - .002), n = d.normalize();
+    const u = v3(s * Math.sin(ko), 0, Math.cos(ko)); u.addScaledVector(n, -u.dot(n)).normalize();
+    const hgt = Math.sqrt(Math.max(0, a * a - L * L / 4));
+    const td = n.clone().multiplyScalar(L / 2).addScaledVector(u, hgt).normalize(), sd = n.clone().multiplyScalar(L / 2).addScaledVector(u, -hgt).normalize();
+    const x = u.clone().cross(n).normalize(), y = td.clone().negate(), z = x.clone().cross(y);
+    const qh = q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    const bend = Math.acos(clamp(td.dot(sd), -1, 1));
+    l.hip.quaternion.copy(qh); l.knee.rotation.set(bend, 0, 0);
+    l.ank.quaternion.copy(qh.multiply(q().setFromAxisAngle(X_AXIS, bend)).invert().multiply(q().setFromAxisAngle(Y_UP, s * out)));
+  }
+
   /* Set the whole pose. Everything is optional.
      p.pos [x,y,z] world, p.face heading (radians, 0 = +Z), p.bob, p.lean [x,y,z], p.head [x,y,z], p.look [x,y],
      p.jaw 0..1, p.mood -1 happy .. 1 determined, p.blink 0..1, p.t seconds (blink, tail, breathing),
-     p.legL/legR [swing, knee, ankle, out], p.armL/armR { to:[x,y,z], w:true if world space, pole, thumb, curl } */
+     p.legL/legR [swing, knee, ankle, out] or p.footL/footR [x,y,z,toe-out] for a planted foot,
+     p.armL/armR { to:[x,y,z], w:true if world space, t:true if torso space (rides with the lean), pole, thumb, curl } */
   pose(p) {
     const t = p.t || 0, R = this.root, D = this.dyn;
     /* time since the last pose: a normal step (1), the same frame again (0), or a jump such as a cut, a seek or a new scene (-1) */
@@ -440,10 +470,12 @@ export class Wildcat {
     this.ear.forEach(e => { e.rotation.x = -D.ear; });
     /* legs */
     ['L', 'R'].forEach(k => {
-      const l = this.leg[k], a = p['leg' + k] || [0, 0, 0, 0];
+      const l = this.leg[k], ft = p['foot' + k];
+      if (ft) { this._plant(k, ft); return; }
+      const a = p['leg' + k] || [0, 0, 0, 0];
       l.hip.rotation.set(-a[0], 0, l.s * (a[3] || 0));
-      l.knee.rotation.x = a[1] || 0;
-      l.ank.rotation.x = a[2] || 0;
+      l.knee.rotation.set(a[1] || 0, 0, 0);
+      l.ank.rotation.set(a[2] || 0, 0, 0);
     });
     /* tail: a slow sway plus the lag from the body's motion, passed down joint by joint */
     const wag = p.wag ?? 1;
@@ -490,7 +522,7 @@ export class Wildcat {
       const a = this.arm[k], s = a.s, sp = p['arm' + k] || {}, A = D[k];
       const T = sp.to ? v3(sp.to[0], sp.to[1], sp.to[2]) : v3(s * .76, .80, .06);
       if (sp.w) this.torso.worldToLocal(T);
-      else { T.y -= this.pelvis.position.y; T.applyQuaternion(this.torso.quaternion.clone().invert()); }
+      else if (!sp.t) { T.y -= this.pelvis.position.y; T.applyQuaternion(this.torso.quaternion.clone().invert()); }
       const pole = sp.pole ? v3(sp.pole[0], sp.pole[1], sp.pole[2]) : v3(s * .5, -.4, -1);
       const th = sp.thumb ? v3(sp.thumb[0], sp.thumb[1], sp.thumb[2]) : v3(-s * .25, .5, 1);
       const ka = K(sp.w ? .02 : .042);
@@ -501,6 +533,18 @@ export class Wildcat {
     });
     R.updateMatrixWorld(true);
     return this;
+  }
+  /* where the wrist must go (torso space) for the centre of the palm to land on point B, for example to grip a bar */
+  wristFor(k, B, pole, thumb) {
+    const s = this.arm[k].s, S = v3(s * SHX, SHY, 0), W = v3(B[0], B[1], B[2]), Bv = W.clone(), P = v3(pole[0], pole[1], pole[2]), H = v3(thumb[0], thumb[1], thumb[2]);
+    for (let i = 0; i < 6; i++) {
+      const d = W.clone().sub(S), L = clamp(d.length(), .12, UA + FA - .004), n = d.normalize();
+      const x = (UA * UA - FA * FA + L * L) / (2 * L), h = Math.sqrt(Math.max(0, UA * UA - x * x));
+      const u = P.clone().addScaledVector(n, -P.dot(n)).normalize(), E = S.clone().addScaledVector(n, x).addScaledVector(u, h);
+      const f = S.clone().addScaledVector(n, L).sub(E).normalize(), z = H.clone().addScaledVector(f, -H.dot(f)).normalize(), xx = f.clone().negate().cross(z);
+      W.copy(Bv).addScaledVector(f, -.16).addScaledVector(xx, s * .1);
+    }
+    return [W.x, W.y, W.z];
   }
   /* world position of a hand's grip point (centre of the palm) */
   gripPos(k) { return this.arm[k].grip.getWorldPosition(v3()); }
@@ -536,8 +580,8 @@ export function mix(a, b, k) {
     else if (key === 'armL' || key === 'armR') {
       const s = key === 'armL' ? 1 : -1, da = { to: [s * .76, .80, .06], pole: [s * .5, -.4, -1], thumb: [-s * .25, .5, 1], curl: .9 };
       const A = { ...da, ...(a[key] || {}) }, B = { ...da, ...(b[key] || {}) };
-      if (A.w || B.w) { o[key] = k < .5 ? A : B; continue; }
-      o[key] = { to: A.to.map((v, i) => lerp(v, B.to[i], k)), pole: A.pole.map((v, i) => lerp(v, B.pole[i], k)), thumb: A.thumb.map((v, i) => lerp(v, B.thumb[i], k)), curl: lerp(A.curl, B.curl, k), tcurl: lerp(A.tcurl ?? A.curl, B.tcurl ?? B.curl, k) };
+      if (A.w || B.w || !!A.t !== !!B.t) { o[key] = k < .5 ? A : B; continue; }
+      o[key] = { to: A.to.map((v, i) => lerp(v, B.to[i], k)), pole: A.pole.map((v, i) => lerp(v, B.pole[i], k)), thumb: A.thumb.map((v, i) => lerp(v, B.thumb[i], k)), curl: lerp(A.curl, B.curl, k), tcurl: lerp(A.tcurl ?? A.curl, B.tcurl ?? B.curl, k), t: A.t };
     }
   }
   return o;
