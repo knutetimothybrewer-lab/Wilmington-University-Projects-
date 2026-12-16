@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using the shared Wildcat on a plain page</title>
+<style>html,body{height:100%;margin:0;background:#0c4a26}canvas{width:100%;height:100%;display:block}</style>
+</head>
+<body>
+<canvas id="scene" aria-label="The Wildcat waving"></canvas>
+<!-- One script brings three.js and the whole Wildcat kit as window.WildcatKit. -->
+<script src="app.js"></script>
+<script>
+  const { THREE, Wildcat, POSES, makeRenderer, studio, aim, furView } = WildcatKit;
+  const canvas = document.getElementById('scene');
+  const renderer = makeRenderer(canvas), { scene } = studio(renderer);
+  scene.background = new THREE.Color(0x0c4a26);
+  const camera = new THREE.PerspectiveCamera(26, 1, .1, 60);
+  const cat = new Wildcat({ quality: 'film' });          // 'hero' for close-ups, 'lite' for small or many
+  scene.add(cat.root);
+  function fit() {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    camera.aspect = canvas.clientWidth / canvas.clientHeight; camera.updateProjectionMatrix();
+    aim(camera, 'front', camera.aspect); furView(renderer);   // furView keeps hairs from getting thinner than a pixel
+  }
+  addEventListener('resize', fit); fit();
+  const t0 = performance.now();
+  (function loop(now) {
+    const t = (now - t0) / 1000;
+    cat.pose({ ...POSES.wave(t), t, pos: [0, 0, 0], face: 0 });   // any pose in POSES, or build your own (see README)
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  })(t0);
+</script>
+</body>
+</html>
