@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MED 7830 · AI Literacy for Educators · Game Day</title>
+<meta name="description" content="Course homepage banner: the WU Wildcat runs out of the tunnel on game day. Click to see your journey through the course.">
+<style>
+  @font-face { font-family: Graduate; src: url(fonts/graduate-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+  :root { --green: #028752; --green-dk: #013a22; --gold: #ffc425; --ink: #0b0f0c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: Graduate, 'Rockwell Extra Bold', Georgia, serif; color: #fff; }
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
+  .frame { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; overflow: hidden; background: #050806 center / cover no-repeat url(poster.jpg); cursor: pointer; }
+  .frame video.loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* the course title, top left: crisp text over the video */
+  .lockup { position: absolute; left: 3.2%; top: 4.5%; pointer-events: none; text-shadow: 0 .12em .5em rgba(0,0,0,.75); }
+  .lockup small { display: block; font-size: clamp(8px, 1.15vw, 18px); letter-spacing: .28em; color: var(--gold); }
+  .lockup b { display: block; font-weight: 400; font-size: clamp(12px, 2.3vw, 38px); line-height: 1.12; margin-top: .25em; }
+  .lockup b span { color: var(--gold); }
+  /* the call to action: always there, and it grows and pulses when the Wildcat points at you */
+  .cta { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .6em;
+    font: inherit; font-size: clamp(11px, 1.8vw, 30px); letter-spacing: .04em; color: var(--ink); background: linear-gradient(180deg, #ffd65a, var(--gold) 55%, #e2a910);
+    border: .14em solid #fff; border-radius: 999px; padding: .55em 1.3em .5em 1em; cursor: pointer; box-shadow: 0 .3em 1.4em rgba(0,0,0,.55), 0 0 0 .3em rgba(2,135,82,.85);
+    transition: transform .45s cubic-bezier(.2,1.4,.4,1), box-shadow .3s; white-space: nowrap; }
+  .cta .play { width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--green); display: grid; place-items: center; flex: none; }
+  .cta .play::before { content: ''; border-left: .5em solid #fff; border-top: .32em solid transparent; border-bottom: .32em solid transparent; margin-left: .14em; }
+  .frame.calling .cta { transform: translateX(-50%) scale(1.1); animation: pulse 1s ease-in-out infinite; }
+  .frame:hover .cta, .cta:focus-visible { transform: translateX(-50%) scale(1.14); box-shadow: 0 .3em 1.6em rgba(0,0,0,.6), 0 0 0 .3em #fff; outline: none; }
+  @keyframes pulse { 50% { box-shadow: 0 .3em 1.4em rgba(0,0,0,.55), 0 0 0 .55em rgba(255,196,37,.55); } }
+  .sound { position: absolute; right: 2.4%; bottom: 6.6%; font: 600 clamp(8px, 1vw, 15px)/1.2 system-ui, sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.85); text-shadow: 0 1px 4px #000; pointer-events: none; }
+  /* the full film, played over the banner (and full screen where the page allows it) */
+  .film { position: absolute; inset: 0; background: #000; display: none; z-index: 5; }
+  .film.open { display: block; }
+  .film video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+  .film .close { position: absolute; top: 2.5%; right: 1.8%; z-index: 2; font: 700 clamp(11px, 1.3vw, 18px)/1 system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.6);
+    border: 2px solid rgba(255,255,255,.75); border-radius: 999px; padding: .55em 1em; cursor: pointer; }
+  .film .close:hover, .film .close:focus-visible { background: var(--green); outline: none; }
+  .film .alt { position: absolute; left: 2%; top: 2.5%; z-index: 2; font: 600 clamp(9px, 1vw, 14px)/1.2 system-ui, sans-serif; color: rgba(255,255,255,.85); }
+  .film .alt a { color: var(--gold); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .frame.calling .cta { animation: none; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="frame" id="frame">
+    <video class="loop" id="loop" autoplay muted loop playsinline preload="auto" poster="poster.jpg" aria-hidden="true" tabindex="-1">
+      <source src="game-day-loop.mp4" type="video/mp4">
+    </video>
+    <div class="lockup"><small>WILMINGTON UNIVERSITY</small><b>MED 7830 <span>·</span> AI Literacy for Educators</b></div>
+    <button class="cta" id="cta" type="button"><span class="play" aria-hidden="true"></span>Click here to see your journey</button>
+    <div class="sound" aria-hidden="true">🔊 Sound on when you click</div>
+    <p class="sr">A short silent animation: the Wilmington University Wildcat, in a number 1 game jersey, runs out of the stadium tunnel on game day with his teammates, past cheering fans and teachers holding Week 1 to 7 signs. He roars under the jumbotron and points at you. Press the button to watch the full course film, with sound.</p>
+    <div class="film" id="film" role="dialog" aria-label="The Wildcat's Journey, the full course film" aria-modal="true">
+      <button class="close" id="close" type="button">✕ Close film</button>
+      <div class="alt">Film not playing? <a id="altlink" href="#" target="_blank" rel="noopener">Open it in a new tab</a></div>
+      <video id="filmv" controls playsinline preload="none"></video>
+    </div>
+  </div>
+</div>
+<script>
+  /* The full film the button plays. It has the soundtrack built in. */
+  const FILM = 'film/wildcat-journey.mp4';
+  const CALL = [8.75, 11.45];               /* seconds of the loop when the Wildcat points at the viewer */
+  const frame = document.getElementById('frame'), loop = document.getElementById('loop'), film = document.getElementById('film'), fv = document.getElementById('filmv');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('altlink').href = FILM;
+  if (reduce) { loop.removeAttribute('autoplay'); loop.pause(); try { loop.currentTime = 10.6; } catch (e) {} frame.classList.add('calling'); }
+  else {
+    const p = loop.play(); if (p && p.catch) p.catch(() => {});
+    /* the button grows when he points at you */
+    (function tick() { const t = loop.currentTime; frame.classList.toggle('calling', t >= CALL[0] && t < CALL[1]); requestAnimationFrame(tick); })();
+  }
+  function openFilm() {
+    if (film.classList.contains('open')) return;
+    if (!fv.src) fv.src = FILM;
+    film.classList.add('open'); loop.pause();
+    fv.muted = false; fv.currentTime = 0;
+    const go = fv.play(); if (go && go.catch) go.catch(() => {});
+    const fs = film.requestFullscreen || film.webkitRequestFullscreen;
+    if (fs) try { const r = fs.call(film); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+    document.getElementById('close').focus();
+  }
+  function closeFilm() {
+    if (!film.classList.contains('open')) return;
+    fv.pause(); film.classList.remove('open');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (!reduce) { const p = loop.play(); if (p && p.catch) p.catch(() => {}); }
+    document.getElementById('cta').focus();
+  }
+  frame.addEventListener('click', e => { if (!film.contains(e.target)) openFilm(); });
+  document.getElementById('close').addEventListener('click', e => { e.stopPropagation(); closeFilm(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilm(); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && film.classList.contains('open') && fv.ended) closeFilm(); });
+  fv.addEventListener('ended', closeFilm);
+</script>
+</body>
+</html>
