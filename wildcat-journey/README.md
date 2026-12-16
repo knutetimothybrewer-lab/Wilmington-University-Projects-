@@ -6,6 +6,7 @@ A 3D animated film, a little over two minutes long (2:18), that plays by itself 
 - No clicking needed. It starts on its own. Optional controls sit in the top right corner: sound, pause, replay, full screen (also M, Space, arrow keys, F).
 - It starts silent, because browsers do not let a page play sound by itself. Pressing the speaker button (or M) turns on an original soundtrack: music and sound effects, no words. The picture then keeps step with the sound.
 - Real 3D (WebGL, three.js) with lighting, soft shadows, depth of field and bloom. The Wildcat has plush fur, a fleece sweater, eyes that blink and look around, and squash-and-stretch on every hop. Original art only: the Wildcat is an original model in school colors, not the official logo, and no real brands appear.
+- The sets are detailed to match the Wildcat: brick with mortar lines, wood grain, brushed metal, paving, turf and fabric on every surface, polished floors and a lagoon that mirror what stands on them, and dressed backgrounds (a street of houses, a stadium crowd, a city skyline, a launch site).
 - Paced for reading: every scene has its own clock, so signs, captions and on-screen words stay up long enough to read. Camera moves are splined and smoothed, and the picture steps down in quality by itself on slower devices instead of stuttering.
 - With "reduce motion" turned on it does not autoplay. It shows the graduation scene with a play button.
 - No tracking. Only external request: Google Fonts.
@@ -19,8 +20,8 @@ A 3D animated film, a little over two minutes long (2:18), that plays by itself 
 | 0:15 | The hallway | Seven classroom doors, one for each week |
 | 0:24 | Week 1: how large language models work | Types "Once upon a ____", the words fly to a data center, and "time" comes back as the most likely next word |
 | 0:38 | Week 2: writing strong prompts and grounding them | Coach Wildcat draws up the play (Context, Role, Ask, Format, Test), then kicks it through the uprights |
-| 0:52 | Week 3: building classroom materials with AI | Stacks a materials kit brick by brick: reading, worksheet, slides, data table, activity |
-| 1:05 | Week 4: adapting lessons for every learner | Tunes one car for every learner: accommodate (same goal, a new way in) and modify (a goal that fits the learner) |
+| 0:52 | Week 3: building classroom materials with AI | A materials kit is stacked brick by brick: reading, worksheet, slides and data table drop into place, and the Wildcat swings the last one, activity, low and throws it onto the top in one smooth arc |
+| 1:05 | Week 4: adapting lessons for every learner | Tunes one car for every learner: accommodate (same goal, a new way in) and modify (a goal that fits the learner). The hood shuts, the roller door opens and the car speeds off into the neon street |
 | 1:17 | Week 5: feedback, grading and AI detectors | Fights through a very heavy back squat while a second Wildcat coaches. The Detect-O-Meter flashes "AI DETECTED: 100%"; the Wildcat finishes the rep and it changes to "100% AUTHENTIC" |
 | 1:31 | Week 6: AI-resistant and AI-supported assignments | The camera follows the crane's last beam, labelled "the thinking", down to the Wildcat, who signals it into place |
 | 1:45 | Week 7: your capstone lesson, ready to launch | Counts down and launches the capstone lesson |
@@ -52,6 +53,18 @@ npm run build
 
 Add `?t=42` to the address to open the film paused at 42 seconds, and `?only=w3` to load a single scene (ids: arrive, hall, w1 to w7, grad).
 
+## Sets and surfaces
+
+Everything a scene is built from comes out of `src/kit.js`.
+
+- `mat(color, { t: 'brick', ts: 1.2 })` makes a material with surface detail. `t` names the surface: grain, stucco, brick, paver, block, wood, concrete, asphalt, shingle, siding, metal, plastic, tile, dirt, fabric, leaf, bark, turf, rubber, chalk, wet, water or flake (car paint). `ts` is the size of the pattern and `tk` its strength. The detail textures are drawn once on the graphics card when the page loads; no image files are downloaded. A plain matte material gets a faint grain by itself; `t: 0` turns that off.
+- `glossy(material, {...})` makes a floor that mirrors the scene, and the scene description then carries `mirror: { y: height of the floor }`. The hallway, the Week 1 classroom, the Week 4 garage and the Week 7 lagoon use it. Set `userData.noMirror = true` on anything that should not appear in the reflection.
+- `sign(lines, width, height, options)` makes a lettered sign. In its options `r` is the roughness when it is a number and the sign's rotation when it is a list (then `r2` is the roughness).
+- The Week 4 car has a real engine bay: the body shell is cut away inside a box that travels with the car (material clipping planes, updated every frame in `clip()`), so the engine sits below the hood and the hood shuts over it.
+- `src/main.js` ends its drawing with a small "safety net" pass that blanks any pixel that is not a finite number, so one bad value can never bloom into a white blob.
+
+Before recording a new cut, check two things by measurement and not only by eye: that no moving prop passes through the Wildcat or the set (test every frame, including what the camera cannot see), and that no scene has blown-out pixels.
+
 ## Pacing
 
 Each scene file sets its own `clock`, a list of `[story time, pace]` steps (pace 1.5 means that stretch plays at two thirds speed). To give a sign more reading time, raise the pace for that stretch; the action and camera stay in step because they follow story time. A plain number in front of the steps is a pause before the story starts, so the scene does not begin while the week card still covers it.
@@ -77,3 +90,5 @@ ffmpeg -i sound/out/master.wav -c:a libmp3lame -b:a 160k -id3v2_version 0 -map_m
 ## Making the video file
 
 The film is a pure function of time, so `window.__wj.seek(seconds)` draws any moment exactly. The MP4 is made by stepping that clock 60 times per second of film in headless Chromium, saving each frame, and joining the frames with ffmpeg, with `sound/out/film-master.wav` as the sound. Nothing is screen-recorded, so the video never drops a frame. The video files are not kept in this repository because the full HD one is larger than GitHub allows.
+
+The Wildcat and the camera have a little spring in them, so a recorder that starts in the middle of the film first steps through the ten seconds before it with `window.__wj.probe(seconds)`, which moves everything without drawing. Setting `window.__wj.dev.skipCovered = true` skips the 3D drawing while a week card hides the whole picture (the saved frames are identical); the live page never does this. On a machine with no graphics card a full HD frame takes about three seconds, so the whole film (8,181 frames) takes four parallel recorders about an hour and forty minutes.
