@@ -88,6 +88,7 @@
     </g>
   </svg>
 </a>
+<script src="growl.js"></script>
 <script>
 (function(){
   var BASE="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/";
@@ -98,6 +99,15 @@
   document.getElementById("tTop").textContent="Week "+w+" Micro-Lecture";
   var label="Week "+w+" micro-lecture: click here to go through the lecture on your own (opens in a new tab)";
   document.getElementById("sr").textContent=label; btn.setAttribute("aria-label",label); document.title=label;
+  /* click or tap on the Wildcat himself (left of the flag): he growls and roars, and the link does not open */
+  var svg=document.querySelector("svg"), pt=svg.createSVGPoint();
+  btn.addEventListener("click",function(e){
+    pt.x=e.clientX; pt.y=e.clientY; var m=svg.getScreenCTM(); if(!m) return;
+    var p=pt.matrixTransform(m.inverse());
+    if(e.detail===0 || !(p.x>32 && p.x<186)) return;
+    e.preventDefault(); if(window.wildcatGrowl) wildcatGrowl();
+    btn.classList.add("cheer"); setTimeout(function(){btn.classList.remove("cheer")},1300);
+  });
   btn.addEventListener("touchstart",function(){btn.classList.add("cheer");setTimeout(function(){btn.classList.remove("cheer")},900)},{passive:true});
 })();
 </script>

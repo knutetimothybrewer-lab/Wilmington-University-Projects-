@@ -153,7 +153,7 @@ function frame(now){
   var talk=talking?Math.max(0,Math.sin(t/90)):0;
   var jab=reduce?0:(hot?Math.sin(t/120)*6:Math.max(0,Math.sin(t/300))*3);
   var own=catFrame("reading-cat",{t:t,still:reduce,talk:hot?Math.max(.6,talk):talk,alt:hot&&Math.sin(t/160)>0?"jab":""}), look=life.tick(t), bounce=0;
-  if(life.over&&!hot){showCat("reading-cat-cheer",own);bounce=reduce?0:-Math.abs(Math.sin(t/140))*6;}
+  if((life.over||t<life.growlUntil-t0)&&!hot){showCat("reading-cat-cheer",own);bounce=reduce?0:-Math.abs(Math.sin(t/140))*6;}
   else if(look&&!hot) showCat(look,own);
   else showCat(own);
   catG.setAttribute("transform","translate("+n(128+jab*.3)+" "+n(272+bounce)+")"+catBreath(t));
