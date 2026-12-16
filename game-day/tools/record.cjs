@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Record the loop as numbered JPEG frames by stepping the scene's clock (no real-time playback needed).
-   node tools/record.cjs --fps 60 --size 1920x1080 --out /tmp/frames [--part 1/4]
+   node tools/record.cjs --fps 60 --size 1920x1080 --out /tmp/frames [--part 1/4] [--page montage --q film --blur 2]
+   --blur n blends n moments across a 180-degree shutter into each frame (motion blur; costs n draws a frame).
    Then join with ffmpeg (see README). Several parts can run side by side; each one first steps the 1.5 s before
    its start without drawing, so the Wildcats' follow-through matches across the joins. */
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -24,7 +25,7 @@ const args = {}; process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith
   const t0 = Date.now();
   for (let i = a; i < b; i++) {
     const f = path.join(out, `f${String(i).padStart(5, '0')}.jpg`);
-    const url = await page.evaluate(t => { window.__gd.seek(t); return window.__gd.renderer.domElement.toDataURL('image/jpeg', .95); }, i / fps);
+    const url = await page.evaluate(([t, n]) => { const g = window.__gd; return (g.shot ? g.shot(t, n) : (g.seek(t), g.renderer.domElement)).toDataURL('image/jpeg', .95); }, [i / fps, +(args.blur || 1)]);
     fs.writeFileSync(f, Buffer.from(url.split(',')[1], 'base64'));
     if ((i - a) % 30 === 0) console.log(`part ${k}/${n}: frame ${i} (${i - a + 1}/${b - a}) ${((Date.now() - t0) / (i - a + 1) / 1000).toFixed(2)} s/frame`);
   }

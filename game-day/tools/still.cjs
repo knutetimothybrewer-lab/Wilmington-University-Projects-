@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Draw single moments of the scene to JPEG files.  node tools/still.cjs --t 3,7.5,10 --size 1920x1080 --out /tmp/stills [--q film] */
+/* Draw single moments of the scene to JPEG files.  node tools/still.cjs --t 3,7.5,10 --size 1920x1080 --out /tmp/stills [--q film] [--page montage] [--blur 2]
+   --blur n blends n moments across the shutter (motion blur), as the recorder does. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..', '..');
@@ -20,7 +21,7 @@ const args = {}; process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith
   fs.mkdirSync(args.out || '.', { recursive: true });
   for (const t of String(args.t || '9').split(',').map(Number)) {
     const s = Date.now();
-    const url = await page.evaluate(t => { const g = window.__gd; for (let k = Math.max(0, t - 1.5); k < t - 1e-6; k += 1 / 30) g.probe(k); g.seek(t); return g.renderer.domElement.toDataURL('image/jpeg', .92); }, t);
+    const url = await page.evaluate(([t, n]) => { const g = window.__gd; for (let k = Math.max(0, t - 1.5); k < t - 1e-6; k += 1 / 30) g.probe(k); return (g.shot ? g.shot(t, n) : (g.seek(t), g.renderer.domElement)).toDataURL('image/jpeg', .92); }, [t, +(args.blur || 1)]);
     const f = path.join(args.out || '.', `t${t.toFixed(2)}.jpg`); fs.writeFileSync(f, Buffer.from(url.split(',')[1], 'base64'));
     console.log(f, ((Date.now() - s) / 1000).toFixed(1), 's');
   }

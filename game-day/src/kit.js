@@ -1,6 +1,7 @@
 /* Small helpers for the game day scene: maths, easing, materials, mesh builders and canvas textures. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { detail } from './detail.js';
 
 export { THREE };
 export const PI = Math.PI, TAU = Math.PI * 2;
@@ -11,6 +12,8 @@ export const ss = (t, a, b) => { const x = seg(t, a, b); return x * x * (3 - 2 *
 export const s5 = (t, a, b) => { const x = seg(t, a, b); return x * x * x * (x * (x * 6 - 15) + 10); };
 export const eOut = x => 1 - Math.pow(1 - clamp(x), 3);
 export const eIO = x => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+export const eIn = x => x * x * x;
+export const s5i = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 export const win = (t, a, b, f = .25) => ss(t, a, a + f) * (1 - ss(t, b - f, b));
 export function rng(seed) {
   let s = seed >>> 0;
@@ -46,8 +49,12 @@ export function mat(color, o = {}) {
   const m = new P({ color, roughness: o.r ?? .72, metalness: o.m ?? 0 });
   if (o.e !== undefined) { m.emissive = new THREE.Color(o.e); m.emissiveIntensity = o.ei ?? 1; }
   if (o.side) m.side = o.side;
+  if (o.flat) m.flatShading = true;
+  if (o.o !== undefined) { m.transparent = true; m.opacity = o.o; m.depthWrite = o.dw ?? false; }
+  if (o.env !== undefined) m.envMapIntensity = o.env;
   if (o.phys) Object.assign(m, o.phys);
   if (o.map) m.map = o.map;
+  if (o.t) detail(m, o.t, o);          /* surface detail drawn by detail.js: o.t = kind, ts = size, tk = strength, c2 = second colour */
   mcache.set(k, m);
   return m;
 }
