@@ -1,6 +1,6 @@
 # Wildcat course buttons for Canvas
 
-One animated, interactive button page (`index.html`) that links to any week's Digital Learning Module (walkthrough), lecture, or the Week 1 LLM basics primer. The 3D Wildcat (the shared model in `wildcat-3d/`, pictures in `img/dlm-cat-*.webp`) peeks over the button with his paws hooked over its edge. He breathes and blinks, turns his head and eyes to follow the pointer anywhere on the page, and roars (claw marks appear) when the pointer is on the button or on him, on keyboard focus, or on tap. Clicking opens the target in a new tab. Motion turns off for people who set "reduce motion".
+One animated, interactive button page (`index.html`) that links to any week's Digital Learning Module (walkthrough), lecture, or the Week 1 LLM basics primer. The 3D Wildcat (the shared model in `wildcat-3d/`, pictures in `img/dlm-cat-*.webp`) peeks over the button with his paws hooked over its edge. He breathes and blinks, turns his head and eyes to follow the pointer anywhere on the page, and when the pointer is on the button or on him he roars, slides his claws out and rakes them down the button, leaving claw marks behind the tips, on keyboard focus, or on tap. Clicking opens the target in a new tab. Motion turns off for people who set "reduce motion".
 
 Choose the target with query parameters:
 

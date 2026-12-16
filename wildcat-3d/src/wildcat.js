@@ -310,7 +310,7 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
       const hand = grp({ s: [s * 1.42, 1.42, 1.42], to: wr });
       this._coat(mesh(palmGeo, fur, { to: hand }), { len: .011, cell: .009, hairs: { density: 14000, len: .013, width: .002 } });
       sph(1, pad, { p: [-.098, -.118, -.005], s: [.03, .075, .085], to: hand, cast: false }, 18, 12);
-      const fingers = [];
+      const fingers = [], claws = [];
       [.118, .04, -.04, -.118].forEach((z, i) => {
         const len = i === 1 || i === 2 ? .075 : .062;
         const f1 = grp({ p: [-.012, -.215, z], to: hand });
@@ -318,15 +318,18 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
         const f2 = grp({ p: [0, -len - .04, 0], to: f1 });
         this._coat(cap(.046, .05, fur, { p: [0, -.035, 0], to: f2 }, 6, 16), { len: .01, cell: .009, paint: paw, hairs: { density: 14000, len: .01, width: .002 } });
         sph(1, pad, { p: [-.036, -.05, 0], s: [.018, .034, .03], to: f2, cast: false }, 12, 8);
-        tube([[.004, -.07, 0], [.0, -.115, 0], [-.022, -.152, 0]], u => .023 * (1 - u * .92), claw, { n: 8, rs: 8, to: f2 });
+        /* each claw hangs from a pivot at its root, so it can slide out (pose({ claws: 1 })) */
+        const cr = grp({ p: [.004, -.07, 0], to: f2 }); claws.push(cr);
+        tube([[0, 0, 0], [-.004, -.045, 0], [-.026, -.082, 0]], u => .023 * (1 - u * .92), claw, { n: 8, rs: 8, to: cr });
         fingers.push([f1, f2]);
       });
       const t1 = grp({ p: [-.025, -.075, .15], to: hand });
       this._coat(cap(.056, .07, fur, { p: [0, -.045, 0], to: t1 }, 6, 16), { len: .011, cell: .009, paint: paw, hairs: { density: 14000, len: .011, width: .002 } });
       const t2 = grp({ p: [0, -.105, 0], to: t1 });
       this._coat(cap(.05, .045, fur, { p: [0, -.03, 0], to: t2 }, 6, 16), { len: .01, cell: .009, paint: paw, hairs: { density: 14000, len: .013, width: .002 } });
-      tube([[.004, -.065, 0], [0, -.105, 0], [-.02, -.14, 0]], u => .023 * (1 - u * .92), claw, { n: 8, rs: 8, to: t2 });
-      this.arm[k] = { sh, el, wr, hand, grip, fingers, t1, t2, s };
+      const tc = grp({ p: [.004, -.065, 0], to: t2 }); claws.push(tc);
+      tube([[0, 0, 0], [-.004, -.04, 0], [-.024, -.075, 0]], u => .023 * (1 - u * .92), claw, { n: 8, rs: 8, to: tc });
+      this.arm[k] = { sh, el, wr, hand, grip, fingers, t1, t2, s, claws };
     });
     /* thumb directions (hand space): open paw, and wrapped over the curled fingers for a fist */
     const dir = (x, y, z) => v3(x, y, z).normalize();
@@ -587,7 +590,7 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
 
   /* Set the whole pose. Everything is optional.
      p.pos [x,y,z] world, p.face heading (radians, 0 = +Z), p.bob, p.lean [x,y,z], p.head [x,y,z], p.look [x,y],
-     p.jaw 0..1, p.mood -1 happy .. 1 determined, p.blink 0..1, p.t seconds (blink, tail, breathing),
+     p.jaw 0..1, p.mood -1 happy .. 1 determined, p.blink 0..1, p.claws 0..1 (slide the claws out), p.t seconds (blink, tail, breathing),
      p.legL/legR [swing, knee, ankle, out] or p.footL/footR [x,y,z,toe-out] for a planted foot,
      p.armL/armR { to:[x,y,z], w:true if world space, t:true if torso space (rides with the lean), pole, thumb, curl },
      p.still: true for a still picture (no automatic blink or darting eyes) */
@@ -645,6 +648,8 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     const fc = follow(D.face1, D.face1M, [p.jaw ?? .45, p.mood ?? -.1], Kf(.055)), jaw = fc[0], mood = fc[1];
     this.cav.scale.y = lerp(.012, .24, jaw); this.cav.position.y = -lerp(0, .12, jaw); this.throat.visible = jaw > .06;
     this.tongue.visible = jaw > .2;
+    /* claws: 0 as usual, 1 slid out long and sharp, ready to scratch */
+    const cl = p.claws ?? 0; ['L', 'R'].forEach(k => this.arm[k].claws.forEach(c => c.scale.set(1 + cl * .25, 1 + cl * 1.1, 1 + cl * .25)));
     this.fangs.forEach(f => { f.scale.y = lerp(.5, 1, ss(jaw, .1, .7)); });   /* closed, only the fang tips show; they bare fully as the mouth opens */
     this.chin.position.y = .195 - jaw * .09; this.chin.rotation.x = jaw * .5;
     /* blink: lids sweep shut and open again; the eyes also make small darting looks so they never go glassy */
