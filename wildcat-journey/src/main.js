@@ -320,10 +320,13 @@ async function boot() {
   if (!(stage.requestFullscreen || stage.webkitRequestFullscreen)) bFs.hidden = true;
   $('bigPlay').onclick = () => setPlay(true);
   addEventListener('keydown', e => {
-    if (e.target.closest && e.target.closest('button')) return;
-    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); setPlay(!playing); }
-    else if (e.key === 'ArrowRight') { time += 5; cued = 0; draw(); } else if (e.key === 'ArrowLeft') { time = Math.max(0, time - 5); cued = 0; draw(); }
-    else if (e.key === 'f') bFs.onclick(); else if (e.key === 'm' && track && !bSnd.hidden) setSound(!sound);
+    if (e.ctrlKey || e.metaKey || e.altKey) return;                       // leave the browser's own shortcuts alone (find, minimise...)
+    const k = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key, arrow = k === 'ArrowRight' || k === 'ArrowLeft';
+    if (k === ' ' && e.target.closest && e.target.closest('button')) return; // Space on a focused button presses that button
+    if (e.repeat && !arrow) return;
+    if (k === ' ' || k === 'k') { e.preventDefault(); setPlay(!playing); }
+    else if (k === 'ArrowRight') { time += 5; cued = 0; draw(); } else if (k === 'ArrowLeft') { time = Math.max(0, time - 5); cued = 0; draw(); }
+    else if (k === 'f') bFs.onclick(); else if (k === 'm' && track && !bSnd.hidden) setSound(!sound);
   });
   if (reduce && !Q.has('t')) { time = TOTAL - 4.5; }
   setPlay(playing);
