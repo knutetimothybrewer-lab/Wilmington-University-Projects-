@@ -23,10 +23,10 @@
   @keyframes hop{from{transform:translateY(340px)}to{transform:none}}
 
   /* huge red "Click here to start" arrow: swoops in after the cub, then keeps nudging at it */
-  .arrow-in{transform-box:view-box;transform-origin:420px 50px;animation:swoop .6s cubic-bezier(.3,1.4,.5,1) 1.8s both}
-  @keyframes swoop{from{transform:translateX(260px);opacity:0}to{transform:none;opacity:1}}
+  .arrow-in{transform-box:view-box;transform-origin:120px 140px;animation:swoop .6s cubic-bezier(.3,1.4,.5,1) 1.8s both}
+  @keyframes swoop{from{transform:translateX(-260px);opacity:0}to{transform:none;opacity:1}}
   .nudge{animation:nudge 1s ease-in-out 2.4s infinite}
-  @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(-14px)}}
+  @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(14px)}}
   a.btn:hover .nudge, a.btn:focus-visible .nudge{animation-duration:.5s}
 
   /* idle life */
@@ -88,6 +88,8 @@
       <filter id="drop" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".28"/></filter>
     </defs>
 
+    <!-- ===== the badge scene, shrunk and moved right to leave room for the arrow ===== -->
+    <svg x="177" y="36" width="461" height="216" viewBox="0 0 640 300" overflow="visible">
     <!-- ===== ribbon banner ===== -->
     <g class="ribbon" filter="url(#drop)">
       <!-- folded tail -->
@@ -192,13 +194,16 @@
       </g>
     </g></g>
 
-    <!-- ===== huge red arrow pointing at the cub ===== -->
+    </svg>
+
+    <!-- ===== huge red arrow, left of the cub, pointing right at it ===== -->
     <g class="arrow-in">
-      <g transform="translate(204 74) rotate(-6)">
-        <g class="nudge" filter="url(#drop)">
-          <path d="M0 0 L74 -54 L74 -30 L410 -30 L410 30 L74 30 L74 54 Z" fill="#e01b24" stroke="#7a0b10" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M14 -2 L72 -44 L72 -24 L402 -24" fill="none" stroke="#ff7a7f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
-          <text x="242" y="13" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="36" letter-spacing="1" fill="#fff" stroke="#7a0b10" stroke-width="5" paint-order="stroke" textLength="316" lengthAdjust="spacingAndGlyphs">CLICK HERE TO START</text>
+      <g class="nudge" filter="url(#drop)">
+        <path d="M8 96 L160 96 L160 64 L232 140 L160 216 L160 184 L8 184 Z" fill="#e01b24" stroke="#7a0b10" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M16 104 L166 104 L166 82" fill="none" stroke="#ff7a7f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+        <g font-family="Anton,Impact,sans-serif" letter-spacing="1" fill="#fff" stroke="#7a0b10" stroke-width="5" paint-order="stroke" text-anchor="middle">
+          <text x="96" y="134" font-size="34" textLength="150" lengthAdjust="spacingAndGlyphs">CLICK HERE</text>
+          <text x="96" y="172" font-size="34" textLength="130" lengthAdjust="spacingAndGlyphs">TO START</text>
         </g>
       </g>
     </g>
