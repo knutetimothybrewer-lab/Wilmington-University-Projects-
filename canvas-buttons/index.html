@@ -178,12 +178,13 @@
   btn.addEventListener("mouseleave", off);
   btn.addEventListener("focus", on); btn.addEventListener("blur", off);
   btn.addEventListener("touchstart", function(){ roar = true; setTimeout(off, 700); }, {passive:true});
-  /* one mark under each claw tip (x from the rake pictures, in button units) */
-  var marksG = document.getElementById("marks"), CLAWX = [81.6, 95.2, 108.8, 120.4, 180, 191.6, 205.2, 218.4], markP = -1;
-  function drawMarks(p){
-    if(Math.abs(p - markP) < .01) return; markP = p;
-    var d = ""; if(p > 0) CLAWX.forEach(function(x, i){ var y0 = 201, y1 = y0 + p*58 + (i % 4 === 1 || i % 4 === 2 ? 4 : 0); d += "M" + x.toFixed(1) + " " + y0 + " L" + (x - 3*p).toFixed(1) + " " + y1.toFixed(1); });
-    marksG.innerHTML = d ? '<path d="' + d + '"/>' : "";
+  /* one mark per claw: it starts where the tip first presses in (rake frame 0) and follows that same tip
+     through rake frames 1 and 2, so the mark always ends right at the claw (tip positions projected from the 3D renders) */
+  var marksG = document.getElementById("marks"), TIPS = [[[180.7, 201.4], [193.7, 203.2], [207.4, 203.5], [221.4, 202.0], [120.6, 200.6], [107.7, 202.6], [94.0, 203.1], [80.0, 201.8]], [[193.1, 215.9], [205.4, 214.9], [218.2, 212.3], [230.8, 208.2], [108.5, 215.2], [96.2, 214.3], [83.4, 211.8], [70.7, 207.9]], [[202.4, 222.9], [213.4, 219.9], [224.7, 215.4], [235.6, 209.5], [99.3, 222.3], [88.2, 219.4], [77.0, 215.0], [65.9, 209.4]]], markK = -2;
+  function drawMarks(k){
+    if(k === markK) return; markK = k;
+    var d = ""; if(k > 0) TIPS[0].forEach(function(p, i){ d += "M" + p[0] + " " + p[1]; for(var f = 1; f <= k; f++) d += " L" + TIPS[f][i][0] + " " + TIPS[f][i][1]; });
+    marksG.innerHTML = d ? '<path d="' + d + '" stroke-linejoin="round"/>' : "";
   }
   (function frame(t){
     var active = t - last < 2600; if(!active){ tc = 2; tr = 1; }
@@ -191,11 +192,14 @@
     /* roar: claws slide out, then rake down the button, leaving claw marks behind the tips */
     if(roar && !wasRoar) roarT = t; wasRoar = roar;
     var since = t - roarT;
-    if(roar && reduce) show("rake-2", "roar");
-    else if(roar) show(since < 90 ? "roar" : since < 200 ? "rake-0" : since < 320 ? "rake-1" : "rake-2", "roar");
+    if(roar && reduce) show("rake-0", "roar");
+    /* rake down (frames 0, 1, 2), then lift back up to frame 0 so the fresh marks show right under the claw tips */
+    var rk = reduce ? 0 : since < 90 ? -1 : since < 210 ? 0 : since < 330 ? 1 : since < 470 ? 2 : since < 560 ? 1 : 0;
+    var cut = reduce ? 2 : since < 210 ? 0 : since < 330 ? 1 : 2;   /* how far the marks reach: the lowest frame reached so far */
+    if(roar && !reduce) show(rk < 0 ? "roar" : "rake-" + rk, "roar");
     else if(active || c !== 2 || r !== 1) show("look-"+c+r, "idle");
     else show(!reduce && (t % 4300) < 150 ? "blink" : "idle", "idle");
-    drawMarks(roar ? (reduce ? 1 : Math.max(0, Math.min(1, (since - 190) / 260))) : 0);
+    drawMarks(roar && rk >= 0 ? cut : -1);
     if(!reduce) catG.setAttribute("transform", "translate(0 " + (roar ? -Math.abs(Math.sin(t/90))*2.5 : Math.sin(t/650)*1.2).toFixed(2) + ")");
     requestAnimationFrame(frame);
   })(0);
