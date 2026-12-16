@@ -116,11 +116,11 @@ def wipes(loop=False):
 def arrive():
     e = E['arrive']; g = Grid(.25, .5)
     # morning: birds, the bus pulling away
-    put(X.birds(4.6, 1.0, seed=2), .15, .9, -.45, .3); put(X.birds(3.2, .8, seed=5), 2.0, .7, .5, .3)
-    put(X.puff(1.0, .45, 2500, 8000, 2), .42, .5, -.2)
+    put(X.birds(4.6, 1.0, seed=2), .15, .7, -.45, .3); put(X.birds(3.2, .8, seed=5), 2.0, .55, .5, .3)
+    put(X.puff(1.0, .45, 2500, 8000, 2), .42, .28, -.2)
     n = int(6.5 * SR); t = np.arange(n) / SR
     bus = X.engine(6.5, [42, 46, 66, 58, 76, 70, 66, 62, 60, 58], 1.0, .35)[:n] * np.clip(t / .3, 0, 1) * np.clip(1.15 - t / 5.6, 0, 1) ** 1.6
-    sweep(bus, e['bus'] - .25, .55, -.1, -.85, .12)
+    sweep(bus, e['bus'] - .25, .4, -.1, -.85, .12)
     sparkle(e['title'], .7, 'A5', 'D7', 9, .22, 3, up=1)
     # the tune: bars 1 to 5 as written, then a quick turn home as the doors open
     mel = [n_ for n_ in THEME if n_[0] < 20] + [(20, 'B5', 1), (21, 'G5', 1), (22, 'A5', 1), (23, 'C#6', 1), (24, 'D6', 2)]
