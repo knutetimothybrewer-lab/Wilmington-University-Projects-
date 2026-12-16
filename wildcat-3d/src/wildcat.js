@@ -68,8 +68,8 @@ function chestTex(text = 'WU', fg = '#ffffff', ink = '#1d1a16') {
     g.clearRect(0, 0, w, h);
     g.save(); g.translate(w / 2 + 34, h / 2 + 8); g.transform(1, 0, -.22, 1, 0, 0); g.lineJoin = 'round';
     if (text === 'WU') {
-      /* as on the mascot: a slanted W with the U tucked in below and to the right of it, white with a black edge and shadow */
-      const s = 4.3, sx = 5.6, ox = -77 * sx, oy = -80 * s;   /* (wider than tall: the patch is stretched round the chest) */
+      /* as on the mascot: a slanted W with the U set below and to the right of it, just touching (Knute: not overlapping too much), white with a black edge and shadow */
+      const s = 3.85, sx = 5.0, ox = -89 * sx, oy = -73 * s;   /* (wider than tall: the patch is stretched round the chest) */
       const letter = (dx, dy, draw) => {
         const path = new Path2D(), P = (x, y) => [ox + (x + dx) * sx, oy + (y + dy) * s];
         draw(path, P); path.closePath();
@@ -84,7 +84,7 @@ function chestTex(text = 'WU', fg = '#ffffff', ink = '#1d1a16') {
         g.restore();
       };
       letter(0, 0, (path, P) => [[0, 0], [22, 0], [30, 58], [44, 0], [62, 0], [76, 58], [84, 0], [106, 0], [90, 100], [66, 100], [53, 46], [40, 100], [16, 100]].forEach((p, i) => { const [x, y] = P(p[0], p[1]); if (i) path.lineTo(x, y); else path.moveTo(x, y); }));
-      letter(72, 56, (path, P) => {
+      letter(96, 46, (path, P) => {
         path.moveTo(...P(0, 0)); path.lineTo(...P(23, 0)); path.lineTo(...P(23, 64));
         path.bezierCurveTo(...P(23, 84), ...P(59, 84), ...P(59, 64)); path.lineTo(...P(59, 0)); path.lineTo(...P(82, 0)); path.lineTo(...P(82, 66));
         path.bezierCurveTo(...P(82, 112), ...P(0, 112), ...P(0, 66));
