@@ -61,7 +61,7 @@ export default function w4({ cat }) {
   box(40, .08, .1, glow(0xff3dd0, 2.6), { p: [0, 4.9, -5.36], to: g, cast: false });
   box(40, .08, .1, glow(0x39e6ff, 2.2), { p: [0, .22, -5.36], to: g, cast: false });
   /* neon sign */
-  const ns = grp({ p: [.45, 4.1, -5.3], to: g }); ns.scale.setScalar(.72);
+  const ns = grp({ p: [1.3, 4.1, -5.3], to: g }); ns.scale.setScalar(.64);   /* sits in the gap between the two screens from every camera position in this scene */
   ns.add(sign(['CUSTOM GARAGE'], 5.2, 1.0, { bg: null, fg: '#ff7ae6', px: 1024, glow: 2.6 }));
   { const W = 2.65, H = .6, fm = glow(0x39e6ff, 2.4); [[[-W, H], [W, H]], [[-W, -H], [W, -H]], [[-W, -H], [-W, H]], [[W, -H], [W, H]]].forEach(([a, b]) => ns.add(bar([a[0], a[1], 0], [b[0], b[1], 0], .032, fm, { sg: 8, cast: false }))); [[-W, H], [W, H], [-W, -H], [W, -H]].forEach(c => sph(.032, fm, { p: [c[0], c[1], 0], to: ns, cast: false }, 8, 6)); }   /* a real rectangle of neon tube around the words */
   /* window to the rainy neon city */
@@ -71,9 +71,9 @@ export default function w4({ cat }) {
       for (let y = h - bh + 14; y < h - 10; y += 22) for (let xx = x + 8; xx < x + bw - 10; xx += 16) if (R() > .55) { c.fillStyle = ['#ffd27a', '#7ae6ff', '#ff7ae6'][Math.floor(R() * 3)]; c.fillRect(xx, y, 8, 11); } }
     c.strokeStyle = 'rgba(190,220,255,.35)'; c.lineWidth = 2; for (let i = 0; i < 160; i++) { const x = R() * w, y = R() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 8, y + 34); c.stroke(); }
   });
-  const win1 = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.8), new THREE.MeshBasicMaterial({ map: cityT })); win1.material.color.setScalar(1.25); win1.position.set(5.2, 2.9, -5.35); g.add(win1);
-  [[5.2, 4.34, 5.8, .12], [5.2, 1.46, 5.8, .12]].forEach(b => box(b[2], b[3], .14, mat(0x0c0d10, { m: .5, r: .4 }), { p: [b[0], b[1], -5.3], to: g, cast: false }));
-  [2.35, 4.25, 6.15, 8.05].forEach(x => box(.1, 2.9, .14, mat(0x0c0d10, { m: .5, r: .4 }), { p: [x, 2.9, -5.3], to: g, cast: false }));
+  const win1 = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.8), new THREE.MeshBasicMaterial({ map: cityT })); win1.material.color.setScalar(1.25); win1.position.set(6.0, 2.9, -5.35); g.add(win1);
+  [[6.0, 4.34, 5.8, .12], [6.0, 1.46, 5.8, .12]].forEach(b => box(b[2], b[3], .14, mat(0x0c0d10, { m: .5, r: .4 }), { p: [b[0], b[1], -5.3], to: g, cast: false }));
+  [3.15, 5.05, 6.95, 8.85].forEach(x => box(.1, 2.9, .14, mat(0x0c0d10, { m: .5, r: .4 }), { p: [x, 2.9, -5.3], to: g, cast: false }));
   /* tool wall, toolbox, tyres */
   const tb = grp({ p: [-7.4, 0, -4.6], to: g });
   rbox(1.7, 1.25, .8, .05, mat(0xd6312a, { r: .35, m: .4 }), { p: [0, .78, 0], to: tb });
@@ -96,7 +96,7 @@ export default function w4({ cat }) {
   const hA = holo('ACCOMMODATE', 'Same goal, a new way in', (c, w, h) => { c.beginPath(); c.moveTo(150, 300); c.lineTo(250, 300); c.lineTo(250, 255); c.lineTo(330, 255); c.lineTo(330, 210); c.lineTo(410, 210); c.stroke(); c.setLineDash([16, 16]); c.beginPath(); c.moveTo(640, 300); c.lineTo(430, 212); c.stroke(); c.setLineDash([]); flag(c, 420, 208, '#ffd84f'); }, '#39e6ff');
   const hB = holo('MODIFY', 'A goal that fits the learner', (c, w, h) => { c.beginPath(); c.moveTo(140, 300); c.lineTo(630, 300); c.stroke(); c.globalAlpha = .4; flag(c, 520, 296, '#e8f6ff'); c.globalAlpha = 1; flag(c, 300, 296, '#ffd84f'); c.beginPath(); c.moveTo(470, 250); c.lineTo(360, 250); c.moveTo(385, 232); c.lineTo(360, 250); c.lineTo(385, 268); c.stroke(); }, '#ff7ae6');
   hA.position.set(-2.5, 2.95, -2.6); hA.rotation.set(-.05, .26, 0); hB.position.set(4.1, 2.9, -2.2); hB.rotation.set(-.05, -.3, 0); g.add(hA, hB);
-  const ok = [hA, hB].map(h => { const s = sign(['✓'], .62, .62, { bg: '#1f9d4d', fg: '#ffffff', font: FONT_T, px: 128, radius: .5, glow: 1.5 }); s.position.set(1.42, .8, .05); h.add(s); return s; });
+  const ok = [hA, hB].map(h => { const s = sign(['✓'], .54, .54, { bg: '#1f9d4d', fg: '#ffffff', font: FONT_T, px: 128, radius: .5, glow: 1.5 }); s.material.transparent = true; s.material.alphaTest = .08; s.position.set(1.36, .76, .05); h.add(s); return s; });
   /* robot helper */
   const bot = grp({ to: g });
   sph(.3, mat(0xb9c2d2, { r: .3, m: .2 }), { s: [1, .9, .9], to: bot }, 22, 16);
@@ -141,7 +141,7 @@ export default function w4({ cat }) {
       
       K.wheels.forEach(w => { w.rotation.z = -Math.max(0, t - 4.3) * 5 * rev; });
       /* the robot hovers by the engine, then does a happy spin */
-      bot.position.set(lerp(-1.75, -2.2, done), lerp(1.95, 1.5, done) + Math.sin(t * 2.6) * .08, lerp(-.5, -.1, done)); bot.rotation.y = lerp(.9, .35, done) + show * TAU * eOut(seg(t, 4.9, 5.9)); bot.rotation.z = Math.sin(t * 2) * .08;
+      bot.position.set(lerp(-1.42, -2.2, done), lerp(1.62, 1.5, done) + Math.sin(t * 2.6) * .08, lerp(-.5, -.1, done)); bot.rotation.y = lerp(.9, .35, done) + show * TAU * eOut(seg(t, 4.9, 5.9)); bot.rotation.z = Math.sin(t * 2) * .08;
       be.forEach(e => e.scale.y = (t % 2.9) < .12 ? .15 : 1);
       f.pos = path(t, [[0, [-1.7, 1.8, 6.3]], [3.2, [-1.3, 1.85, 6.8]], [4.8, [-.5, 1.75, 7.5]], [9.4, [.6, 1.65, 7.3]]]);
       f.look = path(t, [[0, [.25, 1.55, -.6]], [3.2, [.3, 1.6, -.6]], [4.8, [.5, 1.62, -.6]], [9.4, [.55, 1.62, -.6]]]); f.fov = 37;
