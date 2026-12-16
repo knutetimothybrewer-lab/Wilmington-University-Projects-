@@ -264,41 +264,78 @@ async function boot() {
   let last = performance.now(), acc = 0, frames = 0, visible = true, settle = 2;
   function tick(now) {
     requestAnimationFrame(tick);
-    const dt = Math.min(.1, (now - last) / 1000); last = now;
-    if (!playing || !visible || document.hidden) return;
+    const dt = Math.min(sound && !track.paused ? .5 : .1, (now - last) / 1000); last = now;      /* with the sound on, a slow device drops frames instead of slowing the film */
+    if (!playing || !visible || document.hidden) { soundHold(); return; }
     const before = time; time += dt;
+    if (sound) soundStep(dt);
     if (Math.floor(time / TOTAL) > Math.floor(before / TOTAL)) loops++;
     draw();
     /* step quality down if this device cannot keep the film smooth */
     acc += dt; frames++;
     if (frames >= 45) { const ms = acc / frames * 1000; if (settle > 0) settle--; else if (ms > 24 && q < 4) { q++; resize(); settle = 1; } acc = 0; frames = 0; }
   }
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; last = performance.now(); }), { threshold: .05 }).observe(stage);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; last = performance.now(); if (!visible) soundHold(); }), { threshold: .05 }).observe(stage);
+
+  /* ---------- sound (optional: the film is silent until a viewer turns it on) ----------
+     The soundtrack is one file as long as the film. While it plays, the picture keeps step with it: small differences are
+     taken up by the film's clock, a little each frame, so the music is never stretched; after a jump the soundtrack is moved instead. */
+  const bSnd = $('bSnd'), track = $('snd');
+  let sound = false, cued = 0, whole = false;
+  const filmT = () => ((time % TOTAL) + TOTAL) % TOTAL, around = d => d > TOTAL / 2 ? d - TOTAL : d < -TOTAL / 2 ? d + TOTAL : d;
+  function cue() { if (track.seeking) return; try { track.currentTime = Math.min(filmT(), (track.duration || TOTAL) - .02); } catch (e) { /* not loaded yet */ } cued = performance.now(); }
+  function start() { cue(); const p = track.play(); if (p) p.catch(e => { if (e && e.name !== 'AbortError') setSound(false); }); }
+  function soundStep(dt) {
+    if (track.paused) { start(); return; }
+    if (track.seeking || track.readyState < 3) return;
+    const d = around(track.currentTime - filmT()); dev.drift = d;
+    if (Math.abs(d) > .3) { if (performance.now() - cued > 1000) cue(); } else time += d * Math.min(1, dt * 2);
+  }
+  function soundHold() { if (track && !track.paused) track.pause(); }
+  function setSound(on) {
+    sound = on; bSnd.dataset.s = on ? 'on' : 'off'; bSnd.setAttribute('aria-pressed', on); bSnd.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+    document.body.classList.remove('tip');
+    if (!on) soundHold(); else if (playing) start();          /* started inside the click, so the browser allows it */
+  }
+  /* a few simple web servers cannot hand out the middle of a file, and then the browser cannot jump around in it: fetch it whole instead */
+  async function fetchWhole() {
+    if (whole) return; whole = true;
+    try { const r = await fetch(track.currentSrc); if (!r.ok) return; track.src = URL.createObjectURL(await r.blob()); if (sound && playing) start(); } catch (e) { /* keep what we have */ }
+  }
+  if (track && bSnd) {
+    bSnd.onclick = () => setSound(!sound);
+    track.addEventListener('loadedmetadata', () => {
+      const s = track.seekable, ok = s.length && s.end(s.length - 1) >= track.duration - 1;
+      if (!ok && !/^(blob|data):/.test(track.currentSrc)) fetchWhole(); else if (sound && Math.abs(around(track.currentTime - filmT())) > .3) cue();
+    });
+    track.addEventListener('error', () => { setSound(false); bSnd.hidden = true; });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) soundHold(); });
+  } else if (bSnd) bSnd.hidden = true;
 
   /* ---------- controls (optional: the film plays by itself) ---------- */
   const bPlay = $('bPlay'), bRe = $('bRe'), bFs = $('bFs');
-  function setPlay(p) { playing = p; last = performance.now(); bPlay.setAttribute('aria-label', p ? 'Pause' : 'Play'); bPlay.dataset.s = p ? 'pause' : 'play'; document.body.classList.toggle('paused', !p); if (!p) draw(); }
+  function setPlay(p) { playing = p; last = performance.now(); bPlay.setAttribute('aria-label', p ? 'Pause' : 'Play'); bPlay.dataset.s = p ? 'pause' : 'play'; document.body.classList.toggle('paused', !p); if (!p) { soundHold(); draw(); } }
   bPlay.onclick = () => setPlay(!playing);
-  bRe.onclick = () => { time = 0; loops = 0; setPlay(true); };
+  bRe.onclick = () => { time = 0; loops = 0; cued = 0; setPlay(true); };
   bFs.onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else (stage.requestFullscreen || stage.webkitRequestFullscreen || (() => {})).call(stage); };
   if (!(stage.requestFullscreen || stage.webkitRequestFullscreen)) bFs.hidden = true;
   $('bigPlay').onclick = () => setPlay(true);
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('button')) return;
     if (e.key === ' ' || e.key === 'k') { e.preventDefault(); setPlay(!playing); }
-    else if (e.key === 'ArrowRight') { time += 5; draw(); } else if (e.key === 'ArrowLeft') { time = Math.max(0, time - 5); draw(); }
-    else if (e.key === 'f') bFs.onclick();
+    else if (e.key === 'ArrowRight') { time += 5; cued = 0; draw(); } else if (e.key === 'ArrowLeft') { time = Math.max(0, time - 5); cued = 0; draw(); }
+    else if (e.key === 'f') bFs.onclick(); else if (e.key === 'm' && track && !bSnd.hidden) setSound(!sound);
   });
   if (reduce && !Q.has('t')) { time = TOTAL - 4.5; }
   setPlay(playing);
   if (Q.has('t')) document.body.classList.add('dev');
   $('load').classList.add('gone'); setTimeout(() => { $('load').hidden = true; }, 800); document.body.classList.add('ready');
+  if (track && !Q.has('t')) { document.body.classList.add('tip'); setTimeout(() => document.body.classList.remove('tip'), 9000); }      /* point out the speaker button for a few seconds */
 
   /* for making stills and video: step the clock by hand. shot() blends a few moments inside one frame into motion blur. */
   let accC = null;
   window.__wj = {
     total: TOTAL, wipe: WIPE, scenes: scenes.map(s => ({ id: s.id, start: s.start, dur: s.len, lead: s.lead, clock: s.clock })),
-    seek(t) { time = t; draw(); }, play: setPlay, dev, cat, camera, pass: { gtao, dof, bloom, grade, composer },
+    seek(t) { time = t; draw(); }, play: setPlay, sound: setSound, track, dev, cat, camera, pass: { gtao, dof, bloom, grade, composer },
     /* numbers for checking how smooth the motion is: camera, body, head and paws at time t (no picture is drawn) */
     probe(t) { const nr = dev.norender; dev.norender = true; time = t; draw(); dev.norender = nr; const w = o => { const p = o.getWorldPosition(v3()); return [p.x, p.y, p.z]; }; const d = camera.getWorldDirection(v3());
       return { cam: [camera.position.x, camera.position.y, camera.position.z], dir: [d.x, d.y, d.z], fov: camera.fov, root: w(cat.root), head: w(cat.head), hl: w(cat.arm.L.wr), hr: w(cat.arm.R.wr), sy: cat.root.scale.y, focus: dof.uniforms.focus.value, sc: active.id }; }, get time() { return time; }, get q() { return q; }, set q(v) { q = v; resize(); }, renderer,

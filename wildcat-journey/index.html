@@ -67,6 +67,13 @@ body{display:grid;place-items:center;font-family:'Atkinson Hyperlegible',Arial,s
 #ctl button:focus-visible,#bigPlay:focus-visible{box-shadow:0 0 0 .3cqw #fff}
 #ctl svg{width:46%;height:46%;fill:currentColor}
 #bPlay[data-s=pause] .pl,#bPlay[data-s=play] .pa{display:none}
+#bSnd svg{width:56%;height:56%}
+#bSnd[data-s=off] .on,#bSnd[data-s=on] .off{display:none}
+#bSnd[data-s=on]{background:#f9c31d;color:#07351a}
+#sndTip{order:-1;align-self:center;margin-right:.3cqw;font-weight:700;font-size:max(1.15cqw,11px);line-height:1.2;background:rgba(5,38,20,.88);color:#fff8e6;border-radius:4cqw;padding:.5cqw 1.1cqw;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.tip #ctl{opacity:1}
+.tip #sndTip,#bSnd[data-s=off]:hover~#sndTip,#bSnd[data-s=off]:focus-visible~#sndTip{opacity:1}
+@container (max-width:560px){#sndTip{display:none}}
 #bigPlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:11cqw;height:11cqw;display:none;z-index:6;border-width:.4cqw}
 #bigPlay svg{width:42%;height:42%;fill:currentColor;margin-left:8%}
 .paused.ready #bigPlay{display:grid}
@@ -101,9 +108,11 @@ body{display:grid;place-items:center;font-family:'Atkinson Hyperlegible',Arial,s
   <div id="fade" class="ov"></div>
 
   <div id="ctl">
+    <button id="bSnd" type="button" aria-label="Turn sound on" aria-pressed="false" data-s="off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7.4h3.2L10 3.6v12.8l-4.3-3.8H2.5z"/><g class="on" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12.6 7.5a3.5 3.5 0 0 1 0 5"/><path d="M14.9 5.3a6.6 6.6 0 0 1 0 9.4"/></g><g class="off" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 7.6l4.6 4.8M17.6 7.6L13 12.4"/></g></svg></button>
     <button id="bPlay" type="button" aria-label="Pause" data-s="pause"><svg class="pa" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="5" height="16" rx="1"/><rect x="12" y="2" width="5" height="16" rx="1"/></svg><svg class="pl" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2 L18 10 L5 18 Z"/></svg></button>
     <button id="bRe" type="button" aria-label="Start again"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 1-6.6 4.7l2.3.8A4.6 4.6 0 1 0 10 5.4V8L5.5 4.2 10 .5V3z"/></svg></button>
     <button id="bFs" type="button" aria-label="Full screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v2.4H4.4V8H2V2zm10 0h6v6h-2.4V4.4H12V2zM2 12h2.4v3.6H8V18H2v-6zm13.6 0H18v6h-6v-2.4h3.6V12z"/></svg></button>
+    <span id="sndTip" aria-hidden="true">Sound is off. Press the speaker for music.</span>
   </div>
   <button id="bigPlay" type="button" aria-label="Play the film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1 L19 10 L4 19 Z"/></svg></button>
 
@@ -111,18 +120,19 @@ body{display:grid;place-items:center;font-family:'Atkinson Hyperlegible',Arial,s
   <div id="nogl">This 3D film needs WebGL, which this browser or device has turned off. The picture above shows a scene from it.</div>
 
   <div id="story" class="sr">
-    A 3D animated film with no sound. The WU Wildcat, in a green WU sweater, arrives at school with a backpack, waves and walks in.
+    A 3D animated film. It plays silently until you press the Turn sound on button; the music and sound effects carry no words. The WU Wildcat, in a green WU sweater, arrives at school with a backpack, waves and walks in.
     In the hallway it passes seven classroom doors, one for each week of AI Literacy for Educators.
     Week 1, From Rules to Language: at a desk, the Wildcat watches word tokens travel to a data center and a predicted next word come back.
     Week 2, The Game Plan: as a football coach, it draws a play, checks off the CRAFT prompt steps and kicks a field goal.
     Week 3, The Build Yard: it stacks five giant bricks, one for each classroom material.
     Week 4, The Custom Garage: it tunes a car with a wrench while screens show Accommodate and Modify.
-    Week 5, The Swole Academy: it lifts a barbell while an AI detector machine gets it wrong.
+    Week 5, The Swole Academy: it fights through a very heavy back squat while a second Wildcat coaches it. An AI detector machine wrongly flashes "AI detected: 100%", then, when the Wildcat finishes the rep, changes to "100% authentic".
     Week 6, The Skyline Job: in a hard hat, it guides a crane to place the last beam.
     Week 7, Go for Launch: it presses the launch button and a shuttle lifts off.
     At the end, the Wildcat graduates in a cap with a certificate as confetti falls.
   </div>
 </main>
+<audio id="snd" src="soundtrack.mp3" preload="none" loop></audio>
 <script src="app.js"></script>
 </body>
 </html>
