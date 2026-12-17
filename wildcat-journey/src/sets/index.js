@@ -28,9 +28,12 @@ import w5 from './w5.js';
 import w6 from './w6.js';
 import w7 from './w7.js';
 import grad from './grad.js';
+import start from './start.js';
 
 export function buildScenes(ctx) {
   const only = new URLSearchParams(location.search).get('only');
+  /* ?only=start is not part of the film: it is the looping scene behind the homepage start page ("Click me to start our journey"), filmed from this page */
+  if (only === 'start') { SETS.auto = true; const s = start(ctx); SETS.auto = false; return [s]; }
   const all = [arrival, hall, w1, w2, w3, w4, w5, w6, w7, grad];
   SETS.auto = true;                               /* from here on, plain matte surfaces get a fine grain; the Wildcat was built before, so he keeps his own materials */
   const list = all.map(f => f(ctx));

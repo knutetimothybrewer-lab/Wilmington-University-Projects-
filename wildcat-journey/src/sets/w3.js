@@ -136,7 +136,7 @@ export default function w3({ cat }) {
       /* the Wildcat carries it in, glancing up each time a brick lands ahead */
       let p = st;
       const glance = Math.max(win(t, hit[1] - .12, hit[1] + .42, .14), win(t, hit[2] - .12, hit[2] + .42, .14), win(t, hit[3] - .12, hit[3] + .42, .14));
-      if (t <= stop) { p.head = [lerp(-.1, -.3, glance), lerp(-.45, -.05, glance), 0]; p.mood = -.2; p.jaw = lerp(.6, .85, glance); p.lean = [lean(t), p.lean[1] * .4, p.lean[2]]; }
+      if (t <= stop) { p.head = [lerp(-.1, -.3, glance), lerp(-.45, -.05, glance), 0]; p.mood = -.6; p.jaw = lerp(.6, .85, glance); p.lean = [lean(t), p.lean[1] * .4, p.lean[2]]; }
       else {
         /* squat, drive, hop: the knees bend exactly as much as the hips sink, so the feet stay put */
         const H = rise(t), y0 = Math.max(0, H), bob = Math.min(0, H) / CAT_S, a0 = Math.sin(PI * seg(t, T_TO, T_LD)), air = a0 * a0;
@@ -146,7 +146,7 @@ export default function w3({ cat }) {
         const settle = ss(t, stop, stop + .2), effort = ss(t, TA, T_B) * (1 - ss(t, TOSS - .04, TOSS + .12)), up = ss(t, T_L + .04, TOSS + .1);
         const el = Math.atan2(P[1] + .25 - 1.45, Math.max(.35, P[0] - X1));               /* how high the brick is, seen from his eyes */
         p = { pos: [X1, y0, Z0], face: PI / 2, bob, legL: leg, legR: leg.slice(), lean: [lean(t), 0, 0],
-          head: [lerp(lerp(-.1, .12, settle), -clamp(el * .8, .2, .74), up) + .1 * effort, lerp(-.45, 0, settle), 0], look: [0, .3 * up], jaw: lerp(lerp(.6, .3, effort), .95, up), mood: lerp(-.2, .9, effort) - .5 * up };
+          head: [lerp(lerp(-.1, .12, settle), -clamp(el * .8, .2, .74), up) + .1 * effort, lerp(-.45, 0, settle), 0], look: [0, .3 * up], jaw: lerp(lerp(.6, .3, effort), .95, up), mood: lerp(lerp(-.6, .45, effort), -.9, up) };
         if (t < TOSS) { p.armL = palm(1); p.armR = palm(-1); }
         else {
           /* after it leaves, the arms reach on after it, then come down into two hopeful fists while it is in the air */
@@ -168,6 +168,8 @@ export default function w3({ cat }) {
       done.position.set(TX - .4, 3.42 + Math.sin(t * 3) * .05, TZ + .4); done.scale.setScalar(Math.max(.001, pop(t, LAND + .25)));
       fly.upd((i, d) => { const b = fl[i]; d.position.set(b[0] + Math.sin(t * .3 + b[3]) * 1.5, b[1] + Math.sin(t * .7 + b[3] * 2) * .8, b[2]); d.rotation.set(t * b[4] * .6 + b[3], t * b[4] * .4, b[3]); d.scale.setScalar(.7 + b[5] * 1.3); });
       clouds.forEach((c, i) => { c.position.x = [-14, 9, 22, -28][i] + t * .35; });
+      /* the coat's gain for this light, measured on the picture: his lit fur reads as the official gold */
+      f.coat = path(t, [[0, [.8, 1.18, .52]], [5.7, [.78, 1.15, .5]], [6.3, [.95, 1.32, .62]], [9.8, [.95, 1.32, .62]]]);
       f.pos = path(t, [[0, [-3.4, .9, 7.4]], [1.6, [-3.2, .9, 7.3]], [4.4, [-.4, 1.1, 6.9]], [5.9, [.6, 1.3, 7.4]], [9.6, [1.6, 1.45, 6.9]]]);
       f.look = path(t, [[0, [-1.6, 1.45, 0]], [1.6, [-1.5, 1.45, 0]], [4.4, [.4, 1.55, 0]], [5.9, [.6, 2.0, 0]], [9.6, [.5, 2.0, 0]]]); f.fov = 38;
     },

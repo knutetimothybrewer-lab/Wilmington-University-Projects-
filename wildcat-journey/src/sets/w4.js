@@ -265,20 +265,21 @@ export default function w4({ cat }) {
       const b1 = win(t, .9, 1.9, .12), b2 = win(t, 2.3, 3.25, .12), work = Math.max(b1, b2), crank = Math.sin(t * 15) * work;
       const done = ss(t, 3.25, 3.68), show = ss(t, 4.5, 4.9);   /* the Wildcat straightens up before the hood comes down */
       const lean = { ...stand(t), pos: CP, face: .42, lean: [.3, 0, 0], bob: -.04,
-        armR: { to: [EP.x - .12, EP.y + .1 + crank * .1, EP.z - .1 + crank * .06], w: true, pole: [-1, -.3, -.6], thumb: [.8, .55, .2], curl: 1 }, armL: { to: [.37, 1.15, -1.07], w: true, pole: [1, -.6, -.6], curl: .15 }, head: [.22 - .2 * (1 - work), 0, 0], look: [0, -.5 * work], jaw: .3 + work * .3, mood: .9 };
-      const proud = { ...stand(t), pos: CP, face: .2, armL: ARM.thumbsUp(1), armR: { to: [-1.32, 2.2 + Math.sin(t * 7) * .05, .12], pole: [-1, -.5, -.3], thumb: [-.38, 1, .1], curl: 1 }, jaw: .9, mood: -.9, head: [-.05, 0, Math.sin(t * 3.5) * .06], bob: Math.sin(t * 7) * .012 * show };
+        armR: { to: [EP.x - .12, EP.y + .1 + crank * .1, EP.z - .1 + crank * .06], w: true, pole: [-1, -.3, -.6], thumb: [.81, -.32, -.46], curl: 1 }, armL: { to: [.37, 1.18, -1.07], w: true, pole: [1, -.6, -.6], curl: .15 }, head: [.22 - .2 * (1 - work), 0, 0], look: [0, -.5 * work], jaw: .3 + work * .3, mood: lerp(-.4, -.12, work) };
+      const proud = { ...stand(t), pos: CP, face: .2, armL: { ...ARM.thumbsUp(1), to: [.76, 1.52, .5] },      /* his fist held a little nearer his chest: clear of the hood's edge as it comes down */
+         armR: { to: [-1.32, 2.2 + Math.sin(t * 7) * .05, .12], pole: [-1, -.5, -.3], thumb: [-.38, 1, .1], curl: 1 }, jaw: .9, mood: -.9, head: [-.05, 0, Math.sin(t * 3.5) * .06], bob: Math.sin(t * 7) * .012 * show };
       /* the engine roars: he looks round at it; it goes: he rocks back with his paws up; then he waves it off down the street */
       const heed = ss(t, BURN + .05, BURN + .3), blast = win(t, GO - .06, GO + .75, .2), bye = ss(t, GO + .5, GO + 1.05);
-      const jolt = { ...stand(t), pos: CP, face: .05, lean: [-.26, 0, .05], bob: -.03, armL: { to: [1.0, 1.95, .5], pole: [1, -.4, -.5], curl: .1 }, armR: { to: [-1.05, 2.0, .45], pole: [-1, -.4, -.5], thumb: [-.38, 1, .1], curl: 1 }, jaw: 1, mood: .3, head: [-.12, -.35, 0], look: [-.6, 0] };
-      const wave = { ...stand(t), pos: CP, face: -.5, lean: [-.03, 0, 0], armL: ARM.hip(1), armR: { ...ARM.wave(-1, t), curl: 1 }, jaw: .85, mood: -.9, head: [-.04, -.62, Math.sin(t * 3.2) * .04], look: [-.5, .05] };
+      const jolt = { ...stand(t), pos: CP, face: .05, lean: [-.26, 0, .05], bob: -.03, armL: { to: [1.0, 1.95, .5], pole: [1, -.4, -.5], curl: .1 }, armR: { to: [-1.05, 2.0, .45], pole: [-1, -.4, -.5], thumb: [-.38, 1, .1], curl: 1 }, jaw: 1, mood: -.5, head: [-.12, -.35, 0], look: [-.6, 0] };
+      const wave = { ...stand(t), pos: CP, face: -.5, lean: [-.03, 0, 0], armL: ARM.hip(1), armR: { ...ARM.wave(-1, t), to: [-(1.34 + Math.sin(t * 9) * .18), 2.4 + Math.cos(t * 9) * .04, .1], thumb: [-.3, 1, .1], curl: 1 }, jaw: .85, mood: -.9, head: [-.04, -.62, Math.sin(t * 3.2) * .04], look: [-.5, .05] };
       let p = mix(lean, proud, done); p.face = lerp(lean.face, proud.face, done);
       const away = ss(t, GO - .1, GO + .15); if (away > 0) p.armL = mix({ armL: p.armL }, { armL: ARM.hip(1) }, away).armL;      /* once it goes, that paw keeps clear of the car as its cabin passes */
-      if (heed > 0) { p.head = [p.head[0] + .05 * heed, p.head[1] - .42 * heed, p.head[2] * (1 - heed)]; p.look = [-.7 * heed, 0]; p.jaw = lerp(p.jaw, .55, heed); p.mood = lerp(p.mood, .1, heed); }
+      if (heed > 0) { p.head = [p.head[0] + .05 * heed, p.head[1] - .42 * heed, p.head[2] * (1 - heed)]; p.look = [-.7 * heed, 0]; p.jaw = lerp(p.jaw, .55, heed); p.mood = lerp(p.mood, -.4, heed); }
       if (blast > 0) { const f0 = p.face; p = mix(p, jolt, blast); p.face = lerp(f0, jolt.face, blast); }
       if (bye > 0) { const f0 = p.face; p = mix(p, wave, bye); p.face = lerp(f0, wave.face, bye); }
       p.pos = CP;
       cat.pose({ ...p, t });
-      cat.hold('R', wr);
+      cat.hold('R', wr); wr.rotateX(.5 * (1 - done) + .65 * bye);   /* the wrench is tipped in his fist: towards the job over the engine, up and away from his face in the wave */
       /* sparks fly when the wrench is working */
       sparks.upd((i, d) => { const s = sp[i], k = ((t * 2.6 + s[1]) % 1); if (work < .5 || s[3] > work) { d.scale.setScalar(.001); return; } const r = k * (.5 + s[2] * .9); d.position.set(EP.x + Math.cos(s[0]) * r * .8, EP.y + .1 + Math.sin(k * PI) * .5 * s[2] + k * .2 - k * k * .5, EP.z + Math.sin(s[0]) * r * .8); d.rotation.set(s[0], s[0] * 2, 0); d.scale.setScalar(1.3 * (1 - k)); });
       /* holo screens light up as each job is done */
@@ -314,6 +315,8 @@ export default function w4({ cat }) {
       bot.position.set(lerp(-1.42, -2.2, done) - .35 * dodge, lerp(1.62, 1.5, done) + Math.sin(t * 2.6) * .08 + 1.15 * dodge, lerp(-.5, -.1, done) - .5 * dodge);
       bot.rotation.y = lerp(.9, .35, done) + show * TAU * eOut(seg(t, 4.9, 5.5)) + TAU * 2 * wake - 2.82 * ss(t, GO + .7, GO + 1.4); bot.rotation.z = Math.sin(t * 2) * .08 + .35 * Math.sin(wake * PI);
       be.forEach(e => e.scale.y = (t % 2.9) < .12 ? .15 : 1);
+      /* the coat's gain for this light, measured on the picture: his lit fur reads as the official gold */
+      f.coat = path(t, [[0, [.56, .89, .36]], [3.9, [.57, .9, .37]], [4.5, [.53, .84, .35]], [5.1, [.48, .78, .32]], [5.7, [.46, .76, .3]], [6.3, [.55, .88, .36]], [8.6, [.57, .89, .37]]]);
       f.pos = path(t, [[0, [-1.7, 1.8, 6.3]], [3.2, [-1.3, 1.85, 6.8]], [4.8, [-.5, 1.75, 7.5]], [5.5, [-.8, 1.8, 7.9]], [6.5, [-2.0, 2.1, 9.3]], [8.4, [-2.4, 2.15, 9.7]]]);
       f.look = path(t, [[0, [.25, 1.55, -.6]], [3.2, [.3, 1.6, -.6]], [4.8, [.5, 1.62, -.6]], [5.5, [.0, 1.55, -.7]], [6.5, [-3.1, 1.45, -2.4]], [8.4, [-3.6, 1.45, -3.0]]]); f.fov = 37;
       f.bloom = .36 + rev * .06;

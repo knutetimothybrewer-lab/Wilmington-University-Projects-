@@ -5,7 +5,7 @@ A 3D animated film, a little over two minutes long (2:18), that plays by itself 
 - **Live link (after merge):** https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/wildcat-journey/
 - No clicking needed. It starts on its own. Optional controls sit in the top right corner: sound, pause, replay, full screen (also M, Space, arrow keys, F).
 - It starts silent, because browsers do not let a page play sound by itself. Pressing the speaker button (or M) turns on an original soundtrack: music and sound effects, no words. The picture then keeps step with the sound.
-- Real 3D (WebGL, three.js) with lighting, soft shadows, depth of field and bloom. The Wildcat has plush fur, a fleece sweater, eyes that blink and look around, and squash-and-stretch on every hop. Original art only: the Wildcat is an original model in school colors, not the official logo, and no real brands appear.
+- Real 3D (WebGL, three.js) with lighting, soft shadows, depth of field and bloom. The Wildcat is the course's one shared 3D mascot (`../wildcat-3d/`, modelled on the official WU Wildcat picture): gold fur with real hair strands, the green knit WU sweater, eyes that blink and look around, and squash-and-stretch on every hop. No real brands appear.
 - The sets are detailed to match the Wildcat: brick with mortar lines, wood grain, brushed metal, paving, turf and fabric on every surface, polished floors and a lagoon that mirror what stands on them, and dressed backgrounds (a street of houses, a stadium crowd, a city skyline, a launch site).
 - Paced for reading: every scene has its own clock, so signs, captions and on-screen words stay up long enough to read. Camera moves are splined and smoothed, and the picture steps down in quality by itself on slower devices instead of stuttering.
 - With "reduce motion" turned on it does not autoplay. It shows the graduation scene with a play button.
@@ -41,7 +41,7 @@ A 3D animated film, a little over two minutes long (2:18), that plays by itself 
 - `poster.jpg`: the still shown while it loads.
 - `soundtrack.mp3`: the music and sound effects, exactly as long as the film. The page asks for it only when a viewer turns the sound on.
 - `sound/`: the soundtrack's source. It is written as code: `synth.py` (instruments and drums), `sfx.py` (sound effects), `score.py` (the music and where every sound goes), `master.py` (final loudness), `timeline.py` and `timeline.json` (the film's timing).
-- `src/`: the source. `cat.js` is the Wildcat (a jointed 3D model with arm reach, fingers and thumbs, shell fur and its own secondary motion), `kit.js` the shared building blocks, `main.js` the player, and `sets/` holds one file per scene.
+- `src/`: the source. `cat.js` passes on the shared Wildcat from `../wildcat-3d/src/` (a jointed 3D model with arm reach, fingers and thumbs, fur and its own secondary motion; the film uses its athlete build), `kit.js` the shared building blocks, `main.js` the player, and `sets/` holds one file per scene.
 
 ## Rebuild after changing anything in `src/`
 
@@ -51,7 +51,15 @@ npm install
 npm run build
 ```
 
-Add `?t=42` to the address to open the film paused at 42 seconds, and `?only=w3` to load a single scene (ids: arrive, hall, w1 to w7, grad).
+Add `?t=42` to the address to open the film paused at 42 seconds, and `?only=w3` to load a single scene (ids: arrive, hall, w1 to w7, grad, and start: the looping scene behind the homepage start page in `../journey-start/`).
+
+## The Wildcat in the film
+
+Since the fifth cut the film uses the shared model in place of its own earlier mascot. Three things keep him looking right in every scene:
+
+- **Gold.** Fur lights up differently in every set, so each shot carries a coat gain (`coat: [r, g, b]` in a set's `ENV`, or `f.coat` for a light that changes) that was tuned on rendered frames until the lit fur measured the official gold. After relighting a set, measure again on a still; do not trust the numbers in the code.
+- **Face.** `mood` is friendly for teaching moments and sterner only while he strains, as in the Week 5 squat.
+- **From behind.** In the shots where he walks away from the camera his tail is held low and swishes (`p.tail`), because a tail tip that points at the camera reads as a dark spot on him.
 
 ## Sets and surfaces
 

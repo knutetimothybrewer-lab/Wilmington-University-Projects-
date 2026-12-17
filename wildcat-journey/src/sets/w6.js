@@ -159,7 +159,7 @@ export default function w6({ cat }) {
       /* the Wildcat signals "lower... lower... hold!", then celebrates */
       const sig = 1 - ss(t, LAND - .15, LAND + .2), yay = ss(t, LAND + .4, LAND + .8);
       let p = { ...stand(t), pos: [-.9, 0, 1.3], face: -.1, lean: [-.08 * sig, .35 * sig, 0], head: [-.42 * sig, .5 * sig, 0], look: [.5 * sig, .6 * sig],
-        armL: { to: [1.0 + Math.cos(t * 6) * .16, 2.2 + Math.sin(t * 6) * .16 - ss(t, 3.6, LAND) * .5, .25], pole: [1, -.6, -.3], thumb: [-.7, .3, .4], curl: .1 }, armR: ARM.hip(-1), jaw: .5 + .3 * Math.max(0, Math.sin(t * 6)), mood: .5 };
+        armL: { to: [1.0 + Math.cos(t * 6) * .16, 2.2 + Math.sin(t * 6) * .16 - ss(t, 3.6, LAND) * .5, .25], pole: [1, -.6, -.3], thumb: [-.7, .3, .4], curl: .1 }, armR: ARM.hip(-1), jaw: .5 + .3 * Math.max(0, Math.sin(t * 6)), mood: -.35 };
       const J = jump(t, LAND + .4, { h: .22, k: yay * (1 - ss(t, LAND + 2.2, LAND + 2.8)) });
       if (t > LAND - .15) p = mix(p, { ...stand(t), pos: [-.9, 0, 1.3], face: .1, armL: ARM.thumbsUp(1), armR: ARM.cheer(-1, t), jaw: 1, mood: -1, bob: J.bob, legL: J.legL, legR: J.legR }, yay), p.pos = [-.9, J.y, 1.3];
       cat.pose({ ...p, t });
@@ -168,6 +168,8 @@ export default function w6({ cat }) {
       gold.emissiveIntensity = win(t, LAND + .1, LAND + 1.6, .35) * .9 + ss(t, LAND + 1.4, LAND + 2) * .12;
       ban.position.set(3.7, 3.2 + Math.sin(t * 2.6) * .04, 0); ban.rotation.set(.1, -.36, 0); ban.scale.setScalar(Math.max(.001, .92 * pop(t, LAND + 1.2)));
       clouds.forEach((c, i) => { c.position.x = [-30, 22, 55][i] + t * .5; });
+      /* the coat's gain for this light, measured on the picture: his lit fur reads as the official gold */
+      f.coat = path(t, [[5.1, [.94, 1.51, .61]], [6.3, [1.12, 1.75, .73]]]);
       f.pos = path(t, [[0, [-1.6, 11.4, 4.2]], [1.1, [-1.8, 10.8, 4.5]], [2.2, [-2.6, 5.8, 5.8]], [3.3, [-2.95, 1.9, 6.3]], [LAND + .6, [-2.7, 1.3, 6.6]], [10.2, [-2.0, 1.5, 7.4]]]);
       const wide = path(t, [[1.4, [1.0, 4.4, -2]], [3.1, [1.3, 3.2, -2]], [LAND, [1.5, 2.9, -1.5]], [10.2, [1.5, 2.35, -1]]]), w = ss(t, 1.4, 3.6);
       f.look = [lerp(bx, wide[0], w), lerp(by + .1, wide[1], w), lerp(bz, wide[2], w)]; f.fov = 50;

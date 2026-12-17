@@ -184,8 +184,8 @@ export default function w1({ cat }) {
       const type = win(t, .7, 2.6, .25), aha = ss(t, 6.75, 7.05);
       const sit = { pos: [-2.25, 0, 0], face: PI / 2 - .12, bob: -.34 + (.5 + .5 * Math.sin(t * 10)) * .05 * aha, legL: [1.45, 1.5, -.15, .05], legR: [1.45, 1.5, -.15, .05], lean: [.1 - aha * .16, 0, 0], wag: 1.6 };
       const ky = (s, ph) => [-1.2 + .02 * s, .64 + Math.max(0, Math.sin(t * 17 + ph)) * .05 * type, s * .15];
-      const typing = { face: PI / 2 - .12, armL: { to: ky(-1, 0), w: true, pole: [-.4, -.6, -1], thumb: [-1, .2, 0], curl: .25 }, armR: { to: ky(1, PI), w: true, pole: [-.4, -.6, 1], thumb: [1, .2, 0], curl: .25 }, head: [.2, -.1, 0], look: [0, -.4], jaw: .25, mood: .4 };
-      const watch = { face: PI / 2 - .12, armL: typing.armL, armR: typing.armR, head: [-.2, -.55, 0], look: [.2, .5], jaw: .6, mood: -.2 };
+      const typing = { face: PI / 2 - .12, armL: { to: ky(-1, 0), w: true, pole: [-.4, -.6, -1], thumb: [-1, .2, 0], curl: .25 }, armR: { to: ky(1, PI), w: true, pole: [-.4, -.6, 1], thumb: [1, .2, 0], curl: .25 }, head: [.2, -.1, 0], look: [0, -.4], jaw: .3, mood: -.3 };
+      const watch = { face: PI / 2 - .12, armL: typing.armL, armR: typing.armR, head: [-.2, -.55, 0], look: [.2, .5], jaw: .65, mood: -.7 };
       const cheer = { armL: ARM.cheer(1, t), armR: ARM.cheer(-1, t + .4), head: [-.2, -.15, 0], jaw: 1, mood: -1, face: .55 };
       let p = mix(typing, watch, ss(t, 2.4, 2.9)); p = mix(p, cheer, aha);
       /* the Wildcat follows the tokens with its head */
@@ -211,6 +211,8 @@ export default function w1({ cat }) {
       bulb.position.set(-2.7, 2.0 + Math.sin(t * 3) * .03, .0); bulb.scale.setScalar(Math.max(.001, pop(t, 6.85, .4))); rays.rotation.z = t * 1.5;
       scrL.intensity = .9 + Math.sin(t * 13) * .08; scr.material.color.setRGB(.56 * 1.5, .9 * 1.5, 1.5);
       /* camera: slow push and drift */
+      /* the coat's gain for this light, measured on the picture: his lit fur reads as the official gold */
+      f.coat = path(t, [[0, [1.04, 1.42, .68]], [2.7, [1.04, 1.38, .68]], [3.9, [1.06, 1.3, .69]], [6.85, [1.05, 1.3, .68]], [7.4, [.8, 1.05, .52]], [9.6, [.81, 1.08, .53]]]);
       f.pos = path(t, [[0, [-1.2, 1.3, 4.6]], [2.3, [-.9, 1.35, 4.9]], [3.5, [.75, 1.6, 8.3]], [6.6, [.6, 1.6, 8.0]], [8.2, [-.9, 1.45, 5.6]], [9.4, [-.86, 1.45, 5.5]]]); f.look = path(t, [[0, [-1.6, 1.12, 0]], [2.3, [-1.4, 1.2, 0]], [3.5, [.75, 1.6, 0]], [6.6, [.6, 1.6, 0]], [8.2, [-1.3, 1.4, 0]], [9.4, [-1.3, 1.4, 0]]]); f.fov = 37;
       f.bloom = .55 + think * .15;
     },

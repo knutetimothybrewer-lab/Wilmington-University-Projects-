@@ -127,12 +127,12 @@ export default function w2({ cat }) {
       routes.forEach((r, i) => { const k = seg(t, 1.0 + i * .45, 1.9 + i * .45); r.m.geometry.setDrawRange(0, Math.floor(r.n * k / 3) * 3); r.ah.visible = k >= 1; });
       checks.forEach((c, i) => c.scale.setScalar(Math.max(.001, pop(t, 2.0 + i * .42, .3))));
       const tapY = 2.42 - clamp(Math.floor((t - 1.9) / .42), 0, 4) * .36, tapK = Math.sin(clamp((t - 2.0) / .42 % 1, 0, 1) * PI);
-      const coach = { ...stand(t), pos: [-1.75, 0, .75], face: .5, armL: { to: [1.2, tapY + .1, .3 + tapK * .16], pole: [.4, -1, -.3], thumb: [0, 1, .3], curl: .15 }, armR: ARM.hip(-1), head: [0, .55 - .5 * ss(t, 2.6, 3.1) + .5 * ss(t, 3.4, 3.8), 0], look: [.5, 0], jaw: .45 + .4 * Math.max(0, Math.sin(t * 8)), mood: .3 };
+      const coach = { ...stand(t), pos: [-1.75, 0, .75], face: .5, armL: { to: [1.2, tapY + .1, .3 + tapK * .16], pole: [.4, -1, -.3], thumb: [0, 1, .3], curl: .15 }, armR: ARM.hip(-1), head: [0, .55 - .5 * ss(t, 2.6, 3.1) + .5 * ss(t, 3.4, 3.8), 0], look: [.5, 0], jaw: .45 + .4 * Math.max(0, Math.sin(t * 8)), mood: -.6 };
       let p = coach;
       const run0 = 4.35, hit = KT - .08;
       if (t > run0 - .25) {
         const r = stroll(t, run0, hit + .1, [-1.75, 0, .75], [4.55, 0, 1.6], { stride: 2.1, amp: 1.35, fwd: .12 });
-        r.mood = .9; r.jaw = .7;
+        r.mood = .35; r.jaw = .7;
         p = mix(coach, r, ss(t, run0 - .25, run0 + .1)); p.pos = r.pos; p.face = lerp(.5, r.face, ss(t, run0 - .25, run0 + .1));
         if (t > hit - .22) {      /* plant the left foot and swing the right leg through the ball */
           const k = seg(t, hit - .22, hit + .3), sw = k < .4 ? lerp(-.9, 1.5, eIn(k / .4)) : lerp(1.5, .5, (k - .4) / .6);
@@ -142,7 +142,7 @@ export default function w2({ cat }) {
         }
         if (t > hit + .3) {       /* watch it fly, then celebrate */
           const up = ss(t, 7.0, 7.25), J = jump(t, 7.05, { h: .34, k: up });
-          const watch = { ...stand(t), pos: [4.6, 0, 1.6], face: PI / 2, head: [-.35, 0, 0], armL: ARM.hip(1), armR: { to: [-.3, 2.15, .55], pole: [-1, -.5, 0], thumb: [1, 0, 0], curl: .1 }, mood: .2, jaw: .4 };
+          const watch = { ...stand(t), pos: [4.6, 0, 1.6], face: PI / 2, head: [-.35, 0, 0], armL: ARM.hip(1), armR: { to: [-.3, 2.15, .55], pole: [-1, -.5, 0], thumb: [1, 0, 0], curl: .1 }, mood: -.4, jaw: .5 };
           const yes = { ...stand(t), pos: [4.6, J.y, 1.6], face: lerp(PI / 2, .1, up), armL: ARM.cheer(1, t), armR: ARM.cheer(-1, t + .3), jaw: 1, mood: -1, bob: J.bob, legL: J.legL, legR: J.legR };
           p = mix(mix(p, watch, ss(t, hit + .3, hit + .6)), yes, up); p.pos = yes.pos; p.face = yes.face;
         }
@@ -164,9 +164,9 @@ export default function w2({ cat }) {
       bulbM.forEach((m, k) => m.color.set(0xffe9a8).multiplyScalar(good > .5 ? (Math.sin(t * 14 + k * PI) > 0 ? 3.2 : .5) : 1.6));
       conf.upd((i, d) => { const c = cf[i], k = (t - 7.05) * (.5 + c[3] * .5); if (k < 0) { d.scale.setScalar(.001); return; } d.position.set(4.6 + (c[0] - .5) * 7, 5.5 - k * 2.4 + c[1] * 2.5, 1.6 + (c[2] - .5) * 5); d.rotation.set(t * 5 + i, t * 3 + i * 2, i); if (d.position.y < .05) d.scale.setScalar(.001); });
       /* cameras */
-      if (t < 4.3) { f.pos = path(t, [[0, [.3, 1.5, 7.4]], [4.3, [-.5, 1.55, 6.2]]]); f.look = path(t, [[0, [.2, 1.35, 0]], [4.3, [0, 1.4, 0]]]); f.fov = 36; }
-      else if (t < 6.35) { f.pos = path(t, [[4.3, [-3.4, 1.3, 5.6]], [6.35, [.2, 1.1, 4.6]]]); f.look = path(t, [[4.3, [.5, 1.3, 1]], [5.7, [5.2, 1.2, 1.4]], [6.35, [10, 4.5, .8]]]); f.fov = 40; }
-      else { f.pos = path(t, [[6.35, [-.4, 1.3, 6.0]], [10, [1.4, 1.5, 6.6]]]); f.look = path(t, [[6.35, [10.5, 3.5, .3]], [7.3, [11.5, 3.6, 0]], [8.2, [8.5, 2.5, .8]], [10, [7.6, 2.1, 1]]]); f.fov = 42; }
+      if (t < 4.3) { f.coat = [1.48, 1.96, .96]; f.pos = path(t, [[0, [.3, 1.5, 7.4]], [4.3, [-.5, 1.55, 6.2]]]); f.look = path(t, [[0, [.2, 1.35, 0]], [4.3, [0, 1.4, 0]]]); f.fov = 36; }
+      else if (t < 6.35) { f.coat = [1.7, 2.3, 1.1]; f.pos = path(t, [[4.3, [-3.4, 1.3, 5.6]], [6.35, [.2, 1.1, 4.6]]]); f.look = path(t, [[4.3, [.5, 1.3, 1]], [5.7, [5.2, 1.2, 1.4]], [6.35, [10, 4.5, .8]]]); f.fov = 40; }
+      else { f.coat = [1.62, 2.14, 1.05]; f.pos = path(t, [[6.35, [-.4, 1.3, 6.0]], [10, [1.4, 1.5, 6.6]]]); f.look = path(t, [[6.35, [10.5, 3.5, .3]], [7.3, [11.5, 3.6, 0]], [8.2, [8.5, 2.5, .8]], [10, [7.6, 2.1, 1]]]); f.fov = 42; }
       f.bloom = .6 + good * .25 * (1 - ss(t, 8, 9.4));
     },
   };

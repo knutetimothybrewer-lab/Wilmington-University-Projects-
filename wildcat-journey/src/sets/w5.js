@@ -143,23 +143,24 @@ export default function w5({ cat }) {
   const ban = sign(['COACH FIRST.', 'DETECTORS CAN BE WRONG.'], 4.5, 1.02, { bg: '#0b5a2b', fg: '#f9c31d', fgs: ['#f9c31d', '#fff8e6'], sizes: [1.15, .85], px: 1024, border: '#f9c31d', glow: 1.05 }); g.add(ban);
 
   /* the barbell: it rides on the Wildcat's upper back, and its ends droop and whip under the load (cat units) */
-  const steel = mat(0xb9bec6, { m: .9, r: .25, t: 'metal', tl: true }), BAR = [0, 1.03, -.415];
+  const steel = mat(0xb9bec6, { m: .9, r: .25, t: 'metal', tl: true }), BAR = [0, 1.08, -.4];   /* across his shoulders, as it sits on a lifter (the banner's squat uses the same spot) */
   const bb = grp({ p: BAR });
   cyl(.03, .03, 1.24, steel, { r: [0, 0, PI / 2], to: bb }, 12);
   const wing = [-1, 1].map(s => {
     const a = grp({ p: [s * .62, 0, 0], to: bb });
     cyl(.03, .03, .6, steel, { p: [s * .3, 0, 0], r: [0, 0, PI / 2], to: a }, 12);
     const b = grp({ p: [s * .6, 0, 0], to: a });
-    cyl(.046, .046, .84, steel, { p: [s * .42, 0, 0], r: [0, 0, PI / 2], to: b }, 14);
+    cyl(.046, .046, 1.0, steel, { p: [s * .5, 0, 0], r: [0, 0, PI / 2], to: b }, 14);
     cyl(.08, .08, .05, steel, { p: [s * .03, 0, 0], r: [0, 0, PI / 2], to: b }, 16);
-    [[.375, 0xd6312a], [.375, 0xd6312a], [.375, 0x2a6fd6], [.375, 0xf9c31d], [.35, 0x2fae5a]].forEach((pl, i) => b.add(plate(pl[0], .1, pl[1], { p: [s * (.115 + i * .108), 0, 0] })));
-    cyl(.07, .07, .07, mat(0x33373d, { m: .6, r: .4 }), { p: [s * .685, 0, 0], r: [0, 0, PI / 2], to: b }, 14);
+    /* big, thick bumper plates: 60 cm across, like the ones on the banner */
+    let px = .06; [[.5, .15, 0xd6312a], [.5, .15, 0xd6312a], [.5, .15, 0x2a6fd6], [.5, .15, 0xf9c31d], [.42, .12, 0x2fae5a]].forEach(pl => { b.add(plate(pl[0], pl[1], pl[2], { p: [s * (px + pl[1] / 2), 0, 0] })); px += pl[1] + .008; });
+    cyl(.07, .07, .07, mat(0x33373d, { m: .6, r: .4 }), { p: [s * (px + .04), 0, 0], r: [0, 0, PI / 2], to: b }, 14);
     return { a, b, s };
   });
   const GRIP = { L: cat.wristFor('L', [.97, BAR[1], BAR[2]], [.25, -1, -.7], [-1, 0, 0]), R: cat.wristFor('R', [-.97, BAR[1], BAR[2]], [-.25, -1, -.7], [1, 0, 0]) };
 
   /* the coach: a second Wildcat in a white coach's top and a cap, with a whistle and a clipboard */
-  const coach = new Wildcat({ sweater: 0xf3efe2, sheen: 0xffffff, rib: ['#0d6330', '#064a22', '#12793b'], chest: 'COACH', chestFg: '#0e6b34', chestInk: '#f3efe2' });
+  const coach = new Wildcat({ quality: 'film', build: 'athlete', sweater: 0xf3efe2, sheen: 0xffffff, rib: ['#0d6330', '#064a22', '#12793b'], ribHem: ['#e6e1d0', '#c9c2ad', '#f6f2e6'], chest: 'COACH', chestFg: '#0e6b34', chestInk: '#f3efe2', chestSize: 340 });
   coach.wear(['cap', 'whistle']); g.add(coach.root);
   const clip = grp({ to: g }), cbd = grp({ p: [0, 0, .1], to: clip });
   rbox(.02, .22, .3, .008, mat(0x7a5230, { r: .7 }), { to: cbd });
@@ -171,8 +172,8 @@ export default function w5({ cat }) {
   /* how deep the squat is, 0 standing to 1 at the bottom: down, a bounce, a long grind with a stall, then up to lockout */
   const depth = t => path(t, [[0, 0], [1.25, 0], [1.5, -.03], [2.65, 1], [2.92, .95], [3.5, .8], [4.3, .88], [5.0, .72], [5.6, .5], [6.1, .24], [6.55, 0], [12, 0]]);
   return {
-    id: 'w5', dur: 10.8, clock: clock(.5, [10.8, 1.25]), group: g, ...wk(5),
-    env: ENV({ sky: [0x8a8c90, 0x8a8c90, 0x8a8c90], fog: [0x8a7a66, 40, 120], hemi: [0xfff2dc, 0x7a6a55, .5], key: [0xffeed2, 1.8, -.35, .75, .65], rim: [0xffe2a8, .55, .35, .6, -.7], env: .25, shadow: 9, center: [0, 0, 0], bloom: .18 }),
+    id: 'w5', dur: 10.8, clock: clock(.5, [10.8, 1.25]), group: g, cats: [coach], ...wk(5),
+    env: ENV({ sky: [0x8a8c90, 0x8a8c90, 0x8a8c90], fog: [0x8a7a66, 40, 120], hemi: [0xfff2dc, 0x7a6a55, .5], key: [0xffeed2, 1.8, -.35, .75, .65], rim: [0xffe2a8, .55, .35, .6, -.7], env: .25, shadow: 9, center: [0, 0, 0], bloom: .18, coat: [.96, 1.51, .63] }),      /* coat: the gain that makes both Wildcats' lit fur read as the official gold in this light */
     enter() { cat.torso.add(bb); }, leave() { cat.torso.remove(bb); },
     update(t, f) {
       cat.wear(['headband']);
@@ -184,7 +185,7 @@ export default function w5({ cat }) {
       cat.pose({ t, pos: [CX - Math.sin(FA) * back * CAT_S, .08, .2 - Math.cos(FA) * back * CAT_S], face: FA, bob: -.33 * sq, lean: [lean, 0, Math.sin(t * 27) * .012 * strain],
         head: [-(lean - .1) * .9 - .1 * strain + up * -.08, lookK * .55, Math.sin(t * 33) * .02 * strain], footL: [.38, .16, back, .35, ko], footR: [-.38, .16, back, .35, ko],
         armL: { to: GRIP.L, t: true, pole: [.25, -1, -.7], thumb: [-1, 0, 0], curl: 1 }, armR: { to: GRIP.R, t: true, pole: [-.25, -1, -.7], thumb: [1, 0, 0], curl: 1 },
-        jaw: lerp(lerp(.4, .1, strain) + gasp * .5, 1, up), mood: lerp(lerp(.2, 1, ss(t, 1.2, 2.6)), -1, up), blink: strain * .58 * (1 - gasp), look: [lookK * .5, .1 * strain], wag: 1 - strain * .7 });
+        jaw: lerp(lerp(.4, .1, strain) + gasp * .5, 1, up), mood: lerp(lerp(-.2, .8, ss(t, 1.2, 2.6)), -1, up), blink: strain * .58 * (1 - gasp), look: [lookK * .5, .1 * strain], wag: 1 - strain * .7 });
       /* the bar bends under the load, bounces at the bottom and rings at lockout */
       const whip = .05 * Math.exp(-Math.max(0, t - 2.66) * 4) * Math.sin((t - 2.66) * 22) * (t > 2.66 ? 1 : 0) + .04 * Math.exp(-Math.max(0, t - 6.56) * 4.5) * Math.sin((t - 6.56) * 24) * (t > 6.56 ? 1 : 0);
       const bend = .045 + .03 * clamp(sq) + whip + Math.sin(t * 37) * .006 * strain;
@@ -194,12 +195,12 @@ export default function w5({ cat }) {
       const scoopT = t * 9.5 + (t > 5.5 ? (t - 5.5) * (t - 5.5) * 3 : 0), scoop = .5 - .5 * Math.cos(scoopT), urge = (ss(t, 2.75, 3.0) * (1 - ss(t, 3.35, 3.5)) + ss(t, 4.8, 5.0)) * (1 - ss(t, 6.5, 6.6));
       const J = jump(t, 6.62, { h: .2, period: .6, k: cheerK });
       const hold = { to: [.74, .8, .1], pole: [1, -.2, -.9], thumb: [-1, 0, .15], curl: 1 };
-      let p = { ...stand(t), lean: [.1, 0, 0], armL: hold, armR: ARM.hip(-1), head: [.05 + .12 * ss(t, 1.6, 2.6), -.12, 0], jaw: .7 + Math.sin(t * 11) * .15, mood: -.2 };
+      let p = { ...stand(t), lean: [.1, 0, 0], armL: hold, armR: ARM.hip(-1), head: [.05 + .12 * ss(t, 1.6, 2.6), -.12, 0], jaw: .7 + Math.sin(t * 11) * .15, mood: -.6 };
       const down = ss(t, 1.3, 1.6) * (1 - ss(t, 2.7, 2.9));
       if (down > 0) p = mix(p, { ...p, bob: -.05 * ss(t, 1.5, 2.6), armR: { to: [-.42, lerp(1.4, .78, ss(t, 1.5, 2.6)), .72], pole: [-1, -.4, -.5], thumb: [1, 0, .3], curl: .1 } }, down);
-      if (urge > 0) p = mix(p, { ...p, bob: -.07 * (1 - scoop), lean: [.16, 0, 0], armR: { to: [-.5, .8 + .62 * scoop, .66 + .08 * Math.sin(scoopT)], pole: [-1, -.6, -.4], thumb: [-1, .2, .4], curl: .15 }, head: [.12 - .1 * scoop, -.12, 0], jaw: .75 + .25 * scoop, mood: .1 }, urge);
+      if (urge > 0) p = mix(p, { ...p, bob: -.07 * (1 - scoop), lean: [.16, 0, 0], armR: { to: [-.5, .8 + .62 * scoop, .66 + .08 * Math.sin(scoopT)], pole: [-1, -.6, -.4], thumb: [-1, .2, .4], curl: .15 }, head: [.12 - .1 * scoop, -.12, 0], jaw: .75 + .25 * scoop, mood: -.3 }, urge);
       /* he turns and shakes the clipboard at the machine */
-      if (turn > 0) p = mix(p, { ...stand(t), lean: [-.04, 0, 0], armR: ARM.hip(-1), armL: { to: [1.0 + Math.sin(t * 17) * .09, 1.75 + Math.cos(t * 17) * .05, .55], pole: [1, -.8, -.3], thumb: [-.25, 1, .1], curl: 1 }, head: [0, .5 + Math.sin(t * 13) * .16, 0], jaw: .6 + Math.sin(t * 17) * .2, mood: .9 }, turn);
+      if (turn > 0) p = mix(p, { ...stand(t), lean: [-.04, 0, 0], armR: ARM.hip(-1), armL: { to: [1.0 + Math.sin(t * 17) * .09, 1.75 + Math.cos(t * 17) * .05, .55], pole: [1, -.8, -.3], thumb: [-.25, 1, .1], curl: 1 }, head: [0, .5 + Math.sin(t * 13) * .16, 0], jaw: .6 + Math.sin(t * 17) * .2, mood: .45 }, turn);
       if (cheerK > 0) p = mix(p, { ...stand(t), bob: J.bob, legL: J.legL, legR: J.legR, armL: ARM.cheer(1, t), armR: ARM.cheer(-1, t + .3), jaw: 1, mood: -1, head: [-.08, 0, 0] }, cheerK);
       if (proud > 0) p = mix(p, { ...stand(t), armL: hold, armR: ARM.thumbsUp(-1), jaw: .9, mood: -.9, head: [0, .2, Math.sin(t * 3.4) * .05], bob: Math.sin(t * 6) * .01 }, proud);
       coach.pose({ ...p, t, pos: [KX, J.y, KZ], face: lerp(lerp(-.8, 1.05, turn), -.3, proud) });

@@ -122,8 +122,8 @@ export default function w7({ cat }) {
       /* the Wildcat: paw hovering, slam, look back, then pure joy */
       const press = ss(t, PRESS - .16, PRESS) * (1 - ss(t, PRESS + .12, PRESS + .4));
       const bx = -1.0, bz = 1.75, by = 1.47;
-      const ready = { ...stand(t), pos: CP, face: .25, armL: { to: [bx + .02, by + .62 - (.5 + .5 * Math.sin(t * 6)) * .1 - press * .6, bz], w: true, pole: [1, -.2, -.6], thumb: [-.6, .3, .6], curl: .05 }, armR: ARM.hip(-1), head: [.05, .25, 0], look: [.4, -.3], jaw: .45, mood: .8, lean: [.05 + press * .12, .12, 0] };
-      const back = { ...stand(t), pos: CP, face: .25 + 1.9, lean: [-.1, 0, 0], head: [-.45, .2, 0], armL: { to: [.8, 1.9, .5], pole: [1, -.6, 0], curl: 0 }, armR: { to: [-.8, 1.9, .5], pole: [-1, -.6, 0], curl: 0 }, jaw: .9, mood: -.6 };
+      const ready = { ...stand(t), pos: CP, face: .25, armL: { to: [bx + .02, by + .62 - (.5 + .5 * Math.sin(t * 6)) * .1 - press * .6, bz], w: true, pole: [1, -.2, -.6], thumb: [-.6, .3, .6], curl: .05 }, armR: ARM.hip(-1), head: [.05, .25, 0], look: [.4, -.3], jaw: .4, mood: -.15, lean: [.05 + press * .12, .12, 0] };
+      const back = { ...stand(t), pos: CP, face: .25 + 1.9, lean: [-.1, 0, 0], head: [-.45, .2, 0], armL: { to: [.8, 1.9, .5], pole: [1, -.6, 0], curl: 0 }, armR: { to: [-.8, 1.9, .5], pole: [-1, -.6, 0], curl: 0 }, jaw: .9, mood: -.9 };
       const J = jump(t, 6.2, { h: .34, k: ss(t, 6.2, 6.45) });
       const joy = { ...stand(t), pos: [CP[0], CP[1] + J.y, CP[2]], face: .15, armL: ARM.cheer(1, t), armR: ARM.cheer(-1, t + .3), jaw: 1, mood: -1, bob: J.bob, legL: J.legL, legR: J.legR };
       const k1 = ss(t, PRESS + .35, PRESS + .8), k2 = ss(t, 5.9, 6.3);
@@ -147,6 +147,8 @@ export default function w7({ cat }) {
       conf.upd((i, d) => { const c = cf[i], k = (t - 6.25) * (.45 + c[3] * .5); if (k < 0) { d.scale.setScalar(.001); return; } d.position.set(CP[0] + (c[0] - .5) * 6, 4.6 - k * 2.2 + c[1] * 2, CP[2] + (c[2] - .5) * 4); d.rotation.set(t * 5 + i, t * 3 + i * 2, i); if (d.position.y < .35) d.scale.setScalar(.001); });
       /* camera: over the console to the pad, tilt up with the climb, then back to the Wildcat */
       const sh = rumble * .03;
+      /* the coat's gain for this light, measured on the picture: his lit fur reads as the official gold */
+      f.coat = path(t, [[0, [1.23, 1.72, .8]], [1.5, [1.17, 1.68, .76]], [3.3, [1.13, 1.67, .73]], [3.9, [1.5, 2.1, .98]], [4.5, [1.5, 2.1, .98]], [5.4, [1.35, 1.95, .88]], [6.3, [1.27, 1.72, .83]], [10.6, [1.29, 1.72, .84]]]);
       f.pos = path(t, [[0, [-3.6, 1.6, 6.4]], [PRESS, [-3.2, 1.55, 5.9]], [6.0, [-3.9, 1.3, 6.6]], [11.2, [-3.4, 1.45, 6.2]]]); f.shake = sh;
       f.look = path(t, [[0, [.6, 2.3, 0]], [PRESS, [.8, 2.5, 0]], [4.4, [3.2, 4.5, -20]], [6.0, [3.4, 6.5 + Math.min(y, 26) * .16, -20]], [7.0, [.2, 3.2, 0]], [11.2, [.4, 3.6, 0]]]); f.fov = path(t, [[0, 40], [4.4, 44], [11.2, 44]]);
       f.exposure = 1 + burn * .05; f.bloom = .5 - burn * .15;

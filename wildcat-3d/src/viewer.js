@@ -20,14 +20,14 @@ function boot() {
   const S = {
     q: qs.get('q') || (small ? 'film' : 'hero'), pose: qs.get('pose') || 'mascot', view: qs.get('view') || 'threeq',
     mood: qs.has('mood') ? +qs.get('mood') : null, jaw: qs.has('jaw') ? +qs.get('jaw') : null,
-    wear: (qs.get('wear') || '').split(',').filter(Boolean), bg: qs.get('bg') || 'green', spin: qs.has('spin'), t: 0,
+    wear: (qs.get('wear') || '').split(',').filter(Boolean), bg: qs.get('bg') || 'green', spin: qs.has('spin'), t: 0, build: qs.get('build') || undefined,
   };
   const renderer = makeRenderer(canvas), { scene, key } = studio(renderer);
   const camera = new THREE.PerspectiveCamera(26, 1, .1, 60);
   const BG = { green: 0x0c4a26, light: 0xf1ede0, gold: 0xe9ae1c, night: 0x0d1830 };
   scene.background = new THREE.Color(BG[S.bg] ?? BG.green);
   const t0 = performance.now();
-  let wc = new Wildcat({ quality: S.q }); scene.add(wc.root);
+  let wc = new Wildcat({ quality: S.q, build: S.build }); scene.add(wc.root);
   const built = performance.now() - t0;
   const ctl = new OrbitControls(camera, canvas); ctl.enableDamping = true; ctl.minDistance = 1.2; ctl.maxDistance = 12; ctl.maxPolarAngle = Math.PI * .56;
   const setView = v => { S.view = v; aim(camera, v, camera.aspect); ctl.target.set(...VIEWS[v].at); ctl.update(); };
@@ -80,7 +80,7 @@ function boot() {
   });
   /* a slower computer gets the lighter coat automatically (or choose with ?q=hero, ?q=film, ?q=lite) */
   const stat = () => { $('#stats').textContent = `${Math.round(wc.stats.strands / 1000)}k hairs · ${(wc.stats.tris / 1e6).toFixed(1)}M triangles · ${S.q} quality`; };
-  const swap = q => { scene.remove(wc.root); wc.root.traverse(x => { if (x.geometry) x.geometry.dispose(); }); S.q = q; wc = new Wildcat({ quality: q }); scene.add(wc.root); stat(); };
+  const swap = q => { scene.remove(wc.root); wc.root.traverse(x => { if (x.geometry) x.geometry.dispose(); }); S.q = q; wc = new Wildcat({ quality: q, build: S.build }); scene.add(wc.root); stat(); };
   stat(); document.body.classList.add('ready');
   let last = performance.now(), slow = 0, seen = 0;
   (function loop(now) {

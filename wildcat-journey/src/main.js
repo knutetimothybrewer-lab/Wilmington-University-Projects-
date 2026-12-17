@@ -8,7 +8,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Wildcat } from './cat.js';
+import { Wildcat, furView } from './cat.js';
 import { buildScenes } from './sets/index.js';
 
 const $ = id => document.getElementById(id);
@@ -104,7 +104,7 @@ async function boot() {
   const rim = new THREE.DirectionalLight(0xffffff, 1); scene.add(rim, rim.target);
 
   useRenderer(renderer);                         /* the sets draw their surface textures with it as they are built */
-  const cat = new Wildcat();
+  const cat = new Wildcat({ quality: Q.get('fur') || 'film', build: 'athlete' });   /* the same Wildcat as on the homepage banner: sweater cut at the waist, outside his legs */
   const scenes = buildScenes({ cat, scene });
   /* each scene has a clock: keys of [seconds on screen, seconds of its own story], so the parts with words to read can run slower */
   let T0 = 0; scenes.forEach(s => { s.clock = s.clock || [[0, 0], [s.dur * PACE, s.dur]]; s.lead = s.clock.lead || 0; s.len = s.lead + s.clock[s.clock.length - 1][0]; s.start = T0; T0 += s.len; s.group.visible = false; scene.add(s.group); });
@@ -170,6 +170,7 @@ async function boot() {
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     composer.setPixelRatio(dpr); composer.setSize(w, h); gtao.setSize(Math.ceil(w * dpr / 2), Math.ceil(h * dpr / 2)); mirRT.setSize(Math.ceil(w * dpr / 2), Math.ceil(h * dpr / 2));
     camera.aspect = w / h; camera.updateProjectionMatrix();
+    furView(renderer);                            /* guard hairs are never drawn thinner than a pixel, so they need the picture's height */
     const H = h * dpr, mb = Math.max(3, H * .0085);
     dof.uniforms.px.value.set(1 / (w * dpr), 1 / H); dof.uniforms.maxBlur.value = mb; dof.uniforms.radScale.value = mb * mb / 52;
     gtao.enabled = aoBlend.enabled = dof.enabled = q < 2; key.castShadow = q < 4;
@@ -233,6 +234,7 @@ async function boot() {
   /* ---------- timeline ---------- */
   let time = Number(Q.get('t')) || 0, playing = !Q.has('t') && !reduce;
   const f = {}, dev = { cam: null, norender: false, skipCovered: false };
+  const COAT1 = [1, 1, 1]; let coat = [0, 0, 0], coatSc = null;
   const tgt = v3(), hp = v3(), fw = v3();
   /* the camera follows its planned path through a soft filter, like a camera operator, and snaps only on a cut */
   const cam = { t: -1e9, raw: [0, 0, 0], rawL: [0, 0, 0], pos: [0, 0, 0], posM: [0, 0, 0], look: [0, 0, 0], lookM: [0, 0, 0], fov: [35], fovM: [35], foc: [8], focM: [8] };
@@ -249,6 +251,9 @@ async function boot() {
     f.pos = [0, 2, 10]; f.look = [0, 1, 0]; f.fov = 35;
     sc.update(path(Math.max(0, lt - sc.lead), sc.clock), f, t);
     if (dev.after) dev.after(f, cat);
+    /* the coat is lifted or tinted for each set's lighting, so the lit fur reads as the official gold everywhere (env.coat, or f.coat for a light that changes) */
+    const cg = dev.coat || f.coat || sc.env.coat || COAT1;
+    if (cg[0] !== coat[0] || cg[1] !== coat[1] || cg[2] !== coat[2] || sc !== coatSc) { coat = cg.slice(); coatSc = sc; cat.coatGain(coat); if (sc.cats) sc.cats.forEach(c => c.coatGain(coat)); }
     if (dev.cam) { f.pos = dev.cam.pos; f.look = dev.cam.look; if (dev.cam.fov) f.fov = dev.cam.fov; if (dev.cam.dof !== undefined) f.dof = dev.cam.dof; }
     /* camera smoothing */
     const dt = time - cam.t, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -259,7 +264,7 @@ async function boot() {
       cam.t = time; cam.raw = f.pos.slice(); cam.rawL = f.look.slice();
     }
     /* a touch of handheld drift, and any shake the scene asks for */
-    const sh = f.shake || 0, dr = .011;
+    const sh = f.shake || 0, dr = f.drift ?? .011;      /* a scene that loops sets f.drift = 0 and moves the camera itself, so the loop closes exactly */
     camera.position.set(cam.pos[0] + Math.sin(t * .53 + 1) * dr + Math.sin(t * 27) * sh, cam.pos[1] + Math.sin(t * .71 + 2) * dr * .7 + Math.sin(t * 34 + 1) * sh, cam.pos[2] + Math.sin(t * .43) * dr + Math.sin(t * 41 + 2) * sh);
     tgt.set(cam.look[0] + Math.sin(t * .61 + 4) * dr, cam.look[1] + Math.sin(t * .47 + 5) * dr * .7, cam.look[2]);
     camera.up.set(Math.sin(f.rollCam || 0), Math.cos(f.rollCam || 0), 0);
@@ -272,7 +277,7 @@ async function boot() {
     /* how big the Wildcat is on screen decides how much fur is worth drawing */
     cat.head.getWorldPosition(hp); camera.getWorldDirection(fw);
     const hd = hp.sub(camera.position).dot(fw), ppu = hd > .3 ? renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360) * hd) : 0;
-    cat.furLod(q > 2 ? 0 : ss(ppu, 95, 190));
+    cat.furLod(dev.fur ?? (q > 2 ? 0 : Math.max(.08, ss(ppu, 60, 150))));   /* never fully off: bare skin reads a shade darker than fur, and the change would show */
     /* focus: on the Wildcat's face unless the scene picks another distance */
     if (q < 2) {
       let fd = f.focus;
@@ -373,7 +378,7 @@ async function boot() {
   let accC = null;
   window.__wj = {
     total: TOTAL, wipe: WIPE, scenes: scenes.map(s => ({ id: s.id, start: s.start, dur: s.len, lead: s.lead, clock: s.clock })),
-    seek(t) { time = t; draw(); }, play: setPlay, sound: setSound, track, dev, cat, camera, pass: { gtao, dof, bloom, grade, composer, mirRT, MIRROR },
+    seek(t) { time = t; draw(); }, play: setPlay, sound: setSound, track, dev, cat, get cat2() { const s = scenes.find(s => s.cats); return s ? s.cats[0] : null; }, camera, pass: { gtao, dof, bloom, grade, composer, mirRT, MIRROR },
     /* numbers for checking how smooth the motion is: camera, body, head and paws at time t (no picture is drawn) */
     probe(t) { const nr = dev.norender; dev.norender = true; time = t; draw(); dev.norender = nr; const w = o => { const p = o.getWorldPosition(v3()); return [p.x, p.y, p.z]; }; const d = camera.getWorldDirection(v3());
       return { cam: [camera.position.x, camera.position.y, camera.position.z], dir: [d.x, d.y, d.z], fov: camera.fov, root: w(cat.root), head: w(cat.head), hl: w(cat.arm.L.wr), hr: w(cat.arm.R.wr), sy: cat.root.scale.y, focus: dof.uniforms.focus.value, sc: active.id }; }, get time() { return time; }, get q() { return q; }, set q(v) { q = v; resize(); }, renderer,

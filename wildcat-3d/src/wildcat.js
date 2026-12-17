@@ -7,10 +7,12 @@
      hero  close-ups and stills (finest mesh, full fur)
      film  full-body animation in a scene (default)
      lite  small on screen, or many cats at once (no guard hairs)
-   Other options: sweater, sheen (colours), rib ([base, dark, light] css colours), chest (text), chestFg, chestInk. */
+   Other options: sweater, sheen (colours), rib ([base, dark, light] css colours), ribHem (the same for the hem band alone),
+   chest (text), chestFg, chestInk, chestSize (letter height for a word other than WU; 230 unless given). */
 import { THREE, C, mat, sph, cap, cone, cyl, lathe, torus, rbox, box, grp, ctex, normalTex, v3, clamp, lerp, ss, PI, TAU, FONT_D, tube, bar, follow, bake, mesh } from './kit.js';
 import { Sculpt, ell, rcone, squash, both, skin, castIn, gradient } from './sculpt.js';
 import { FUR, dress, shells, strands } from './fur.js';
+import { HEM, athleteTorso, athleteHips, hemGeo, waistCut, drape, restKnit } from './athlete.js';
 
 export const CAT_S = 0.6;
 const HIP_Y = .84, SHX = .69, SHY = .9, UA = .50, FA = .46, GRIP_X = .125, GRIP_Y = .2;
@@ -63,7 +65,7 @@ function ribTex(c = ['#066a3b', '#034a29', '#0e8850']) {
 const rep = (t, u, v) => { const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(u, v); c.needsUpdate = true; return c; };
 
 /* the chest letters. WU is drawn as shapes (no font needed); other words use the display font. */
-function chestTex(text = 'WU', fg = '#ffffff', ink = '#1d1a16') {
+function chestTex(text = 'WU', fg = '#ffffff', ink = '#1d1a16', size = 230) {
   return ctex(1024, 900, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     g.save(); g.translate(w / 2 + 34, h / 2 + 8); g.transform(1, 0, -.22, 1, 0, 0); g.lineJoin = 'round';
@@ -90,7 +92,7 @@ function chestTex(text = 'WU', fg = '#ffffff', ink = '#1d1a16') {
         path.bezierCurveTo(...P(82, 112), ...P(0, 112), ...P(0, 66));
       });
     } else {
-      let px = 230; g.font = `${px}px ${FONT_D}`;
+      let px = size; g.font = `${px}px ${FONT_D}`;
       const mw = g.measureText(text).width; if (mw > 800) { px = Math.floor(px * 800 / mw); g.font = `${px}px ${FONT_D}`; }
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.lineWidth = px * .2; g.strokeStyle = ink; g.strokeText(text, 8, 8);
@@ -248,7 +250,7 @@ export class Wildcat {
       L: { T: z3(), Tm: z3(), P: z3(), Pm: z3(), H: z3(), Hm: z3(), c: [.9, .9], cm: [.9, .9] }, R: { T: z3(), Tm: z3(), P: z3(), Pm: z3(), H: z3(), Hm: z3(), c: [.9, .9], cm: [.9, .9] } };
     const swCol = o.sweater ?? 0x067a45, swSheen = o.sheen ?? 0x3fae78;
 const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swSheen, 34, 23);
-    const ribMap = ribTex(o.rib), rib = n => new THREE.MeshPhysicalMaterial({ map: rep(ribMap, n / 4, 1), normalMap: rep(ribNormal(), n / 4, 1), normalScale: new THREE.Vector2(1.6, 1.6), roughness: .93, sheen: .8, sheenRoughness: .5, sheenColor: new THREE.Color(swSheen) });
+    const ribMap = ribTex(o.rib), ribHem = o.ribHem ? ribTex(o.ribHem) : ribMap, rib = (n, map = ribMap) => new THREE.MeshPhysicalMaterial({ map: rep(map, n / 4, 1), normalMap: rep(ribNormal(), n / 4, 1), normalScale: new THREE.Vector2(1.6, 1.6), roughness: .93, sheen: .8, sheenRoughness: .5, sheenColor: new THREE.Color(swSheen) });
     const ink = mat(C.ink, { r: .6 }), claw = mat(0xfff3d6, { r: .28, phys: { clearcoat: .6, clearcoatRoughness: .2 } }), pad = mat(0x4a332d, { r: .55 });
     this.m = { fur, ink, claw, pad };
 
@@ -256,15 +258,24 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     const pelvis = this.pelvis = grp({ p: [0, HIP_Y, 0], to: root });
     const torso = this.torso = grp({ to: pelvis });
 
-    /* --- sweater body: one soft shape from hem to collar, with the shoulders blended in --- */
-    const torsoF = this.torsoF = new Sculpt().add(ell(0, .34, 0, .5, .58, .4)).add(ell(0, .76, 0, .66, .4, .47), .14).add(both(ell(.25, .76, .27, .27, .2, .2)), .12)
+    /* --- sweater body: one soft shape from hem to collar, with the shoulders blended in.
+       build: 'athlete' (the banner's and the film's Wildcat, see athlete.js): a V-shaped torso in a sweater that stops at the waist like a
+       shirt and rides up over a raised leg, with gold fur hips below it --- */
+    const athlete = this.athlete = o.build === 'athlete', layers = [];
+    const torsoF = this.torsoF = athlete ? athleteTorso() : new Sculpt().add(ell(0, .34, 0, .5, .58, .4)).add(ell(0, .76, 0, .66, .4, .47), .14).add(both(ell(.25, .76, .27, .27, .2, .2)), .12)
       .add(both(ell(.65, .92, 0, .275, .25, .265)), .14).add(ell(0, 1.02, -.02, .44, .17, .31), .12).cut((x, y, z) => y + .1).fn();
-    mesh(skin(torsoF, [-1, -.16, -.6], [1, 1.26, .6], .014 * Q.h), knitBody, { to: torso });
-    lathe([[.38, -.13], [.47, -.12], [.495, -.02], [.49, .07], [.47, .09]], rib(104), { s: [1, 1, .8], n: 96, to: torso });
+    if (athlete) {
+      knitBody.side = THREE.DoubleSide; restKnit(knitBody);
+      layers.push([mesh(waistCut(torsoF, .014 * Q.h), knitBody, { to: torso }), 0], [mesh(hemGeo(torsoF), rib(104, ribHem), { to: torso }), .02]);
+    } else {
+      mesh(skin(torsoF, [-1, -.16, -.6], [1, 1.26, .6], .014 * Q.h), knitBody, { to: torso });
+      lathe([[.38, -.13], [.47, -.12], [.495, -.02], [.49, .07], [.47, .09]], rib(104, ribHem), { s: [1, 1, .8], n: 96, to: torso });
+    }
     /* a thick rolled collar */
     mesh(new THREE.TorusGeometry(.3, .092, 20, 72), rib(72), { p: [0, 1.15, .0], r: [PI / 2, 0, 0], s: [1, .92, .8], to: torso });
     /* the chest letters, laid onto the curve of the sweater */
-    torso.add(this._patch(torsoF, [-.62, .62], [.37, .91], .014, new THREE.MeshStandardMaterial({ map: chestTex(o.chest, o.chestFg, o.chestInk), transparent: true, alphaTest: .5, roughness: .7 })));
+    const patch = this._patch(torsoF, [-.62, .62], athlete ? [.39, .93] : [.37, .91], .014, new THREE.MeshStandardMaterial({ map: chestTex(o.chest, o.chestFg, o.chestInk, o.chestSize), transparent: true, alphaTest: .5, roughness: .7 }));
+    torso.add(patch); layers.push([patch, .014]);
 
     /* --- legs --- */
     this.leg = {};
@@ -282,6 +293,12 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
       });
       this.leg[k] = { hip, knee, ank, s };
     });
+    if (athlete) {
+      /* gold fur hips below the hem, combed down like his legs; no fur where they go up inside the sweater */
+      const hips = this.hips = mesh(skin(athleteHips(), [-.6, -.34, -.5], [.6, .26, .45], .014 * Q.h), fur, { to: torso });
+      this._coat(hips, { len: .04, paint: (x, y, z, nx, ny, nz, p) => { gold(x, y, z, nx, ny, nz, p); p[3] = 1 - ss(y, HEM[0] - .01, HEM[0] + .05); }, hairs: { density: 9000, len: .06, width: .0026, lean: .7, tipUp: .15 } });
+      this.drape = drape(this, layers);     /* pose() calls it: the hem rides up over a raised thigh instead of the thigh coming through the knit */
+    }
 
     /* --- tail: gold with a dark tip --- */
     this.tail = [];
@@ -495,7 +512,35 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     rbox(.52, .34, .12, .05, mat(C.gold, { r: .7 }), { p: [0, .33, -.77], to: bp });
     rbox(.5, .08, .38, .03, mat(C.greenDeep, { r: .8 }), { p: [0, .9, -.56], to: bp });
     cyl(.035, .035, .1, mat(C.ink), { p: [0, .96, -.56], to: bp }, 10);
-    [1, -1].forEach(s => torus(.36, .045, mat(C.greenDeep, { r: .85 }), { p: [s * .34, .62, -.06], r: [0, PI / 2, 0], s: [1, 1.12, 1], to: bp }, TAU, 28));
+    /* shoulder straps that lie on the sweater. Each is a loop round the shoulder that keeps to one tilted plane, like the armhole of a waistcoat:
+       out of the top of the pack, over the shoulder beside the collar, straight down the front of the chest and away under the arm, then round
+       his side to the foot of the pack. From the front that is one straight band that tucks behind the arm, with no turn in it (a strap that
+       ran down the chest and turned a corner there looked like braces; Knute, Dec 17 2026: "his backpack straps look off") */
+    const strapM = mat(C.greenDeep, { r: .85 }), buckleM = mat(C.gold, { r: .45, m: .5 }), tf = this.torsoF, gN = [0, 0, 0];
+    const LOOP = this.athlete ? [.5, 1.1, .68, .55] : [.45, 1.08, .6, .55];      /* the plane of the loop, seen from the front: it crosses the shoulder at [x, y] and passes under the arm at [x, y] */
+    [1, -1].forEach(s => {
+      const [xt, yt, xu, yu] = LOOP, el = Math.hypot(xt - xu, yt - yu), ex = s * (xt - xu) / el, ey = (yt - yu) / el, P0 = [s * (xt + xu) / 2, (yt + yu) / 2, -.02];
+      const pts = [v3(s * .3, .8, -.52)], on = (c, d) => { const t = castIn(tf, c, d, 1.4), q = v3(c[0] + d[0] * t, c[1] + d[1] * t, c[2] + d[2] * t); pts.push(q); return q; };
+      let end;
+      for (let i = 0; i <= 18; i++) { const th = lerp(2.2, -1.5, i / 18); end = on(P0, [ex * Math.sin(th), ey * Math.sin(th), Math.cos(th)]); }      /* round the loop: back of the shoulder, over it, down the front, under the arm */
+      const ya = end.y, pa = Math.atan2(Math.abs(end.x), end.z);
+      for (let i = 1; i <= 6; i++) { const k = i / 6, ph = lerp(pa, 2.6, k), y = lerp(ya, .27, k); on([0, y, 0], [s * Math.sin(ph), 0, Math.cos(ph)]); }      /* and round his side to the foot of the pack */
+      pts.push(v3(s * .3, .24, -.52));
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = 128, rs = 10, hw = .052, ht = .024, pos = [], nor = [], idx = [], c = v3(), T = v3(), N = v3(), B = v3();
+      const frame = u => { curve.getPointAt(u, c); curve.getTangentAt(u, T); gradient(tf, c.x, c.y, c.z, .01, gN);
+        N.set(gN[0], gN[1], gN[2]).addScaledVector(T, -(gN[0] * T.x + gN[1] * T.y + gN[2] * T.z)).normalize(); B.crossVectors(T, N).normalize(); };
+      let ub = 0;
+      for (let i = 0; i <= n; i++) {
+        frame(i / n); if (!ub && c.z > .1 && c.y < yt - .17) ub = i / n;      /* the slider buckle sits on the front of the shoulder */
+        for (let j = 0; j < rs; j++) { const a = j / rs * TAU, cb = Math.cos(a), sn = Math.sin(a);
+          pos.push(c.x + B.x * cb * hw + N.x * (sn * ht + .012), c.y + B.y * cb * hw + N.y * (sn * ht + .012), c.z + B.z * cb * hw + N.z * (sn * ht + .012));
+          const nb = cb / hw, nn = sn / ht, nl = Math.hypot(nb, nn); nor.push((B.x * nb + N.x * nn) / nl, (B.y * nb + N.y * nn) / nl, (B.z * nb + N.z * nn) / nl); }
+      }
+      for (let i = 0; i < n; i++) for (let j = 0; j < rs; j++) { const a = i * rs + j, b = i * rs + (j + 1) % rs, d = a + rs, e = b + rs; idx.push(a, d, b, b, d, e); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+      mesh(g, strapM, { to: bp });
+      frame(ub); const bk = rbox(.132, .05, .03, .012, buckleM, { to: bp }); bk.position.copy(c).addScaledVector(N, .034); bk.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(B, T, N));
+    });
     /* headset (coach / flight director) */
     const hs = A.headset = grp({ to: head, vis: false });
     const dk = mat(0x23262b, { r: .45, m: .3 });
@@ -506,27 +551,58 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     /* hard hat (ears poke through) */
     const hh = A.hardhat = grp({ to: head, vis: false });
     const hy = this.hatMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .35 });
-    hh.add(new THREE.Mesh(new THREE.SphereGeometry(.5, 32, 16, 0, TAU, 0, PI / 2), hy)); hh.children[0].position.set(0, .64, .03); hh.children[0].scale.set(1.04, .62, 1.0); hh.children[0].castShadow = true;
-    cyl(.56, .56, .035, hy, { p: [0, .645, .1], s: [1, 1, 1.12], to: hh }, 32);
-    rbox(.1, .3, .9, .04, hy, { p: [0, .86, .03], s: [1, .5, 1], to: hh });
-    /* hi-vis vest */
+    hh.add(new THREE.Mesh(new THREE.SphereGeometry(.5, 32, 16, 0, TAU, 0, PI / 2), hy)); hh.children[0].position.set(0, .7, .03); hh.children[0].scale.set(1.04, .62, 1.0); hh.children[0].castShadow = true;
+    cyl(.56, .56, .035, hy, { p: [0, .705, .1], s: [1, 1, 1.12], to: hh }, 32);
+    rbox(.1, .3, .9, .04, hy, { p: [0, .92, .03], s: [1, .5, 1], to: hh });   /* worn high enough for his brows to show under the brim */
+    /* hi-vis vest, cut from the shape of the sweater itself so it sits on the chest and shoulders: open down the front (the WU shows), with armholes and a neckline that clears the collar */
     const vest = A.vest = grp({ to: torso, vis: false });
-    const vp = [[.5, .0], [.52, .1], [.57, .38], [.63, .68], [.62, .88], [.52, 1.03]];
-    lathe(vp, mat(0xff7a1a, { r: .8, side: THREE.DoubleSide }), { n: 30, phi0: .34, phi: TAU - .68, s: [1, 1, .8], to: vest });
-    [.18, .5].forEach(y => lathe([[this._rad(vp, y) + .006, y], [this._rad(vp, y + .09) + .006, y + .09]], mat(0xf4f1c8, { r: .3, e: 0xf4f1c8, ei: .25, side: THREE.DoubleSide }), { n: 30, phi0: .34, phi: TAU - .68, s: [1, 1, .8], to: vest, cast: false }));
+    const vOr = mat(0xff7a1a, { r: .8, side: THREE.DoubleSide }), vSt = mat(0xf4f1c8, { r: .3, e: 0xf4f1c8, ei: .25, side: THREE.DoubleSide });
+    const vOpen = y => (y < .62 ? lerp(.22, .29, ss(y, .1, .4)) : lerp(.29, .4, ss(y, .62, .86)));      /* half the width of the open front at height y */
+    const vKeep = (x, y, z) => { const ax = Math.abs(x), e = (ax - .8) / .3, h = (y - .92) / .44; return e * e + h * h >= 1 && (z < 0 || ax >= vOpen(y) - .004); };
+    const sheet = (nu, nv, ray, m, lift, cast = true) => {
+      const pos = [], nor = [], ok = [], idx = [], g3 = [0, 0, 0];
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+        const [c, d] = ray(i / nu, j / nv), t = castIn(tf, c, d, 1.6), x = c[0] + d[0] * t, y = c[1] + d[1] * t, z = c[2] + d[2] * t;
+        gradient(tf, x, y, z, .008, g3); pos.push(x + g3[0] * lift, y + g3[1] * lift, z + g3[2] * lift); nor.push(g3[0], g3[1], g3[2]); ok.push(t > 0 && vKeep(x, y, z));
+      }
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; if (ok[a] && ok[b] && ok[c] && ok[d]) idx.push(a, b, c, b, d, c); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+      return mesh(g, m, { to: vest, cast });
+    };
+    /* a band round the body, from one edge of the open front to the other (the angle where the front edge falls is found for each height) */
+    const round = (y0, y1) => (u, v) => { const y = lerp(y0, y1, v), xo = vOpen(y); let a = .6; for (let i = 0; i < 4; i++) a = Math.asin(clamp(xo / Math.max(.05, castIn(tf, [0, y, 0], [Math.sin(a), 0, Math.cos(a)], 1.6)), 0, .99));
+      const ph = lerp(a, TAU - a, u); return [[0, y, 0], [Math.sin(ph), 0, Math.cos(ph)]]; };
+    const over = (s, x0, x1, a0, a1) => (u, v) => { const th = lerp(a0, a1, v); return [[s * lerp(x0, x1, u), .66, -.02], [0, Math.sin(th), Math.cos(th)]]; };   /* a strip over one shoulder */
+    sheet(300, 84, round(.1, .86), vOr, .02);
+    [.17, .47].forEach(y => sheet(300, 6, round(y, y + .09), vSt, .027, false));
+    [1, -1].forEach(s => { sheet(14, 48, over(s, .4, .52, .26, PI - .26), vOr, .021); sheet(4, 64, over(s, .425, .49, -.28, PI + .28), vSt, .028, false); });
     /* gym headband */
     const hb = A.headband = grp({ to: head, vis: false });
-    torus(.43, .05, mat(0xe03a30, { r: .8 }), { p: [0, .66, .03], r: [PI / 2, 0, 0], s: [1, .9, .9], to: hb });
+    {  /* a soft band shaped to the head itself: across the forehead above the brows, lower at the back, and proud of the fur (a plain ring sank into it) */
+      const hf = this.headF, NU = 120, NV = 10, pos = [], idx = [], g3 = [0, 0, 0];
+      for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
+        const ph = i / NU * TAU, v = j / NV, y = lerp(.6, .742, Math.pow(.5 + .5 * Math.cos(ph), .8)) + (v - .5) * .1, d = [Math.sin(ph), 0, Math.cos(ph)];
+        const t = castIn(hf, [0, y, .02], d, 1.2), x = d[0] * t, z = .02 + d[2] * t, l = .004 + .052 * Math.pow(Math.sin(PI * v), .5);
+        gradient(hf, x, y, z, .008, g3); pos.push(x + g3[0] * l, y + g3[1] * l, z + g3[2] * l);
+      }
+      for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      mesh(g, mat(0xe03a30, { r: .85, side: THREE.DoubleSide }), { to: hb });
+    }
     /* coach's cap (ears poke through) and a whistle on a lanyard */
     const cp = A.cap = grp({ to: head, vis: false }), capM = mat(0x0e6b34, { r: .75 }), capG = mat(C.gold, { r: .6 });
-    cp.add(new THREE.Mesh(new THREE.SphereGeometry(.5, 32, 16, 0, TAU, 0, PI / 2), capM)); cp.children[0].position.set(0, .655, .02); cp.children[0].scale.set(1.03, .56, .98); cp.children[0].castShadow = true;
-    cyl(.34, .34, .035, capM, { p: [0, .672, .36], r: [.2, 0, 0], s: [1, 1, .9], to: cp }, 28);
-    cyl(.35, .35, .02, capG, { p: [0, .655, .365], r: [.2, 0, 0], s: [1, 1, .9], to: cp, cast: false }, 28);
-    sph(.045, capG, { p: [0, .94, .02], to: cp }, 10, 8);
-    rbox(.26, .15, .03, .02, mat(0xfff8e6, { r: .8 }), { p: [0, .8, .43], r: [-.5, 0, 0], to: cp, cast: false });
+    cp.add(new THREE.Mesh(new THREE.SphereGeometry(.5, 32, 16, 0, TAU, 0, PI / 2), capM)); cp.children[0].position.set(0, .7, .02); cp.children[0].scale.set(1.03, .56, .98); cp.children[0].castShadow = true;
+    cyl(.34, .34, .035, capM, { p: [0, .717, .36], r: [.2, 0, 0], s: [1, 1, .9], to: cp }, 28);
+    cyl(.35, .35, .02, capG, { p: [0, .7, .365], r: [.2, 0, 0], s: [1, 1, .9], to: cp, cast: false }, 28);
+    sph(.045, capG, { p: [0, .985, .02], to: cp }, 10, 8);
+    rbox(.26, .15, .03, .02, mat(0xfff8e6, { r: .8 }), { p: [0, .845, .43], r: [-.5, 0, 0], to: cp, cast: false });   /* worn high enough for his brows to show under the peak */
     const wh = A.whistle = grp({ to: torso, vis: false }), whM = mat(0xd7dbe0, { m: .85, r: .25 });
-    torus(.33, .014, mat(0xd6312a, { r: .7 }), { p: [0, 1.0, .1], r: [PI / 2 - .5, 0, 0], s: [1, 1.25, 1], to: wh, cast: false }, TAU, 30);
-    cyl(.05, .05, .07, whM, { p: [0, .76, .5], r: [0, 0, PI / 2], to: wh }, 14); box(.05, .035, .11, whM, { p: [0, .775, .57], to: wh });
+    {  /* the lanyard comes out from under the collar on each side and lies on the chest down to the whistle */
+      const WY = .93, zc = castIn(tf, [0, WY, 0], [0, 0, 1], 1.2), cord = mat(0xd6312a, { r: .7 });      /* the whistle hangs above the chest letters, not on them */
+      [1, -1].forEach(sd => { const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10, x = sd * .2 * Math.pow(1 - u, 1.15), y = lerp(1.09, WY + .04, u); pts.push([x, y, castIn(tf, [x, y, 0], [0, 0, 1], 1.2) + .016]); }
+        wh.add(tube(pts, .013, cord, { n: 24, rs: 6 })); });
+      cyl(.05, .05, .07, whM, { p: [0, WY, zc + .04], r: [0, 0, PI / 2], to: wh }, 14); box(.05, .035, .11, whM, { p: [0, WY + .015, zc + .11], to: wh });
+    }
     /* graduation cap */
     const gc = A.gradcap = grp({ p: [0, .86, .0], to: head, vis: false });
     cyl(.27, .3, .16, mat(C.greenDeep, { r: .7 }), { p: [0, .0, 0], to: gc }, 24);
@@ -592,10 +668,15 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
      p.pos [x,y,z] world, p.face heading (radians, 0 = +Z), p.bob, p.lean [x,y,z], p.head [x,y,z], p.look [x,y],
      p.jaw 0..1, p.mood -1 happy .. 1 determined, p.blink 0..1, p.claws 0..1 (slide the claws out), p.t seconds (blink, tail, breathing),
      p.legL/legR [swing, knee, ankle, out] or p.footL/footR [x,y,z,toe-out] for a planted foot,
-     p.armL/armR { to:[x,y,z], w:true if world space, t:true if torso space (rides with the lean), pole, thumb, curl },
-     p.still: true for a still picture (no automatic blink or darting eyes) */
+     p.armL/armR { to:[x,y,z], w:true if world space, t:true if torso space (rides with the lean), pole, thumb, curl,
+                   palm:true if `to` is where the centre of the palm goes (not the wrist), now:true to be there this very frame (no smoothing) },
+     p.wag: how much the tail sways (1 = calm), p.tail [side, lift] radians: swing the whole tail to his left (+) or right (-), raise (+) or lower (-) it,
+     p.still: true for a still picture (no automatic blink or darting eyes),
+     p.loop: seconds. For a picture that loops: his breathing, sway, tail, blinks and glances then repeat exactly every p.loop seconds */
   pose(p) {
     const t = p.t || 0, R = this.root, D = this.dyn;
+    /* the idle rhythms: as they are, or (p.loop) each moved to the nearest speed that fits a whole number of times into the loop */
+    const LP = p.loop || 0, wl = f => (LP ? Math.max(1, Math.round(f * LP / TAU)) * TAU / LP : f), per = s => (LP ? LP / Math.max(1, Math.round(LP / s)) : s), tl = LP ? ((t % LP) + LP) % LP : t;
     /* time since the last pose: a normal step (1), the same frame again (0), or a jump such as a cut, a seek or a new scene (-1) */
     const dt = t - D.t; let step = dt > 1e-5 && dt < .13 ? 1 : (Math.abs(dt) <= 1e-5 ? 0 : -1);
     if (p.still) step = -1;
@@ -622,13 +703,13 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     D.t = t; D.h = h; D.face = face; D.pos[0] = pos[0]; D.pos[1] = pos[1]; D.pos[2] = pos[2];
     const sy1 = 1 + D.sx, sxz = 1 / Math.sqrt(sy1), S = CAT_S * (p.scale || 1);
     R.scale.set(S * sxz, S * sy1, S * sxz);
-    const breath = Math.sin(t * 2.4) * .006;
+    const breath = Math.sin(t * wl(2.4)) * .006;
     this.pelvis.position.y = HIP_Y + (p.bob || 0);
     const ln = follow(D.lean, D.leanM, p.lean || [0, 0, 0], Kf(.05));
     this.torso.rotation.set(ln[0], ln[1], ln[2]);
     this.torso.scale.set(1 + breath, 1, 1 + breath * 2);
     const hd = follow(D.head, D.headM, p.head || [0, 0, 0], Kf(.05));
-    this.head.rotation.set(hd[0] + Math.sin(t * 1.7) * .012, hd[1], hd[2]);
+    this.head.rotation.set(hd[0] + Math.sin(t * wl(1.7)) * .012, hd[1], hd[2]);
     this.ear.forEach(e => { e.rotation.x = -.06 - D.ear; });
     /* legs */
     ['L', 'R'].forEach(k => {
@@ -640,10 +721,11 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
       l.ank.rotation.set(a[2] || 0, 0, 0);
     });
     /* tail: a slow sway plus the lag from the body's motion, passed down joint by joint */
-    const wag = p.wag ?? 1;
+    const wag = p.wag ?? 1, tp = p.tail || [0, 0];
     const pack = this.acc.backpack.visible;
-    this.tailBase.rotation.x = pack ? 1.25 : 1.75;
-    this.tail.forEach((j, i) => { j.rotation.x = (i ? (pack ? (i < 4 ? .02 : .5) : (i < 4 ? .12 : .34)) : 0) + D.tx[i]; j.rotation.z = Math.sin(t * 3.1 - i * .55) * .11 * wag * (i ? 1 : .6) + D.tz[i]; });
+    this.tailBase.rotation.order = 'YXZ';      /* y swings the whole tail to one side about his upright axis */
+    this.tailBase.rotation.x = (pack ? 1.25 : 1.75) + tp[1]; this.tailBase.rotation.y = tp[0];
+    this.tail.forEach((j, i) => { j.rotation.x = (i ? (pack ? (i < 4 ? .02 : .5) : (i < 4 ? .12 : .34)) : 0) + D.tx[i]; j.rotation.z = Math.sin(t * wl(3.1) - i * .55) * .11 * wag * (i ? 1 : .6) + D.tz[i]; });
     /* face */
     const fc = follow(D.face1, D.face1M, [p.jaw ?? .45, p.mood ?? -.1], Kf(.055)), jaw = fc[0], mood = fc[1];
     this.cav.scale.y = lerp(.012, .24, jaw); this.cav.position.y = -lerp(0, .12, jaw); this.throat.visible = jaw > .06;
@@ -653,8 +735,8 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
     this.fangs.forEach(f => { f.scale.y = lerp(.5, 1, ss(jaw, .1, .7)); });   /* closed, only the fang tips show; they bare fully as the mouth opens */
     this.chin.position.y = .195 - jaw * .09; this.chin.rotation.x = jaw * .5;
     /* blink: lids sweep shut and open again; the eyes also make small darting looks so they never go glassy */
-    const bp = t % 3.9, auto = !p.still && bp < .22 ? Math.pow(Math.sin(bp / .22 * PI), .7) : 0, bl = Math.max(p.blink || 0, auto);
-    const hs = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, sc = Math.floor(t / 1.15);
+    const bp = tl % per(3.9), auto = !p.still && bp < .22 ? Math.pow(Math.sin(bp / .22 * PI), .7) : 0, bl = Math.max(p.blink || 0, auto);
+    const hs = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, sc = Math.floor(tl / per(1.15));
     const l0 = p.look || [0, 0], am = p.still ? 0 : p.look ? .5 : 1;
     const lk = follow(D.look, D.lookM, [l0[0] + (hs(sc) - .5) * .26 * am, l0[1] + (hs(sc + 57) - .5) * .14 * am], Kf(.022));
     const mk = clamp(mood * .5 + .5);
@@ -694,12 +776,18 @@ const knitBody = knitMat(swCol, swSheen, 92, 23), knitArm = knitMat(swCol, swShe
       const pole = sp.pole ? v3(sp.pole[0], sp.pole[1], sp.pole[2]) : v3(s * .5, -.4, -1);
       const th = sp.thumb ? v3(sp.thumb[0], sp.thumb[1], sp.thumb[2]) : v3(-s * .25, .5, 1);
       const ka = Kf(sp.w ? .02 : .042);
-      follow(A.T, A.Tm, [T.x, T.y, T.z], ka); follow(A.P, A.Pm, [pole.x, pole.y, pole.z], ka); follow(A.H, A.Hm, [th.x, th.y, th.z], ka);
+      follow(A.P, A.Pm, [pole.x, pole.y, pole.z], ka); follow(A.H, A.Hm, [th.x, th.y, th.z], ka);
+      /* palm: `to` says where the centre of the palm goes, not the wrist. now: be there on this very frame, with no smoothing, for a paw that
+         has to stay on something that moves; the filter's memory is kept in step, so the next smoothed gesture carries on at the paw's speed. */
+      if (sp.palm) { const w = this.wristFor(k, [T.x, T.y, T.z], A.P, A.H); T.set(w[0], w[1], w[2]); }
+      if (sp.now) { const y = [T.x, T.y, T.z], kn = Kf(.042); for (let i = 0; i < 3; i++) { if (kn > 0) A.Tm[i] = A.T[i] + (y[i] - A.T[i]) / kn; A.T[i] = y[i]; } }
+      else follow(A.T, A.Tm, [T.x, T.y, T.z], ka);
       follow(A.c, A.cm, [sp.curl ?? .9, sp.tcurl ?? sp.curl ?? .9], Kf(.05));
       this._reach(k, T.set(A.T[0], A.T[1], A.T[2]), pole.set(A.P[0], A.P[1], A.P[2]), th.set(A.H[0], A.H[1], A.H[2]));
       this.setCurl(k, A.c[0], A.c[1]);
     });
     R.updateMatrixWorld(true);
+    if (this.drape) this.drape();
     return this;
   }
   /* where the wrist must go (torso space) for the centre of the palm to land on point B, for example to grip a bar */

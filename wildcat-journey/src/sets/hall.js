@@ -93,10 +93,11 @@ export default function hall({ cat }) {
       cat.wear(['backpack']);
       const zT = -3.5, cut = 1.9, turn = 4.25;
       let p = stroll(t, -.6, turn, [-.3, 0, 9.6], [.2, 0, zT], { amp: 1.15, stride: 1.35 });
-      p.head = [-.06, Math.sin(t * 2.6) * .5, 0]; p.look = [Math.sin(t * 2.6) * .8, .1]; p.jaw = .5 + .3 * Math.sin(t * 3); p.mood = -.3;
+      p.head = [-.06, Math.sin(t * 2.6) * .5, 0]; p.look = [Math.sin(t * 2.6) * .8, .1]; p.jaw = .55 + .25 * Math.sin(t * 3); p.mood = -.7;
+      const bk = ss(t, cut - .4, cut); p.wag = lerp(1, 2.2, bk); p.tail = [Math.sin(t * 3.4) * .6 * bk, -.5 * bk];      /* from behind: a low tail that swishes from side to side */
       if (t > turn) {
         p = stroll(t, turn, 6.0, [.2, 0, zT], [4.9, 0, zT], { amp: 1.15, stride: 1.35 });
-        p.face = lerp(PI, PI / 2, ss(t, turn, turn + .3)); p.mood = -.6; p.jaw = .8;
+        p.face = lerp(PI, PI / 2, ss(t, turn, turn + .3)); p.mood = -.9; p.jaw = .8; p.wag = 2.2; p.tail = [Math.sin(t * 3.4) * .6, -.5];
       }
       const open = ss(t, 3.0, 4.0);
       doors[0].leaf.rotation.y = -open * 1.9;
@@ -105,8 +106,10 @@ export default function hall({ cat }) {
       h2.rotation.z = -t * .4;
       cat.pose({ ...p, t });
       if (t < cut) {            /* front: the Wildcat strides down the hall */
+        f.coat = [1.89, 2.63, 1.23];
         f.pos = [-1.3, 1.2, p.pos[2] - 4.4]; f.look = [p.pos[0] * .6, 1.12, p.pos[2]]; f.fov = 40;
       } else {                  /* behind: seven numbered doors ahead */
+        f.coat = [1.26, 1.88, .82];
         f.pos = path(t, [[cut, [-.9, 2.3, 9.2]], [5.6, [-1.5, 1.9, 3.2]]]);
         f.look = path(t, [[cut, [.4, 1.5, -14]], [4.2, [.6, 1.4, -10]], [5.6, [1.6, 1.3, -5]]]); f.fov = 44;
       }

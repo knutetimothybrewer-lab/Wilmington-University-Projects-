@@ -65,9 +65,9 @@ export default function grad({ cat }) {
       /* the Wildcat: out the doors, diploma high, cap in the air */
       const carry = { to: [-.62, 1.5, .5], pole: [-1, -.7, -.2], thumb: [.2, 1, .1], curl: 1 };
       const w = stroll(t, .7, 3.5, [0, 0, -4.4], SPOT, { stride: 1.3, amp: 1.1 });
-      w.pos[1] = S.groundY(w.pos[2]); w.armR = carry; w.jaw = .8; w.mood = -.5; w.head = [-.06, Math.sin(t * 1.6) * .12, 0];
+      w.pos[1] = S.groundY(w.pos[2]); w.armR = carry; w.jaw = .8; w.mood = -.9; w.head = [-.06, Math.sin(t * 1.6) * .12, 0];
       const up = ARM.up(-1);
-      const raise = { ...stand(t), pos: SPOT, face: 0, armR: { ...up, to: [up.to[0], up.to[1] + Math.sin(t * 6) * .05, up.to[2]] }, armL: mix({ armL: ARM.hip(1) }, { armL: ARM.cheer(1, t) }, ss(t, 5.05, 5.5)).armL, jaw: .95, mood: -.8, head: [-.12, 0, Math.sin(t * 3) * .05], bob: Math.sin(t * 6) * .012 };
+      const raise = { ...stand(t), pos: SPOT, face: 0, armR: { ...up, to: [up.to[0], up.to[1] + Math.sin(t * 6) * .05, up.to[2]] }, armL: mix({ armL: ARM.hip(1) }, { armL: ARM.cheer(1, t) }, ss(t, 5.05, 5.5)).armL, jaw: .95, mood: -1, head: [-.12, 0, Math.sin(t * 3) * .05], bob: Math.sin(t * 6) * .012 };
       const crouch = ss(t, 6.95, 7.3) * (1 - ss(t, 7.36, 7.5));
       const air = clamp((t - 7.4) / .62), jy = t > 7.4 && t < 8.02 ? Math.sin(air * PI) * .75 : 0;
       const J = jump(t, 8.06, { period: .66, h: .3, k: 1 - ss(t, 8.95, 9.35) });
@@ -101,10 +101,11 @@ export default function grad({ cat }) {
       conf.upd((i, d) => { const c = cf[i], k = (t - 7.35) * (.42 + c[3] * .45); if (k < 0) { d.scale.setScalar(.001); return; } d.position.set(SPOT[0] + (c[0] - .5) * 8 + Math.sin(t * 2 + i) * .15, 5.4 - k * 2.0 + c[1] * 2.4, SPOT[2] + (c[2] - .5) * 5); d.rotation.set(t * 5 + i, t * 3 + i * 2, i); if (d.position.y < .05) d.scale.setScalar(.001); });
       /* camera */
       banner.position.y = t < CUT ? 4.6 : 5.3;      /* hung low for the close shots, raised above the badges for the wide finale (the change hides in the cut) */
-      if (t < 3.45) { f.pos = path(t, [[0, [1.9, 1.25, 10.6]], [3.45, [1.1, 1.2, 9.4]]]); f.look = path(t, [[0, [0, 2.1, -3]], [3.45, [0, 1.3, 4]]]); f.fov = 36; }
-      else if (t < CUT) { f.pos = path(t, [[3.45, [-1.7, 1.15, 10.3]], [7.0, [-.3, 1.25, 11.3]], [CUT, [0, 1.25, 11.4]]]); f.look = path(t, [[3.45, [0, 1.35, 4]], [5.2, [0, 1.75, 4]], [CUT, [0, 1.9, 4]]]); f.fov = 38; }
+      if (t < 3.45) { f.coat = path(t, [[.6, [1.8, 2.9, 1.17]], [1.6, [1.42, 2.47, .92]]]); f.pos = path(t, [[0, [1.9, 1.25, 10.6]], [3.45, [1.1, 1.2, 9.4]]]); f.look = path(t, [[0, [0, 2.1, -3]], [3.45, [0, 1.3, 4]]]); f.fov = 36; }
+      else if (t < CUT) { f.coat = [1.39, 2.43, .91]; f.pos = path(t, [[3.45, [-1.7, 1.15, 10.3]], [7.0, [-.3, 1.25, 11.3]], [CUT, [0, 1.25, 11.4]]]); f.look = path(t, [[3.45, [0, 1.35, 4]], [5.2, [0, 1.75, 4]], [CUT, [0, 1.9, 4]]]); f.fov = 38; }
       else { /* the wide finale: a quick crane back that settles before the end card is up, then only a slow drift, so the card never slides across the school's signs */
         const k = eIO(seg(t, CUT, CUT + 1.6)), d = seg(t, CUT, 13.6);
+        f.coat = [1.39, 2.43, .91];
         f.pos = [0, lerp(1.15, 1.0, k), lerp(14.6, 17.3, k) + d * .5]; f.look = [0, lerp(3.1, 4.55, k) + d * .1, 0]; f.fov = lerp(41.5, 45, k); }
       f.lower = 1 - ss(t, CUT - .45, CUT - .05);
       f.end = ss(t, CUT + .8, CUT + 1.5);
