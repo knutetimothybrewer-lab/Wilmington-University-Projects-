@@ -62,6 +62,19 @@ const GradeShader = {
       gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`,
 };
 
+/* the loading screen: it stays up until the 3D scene has really been drawn, so the lab never sits on a black screen.
+   cover() brings it back, lighter, over a short hiccup (going full screen, a lost graphics context). */
+const breathe = () => new Promise(r => setTimeout(r, 16));
+const ldStep = t => { const e = $('ldStep'); if (e) e.textContent = t; };
+const slowT = setTimeout(() => { const e = $('ldSlow'); if (e) e.hidden = false; }, 9000);
+function cover(on, text) {
+  const l = $('load'); if (!l || SHOT) return;
+  if (on) { if (text) ldStep(text); $('ldSlow').hidden = true; l.hidden = false; l.classList.add('cover'); l.classList.remove('gone'); }
+  else { l.classList.add('gone'); setTimeout(() => { if (l.classList.contains('gone')) l.hidden = true; }, 650); }
+}
+/* resolves once the browser has shown a new frame on screen (or soon anyway, when the page is off screen and frames are paused) */
+const shown = () => new Promise(r => { let n = 0; const t = setTimeout(r, 700); const f = () => { if (++n >= 2) { clearTimeout(t); r(); } else requestAnimationFrame(f); }; requestAnimationFrame(f); });
+
 async function boot() {
   const stage = $('stage'), canvas = $('gl');
   if (SHOT) document.body.classList.add('shot');
@@ -69,7 +82,7 @@ async function boot() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: SHOT }); }
   catch (e) { $('nogl').hidden = false; $('load').hidden = true; return; }
-  await fonts();
+  ldStep('Building the rooms'); await fonts(); await breathe();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -114,6 +127,7 @@ async function boot() {
     goto(id) { go(id); }, get view() { return view; }, get time() { return time; },
   };
   const world = buildWorld({ scene, cat, api });
+  ldStep(SANTA ? 'Waking up the elves and the Wildcat' : 'Getting the Wildcat ready'); await breathe();
   const rooms = world.rooms, byId = {}; rooms.forEach(r => { byId[r.id] = r; });
   scene.add(world.group); world.group.add(cat.root);
 
@@ -140,10 +154,17 @@ async function boot() {
   /* quality steps: 0 and 1 have every effect; 2 and 3 drop contact shadows and depth of field; 4 is bare */
   const DPR = [2, 1.5, 1.25, 1, .8];
   let q = Q.has('q') ? Number(Q.get('q')) : ((window.devicePixelRatio || 1) > 1.6 ? 1 : 0);
-  let W = 960, H = 540;
-  function resize() {
+  let W = 960, H = 540, sized = '';
+  /* most pixels drawn per frame (about a 2560 x 1440 screen): a big high-density monitor in full screen would otherwise
+     ask the graphics card for 8+ million pixels with every effect on, which can stall it or make the browser drop the 3D view */
+  const MAXPX = 3.7e6;
+  function resize(force) {
     W = stage.clientWidth || 960; H = stage.clientHeight || 540;
-    const dpr = SHOT ? (window.devicePixelRatio || 1) : Math.min(window.devicePixelRatio || 1, DPR[q]);
+    let dpr = SHOT ? (window.devicePixelRatio || 1) : Math.min(window.devicePixelRatio || 1, DPR[q]);
+    if (!SHOT && W * H * dpr * dpr > MAXPX) dpr = Math.max(.5, Math.sqrt(MAXPX / (W * H)));
+    const key2 = `${W}x${H}@${dpr.toFixed(3)}`;
+    if (!force && key2 === sized) return false;
+    sized = key2;
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     composer.setPixelRatio(dpr); composer.setSize(W, H); furView(renderer); gtao.setSize(Math.ceil(W * dpr / 2), Math.ceil(H * dpr / 2));
     camera.aspect = W / H; camera.updateProjectionMatrix();
@@ -152,8 +173,17 @@ async function boot() {
     gtao.enabled = aoBlend.enabled = q < 2; dof.enabled = q < 2; key.castShadow = q < 4; bloom.enabled = q < 4;
     const sm = q < 2 ? 4096 : 2048; if (key.shadow.mapSize.x !== sm) { key.shadow.mapSize.set(sm, sm); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } }
     $('leaders').setAttribute('viewBox', `0 0 ${W} ${H}`); renderer.shadowMap.needsUpdate = true;
+    return true;
   }
-  new ResizeObserver(resize).observe(stage);
+  /* changing the canvas size wipes it to black, so every resize draws a fresh frame straight away, before the browser shows the page.
+     Full screen and iframe resizes can report their final size a moment late, so look again shortly after. */
+  let ready = false, lost = false, drawnAt = 0;
+  const redraw = () => { if (!ready || lost) return; try { frame(0); } catch (e) { console.error(e); } };
+  const kick = () => { if (resize()) redraw(); };
+  const kickLate = () => { kick(); setTimeout(kick, 120); setTimeout(kick, 450); setTimeout(kick, 1000); };
+  new ResizeObserver(kick).observe(stage);
+  addEventListener('resize', kickLate);
+  if (window.visualViewport) visualViewport.addEventListener('resize', kick);
 
   /* ---------- camera: an orbit rig that glides between views ---------- */
   const views = { overview: world.view };
@@ -407,28 +437,49 @@ async function boot() {
     if (hudTick) hudTick(mt, mdt);
     placeCallouts();
     /* shadows are redrawn every frame while the camera glides, otherwise every 2nd or 3rd frame: the saving is large and the eye cannot tell */
-    if (draw) { fno++; if (SHOT || cam.to || fno % (view === 'overview' ? 3 : 2) === 0) renderer.shadowMap.needsUpdate = true; composer.render(); }
+    if (draw) { fno++; if (SHOT || cam.to || fno % (view === 'overview' ? 3 : 2) === 0) renderer.shadowMap.needsUpdate = true; composer.render(); drawnAt = performance.now(); }
   }
 
-  resize(); mountView();
+  resize(true); mountView();
   const start = Q.get('view');
   if (start && views[start] && (SHOT || start === 'overview' || unlocked(start))) { view = start; mountView(); }
   cam.cur = goal(); cam.mid = cam.cur.slice(); world.travel(view, view, 0, 0);
-  /* warm-up so shaders are compiled before the first look */
+  /* warm-up so shaders are compiled before the first look: every part of the scene, hidden ones too, so that
+     gliding into a room for the first time does not stall while the graphics card builds new shaders */
+  ldStep(SANTA ? 'Hanging the lights' : 'Drawing the first picture'); await breathe();
+  { const off = []; scene.traverse(o => { if (!o.visible) { o.visible = true; off.push(o); } });
+    try { if (renderer.compileAsync) await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 15000))]); else renderer.compile(scene, camera); } catch (e) { /* compiled on first draw instead */ }
+    for (const o of off) o.visible = false; }
+  if (!SHOT) resize(true);   /* the page may have changed size while it loaded */
+  ready = true;
   frame(1 / 60); await new Promise(r => setTimeout(r, 0));
+  frame(1 / 60);
 
   let last = performance.now(), acc = 0, frames = 0, settle = 3, visible = true;
   function tick(now) {
     requestAnimationFrame(tick);
     const dt = clamp((now - last) / 1000, 0, .1); last = now;
-    if (!visible || document.hidden) return;
+    if (document.hidden || lost) return;
+    /* off screen (scrolled away in Canvas) the lab rests, but still draws about once a second: if the browser ever
+       misreports it as hidden (it can, around full screen), the view can never stay black */
+    if (!visible && now - drawnAt < 1000) return;
+    if (!visible) { frame(dt); return; }
     frame(dt);
     acc += dt; frames++;
-    if (frames >= 40) { const ms = acc / frames * 1000; if (settle > 0) settle--; else if (ms > 26 && q < 4) { q++; resize(); settle = 2; } acc = 0; frames = 0; }
+    if (frames >= 40) { const ms = acc / frames * 1000; if (settle > 0) settle--; else if (ms > 26 && q < 4) { q++; resize(true); redraw(); settle = 2; } acc = 0; frames = 0; }
   }
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; last = performance.now(); }), { threshold: .02 }).observe(stage);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting || !!document.fullscreenElement; last = performance.now(); }), { threshold: .02 }).observe(stage);
+  /* entering or leaving full screen: the lab is plainly on screen, so draw at the new size now and once more as it settles */
+  let fsCover = 0;
+  const onFs = () => { visible = true; last = performance.now(); kickLate(); clearTimeout(fsCover); shown().then(() => { fsCover = setTimeout(() => cover(false), 120); }); };
+  document.addEventListener('fullscreenchange', onFs); document.addEventListener('webkitfullscreenchange', onFs);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); kick(); redraw(); } });
+  /* if the graphics card drops the 3D view (it can when a weak card is pushed hard), say so and reload it; progress is saved */
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; cover(true, 'Reloading the 3D view'); setTimeout(() => { switching = true; location.reload(); }, 2500); });
 
-  $('load').classList.add('gone'); setTimeout(() => { $('load').hidden = true; }, 700);
+  await shown();   /* keep the loading screen up until the first picture is really on screen */
+  clearTimeout(slowT);
+  cover(false);
   /* the start pop-up shows on every visit, so the certificate reminder is never missed */
   { const nd = rooms.filter(r => prog.done.has(r.id)).length, all = nd === rooms.length, nextUp = rooms.find(r => !prog.done.has(r.id));
     if (nd) $('inProg').textContent = all ? 'You have finished all five rooms.' : `You have finished ${nd} of ${rooms.length} rooms so far.`;
@@ -438,13 +489,13 @@ async function boot() {
     const fit = () => { const sm = small(); $('fsNote').hidden = !sm; $('fsNote').firstElementChild.textContent = canFs ? 'This window is small, so the lab will open in full screen.' : 'This window is small. Open the lab in its own tab so everything is easy to read.'; $('bTab').hidden = !sm; $('bStay').hidden = !(sm && canFs); $('bFs').classList.toggle('hint', sm); };
     $('bTab').href = location.href.split('#')[0]; fit(); addEventListener('resize', fit); document.addEventListener('fullscreenchange', fit);
     if (!SHOT) { $('intro').hidden = false; setTimeout(() => $('bStart').focus(), 50); }
-    const begin = fs => { if (fs && small() && canFs) { try { const r = (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); if (r && r.catch) r.catch(() => {}); } catch (e) { /* stay in the page */ } } $('intro').hidden = true; prog.seen.intro = 1; save(); if (all) { if (!prog.cert) openCert(); } else if (!(start && view === start && view !== 'overview')) go(nextUp.id); };
+    const begin = fs => { if (fs && small() && canFs) { cover(true, 'Opening full screen'); fsCover = setTimeout(() => cover(false), 2500); try { const r = (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); if (r && r.catch) r.catch(() => { cover(false); }); } catch (e) { cover(false); /* stay in the page */ } } $('intro').hidden = true; prog.seen.intro = 1; save(); if (all) { if (!prog.cert) openCert(); } else if (!(start && view === start && view !== 'overview')) go(nextUp.id); };
     $('bStart').onclick = () => begin(true); $('bStay').onclick = () => begin(false); }
 
   /* for stills and tests: step the clock by hand */
-  window.__lab = { go, frame, rooms, world, cam, prog, api, camera, renderer, scene, get view() { return view; }, get q() { return q; }, set q(v) { q = v; resize(); },
+  window.__lab = { go, frame, rooms, world, cam, prog, api, camera, renderer, scene, get view() { return view; }, get q() { return q; }, set q(v) { q = v; resize(true); },
     still(id, secs = 6, o = {}) { if (id && id !== view) go(id, { snap: true, force: true }); Object.assign(cam, o); const n = Math.round(secs * 30); for (let i = 0; i < n; i++) frame(1 / 30, false); cam.cur = goal(); cam.mid = cam.cur.slice(); frame(1 / 30, true); },
     openCert };
   if (!SHOT) requestAnimationFrame(tick);
 }
-boot().catch(e => { console.error(e); const l = $('load'); if (l) l.hidden = true; $('nogl').hidden = false; });
+boot().catch(e => { console.error(e); clearTimeout(slowT); const l = $('load'); if (l) l.hidden = true; $('nogl').hidden = false; });

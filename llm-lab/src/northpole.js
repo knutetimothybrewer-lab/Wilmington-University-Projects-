@@ -198,7 +198,7 @@ export function landscape({ group, G, R }) {
   const lit = glow(0xffc46a, 1.7), logm = mat(0x5a3418, { r: .9 });
   CABINS.forEach(([x, z, ry, s]) => {
     const c = grp({ p: [x, G, z], to: group }); c.rotation.y = ry; c.scale.setScalar(s * 1.5);
-    fuse([P(BOX, 0x6a3e1e, [0, 1.1, 0], [0, 0, 0], [4.2, 2.2, 3]), P(cylG(2.05, 2.05, 4.5, 3), 0xb4bdd2, [0, 2.9, 0], [PI / 2, 0, PI / 2], [1, 1, .72]), P(BOX, 0x4a2a14, [1.2, 3.6, -.4], [0, 0, 0], [.5, 1.3, .5]), P(BOX, 0xb4bdd2, [1.2, 4.3, -.4], [0, 0, 0], [.62, .14, .62]), P(BOX, RED, [-.9, .85, 1.52], [0, 0, 0], [.8, 1.7, .06])], { to: c });
+    fuse([P(BOX, 0x6a3e1e, [0, 1.1, 0], [0, 0, 0], [4.2, 2.2, 3]), P(cylG(2.05, 2.05, 4.5, 3), 0xb4bdd2, [0, 2.9, 0], [-PI / 2, 0, PI / 2], [1, 1, .72]), P(BOX, 0x4a2a14, [1.2, 3.6, -.4], [0, 0, 0], [.5, 1.3, .5]), P(BOX, 0xb4bdd2, [1.2, 4.3, -.4], [0, 0, 0], [.62, .14, .62]), P(BOX, RED, [-.9, .85, 1.52], [0, 0, 0], [.8, 1.7, .06])], { to: c });
     [[.8, 1.25, 1.52], [2.12, 1.25, .3]].forEach((p, k) => { const w = mesh(BOX, lit, { p, s: k ? [.06, .8, .9] : [.9, .8, .06], to: c, cast: false }); w.userData.noAO = true; });
     c.add(mesh(BOX, logm, { p: [0, .05, 0], s: [4.4, .1, 3.2], cast: false }));
   });
