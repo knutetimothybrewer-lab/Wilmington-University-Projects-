@@ -5,7 +5,7 @@
    so cloth a leg has swung far into stays tucked out of sight behind the leg instead of being dragged across it, and cloth
    under a raised leg is left hanging. Each lift is then shared out to the neighbouring cloth (about 10 cm round), so the hem
    slopes off the sides of the leg instead of stepping. The knit pattern keeps its rest place on the cloth (aRest), so the stitches do not
-   crawl while the hem moves. Rest shapes: the wider athlete hem in montage.js, which already clears the legs standing. */
+   crawl while the hem moves. Rest shape: the waist-length athlete sweater in montage.js, which clears the legs standing. */
 import { THREE, ss } from '../kit.js';
 
 const FUR = .055, CAP = .3, SPREAD = .1;
@@ -133,7 +133,7 @@ export function drape(cat, meshes) {   /* meshes: [[mesh, lift]], lift = how far
   };
 }
 
-function seamNormals(geo, [cols, rows]) {
+export function seamNormals(geo, [cols, rows]) {
   const N = geo.attributes.normal.array;
   for (let j = 0; j < rows; j++) {
     const a = j * 3, b = (cols * rows + j) * 3;

@@ -14,7 +14,7 @@ import { Sprites } from './fx.js';
 import { GOLD } from './m/common.js';
 import { Wildcat } from '../../wildcat-3d/src/wildcat.js';
 import { furView } from '../../wildcat-3d/src/fur.js';
-import { Sculpt, ell, both, skin } from '../../wildcat-3d/src/sculpt.js';
+import { Sculpt, ell, both, skin, castIn } from '../../wildcat-3d/src/sculpt.js';
 import { week1 } from './m/w1.js';
 import { week2 } from './m/w2.js';
 import { week3 } from './m/w3.js';
@@ -24,57 +24,71 @@ import { week6 } from './m/w6.js';
 import { week7 } from './m/w7.js';
 import { study } from './m/study.js';
 import { makeBuddy } from './m/buddy.js';
-import { drape, restKnit } from './m/drape.js';
+import { drape, restKnit, seamNormals } from './m/drape.js';
 
 /* an athlete's build for the training montage: broad chest and delts, flared lats, a narrow waist, bigger arms and legs.
-   Only this banner's Wildcat changes; the shared model is untouched. */
+   The sweater stops at his waist like a shirt, finished with a ribbed band there; below it his gold fur hips carry on into his
+   legs. Only this banner's Wildcat changes; the shared model is untouched. Torso space: his hips pivot at y = 0. */
+const WAIST = .12, HEM = [.07, .25];   /* the knit ends at WAIST, inside the ribbed band that runs from HEM[0] up to HEM[1] */
 function athleteTorso() {
-  /* the hips are as wide as his thighs plus their fur, so the sweater hangs outside his legs instead of cutting into them */
   return new Sculpt().add(ell(0, .3, 0, .4, .52, .35))
-    .add(ell(0, .02, 0, .55, .3, .39), .16)
+    .add(ell(0, .22, -.01, .45, .28, .37), .12)          /* the sweater falls fairly straight from his lats to the hem, like a shirt */
     .add(ell(0, .78, .01, .72, .38, .46), .14)
     .add(both(ell(.26, .8, .29, .3, .19, .19)), .09)
     .add(both(ell(.47, .6, -.06, .22, .32, .28)), .14)
     .add(both(ell(.68, .94, 0, .3, .27, .28)), .12)
-    .add(ell(0, 1.03, -.04, .47, .18, .32), .12)
-    .cut((x, y, z) => y + .1).fn();
+    .add(ell(0, 1.03, -.04, .47, .18, .32), .12).fn();
 }
-/* the ribbed hem for those hips: a little wider than the knit, with a short roll under its edge; the lathe's seam is at the back */
-function hemGeo() {
-  const prof = [[.532, -.165], [.548, -.158], [.558, -.135], [.564, -.09], [.566, -.03], [.562, .03], [.553, .075], [.536, .102], [.515, .115]];
-  const segs = 128, g = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), segs, PI, TAU);
-  g.scale(1, 1, .714); g.userData.seam = [segs, prof.length];
+/* his hips under the hem: pelvis and glutes, flush with the hem's edge and narrowing as they go up inside the sweater */
+function athleteHips() {
+  return new Sculpt().add(ell(0, -.08, -.04, .48, .22, .3))
+    .add(both(ell(.18, -.1, -.13, .25, .24, .22)), .1)
+    .add(ell(0, .02, .06, .36, .14, .24), .08).fn();       /* lower belly, so the hem does not hang over a hollow */
+}
+/* the ribbed band: a lathe (so the rib pattern and the seam at the back stay as they were), each point then pushed out to
+   just outside the knit at its height (below the knit's edge, at the edge's width). Profile: how far outside the knit, bottom to top. */
+function hemGeo(F) {
+  const prof = [[-.012, HEM[0] + .004], [.004, HEM[0]], [.014, HEM[0] + .012], [.019, HEM[0] + .04], [.02, HEM[0] + .08], [.019, HEM[0] + .12], [.015, HEM[1] - .03], [.008, HEM[1] - .008], [-.004, HEM[1]], [-.016, HEM[1] + .004]];
+  const segs = 128, g = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(1 + p[0], p[1])), segs, PI, TAU), P = g.attributes.position;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = Math.max(P.getY(i), WAIST + .02), z = P.getZ(i), r = Math.hypot(x, z), a = Math.atan2(x, z);
+    const rr = castIn(F, [0, y, 0], [Math.sin(a), 0, Math.cos(a)], 1.2) + (r - 1);
+    P.setXYZ(i, Math.sin(a) * rr, P.getY(i), Math.cos(a) * rr);
+  }
+  g.computeVertexNormals(); seamNormals(g, [segs, prof.length]);
+  g.userData.seam = [segs, prof.length];
   return g;
 }
 function makeAthlete(cat) {
   const F = athleteTorso(), layers = [];
-  cat.torso.children.forEach(o => {
+  cat.torso.children.slice().forEach(o => {
     if (!o.isMesh) return;
     const key = o.material.customProgramCacheKey ? o.material.customProgramCacheKey() : '';
     if (key.startsWith('wcKnit92') && o.geometry.type === 'BufferGeometry') {
-      /* open at the bottom like a real sweater (the flat underside cut through his thighs); the inside shows when you look up */
-      const g = skin(F, [-1.1, -.16, -.6], [1.1, 1.3, .6], .014 * cat.Q.h), I = g.index.array, Pp = g.attributes.position.array, keep = [];
+      /* cut off at the waist and left open there like a real sweater; the inside shows if you look up under the hem */
+      const g = skin((x, y, z) => Math.max(F(x, y, z), WAIST - y), [-1.1, WAIST - .05, -.6], [1.1, 1.3, .6], .014 * cat.Q.h), I = g.index.array, Pp = g.attributes.position.array, keep = [];
       for (let k = 0; k < I.length; k += 3) {
         const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3;
         const ux = Pp[b] - Pp[a], uy = Pp[b + 1] - Pp[a + 1], uz = Pp[b + 2] - Pp[a + 2], vx = Pp[c] - Pp[a], vy = Pp[c + 1] - Pp[a + 1], vz = Pp[c + 2] - Pp[a + 2];
         const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1;
-        if ((Pp[a + 1] + Pp[b + 1] + Pp[c + 1]) / 3 < -.065 && ny / nl < -.55) continue;
+        if ((Pp[a + 1] + Pp[b + 1] + Pp[c + 1]) / 3 < WAIST + .03 && ny / nl < -.55) continue;
         keep.push(I[k], I[k + 1], I[k + 2]);
       }
       g.setIndex(keep);
       o.geometry = g; o.material.side = THREE.DoubleSide; restKnit(o.material); layers.push([o, 0]);
     }
-    else if (o.geometry.type === 'LatheGeometry') { o.geometry = hemGeo(); o.scale.set(1, 1, 1); layers.push([o, .02]); }
+    else if (o.geometry.type === 'LatheGeometry') { o.geometry = hemGeo(F); o.scale.set(1, 1, 1); layers.push([o, .02]); }
     else if (o.material.map && o.material.alphaTest === .5) { o.geometry = cat._patch(F, [-.62, .62], [.39, .93], .014, o.material).geometry; layers.push([o, .014]); }
   });
-  ['L', 'R'].forEach(k => {
-    const a = cat.arm[k];
-    if (a.sh.children[0]) a.sh.children[0].scale.setScalar(1.12);              /* round delts */
-    if (a.sh.children[1]) a.sh.children[1].scale.set(1.16, 1, 1.16);           /* biceps and triceps */
-    const L = cat.leg[k];
-    if (L.hip.children[0]) L.hip.children[0].scale.set(1.12, 1, 1.12);         /* quads */
-    if (L.knee.children[0]) L.knee.children[0].scale.set(1.08, 1, 1.12);       /* calves */
-  });
+  /* gold fur hips below the hem, combed down like his legs; no fur where they go up inside the sweater */
+  const gold = new THREE.Color(0xe29004), dark = new THREE.Color(0xbc8004);
+  const hips = new THREE.Mesh(skin(athleteHips(), [-.6, -.34, -.5], [.6, .26, .45], .014 * cat.Q.h), cat.fur);
+  hips.castShadow = hips.receiveShadow = true; cat.torso.add(hips);
+  cat._coat(hips, { len: .04, paint: (x, y, z, nx, ny, nz, p) => {
+    const k = ss(nz, .2, -.8) * .3;
+    p[0] = lerp(gold.r, dark.r, k); p[1] = lerp(gold.g, dark.g, k); p[2] = lerp(gold.b, dark.b, k); p[3] = 1 - ss(y, HEM[0] - .01, HEM[0] + .05);
+  }, hairs: { density: 9000, len: .06, width: .0026, lean: .7, tipUp: .15 } });
+  cat.hips = hips;
   cat.torsoSDF = F;
   cat.drape = drape(cat, layers);
   return cat;

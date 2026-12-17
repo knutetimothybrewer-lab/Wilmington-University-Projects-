@@ -13,7 +13,10 @@ import { crewAt } from './crew.js';
 import { STATS } from './buddy.js';
 
 const S = .6;                                    /* cat units to metres */
-const GRIP = .63, HB = .66, SLEEVE = [.78, 1.2], END = 1.22;   /* metres from the bar's middle: paws, where the bend starts, the sleeves, the ends */
+/* where the bar's middle sits, in his torso space: low on his traps behind the neck, below the tops of his shoulders and
+   behind them, so from the front it disappears behind his shoulders the way it does on a lifter */
+const BAR_AT = [0, 1.08, -.4];
+const GRIP = .66, HB = .7, SLEEVE = [.8, 1.42], END = 1.44;   /* metres from the bar's middle: paws, where the bend starts, the sleeves, the ends */
 
 /* a bumper plate, axis along X: rubber body with a rounded rim and a recessed face, steel hub, a coloured band */
 function plate(r, th, band) {
@@ -87,7 +90,7 @@ export function week3(C, O, W) {
   const slvProf = [[0, END], [.022, END], [.026, END - .004], [.026, SLEEVE[0]], [.037, SLEEVE[0] - .002], [.037, SLEEVE[0] - .032], [.017, SLEEVE[0] - .034], [.017, HB - .05]];
   const sleeves = [-1, 1].map(sd => { const p = new THREE.LatheGeometry(slvProf.map(q => new THREE.Vector2(q[0], q[1])), 32); p.rotateZ(-sd * PI / 2); return mesh(p, mat(0xd2d6db, { m: 1, r: .16 }), { to: BB, cast: true }); });
   const bend = [shaft, ...sleeves].map(m => ({ m, base: m.geometry.attributes.position.array.slice(), nb: m.geometry.attributes.normal.array.slice() }));
-  const LOAD = [[.225, .064, 0xd9a51c], [.225, .064, 0xd9a51c], [.225, .064, 0xd9a51c], [.225, .054, 0x0b8a4f], [.225, .054, 0x0b8a4f], [.13, .032, 0], [.105, .024, 0]];
+  const LOAD = [[.31, .096, 0xd9a51c], [.31, .096, 0xd9a51c], [.31, .096, 0xd9a51c], [.31, .082, 0x0b8a4f], [.31, .082, 0x0b8a4f], [.18, .045, 0], [.14, .034, 0]];
   const plates = [];
   [-1, 1].forEach(sd => { let x = SLEEVE[0] + .006; LOAD.forEach(([r, th, band], i) => { const p = plate(r, th, band); x += th / 2; p.userData.s = x; p.userData.sd = sd; p.rotation.x = hr(i, sd + 3) * TAU; BB.add(p); plates.push(p); x += th / 2 + .002; });
     const clamp1 = cyl(.04, .04, .03, mat(0x1b1c1f, { r: .5, m: .5 }), { r: [0, 0, PI / 2], to: BB, cast: true }, 24); clamp1.userData.s = x + .016; clamp1.userData.sd = sd; plates.push(clamp1); });
@@ -197,7 +200,7 @@ export function week3(C, O, W) {
     }
     /* the bar rides on his upper back, square to his shoulders */
     BB.visible = true;
-    torsoPoint(cat, [0, 1.152, -.322], BB.position); cat.torso.getWorldQuaternion(BB.quaternion);
+    torsoPoint(cat, BAR_AT, BB.position); cat.torso.getWorldQuaternion(BB.quaternion);
     BB.updateMatrixWorld(true);
     const k = whip(a); bendBar(k);
     /* both paws locked round the bar, thumbs toward the middle, elbows pulled down and back so they sit behind the bar (as a
