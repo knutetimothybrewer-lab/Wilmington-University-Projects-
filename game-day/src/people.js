@@ -37,13 +37,26 @@ export class Person {
     }
     if (o.stripe) box(.37, .05, .27, mat(o.stripe, { r: .7 }), { p: [0, .38, 0], to: torso });
     if (o.number) {
-      const n = o.numberTex; if (n) mesh(new THREE.PlaneGeometry(.2, .16), new THREE.MeshStandardMaterial({ map: n, transparent: true, roughness: .8 }), { p: [0, .3, .123], to: torso });
+      const n = o.numberTex; if (n) mesh(new THREE.PlaneGeometry(.2, .16), new THREE.MeshStandardMaterial({ map: n, transparent: true, roughness: .8 }), { p: [0, o.numberY ?? .3, .123], to: torso });
     }
     if (o.role === 'teacher') {
       /* lanyard and an ID badge: the sign of a teacher on game day */
-      torus(.13, .008, mat(o.lanyard ?? 0xf6b81a, { r: .6 }), { p: [0, .47, .03], r: [PI / 2 - .9, 0, 0], s: [1, 1.5, 1], to: torso });
-      rbox(.075, .1, .012, .008, mat(0xffffff, { r: .4 }), { p: [0, .3, .132], to: torso });
-      box(.06, .02, .014, mat(0x0b7a45, { r: .5 }), { p: [0, .335, .134], to: torso });
+      const by = o.badgeY ?? .3;
+      /* the strap lies on the shirt (or cardigan): up the chest from the badge in a V, over the shoulders beside the neck
+         and round the back of the collar, never through the neck */
+      const fz = (y, x) => {        /* the front of the shirt at height y, x to the side (cardigan included) */
+        let r = prof[prof.length - 1].x;
+        for (let i = 1; i < prof.length; i++) if (y <= prof[i].y) { const a = prof[i - 1], b = prof[i]; r = lerp(a.x, b.x, clamp((y - a.y) / (b.y - a.y))); break; }
+        r = r * 1.05 + .006;
+        return .68 * Math.sqrt(Math.max(r * r - x * x, 0));
+      };
+      const side = s => [[s * .05, by + .085, fz(by + .085, .05) + .007], [s * .1, (by + .44) / 2, fz((by + .44) / 2, .1) + .008], [s * .1, .44, fz(.44, .1) + .009],
+        [s * .099, .505, fz(.505, .099) + .01], [s * .102, .548, .012], [s * .078, .556, -.06]];
+      const pts = [[0, by + .052, fz(by + .052, 0) + .006], ...side(1), [0, .558, -.088], ...side(-1).reverse()].map(q => new THREE.Vector3(...q));
+      const strap = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'centripetal'), 96, .0065, 6, true);
+      mesh(strap, mat(o.lanyard ?? 0xf6b81a, { r: .6 }), { to: torso });
+      rbox(.075, .1, .012, .008, mat(0xffffff, { r: .4 }), { p: [0, by, .132], to: torso });
+      box(.06, .02, .014, mat(0x0b7a45, { r: .5 }), { p: [0, by + .035, .134], to: torso });
     }
     /* neck and head */
     const neck = grp({ p: [0, .52, 0], to: torso });

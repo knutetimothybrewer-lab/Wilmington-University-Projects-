@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MED 7830 · AI Literacy for Educators · Game Day</title>
-<meta name="description" content="Course homepage banner: the WU Wildcat runs out of the tunnel on game day. Click to see your journey through the course.">
+<title>MED 7830 · AI Literacy for Educators · Training Montage</title>
+<meta name="description" content="Course homepage banner: the WU Wildcat trains through all seven weeks of the course. Click to see your journey through the course.">
 <style>
   @font-face { font-family: Graduate; src: url(fonts/graduate-latin-400-normal.woff2) format('woff2'); font-display: swap; }
   :root { --green: #028752; --green-dk: #013a22; --gold: #ffc425; --ink: #0b0f0c; }
@@ -23,13 +23,20 @@
   .cta { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .6em;
     font: inherit; font-size: clamp(11px, 1.8vw, 30px); letter-spacing: .04em; color: var(--ink); background: linear-gradient(180deg, #ffd65a, var(--gold) 55%, #e2a910);
     border: .14em solid #fff; border-radius: 999px; padding: .55em 1.3em .5em 1em; cursor: pointer; box-shadow: 0 .3em 1.4em rgba(0,0,0,.55), 0 0 0 .3em rgba(2,135,82,.85);
-    transition: transform .45s cubic-bezier(.2,1.4,.4,1), box-shadow .3s; white-space: nowrap; }
+    transition: transform .45s cubic-bezier(.2,1.4,.4,1), box-shadow .3s, bottom .9s cubic-bezier(.2,1,.3,1); white-space: nowrap; z-index: 2; }
   .cta .play { width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--green); display: grid; place-items: center; flex: none; }
   .cta .play::before { content: ''; border-left: .5em solid #fff; border-top: .32em solid transparent; border-bottom: .32em solid transparent; margin-left: .14em; }
   .frame.calling .cta { transform: translateX(-50%) scale(1.1); animation: pulse 1s ease-in-out infinite; }
   .frame:hover .cta, .cta:focus-visible { transform: translateX(-50%) scale(1.14); box-shadow: 0 .3em 1.6em rgba(0,0,0,.6), 0 0 0 .3em #fff; outline: none; }
   @keyframes pulse { 50% { box-shadow: 0 .3em 1.4em rgba(0,0,0,.55), 0 0 0 .55em rgba(255,196,37,.55); } }
-  .sound { position: absolute; right: 2.4%; bottom: 6.6%; font: 600 clamp(8px, 1vw, 15px)/1.2 system-ui, sans-serif; letter-spacing: .04em; color: rgba(255,255,255,.85); text-shadow: 0 1px 4px #000; pointer-events: none; }
+  /* the close: once the camera has pulled back over the whole trail, the picture dims and the button moves to the middle, big,
+     and the loop holds there a few seconds before it starts again */
+  .veil { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 52%, rgba(0,0,0,.3), rgba(0,0,0,.8)); opacity: 0; transition: opacity .9s; pointer-events: none; }
+  .note { position: absolute; left: 50%; top: 63%; transform: translateX(-50%); font-size: clamp(9px, 1.35vw, 22px); letter-spacing: .14em; color: #fff;
+    text-shadow: 0 .1em .5em rgba(0,0,0,.9); white-space: nowrap; opacity: 0; transition: opacity .6s .35s; pointer-events: none; z-index: 2; }
+  .frame.finale .veil, .frame.finale .note { opacity: 1; }
+  .frame.finale .cta { bottom: 50%; transform: translate(-50%, 50%) scale(1.55); }
+  .frame.finale:hover .cta, .frame.finale .cta:focus-visible { transform: translate(-50%, 50%) scale(1.62); }
   /* the full film, played over the banner (and full screen where the page allows it) */
   .film { position: absolute; inset: 0; background: #000; display: none; z-index: 5; }
   .film.open { display: block; }
@@ -47,12 +54,13 @@
 <div class="stage">
   <div class="frame" id="frame">
     <video class="loop" id="loop" autoplay muted loop playsinline preload="auto" poster="poster.jpg" aria-hidden="true" tabindex="-1">
-      <source src="game-day-loop.mp4" type="video/mp4">
+      <source src="training-montage-loop.mp4" type="video/mp4">
     </video>
+    <div class="veil" aria-hidden="true"></div>
     <div class="lockup"><small>WILMINGTON UNIVERSITY</small><b>MED 7830 <span>·</span> AI Literacy for Educators</b></div>
     <button class="cta" id="cta" type="button"><span class="play" aria-hidden="true"></span>Click here to see your journey</button>
-    <div class="sound" aria-hidden="true">🔊 Sound on when you click</div>
-    <p class="sr">A short silent animation: the Wilmington University Wildcat, in a number 1 game jersey, runs out of the stadium tunnel on game day with his teammates, past cheering fans and teachers holding Week 1 to 7 signs. He roars under the jumbotron and points at you. Press the button to watch the full course film, with sound.</p>
+    <div class="note" aria-hidden="true">THE FULL 3D FILM · WITH SOUND</div>
+    <p class="sr">A short, silent training montage: the Wilmington University Wildcat trains through the seven weeks of the course while his teammates, his coach and a small AI coach drone cheer him on. Week 1, sprints on the track in the rain (how LLMs work). Week 2, a double-leg takedown on a wrestling dummy (strong prompts). Week 3, heavy back squats (building materials). Between weeks he studies at his desk by lamplight. Week 4, swimming laps (every learner). Week 5, boxing pad work with his coach (feedback and grading). Week 6, pull-ups while teachers in WU gear cheer (AI-smart assignments). Week 7, he plants the WU flag on the summit, his team joins him and they all point at you; then the camera pulls back over the mountain and the trail of every place he trained, and the button to the full film comes to the middle (the capstone). Press the button to watch the full course film, with sound.</p>
     <div class="film" id="film" role="dialog" aria-label="The Wildcat's Journey, the full course film" aria-modal="true">
       <button class="close" id="close" type="button">✕ Close film</button>
       <div class="alt">Film not playing? <a id="altlink" href="#" target="_blank" rel="noopener">Open it in a new tab</a></div>
@@ -63,18 +71,29 @@
 <script>
   /* The full film the button plays. It has the soundtrack built in. */
   const FILM = 'film/wildcat-journey.mp4';
-  const CALL = [8.75, 11.45];               /* seconds of the loop when the Wildcat points at the viewer */
+  const CALL = [25.3, 29.9];                /* seconds of the loop from when the Wildcat points at the viewer to the end */
+  const FINALE = 28.5, HOLD_AT = 29.3, HOLD = 3.5;   /* the button comes to the middle, then the loop holds on the whole trail for HOLD seconds */
+  let held = false, holdUntil = 0;
   const frame = document.getElementById('frame'), loop = document.getElementById('loop'), film = document.getElementById('film'), fv = document.getElementById('filmv');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.getElementById('altlink').href = FILM;
-  if (reduce) { loop.removeAttribute('autoplay'); loop.pause(); try { loop.currentTime = 10.6; } catch (e) {} frame.classList.add('calling'); }
+  if (reduce) { loop.removeAttribute('autoplay'); loop.pause(); try { loop.currentTime = 26.0; } catch (e) {} frame.classList.add('calling'); }
   else {
     const p = loop.play(); if (p && p.catch) p.catch(() => {});
-    /* the button grows when he points at you */
-    (function tick() { const t = loop.currentTime; frame.classList.toggle('calling', t >= CALL[0] && t < CALL[1]); requestAnimationFrame(tick); })();
+    /* the button grows when he points at you, then comes to the middle for the close, where the loop holds a moment */
+    (function tick() {
+      const t = loop.currentTime, now = performance.now();
+      frame.classList.toggle('calling', t >= CALL[0] && t < CALL[1]);
+      frame.classList.toggle('finale', t >= FINALE);
+      if (!held && t >= HOLD_AT && t < HOLD_AT + .5 && !loop.paused) { held = true; loop.pause(); holdUntil = now + HOLD * 1000; }
+      if (holdUntil && now > holdUntil && !film.classList.contains('open')) { holdUntil = 0; const p = loop.play(); if (p && p.catch) p.catch(() => {}); }
+      if (t < FINALE - 1) held = false;
+      requestAnimationFrame(tick);
+    })();
   }
   function openFilm() {
     if (film.classList.contains('open')) return;
+    holdUntil = 0;
     if (!fv.src) fv.src = FILM;
     film.classList.add('open'); loop.pause();
     fv.muted = false; fv.currentTime = 0;
