@@ -1,0 +1,12 @@
+{
+  "name": "game-day-banner",
+  "private": true,
+  "description": "Course homepage banner: the game day tunnel run-out. Run: npm install && npm run build",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=scene.js --legal-comments=none --alias:three=./node_modules/three && esbuild src/montage.js --bundle --minify --format=iife --target=es2020 --outfile=montage.js --legal-comments=none --alias:three=./node_modules/three"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "three": "0.187.0"
+  }
+}

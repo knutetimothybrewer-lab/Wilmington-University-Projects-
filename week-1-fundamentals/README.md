@@ -6,6 +6,7 @@ Nothing is scored and nothing is revealed. A wrong answer gets a clue, then a st
 
 - **Live link (after merge):** https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-fundamentals/
 - **File:** `week-1-fundamentals/index.html`. One self-contained file with no backend and no tracking. The only external request is the optional Google Fonts stylesheet.
+- **Can't skip ahead:** Next (and the section list, keyboard, and links) stays locked on a page with an activity until that stop is finished. Pages before the first unfinished stop stay open for review.
 - **Length:** about 45 minutes. Name and progress are saved only in the student's browser.
 
 ## Stops

@@ -1,6 +1,8 @@
 /* Wildcat assignment banners: shared kit. Each banner page sets a config and calls runBanner(cfg). */
 (function(){
 "use strict";
+/* the growl (shared with the Canvas buttons) */
+(function(){var g=document.createElement("script");g.src="../canvas-buttons/growl.js";document.head.appendChild(g);})();
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 var token=0;
 function lerp(a,b,t){return a+(b-a)*t}
@@ -40,7 +42,87 @@ var PROPS={
   none:''
 };
 
-/* ===== the WU Wildcat: fierce face, green WU sweater, big fists =====
+
+/* ===== the shared 3D WU Wildcat (pictures rendered from wildcat-3d/) =====
+   catSprites(g, names, o): stacks the pictures img/<name>.webp in SVG group g, all loaded up front so switching never flickers.
+   o.sc = scale, o.fx/o.fy = the point between the feet in the picture (it lands on g's origin). Returns show(name). */
+var SVGNS0="http://www.w3.org/2000/svg";
+function catSprites(g,names,o){
+  var w=o.w*o.sc, h=o.h*o.sc, imgs={}, ready={}, cur=null, dir=o.dir||"img/";
+  function add(k){
+    if(imgs[k]) return;
+    var url=dir+k+".webp", im=document.createElementNS(SVGNS0,"image");
+    im.setAttribute("href",url);
+    im.setAttribute("x",n(-o.fx*o.sc)); im.setAttribute("y",n(-o.fy*o.sc));
+    im.setAttribute("width",n(w)); im.setAttribute("height",n(h));
+    im.setAttribute("preserveAspectRatio","none");
+    im.setAttribute("visibility","hidden"); g.appendChild(im); imgs[k]=im;
+    var pre=new Image(); pre.onload=function(){ready[k]=true}; pre.src=url;
+  }
+  names.forEach(add);
+  function show(k){
+    if(!imgs[k]||!ready[k]) return false;
+    if(k===cur) return true;
+    if(cur) imgs[cur].setAttribute("visibility","hidden");
+    imgs[k].setAttribute("visibility","visible"); cur=k; return true;
+  }
+  /* show(name, fallback): the fallback is used until a picture has finished loading */
+  var api=function(k,fb){ if(!show(k)&&fb) show(fb); };
+  api.add=add; return api;
+}
+/* picks a frame: cheer when celebrating, mouth open while talking, a quick blink every few seconds */
+function catFrame(base,o){
+  if(o.cheer) return o.cheerName||"cat-cheer";
+  if(o.alt) return base+"-"+o.alt;
+  if(o.talk>.35) return base+"-talk";
+  if(!o.still&&(o.t%3700)<150) return base+"-blink";
+  return base+"-idle";
+}
+/* Makes the Wildcat feel alive: while the pointer moves over the page his head and eyes turn to follow it
+   (a 5 x 3 set of pictures, loaded the first time the pointer moves), and pointing at the Wildcat himself is
+   reported as "over" so the page can make him react. o: svg, sprites, base, head [x,y] and box [x1,y1,x2,y2] in
+   SVG units, cols (SVG units per head-turn step). */
+function catLife(o){
+  var L={active:false,over:false,c:2,r:1,tc:2,tr:1,last:-1e9,loaded:false,x:0,y:0}, pt=o.svg.createSVGPoint(), step=0;
+  function load(){ if(L.loaded) return; L.loaded=true; for(var c=0;c<5;c++)for(var r=0;r<3;r++) o.sprites.add(o.base+"-look-"+c+r); }
+  function move(e){
+    if(reduce) return;
+    load(); pt.x=e.clientX; pt.y=e.clientY;
+    var m=o.svg.getScreenCTM(); if(!m) return;
+    var p=pt.matrixTransform(m.inverse()); L.x=p.x; L.y=p.y; L.last=performance.now();
+    var b=o.box; L.over=p.x>b[0]&&p.x<b[2]&&p.y>b[1]&&p.y<b[3];
+    var dx=p.x-o.head[0], dy=p.y-o.head[1], s=o.cols||70;
+    L.tc=Math.max(0,Math.min(4,Math.round(dx/s)+2));
+    L.tr=dy<-(o.rows||45)?0:dy>(o.rows||45)?2:1;
+  }
+  document.addEventListener("pointermove",move,{passive:true});
+  /* a click or tap on the Wildcat himself: he growls (o.onCat lets the page make him react too) */
+  L.growlUntil=0;
+  o.svg.addEventListener("click",function(e){
+    pt.x=e.clientX; pt.y=e.clientY; var m=o.svg.getScreenCTM(); if(!m) return;
+    var p=pt.matrixTransform(m.inverse()), b=o.box;
+    if(p.x>b[0]&&p.x<b[2]&&p.y>b[1]&&p.y<b[3]){
+      if(window.wildcatGrowl) wildcatGrowl();
+      L.growlUntil=performance.now()+1300; if(o.onCat) o.onCat(e);
+    }
+  });
+  o.svg.style.cursor="";
+  document.addEventListener("pointerdown",move,{passive:true});
+  document.documentElement.addEventListener("pointerleave",function(){L.last=-1e9;L.over=false});
+  /* call every frame; returns the look picture to show, or "" when he should get on with his own animation */
+  L.tick=function(now){
+    L.active=now-L.last<2600;
+    if(!L.active){L.over=false;L.tc=2;L.tr=1}
+    /* the head turns through the in-between pictures instead of jumping */
+    if(now-step>70){step=now; if(L.c!==L.tc)L.c+=L.c<L.tc?1:-1; else if(L.r!==L.tr)L.r+=L.r<L.tr?1:-1;}
+    return (L.active||L.c!==2||L.r!==1)?o.base+"-look-"+L.c+L.r:"";
+  };
+  return L;
+}
+/* a slow breath: the picture swells a touch around the feet */
+function breath(t){return reduce?"":" scale(1 "+(1+Math.sin(t/650)*.006).toFixed(4)+")"}
+
+/* ===== the older drawn Wildcat (kept for reference; the banners now use the 3D pictures above): fierce face, green WU sweater, big fists =====
    Drawn with feet at (0,0). o = {armR:[upper,fore], armL:[upper,fore] (degrees, 0 = straight out, 90 = down),
    talk 0..1 (jaw), look [-1..1, -1..1], prop name, propA, t (ms)} */
 var WU_HEAD=(function(){
@@ -241,6 +323,10 @@ window.runBanner=function(cfg){
   var catG=document.getElementById("cat"), board=document.getElementById("board"), wipeR=document.getElementById("wipeR");
   var stampG=document.getElementById("stamp"), recdot=document.getElementById("recdot"), clock=document.getElementById("clock");
   var exBox=document.getElementById("exBox"), exTx=document.getElementById("exTx");
+  var catBase="cat-"+(cfg.prop||"pointer");
+  var showCat=catSprites(catG,[catBase+"-idle",catBase+"-talk",catBase+"-blink","cat-cheer"],{w:520,h:600,fx:211,fy:544,sc:.46});
+  var CX=(cfg.prop&&cfg.prop!=="pointer")?366:350;
+  var life=catLife({svg:document.querySelector("svg"),sprites:showCat,base:catBase,head:[CX+10,105],box:[CX-75,50,CX+60,272],cols:80});
   var slide=0, secs=0, pose=(cfg.prop&&cfg.prop!=="pointer")?{r:[16,4],l:[78,-62]}:{r:[16,4],l:[50,128]};
   function n1(v){return Math.round(v*10)/10}
   function boardSvg(k,t){
@@ -250,11 +336,13 @@ window.runBanner=function(cfg){
   }
   function frame(t){
     var talk=S.talk*(reduce?0:Math.max(0,Math.sin(t/95)));
-    var c=wuCat({t:t,still:reduce,talk:talk,look:[.8,-.2],prop:cfg.prop||"pointer",propA:S.propA,propHand:(cfg.prop&&cfg.prop!=="pointer")?"l":"r",
-      armR:[lerp(pose.r[0],-20,S.f),lerp(pose.r[1],-100,S.f)], armL:[lerp(pose.l[0],-20,S.f),lerp(pose.l[1],-100,S.f)]});
+    var look=life.tick(t), idle=catFrame(catBase,{t:t,still:reduce,talk:talk});
+    if(S.f>.5||life.over||t<life.growlUntil) showCat("cat-cheer",idle);
+    else if(look) showCat(look,idle);
+    else showCat(idle);
     var hop=-Math.sin(Math.min(1,S.hop)*Math.PI)*8;
-    catG.setAttribute("transform","translate("+((cfg.prop&&cfg.prop!=="pointer")?384:376)+" "+n1(270+hop)+") scale(.74)");
-    catG.innerHTML=c.svg;
+    if(life.over&&!reduce) hop-=Math.abs(Math.sin(t/140))*6;
+    catG.setAttribute("transform","translate("+CX+" "+n1(271+hop)+")"+breath(t));
     board.innerHTML=boardSvg(slide,t);
     wipeR.setAttribute("width",n1(320*S.wipe));
     for(var i=1;i<=N;i++){
@@ -314,5 +402,5 @@ window.runBanner=function(cfg){
   }
   window.__ban={S:S,setStatic:setStatic,count:slides.length,go:function(k){token++;setStatic(k)},cheer:function(){S.f=1;S.propA=0}};
 };
-window.wuCat=wuCat;
+window.wuCat=wuCat; window.catSprites=catSprites; window.catFrame=catFrame; window.catLife=catLife; window.catBreath=breath;
 })();

@@ -180,6 +180,16 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
   body{overflow:visible} .topbar,.botbar,.drawer{display:none}
   .stage{position:static} .slide{position:static;opacity:1;visibility:visible;transform:none;page-break-after:always;overflow:visible}
 }
+/* gate: Next stays locked until the stop on this page is finished */
+.navbtn.next.locked{background:var(--panel);color:var(--ink);border-style:dashed;opacity:.9;cursor:not-allowed}
+.navbtn.shake{animation:gate-shake .45s ease}
+@keyframes gate-shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.gate-msg{position:fixed;left:50%;bottom:calc(var(--bot) + 14px);transform:translate(-50%,12px);z-index:60;max-width:min(560px,calc(100vw - 24px));padding:12px 18px;border-radius:14px;background:#14211b;color:#fff;font-weight:400;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center}
+.gate-msg.show{opacity:1;transform:translate(-50%,0)}
+.gate-msg b{color:#f2b705}
+#toc a.locked{opacity:.45}
+#toc a.locked b::after{content:" \1F512";font-size:.8em}
+@media (prefers-reduced-motion: reduce){.navbtn.shake{animation:none}.gate-msg{transition:none}}
 </style>
 <style>
 /* ===== Shared walkthrough pieces for Weeks 4 to 7 (themes override colors and fonts) ===== */
@@ -1000,7 +1010,7 @@ html.calm button.rm-dl,body.calm button.rm-dl{animation:none!important}
         <p style="margin:0">This certifies that</p>
         <div class="who" id="cert-name">Your name</div>
         <p style="max-width:60ch;margin:.4em auto">completed <b>The Custom Garage</b>, the Week 4 walkthrough: adapting lessons for IEP and 504 accommodations, telling accommodations from modifications, applying UDL, auditing AI tools for access, spotting bias from training data, and choosing assistive technology.</p>
-        <p style="margin:.3em 0"><b>All <span id="cert-count"></span> jobs signed off</b> · <span id="cert-date"></span></p>
+        <p style="margin:.3em 0"><b id="cert-count"></b> · <span id="cert-date"></span></p>
         <p style="margin:.5em 0 0"><span class="code" id="cert-code"></span></p>
         <p class="small" style="margin:4px 0 0">Completion code</p>
         <div class="cert-flag" aria-hidden="true" style="margin:12px 0 0"></div>
@@ -1299,9 +1309,31 @@ window.W4.cmp = [
   function say(t){ if(live){ live.textContent = ""; setTimeout(function(){ live.textContent = t; }, 30); } }
 
   /* ---------- navigation ---------- */
+  /* ---------- gate: a slide with an unearned stop badge must be finished before moving past it ---------- */
+  function locked(k){ return $$("[data-badge]", slides[k]).some(function(b){ return !b.classList.contains("show"); }); }
+  function maxReach(){ for(var k=0;k<N;k++){ if(locked(k)) return k; } return N-1; }
+  var gateMsg = null, gateT = null;
+  function nudge(){
+    if(!gateMsg){ gateMsg = document.createElement("div"); gateMsg.className = "gate-msg"; gateMsg.setAttribute("role", "status"); document.body.appendChild(gateMsg); }
+    gateMsg.innerHTML = "<b>&#128274; Finish this stop first.</b> Complete the activity on this page to unlock the next page.";
+    gateMsg.classList.remove("show"); void gateMsg.offsetWidth; gateMsg.classList.add("show");
+    var nb = $("#next"); nb.classList.remove("shake"); void nb.offsetWidth; nb.classList.add("shake");
+    clearTimeout(gateT); gateT = setTimeout(function(){ gateMsg.classList.remove("show"); }, 4200);
+    say("Finish this stop first. Complete the activity on this page to unlock the next page.");
+  }
+  function paintGate(){
+    var mx = maxReach(), nb = $("#next"), lock = cur >= mx && cur < N-1;
+    nb.classList.toggle("locked", lock);
+    nb.setAttribute("aria-disabled", lock ? "true" : "false");
+    nb.innerHTML = lock ? "&#128274; Finish this stop" : "Next &rarr;";
+    nb.title = lock ? "Complete the activity on this page to unlock Next" : "";
+    $$("#toc a").forEach(function(a){ var l = +a.dataset.i > mx; a.classList.toggle("locked", l); a.setAttribute("aria-disabled", l ? "true" : "false"); });
+  }
   function go(i, opts){
     opts = opts || {};
     i = Math.max(0, Math.min(N-1, i));
+    var mx = maxReach();
+    if(i > mx && !opts.free){ if(cur >= mx && !opts.restore){ nudge(); return; } i = mx; if(!opts.restore) setTimeout(nudge, 450); }
     slides.forEach(function(s, k){
       s.classList.toggle("active", k===i);
       s.classList.toggle("prev", k<i);
@@ -1320,6 +1352,7 @@ window.W4.cmp = [
     if(h && !opts.noFocus){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
     say("Slide " + (i+1) + " of " + N + ": " + (s.dataset.title || ""));
     renderNotes();
+    paintGate();
     autoArm();
     document.dispatchEvent(new CustomEvent("deck:slide", {detail:{index:i, slide:s}}));
   }
@@ -1621,7 +1654,13 @@ window.W4.cmp = [
 
   /* ---------- start ---------- */
   var m = /^#s(\d+)$/.exec(location.hash);
-  go(m ? (+m[1]-1) : 0, {noFocus:true, noHash:!m});
+  go(m ? (+m[1]-1) : 0, {noFocus:true, noHash:!m, free:true});
+  /* Progress badges are painted by the page's own script after this one, so check the gate again once it has run */
+  setTimeout(function(){
+    if(cur > maxReach()) go(maxReach(), {noFocus:true, restore:true}); else paintGate();
+    var mo = window.MutationObserver && new MutationObserver(paintGate);
+    $$("[data-badge]").forEach(function(b){ if(mo) mo.observe(b, {attributes:true, attributeFilter:["class"]}); });
+  }, 0);
   window.addEventListener("hashchange", function(){ var m2 = /^#s(\d+)$/.exec(location.hash); if(m2 && +m2[1]-1!==cur) go(+m2[1]-1); });
 })();
 </script>
@@ -1914,6 +1953,10 @@ window.W4.cmp = [
     for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
     return C.code + "-" + out.slice(0,4) + "-" + out.slice(4);
   }
+  function countLine(){
+    var n = C.stamps.filter(function(s){ return done[s[0]]; }).length;
+    return n + " of " + C.stamps.length + " " + (C.unit || "stops") + " completed";
+  }
   function renderCert(fresh){
     var all = C.stamps.every(function(s){ return done[s[0]]; });
     $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
@@ -1934,7 +1977,7 @@ window.W4.cmp = [
     $("#cert-name").textContent = nm || "Add your name below";
     $("#cert-date").textContent = store.get("finished","");
     $("#cert-code").textContent = code();
-    $("#cert-count").textContent = C.stamps.length;
+    $("#cert-count").textContent = countLine();
     if(!fixIn.value) fixIn.value = nm;
   }
   function confetti(){
@@ -1965,7 +2008,7 @@ window.W4.cmp = [
     line(store.get("name", "") || "Name not entered", 465, "700 76px " + disp);
     x.fillStyle = "rgba(0,0,0,.2)"; x.fillRect(W2/2-420, 495, 840, 4);
     line(T.line, 560, "30px " + sans, INK, W2-440);
-    line("All " + C.stamps.length + " " + (C.unit || "stops") + " complete · " + store.get("finished", ""), 720, "bold 32px " + sans);
+    line(countLine() + " · " + store.get("finished", ""), 720, "bold 32px " + sans);
     var code2 = code();
     x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;
     x.fillStyle = INK; rr(W2/2 - cw/2, 765, cw, 76, 10); x.fill();

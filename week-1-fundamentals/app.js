@@ -93,8 +93,37 @@ document.addEventListener("click", function(e){
 });
 
 var current = null;
+/* Gate: students can't move past a stop until it's finished (and need a name before stop 1) */
+function maxReach(){
+  if(!store.get("name", "")) return 0;
+  for(var k=0;k<screens.length;k++){ var x = screens[k]; if(x.classList.contains("stop") && !done[x.id]) return k; }
+  return screens.length - 1;
+}
+var gateMsg = null, gateT = null;
+function nudge(){
+  var nameFirst = !store.get("name", "");
+  if(!gateMsg){ gateMsg = el("div", "gate-msg"); gateMsg.setAttribute("role", "status"); document.body.appendChild(gateMsg); }
+  gateMsg.innerHTML = nameFirst ? "<b>&#128274; Add your name first.</b> Type it on this page, then start the lesson." : "<b>&#128274; Finish this stop first.</b> Complete the activity on this page to unlock the next one.";
+  gateMsg.classList.add("show"); clearTimeout(gateT); gateT = setTimeout(function(){ gateMsg.classList.toggle("show", false); }, 4200);
+}
+function paintGate(){
+  var mx = maxReach();
+  $$("[data-go]").forEach(function(b){
+    var t = document.getElementById(b.dataset.go), l = t ? screens.indexOf(t) > mx : false;
+    b.classList.toggle("locked", l); b.setAttribute("aria-disabled", l ? "true" : "false");
+    if(b.classList.contains("btn") && !b.classList.contains("alt")){
+      if(!b.dataset.lbl) b.dataset.lbl = b.textContent;
+      b.textContent = l ? "\uD83D\uDD12 Finish this stop" : b.dataset.lbl;
+    }
+  });
+}
 function show(id, push){
   var s = document.getElementById(id); if(!s || !s.classList.contains("screen")) s = screens[0];
+  var mx = maxReach(), ti = screens.indexOf(s);
+  if(ti > mx){
+    if(current && screens.indexOf(document.getElementById(current)) >= mx){ nudge(); if(!push) history.replaceState(null, "", "#" + current); return; }
+    s = screens[mx]; if(current) setTimeout(nudge, 300);
+  }
   screens.forEach(function(x){ x.classList.toggle("on", x===s); });
   current = s.id;
   $$(".dot", trail).forEach(function(d){ d.classList.toggle("here", d.dataset.go===s.id); if(d.dataset.go===s.id) d.setAttribute("aria-current","step"); else d.removeAttribute("aria-current"); });
@@ -116,6 +145,7 @@ function paintDone(){
     var d = $('.dot[data-go="'+s.id+'"]', trail); if(d) d.classList.toggle("done", !!done[s.id]);
   });
   cdot.classList.toggle("done", countDone() === stops.length);
+  paintGate();
 }
 
 /* ================= completion ================= */
@@ -134,7 +164,7 @@ function complete(wid){
 /* ================= name ================= */
 var nameIn = $("#stu-name"), certName = $("#cert-name");
 nameIn.value = certName.value = store.get("name", "");
-function setName(v){ v = v.replace(/\s+/g, " ").trim().slice(0, 60); store.set("name", v); return v; }
+function setName(v){ v = v.replace(/\s+/g, " ").trim().slice(0, 60); store.set("name", v); paintGate(); return v; }
 nameIn.addEventListener("input", function(){ certName.value = nameIn.value; setName(nameIn.value); $("#name-fb").innerHTML = ""; });
 certName.addEventListener("input", function(){ nameIn.value = certName.value; setName(certName.value); drawCert(); });
 $("#start-btn").addEventListener("click", function(){
@@ -597,7 +627,7 @@ function drawCert(){
     x.fillText("Large language models  ·  training  ·  model vs. app  ·  prompts  ·  outputs  ·  tokens", W/2, 720);
     x.fillText("context windows  ·  memory and new chats  ·  knowledge cutoff  ·  confabulation", W/2, 760);
     x.fillText("the chat screen  ·  protecting student privacy  ·  practice chat", W/2, 800);
-    x.fillStyle = "#2f6b3a"; x.font = "700 30px " + body; x.fillText("All 14 stops complete", W/2, 875);
+    x.fillStyle = "#2f6b3a"; x.font = "700 30px " + body; x.fillText(countDone() + " of " + stops.length + " stops completed", W/2, 875);
     var d = new Date(); x.fillStyle = "#55402f"; x.font = "28px " + body;
     x.fillText(d.toLocaleDateString("en-US", {year:"numeric", month:"long", day:"numeric"}), W/2, 935);
     x.font = "20px " + body; x.fillStyle = "#6f5b4a"; x.fillText("Submit this certificate (download or screenshot) to the Week 1 assignment in Canvas.", W/2, H-108);

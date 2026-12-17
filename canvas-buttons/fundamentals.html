@@ -10,16 +10,24 @@
 <style>
   :root{--green:#0e6b34;--green-d:#07421f;--leaf:#5fb85a;--gold:#f9c31d;--gold-l:#ffe07a;--cream:#fff8e6;--ink:#1d1a16}
   html,body{margin:0;padding:0;background:transparent;overflow:hidden}
-  a.btn{display:block;width:100%;max-width:640px;margin:0 auto;outline:none;-webkit-tap-highlight-color:transparent;text-decoration:none}
-  svg{display:block;width:100%;height:auto;overflow:visible}
+  a.btn{display:block;width:100%;margin:0 auto;outline:none;-webkit-tap-highlight-color:transparent;text-decoration:none}
+  svg{display:block;width:100%;height:auto;overflow:hidden}
 
   /* entrance: badge pops, ribbon unrolls, cub hops up */
   .badge{transform-box:view-box;transform-origin:140px 158px;animation:pop .6s cubic-bezier(.3,1.6,.5,1) .1s both}
   @keyframes pop{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
   .ribbon{transform-box:view-box;transform-origin:230px 168px;animation:unroll .6s cubic-bezier(.3,1.3,.5,1) .5s both}
   @keyframes unroll{from{transform:scaleX(0)}to{transform:none}}
-  .cub{animation:hop .7s cubic-bezier(.3,1.7,.5,1) .7s both}
-  @keyframes hop{from{transform:translateY(150px)}to{transform:none}}
+  /* the cub starts completely below the frame (nothing peeking), then hops up */
+  .cub{animation:hop .8s cubic-bezier(.3,1.5,.5,1) 1s both}
+  @keyframes hop{from{transform:translateY(340px)}to{transform:none}}
+
+  /* huge red "Click here to start" arrow: swoops in after the cub, then keeps nudging at it */
+  .arrow-in{transform-box:view-box;transform-origin:140px 140px;animation:swoop .6s cubic-bezier(.3,1.4,.5,1) 1.8s both}
+  @keyframes swoop{from{transform:translateX(-260px);opacity:0}to{transform:none;opacity:1}}
+  .nudge{animation:nudge 1s ease-in-out 2.4s infinite}
+  @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(10px)}}
+  a.btn:hover .nudge, a.btn:focus-visible .nudge{animation-duration:.5s}
 
   /* idle life */
   .head{transform-box:view-box;transform-origin:140px 190px;animation:tilt 4s ease-in-out 1.5s infinite}
@@ -47,7 +55,7 @@
   .leafy{opacity:0}
 
   /* hover / focus / tap: the cub bounces with joy */
-  a.btn:hover .cub, a.btn:focus-visible .cub, a.btn.happy .cub{animation:bounce .5s ease-in-out infinite}
+  a.btn:hover .bob, a.btn:focus-visible .bob, a.btn.happy .bob{animation:bounce .5s ease-in-out infinite}
   @keyframes bounce{0%,100%{transform:none}50%{transform:translateY(-8px)}}
   a.btn:hover .mew, a.btn:focus-visible .mew, a.btn.happy .mew{transform:scaleY(1)}
   a.btn:hover .smile, a.btn:focus-visible .smile, a.btn.happy .smile{opacity:0}
@@ -68,7 +76,7 @@
 <a class="btn" id="btn" href="https://knutetimothybrewer-lab.github.io/Wilmington-University-Projects-/week-1-fundamentals/" target="_blank" rel="noopener"
    aria-label="LLM Fundamentals: The Story Tree Classroom. Start here (opens in a new tab)">
   <span class="sr">LLM Fundamentals: The Story Tree Classroom. Start here (opens in a new tab)</span>
-  <svg viewBox="0 0 640 300" aria-hidden="true">
+  <svg viewBox="0 0 760 300" aria-hidden="true">
     <defs>
       <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset="1" stop-color="#f4b916"/></linearGradient>
       <radialGradient id="iris" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#2f8f4f"/><stop offset=".55" stop-color="#173a24"/><stop offset="1" stop-color="#0d1a12"/></radialGradient>
@@ -80,6 +88,8 @@
       <filter id="drop" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".28"/></filter>
     </defs>
 
+    <!-- ===== the badge scene, shrunk and moved right to leave room for the arrow ===== -->
+    <svg x="297" y="36" width="461" height="216" viewBox="0 0 640 300" overflow="visible">
     <!-- ===== ribbon banner ===== -->
     <g class="ribbon" filter="url(#drop)">
       <!-- folded tail -->
@@ -125,7 +135,7 @@
     </g>
 
     <!-- ===== baby Wildcat ===== -->
-    <g class="cub">
+    <g class="cub"><g class="bob">
       <g clip-path="url(#inner)">
         <!-- tail -->
         <path class="tail" d="M172 238 Q206 236 210 210 Q212 194 200 192 Q202 214 170 226 Z" fill="url(#fur)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
@@ -180,6 +190,20 @@
         <path d="M140 171 L140 174" stroke="var(--ink)" stroke-width="2.2"/>
         <g stroke="#7a5a26" stroke-width="1.4" stroke-linecap="round" opacity=".8">
           <path d="M122 176 L96 172 M122 180 L98 184"/><path d="M158 176 L184 172 M158 180 L182 184"/>
+        </g>
+      </g>
+    </g></g>
+
+    </svg>
+
+    <!-- ===== huge red arrow, left of the cub, pointing right at it ===== -->
+    <g class="arrow-in">
+      <g class="nudge" filter="url(#drop)">
+        <path d="M10 92 L204 92 L204 58 L282 140 L204 222 L204 188 L10 188 Z" fill="#e01b24" stroke="#7a0b10" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M18 100 L210 100 L210 76" fill="none" stroke="#ff7a7f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+        <g font-family="Anton,Impact,sans-serif" letter-spacing="1" fill="#fff" stroke="#7a0b10" stroke-width="5" paint-order="stroke" text-anchor="middle">
+          <text x="112" y="134" font-size="40" textLength="180" lengthAdjust="spacingAndGlyphs">CLICK HERE</text>
+          <text x="112" y="176" font-size="40" textLength="156" lengthAdjust="spacingAndGlyphs">TO START</text>
         </g>
       </g>
     </g>

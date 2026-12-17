@@ -538,6 +538,10 @@
     for(var j=0;j<8;j++){ out += a[h % a.length]; h = Math.floor(h / a.length) ^ (j*7919); h >>>= 0; }
     return "W1-" + out.slice(0,4) + "-" + out.slice(4);
   }
+  function countLine(){
+    var n = W.stamps.filter(function(s){ return done[s[0]]; }).length;
+    return n + " of " + W.stamps.length + " stops completed";
+  }
   function renderCert(fresh){
     var all = W.stamps.every(function(s){ return done[s[0]]; });
     $("#cert-locked").hidden = all; $("#cert-open").hidden = !all;
@@ -554,6 +558,7 @@
     $("#cert-name").textContent = nm || "Add your name below";
     $("#cert-date").textContent = store.get("finished","");
     $("#cert-code").textContent = code();
+    $("#cert-count").textContent = countLine();
     if(!fixIn.value) fixIn.value = nm;
   }
   function confetti(){
@@ -590,7 +595,7 @@
     line(nm, 465, "700 80px " + serif);
     x.strokeStyle = "rgba(29,35,80,.3)"; x.lineWidth = 3; x.beginPath(); x.moveTo(W2/2-420, 500); x.lineTo(W2/2+420, 500); x.stroke();
     line("completed From Rules to Language: AI history, the Transformer, tokens, vectors, attention, training and inference, data centers, and today's AI platforms.", 575, "32px " + sans);
-    line("All 24 stops completed", 715, "bold 34px " + sans);
+    line(countLine(), 715, "bold 34px " + sans);
     line("Completed " + store.get("finished", ""), 780, "34px " + sans);
     var code2 = code();
     x.font = "bold 46px ui-monospace, Menlo, Consolas, monospace"; var cw = x.measureText(code2).width + 60;

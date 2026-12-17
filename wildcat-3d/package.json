@@ -1,0 +1,13 @@
+{
+  "name": "wildcat-3d",
+  "private": true,
+  "description": "The course's shared 3D WU Wildcat. Run: npm install && npm run build",
+  "scripts": {
+    "build": "esbuild src/viewer.js --bundle --minify --format=iife --target=es2020 --outfile=app.js --legal-comments=none",
+    "dev": "esbuild src/viewer.js --bundle --format=iife --target=es2020 --outfile=app.js --legal-comments=none --sourcemap=inline"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "three": "0.187.0"
+  }
+}
