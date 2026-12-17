@@ -194,6 +194,15 @@ input[type=range].heat::-moz-range-track { background: linear-gradient(90deg, va
 #load.gone { opacity: 0; pointer-events: none; }
 #load div { display: flex; flex-direction: column; align-items: center; gap: .8cqw; font-family: var(--M); letter-spacing: .14em; font-size: .9cqw; }
 #load b { background: var(--or); color: #fff; padding: .7cqw 1.2cqw; font-size: 1.2cqw; }
+#load strong { font-family: var(--H); font-size: 2cqw; letter-spacing: -.01em; text-transform: none; color: var(--ink); margin-top: .4cqw; }
+#ldStep { color: var(--sub); text-transform: uppercase; }
+#load em { font-style: normal; font-size: .8cqw; color: var(--sub); letter-spacing: .06em; max-width: 30cqw; text-align: center; }
+#load em[hidden] { display: none; }
+#load .lt-santa, html[data-look="santa"] #load .lt-lab { display: none; }
+html[data-look="santa"] #load .lt-santa { display: inline; }
+html[data-look="santa"] #load { background: radial-gradient(ellipse at 50% 35%, #183a6a, var(--bg) 70%); }
+#load.cover { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+#load.cover strong, #load.cover em { display: none; }
 #load i { width: 14cqw; height: .25cqw; background: var(--line); position: relative; overflow: hidden; }
 #load i::after { content: ''; position: absolute; inset: 0; width: 40%; background: var(--or); animation: ld 1.1s infinite ease-in-out; }
 @keyframes ld { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
