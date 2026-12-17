@@ -111,12 +111,12 @@ const Q = new URLSearchParams(location.search);
 /* the scenes: [start, length] in seconds. n = course week (0 = the night-study interlude, no caption) */
 const SCENES = [
   { n: 1, a: 0.0, d: 3.1, title: 'HOW LLMs WORK', line: 'Build the base', b: week1 },
-  { n: 2, a: 3.1, d: 2.8, title: 'STRONG PROMPTS', line: 'Technique beats force', b: week2 },
-  { n: 3, a: 5.9, d: 3.9, title: 'BUILDING MATERIALS', line: 'Rep by rep', b: week3, sp: [430, 200] },
-  { n: 0, a: 9.8, d: 2.1, title: '', line: '', b: study },
-  { n: 4, a: 11.9, d: 2.7, title: 'EVERY LEARNER', line: 'Adapt to the water', b: week4 },
-  { n: 5, a: 14.6, d: 2.6, title: 'FEEDBACK & GRADING', line: 'Listen to the coach', b: week5 },
-  { n: 6, a: 17.2, d: 2.7, title: 'AI-SMART ASSIGNMENTS', line: 'The tools help. You climb.', b: week6 , sp: [1560, 850] },
+  { n: 2, a: 3.1, d: 3.3, title: 'STRONG PROMPTS', line: 'Technique beats force', b: week2 },
+  { n: 3, a: 6.4, d: 2.5, title: 'BUILDING MATERIALS', line: 'Rep by rep', b: week3, sp: [430, 200] },
+  { n: 0, a: 8.9, d: 2.1, title: '', line: '', b: study },
+  { n: 4, a: 11.0, d: 2.7, title: 'EVERY LEARNER', line: 'Adapt to the water', b: week4 },
+  { n: 5, a: 13.7, d: 2.6, title: 'FEEDBACK & GRADING', line: 'Listen to the coach', b: week5 },
+  { n: 6, a: 16.3, d: 3.6, title: 'AI-SMART ASSIGNMENTS', line: 'The tools help. You pull your weight.', b: week6 , sp: [1560, 850] },
   { n: 7, a: 19.9, d: 10.1, title: 'CAPSTONE', line: 'Ready.', b: week7, stamp: 4.62, sp: [1490, 300] },
 ];
 const WEEKS = SCENES;
