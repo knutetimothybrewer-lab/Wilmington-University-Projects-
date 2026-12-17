@@ -200,12 +200,13 @@ export function week3(C, O, W) {
     torsoPoint(cat, [0, 1.152, -.322], BB.position); cat.torso.getWorldQuaternion(BB.quaternion);
     BB.updateMatrixWorld(true);
     const k = whip(a); bendBar(k);
-    /* both paws locked round the bar, thumbs toward the middle, elbows down and back. The left paw re-grips first, in a puff of chalk */
+    /* both paws locked round the bar, thumbs toward the middle, elbows pulled down and back so they sit behind the bar (as a
+       coach would cue it), never forward under it. The left paw re-grips first, in a puff of chalk */
     ax.set(1, 0, 0).applyQuaternion(BB.quaternion);
     const reg = ss(a, .02, .2), lift = (1 - reg) * .07;
     const pL = BB.localToWorld(tmp.set(GRIP, 0, 0)).clone().addScaledVector(torsoDir(cat, [0, 1, -.2]), lift), pR = BB.localToWorld(v3(-GRIP, 0, 0));
-    lockArm(cat, 'L', pL, torsoDir(cat, [.55, -1, -.55]), ax.clone().negate(), lerp(.15, 1, reg));
-    lockArm(cat, 'R', pR, torsoDir(cat, [-.55, -1, -.55]), ax.clone(), 1);
+    lockArm(cat, 'L', pL, torsoDir(cat, [.12, -.9, -2]), ax.clone().negate(), lerp(.15, 1, reg));
+    lockArm(cat, 'R', pR, torsoDir(cat, [-.12, -.9, -2]), ax.clone(), 1);
     /* chalk: a burst as the paw clamps on, a fall of fine dust when the bar rings at the top, and motes drifting in the lamp light */
     const gp = cat.gripPos('L');
     burst(fx.dust, a, .2, [gp.x, gp.y, gp.z], 46, 301, { dir: [0, .3, .2], spread: 1, speed: [.25, .9], drag: 3.2, grav: -.05, life: [.9, 1.9], size: [.04, .22], alpha: .34, color: [.98, .96, .92], fadeIn: .03 });

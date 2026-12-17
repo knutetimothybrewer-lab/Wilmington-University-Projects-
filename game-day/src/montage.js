@@ -24,11 +24,14 @@ import { week6 } from './m/w6.js';
 import { week7 } from './m/w7.js';
 import { study } from './m/study.js';
 import { makeBuddy } from './m/buddy.js';
+import { drape, restKnit } from './m/drape.js';
 
 /* an athlete's build for the training montage: broad chest and delts, flared lats, a narrow waist, bigger arms and legs.
    Only this banner's Wildcat changes; the shared model is untouched. */
 function athleteTorso() {
+  /* the hips are as wide as his thighs plus their fur, so the sweater hangs outside his legs instead of cutting into them */
   return new Sculpt().add(ell(0, .3, 0, .4, .52, .35))
+    .add(ell(0, .02, 0, .55, .3, .39), .16)
     .add(ell(0, .78, .01, .72, .38, .46), .14)
     .add(both(ell(.26, .8, .29, .3, .19, .19)), .09)
     .add(both(ell(.47, .6, -.06, .22, .32, .28)), .14)
@@ -36,14 +39,33 @@ function athleteTorso() {
     .add(ell(0, 1.03, -.04, .47, .18, .32), .12)
     .cut((x, y, z) => y + .1).fn();
 }
+/* the ribbed hem for those hips: a little wider than the knit, with a short roll under its edge; the lathe's seam is at the back */
+function hemGeo() {
+  const prof = [[.532, -.165], [.548, -.158], [.558, -.135], [.564, -.09], [.566, -.03], [.562, .03], [.553, .075], [.536, .102], [.515, .115]];
+  const segs = 128, g = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), segs, PI, TAU);
+  g.scale(1, 1, .714); g.userData.seam = [segs, prof.length];
+  return g;
+}
 function makeAthlete(cat) {
-  const F = athleteTorso();
+  const F = athleteTorso(), layers = [];
   cat.torso.children.forEach(o => {
     if (!o.isMesh) return;
     const key = o.material.customProgramCacheKey ? o.material.customProgramCacheKey() : '';
-    if (key.startsWith('wcKnit92') && o.geometry.type === 'BufferGeometry') o.geometry = skin(F, [-1.1, -.16, -.6], [1.1, 1.3, .6], .014 * cat.Q.h);
-    else if (o.geometry.type === 'LatheGeometry') o.scale.set(.82, 1, .72);
-    else if (o.material.map && o.material.alphaTest === .5) o.geometry = cat._patch(F, [-.62, .62], [.39, .93], .014, o.material).geometry;
+    if (key.startsWith('wcKnit92') && o.geometry.type === 'BufferGeometry') {
+      /* open at the bottom like a real sweater (the flat underside cut through his thighs); the inside shows when you look up */
+      const g = skin(F, [-1.1, -.16, -.6], [1.1, 1.3, .6], .014 * cat.Q.h), I = g.index.array, Pp = g.attributes.position.array, keep = [];
+      for (let k = 0; k < I.length; k += 3) {
+        const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3;
+        const ux = Pp[b] - Pp[a], uy = Pp[b + 1] - Pp[a + 1], uz = Pp[b + 2] - Pp[a + 2], vx = Pp[c] - Pp[a], vy = Pp[c + 1] - Pp[a + 1], vz = Pp[c + 2] - Pp[a + 2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1;
+        if ((Pp[a + 1] + Pp[b + 1] + Pp[c + 1]) / 3 < -.065 && ny / nl < -.55) continue;
+        keep.push(I[k], I[k + 1], I[k + 2]);
+      }
+      g.setIndex(keep);
+      o.geometry = g; o.material.side = THREE.DoubleSide; restKnit(o.material); layers.push([o, 0]);
+    }
+    else if (o.geometry.type === 'LatheGeometry') { o.geometry = hemGeo(); o.scale.set(1, 1, 1); layers.push([o, .02]); }
+    else if (o.material.map && o.material.alphaTest === .5) { o.geometry = cat._patch(F, [-.62, .62], [.39, .93], .014, o.material).geometry; layers.push([o, .014]); }
   });
   ['L', 'R'].forEach(k => {
     const a = cat.arm[k];
@@ -54,6 +76,7 @@ function makeAthlete(cat) {
     if (L.knee.children[0]) L.knee.children[0].scale.set(1.08, 1, 1.12);       /* calves */
   });
   cat.torsoSDF = F;
+  cat.drape = drape(cat, layers);
   return cat;
 }
 
@@ -292,6 +315,7 @@ async function build() {
   }
   function seek(t, grainT = t, opt = {}) {
     const r = probe(t), { wi, W, wk, O, u, c } = r;
+    cat.drape();
     t = r.t;
     /* the camera: the shot's own move, a touch of hand-held drift, and any shake the action asks for */
     const st0 = opt.quiet ? null : stampAt(t), hh = c.hand ?? .006, sh = ((c.shake || 0) + (st0 ? st0.hit * .5 : 0)) * .02;
