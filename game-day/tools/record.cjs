@@ -20,6 +20,7 @@ const args = {}; process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith
   await page.waitForFunction(() => (window.__gd && window.__gd.ready) || document.body.dataset.error, null, { timeout: 300000 });
   const LOOP = await page.evaluate(() => window.__gd.LOOP), N = Math.round(LOOP * fps);
   let [k, n] = String(args.part || '1/1').split('/').map(Number), a = Math.floor(N * (k - 1) / n), b = Math.floor(N * k / n);
+  if (args.range) [a, b] = String(args.range).split('-').map(Number);   /* --range a-b: only frames a to b-1, e.g. to finish a recording that was cut short */
   fs.mkdirSync(out, { recursive: true });
   await page.evaluate(([a, fps]) => { const g = window.__gd; for (let t = Math.max(0, a / fps - 1.5); t < a / fps - 1e-6; t += 1 / fps) g.probe(t); }, [a, fps]);
   const t0 = Date.now();

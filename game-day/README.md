@@ -51,8 +51,11 @@ Canvas drops CSS `aspect-ratio` and `height: auto`, so the iframe needs a fixed 
 cd game-day && npm install && npm run build
 node tools/still.cjs --page montage --q film --size 1280x720 --t 1.0,9.3,12.8,23.2,25.8,29.4 --out /tmp/stills
 for k in 1 2 3 4; do node tools/record.cjs --page montage --q film --fps 30 --size 1920x1080 --blur 2 --out /tmp/frames --part $k/4 & done; wait
-ffmpeg -framerate 30 -i /tmp/frames/f%05d.jpg -an -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart training-montage-loop.mp4
+ffmpeg -framerate 30 -i /tmp/frames/f%05d.jpg -an -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart training-montage-loop.mp4
 ```
+
+CRF 24 keeps the 30 s loop near 25 MB (CRF 20 doubles it with no visible gain at banner size). If a recording is cut short,
+`--range a-b` draws only frames a to b-1, so the missing frames can be filled in without starting over.
 
 Both tools need Playwright with Chromium and `NODE_PATH=$(npm root -g)`; parts are numbered from 1. They draw with
 software graphics (about 12 seconds a frame per part with motion blur, four parts side by side), so the banner never
