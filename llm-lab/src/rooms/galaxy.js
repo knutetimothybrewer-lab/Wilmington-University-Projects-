@@ -1,5 +1,5 @@
 /* Room 02, the Meaning Galaxy: every token gets a place in space, and words with similar meanings sit close together. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eOut, PI, TAU, rng, FONT_M, FONT_H } from '../kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eOut, PI, TAU, rng, FONT_M, FONT_H, ACC, ACCU } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, robotArm, dial, consoleDesk, beacon, platform, wallSign, sideScreen, ring, lines, ROOM, gear } from '../parts.js';
 import { stand } from '../cat.js';
 import { panel, big, kv, meter, chips, toggles, button, note, row, h, esc } from '../hud.js';
@@ -124,7 +124,7 @@ export function build({ api }) {
     guide: [
       'This is the <b>Meaning Galaxy</b>. The prompt’s tokens arrive here as ID numbers. An ID is only a label, like a locker number. It says nothing about what the word means.',
       'So the model gives every token a <b>position</b>: a long list of numbers called an embedding. Here you see 3 of them. Real models use thousands. Each token also gets a tag for its <b>place in line</b>, so the model knows the word order.',
-      'Words used in similar ways end up <b>close together</b>. Nobody sorted them. The model learned the map from reading. Look for the orange rings: <b>puppy</b>, <b>ball</b> and <b>tired</b> from the prompt are already here.',
+      'Words used in similar ways end up <b>close together</b>. Nobody sorted them. The model learned the map from reading. Look for the ' + ACC + ' rings: <b>puppy</b>, <b>ball</b> and <b>tired</b> from the prompt are already here.',
       'Your turn. Click the stars to explore the map, then finish the mission on the right.',
     ],
     takeaway: 'That map is how a model "knows" that kitten is near cat. It is closeness in number space, <b>not understanding</b>. Next: how words look at each other.',
@@ -150,7 +150,7 @@ export function build({ api }) {
       const ms = [0, 1, 2, 3].map(() => meter(p2, '—'));
       const p3 = panel(L, 'Clusters');
       const lg = h('div', 'tgs'); p3.append(lg); CL.forEach(c => { const e = h('span', 'chip', c.name); e.style.cssText = `background:${c.css};color:#fff;font-size:.66cqw;padding:.3cqw .55cqw`; lg.append(e); });
-      note(p3, 'The model was never given these groups. They formed on their own. <b>Orange rings</b> mark words from the prompt: puppy, ball, tired.');
+      note(p3, 'The model was never given these groups. They formed on their own. <b>' + ACCU + ' rings</b> mark words from the prompt: puppy, ball, tired.');
       const p4 = panel(R, 'Measure meaning');
       const mv = big(p4, '% CLOSE', 'click one star, then another', ''); mv.el.children[2].style.cssText = 'font-size:1cqw;white-space:nowrap';
       const mm = meter(p4, 'closeness');

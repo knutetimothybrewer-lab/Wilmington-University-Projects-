@@ -90,6 +90,36 @@ export const C = {
 export const PROMPT = 'The puppy dropped the ball because it was tired.';
 export const CSS = { ink: '#eaf1ff', dark: '#050a16', paper: '#f0f4ff', sub: '#9fb2d9', line: '#2f477e', panel: '#13244c', bg: '#0b1630', orange: '#ff5a1f', navy: '#6f4fff', blue: '#2f8fff', mint: '#1fe08a', amber: '#ffc21f', red: '#ff4a40', cyan: '#25d8ff' };
 
+/* ---------- looks: the same lab and the same lesson in a different outfit ----------
+   The look is picked on the start card or with the Look button, remembered in the browser, and can be
+   set by a link (?look=santa). A look changes the palette, a few scene values and adds its own props. */
+export const LOOKS = [{ id: 'lab', name: 'Blue Lab', sub: 'the original' }, { id: 'santa', name: 'Santa’s Workshop', sub: 'snow, lights and presents' }];
+export const LOOK_KEY = 'wu-llm-lab-look';
+const lookAsk = (() => { try { return new URLSearchParams(location.search).get('look') || localStorage.getItem(LOOK_KEY); } catch (e) { return null; } })();
+export const LOOK = LOOKS.some(l => l.id === lookAsk) ? lookAsk : 'lab';
+export const SANTA = LOOK === 'santa';
+try { document.documentElement.dataset.look = LOOK; } catch (e) { /* no page yet */ }
+/* the accent colour's name, for on-screen text that points at it */
+export const ACC = SANTA ? 'red' : 'orange', ACCU = SANTA ? 'Red' : 'Orange';
+/* scene values a look may change besides the palette */
+export const SET = {
+  hemi: [0xcfe0ff, 0x0a1433, .8], key: [0xfff1e2, 2.45], fill: [0x6fb0ff, .7], env: .6, bloom: [.48, .55, 1.04], coat: [1.28, 1.52, 1.1],
+  draft: [0x3f5fa6, 0x33508f, 0x2b447d, 0x5b7cc4, 0x35528f], draftInk: 'rgba(170,198,250,.7)', draftDim: 'rgba(170,198,250,.55)',
+  scr: '#0f1626', scrHi: '#10224c', scrBar: '#050a16', scrUp: '#1c3468', post: 0x5d76ad,
+};
+if (SANTA) {
+  Object.assign(C, {
+    bg: 0x0a1634, lab: 0x1d5a3e, panel: 0x143f2c, grey: 0xb08a4e, mid: 0xcda66c, steel: 0xe6c476, dark: 0x24130c, black: 0x140a06, paper: 0xdccfb2, cyan: 0x6fe6ff,
+    orange: 0xff2638, orangeHi: 0xff8a90, navy: 0x17a85c, navyDk: 0x0e7a40, blue: 0x3aa0ff, sky: 0xd8f1ff, mint: 0x58f2b0, amber: 0xffc93c,
+  });
+  Object.assign(CSS, { ink: '#fff6e6', dark: '#1a0b08', paper: '#fff4e0', sub: '#cfc4a6', line: '#7a5a2c', panel: '#10301f', bg: '#0a1634', orange: '#ff2638', navy: '#12894a', blue: '#3aa0ff', mint: '#58f2b0', amber: '#ffc93c', cyan: '#6fe6ff' });
+  Object.assign(SET, {
+    hemi: [0xdce6ff, 0x3a2416, .8], key: [0xffe6cc, 2.3], fill: [0x7fa6ff, .85], coat: [1.2, 1.36, 1.02],
+    draft: [0x9fb6e6, 0x7f97c9, 0x6f86b8, 0xb4c8f0, 0x8196c6], draftInk: 'rgba(30,48,92,.8)', draftDim: 'rgba(30,48,92,.6)',
+    scr: '#1a100b', scrHi: '#12301f', scrBar: '#1a0b08', scrUp: '#1f5a3c', post: 0x8a7a5a,
+  });
+}
+
 /* ---------- materials ---------- */
 const mcache = new Map();
 export function mat(color, o = {}) {
