@@ -2,6 +2,7 @@
 import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, eOut, PI, TAU, inst, instDyn, rng, FONT_M, FONT_H, PROMPT, ACCU } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, dial, consoleDesk, beacon, platform, backWall, wallSign, sideScreen, ring, lines, ROOM, gear, vent, pipe, tokenBlock, piston } from '../parts.js';
 import { stand } from '../cat.js';
+import { sparkPool } from '../detail.js';
 import { panel, big, meter, toggles, slider, button, note, row, h, esc } from '../hud.js';
 
 /* The answer is written one word at a time. Every step has six candidate words, most likely first.
@@ -146,6 +147,8 @@ export function build({ api }) {
   }
   paintPrompt();
 
+  /* a burst of sparks on the word that gets picked */
+  const sparks = sparkPool(70, { color: 0xffc27a, size: .11 }); sb.add(sparks.pts);
   const tmp = v3(), col = new THREE.Color(), cN = new THREE.Color(0x2a66c8), cB = new THREE.Color(C.blue), cO = new THREE.Color(0xff5a1f), cW = new THREE.Color(0xffffff);
   const RISE = 2.0, SPIN = 1.3;
   const room = {
@@ -221,7 +224,7 @@ export function build({ api }) {
         else if (s.live ? (auto && idle > (ans.length === NS ? 3.2 : 1.2)) : idle > (ans.length === NS ? 4 : 2.2)) sample(false);
       }
       else if (phase === 'rise' && pt > RISE) { phase = 'spin'; pt = 0; }
-      else if (phase === 'spin' && pt > SPIN) { phase = 'grab'; pt = 0; hot = chosen; record(chosen); carried.b = blocks[chosen]; }
+      else if (phase === 'spin' && pt > SPIN) { phase = 'grab'; pt = 0; hot = chosen; record(chosen); carried.b = blocks[chosen]; sparks.emit([carried.b.home.x, carried.b.home.y + .3, carried.b.home.z], 22, 1.9); }
       else if (phase === 'grab' && pt > 4.2) {
         phase = 'idle'; pt = 0; idle = 0; hot = -1; carried.b.position.copy(carried.b.home); carried.b.scale.setScalar(1); carried.b = null;
         /* the loop: the next step's candidates come up, and the tower is ready to run again */
@@ -229,6 +232,7 @@ export function build({ api }) {
         if (runAll) { if (ans.length < NS && !fresh) sample(true); else runAll = false; }
       }
       if (prev !== phase) { dirty = true; if (phase !== 'idle') paintPrompt(); }
+      sparks.update(dt);
       /* capsule and layer flashes */
       const top = L0 + NL * LS + .3;
       const cy = phase === 'rise' ? lerp(.9, top, eIO(clamp(pt / RISE))) : phase === 'idle' ? .9 + Math.sin(t * 2) * .03 : top;

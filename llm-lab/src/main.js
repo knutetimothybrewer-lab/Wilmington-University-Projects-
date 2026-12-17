@@ -45,12 +45,15 @@ const DofShader = {
       }
       gl_FragColor = vec4(col / tot, 1.0); }`,
 };
-/* final grade: a touch more contrast and colour, and soft darker corners */
+/* final grade: a light sharpen, a touch more contrast and colour, and soft darker corners */
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, vig: { value: .3 }, sat: { value: 1.2 }, con: { value: .22 } },
+  uniforms: { tDiffuse: { value: null }, vig: { value: .3 }, sat: { value: 1.2 }, con: { value: .22 }, sharp: { value: .3 }, px: { value: new THREE.Vector2(1 / 1280, 1 / 720) } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float vig, sat, con; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float vig, sat, con, sharp; uniform vec2 px; varying vec2 vUv;
     void main(){ vec3 c = clamp(texture2D(tDiffuse, vUv).rgb, 0.0, 1.0);
+      /* a light sharpen: each pixel is pushed away from the average of its four neighbours */
+      vec3 n = texture2D(tDiffuse, vUv + vec2(px.x, 0.0)).rgb + texture2D(tDiffuse, vUv - vec2(px.x, 0.0)).rgb + texture2D(tDiffuse, vUv + vec2(0.0, px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.0, px.y)).rgb;
+      c = clamp(c + (c - clamp(n * .25, 0.0, 1.0)) * sharp, 0.0, 1.0);
       float l = dot(c, vec3(.2126, .7152, .0722));
       c = mix(vec3(l), c, sat);
       c = mix(c, c * c * (3.0 - 2.0 * c), con);
@@ -75,7 +78,7 @@ async function boot() {
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
   scene.environmentIntensity = SET.env;
-  const camera = new THREE.PerspectiveCamera(30, 16 / 9, .5, SANTA ? 1300 : 600);   /* the Santa look has a sky and mountains far out */
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, .5, 1300);   /* far enough for each look's sky and horizon */
   const hemi = new THREE.HemisphereLight(...SET.hemi); scene.add(hemi);
   const key = new THREE.DirectionalLight(...SET.key); key.castShadow = true;
   key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -.0005; key.shadow.normalBias = .04; key.shadow.radius = 4;
@@ -145,7 +148,7 @@ async function boot() {
     composer.setPixelRatio(dpr); composer.setSize(W, H); furView(renderer); gtao.setSize(Math.ceil(W * dpr / 2), Math.ceil(H * dpr / 2));
     camera.aspect = W / H; camera.updateProjectionMatrix();
     const Hp = H * dpr, mb = Math.max(3, Hp * .0075);
-    dof.uniforms.px.value.set(1 / (W * dpr), 1 / Hp); dof.uniforms.maxBlur.value = mb; dof.uniforms.radScale.value = mb * mb / 52;
+    dof.uniforms.px.value.set(1 / (W * dpr), 1 / Hp); grade.uniforms.px.value.set(1 / (W * dpr), 1 / Hp); dof.uniforms.maxBlur.value = mb; dof.uniforms.radScale.value = mb * mb / 52;
     gtao.enabled = aoBlend.enabled = q < 2; dof.enabled = q < 2; key.castShadow = q < 4; bloom.enabled = q < 4;
     const sm = q < 2 ? 4096 : 2048; if (key.shadow.mapSize.x !== sm) { key.shadow.mapSize.set(sm, sm); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } }
     $('leaders').setAttribute('viewBox', `0 0 ${W} ${H}`); renderer.shadowMap.needsUpdate = true;

@@ -2,6 +2,7 @@
 import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eOut, PI, TAU, rng, FONT_M, FONT_H, ACC, ACCU } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, robotArm, dial, consoleDesk, beacon, platform, wallSign, sideScreen, ring, lines, ROOM, gear } from '../parts.js';
 import { stand } from '../cat.js';
+import { sparkPool } from '../detail.js';
 import { panel, big, kv, meter, chips, toggles, button, note, row, h, esc } from '../hud.js';
 
 const CL = [
@@ -118,6 +119,8 @@ export function build({ api }) {
   }
 
   const tmp = v3(), tmp2 = v3(), up = v3(0, 1, 0);
+  /* a burst of star dust where a launched word lands */
+  const dust = sparkPool(80, { color: 0xfff0b8, size: .13, gravity: 1.1 }); spin.add(dust.pts);
   const room = {
     id: 'galaxy', code: '02', name: 'Meaning Galaxy', sub: 'numbers → meaning', group, shell, mach, size: [ROOM.W, 6.4, ROOM.D], stop: -1.5, lift: 6.5,
     view: { t: [0, 1.75, -.4], az: -.14, el: .27, dist: 24, fov: 30 },
@@ -182,6 +185,7 @@ export function build({ api }) {
         const on = st === A || st === B, tw = 1 + Math.sin(t * 3 + st.ph) * .12;
         st.core.scale.setScalar((on ? 1.7 : 1) * tw); st.gl.scale.setScalar(on ? 1.9 : 1);
       });
+      dust.update(dt);
       /* a word being launched flies from the launcher's muzzle to its place */
       if (flight) {
         const k = clamp((s.time - flight.t0 - .5) / 1.3), st = flight.s;
@@ -189,7 +193,7 @@ export function build({ api }) {
         muzzle.getWorldPosition(tmp); spin.worldToLocal(tmp);
         tmp2.set(st.base[0], st.base[1], st.base[2]);
         const e = eOut(k); st.g.position.lerpVectors(tmp, tmp2, e); st.g.position.y += Math.sin(k * PI) * 1.2;
-        if (k >= 1) { flight = null; api.check('galaxy', 3); api.toast(`"${st.word}" landed with the ${CL[st.ci].name.toLowerCase()}`); hudDirty = true; }
+        if (k >= 1) { dust.emit(st.base, 30, 1.5, .5); flight = null; api.check('galaxy', 3); api.toast(`"${st.word}" landed with the ${CL[st.ci].name.toLowerCase()}`); hudDirty = true; }
       }
       /* launcher aims at the selected star (or sweeps the sky) */
       const aim = flight ? flight.s : A;

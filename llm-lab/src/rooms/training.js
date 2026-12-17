@@ -2,6 +2,7 @@
 import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, PI, TAU, rng, inst, FONT_M, FONT_H } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, robotArm, dial, consoleDesk, beacon, platform, backWall, wallSign, ring, lines, gear, vent, pipe } from '../parts.js';
 import { stand } from '../cat.js';
+import { sparkPool } from '../detail.js';
 import { panel, big, kv, meter, spark, toggles, slider, button, note, row, chips, h, esc } from '../hud.js';
 
 const W = 17, D = 9.5, BZ = -D / 2 + .25;
@@ -17,7 +18,7 @@ const stage = p => (p < .12 ? 0 : p < .4 ? 1 : p < .72 ? 2 : 3);
 
 export function build({ api }) {
   const group = grp(), shell = grp({ to: group }), mach = grp({ to: group });
-  group.add(platform(W, D, { code: '05', name: 'Training Vault', sub: 'where the dials were set' }));
+  group.add(platform(W, D, { code: '05', name: 'Training Vault', sub: 'where the dials were set', rail: 3.6 }));
   /* the vault stands on columns behind and above the four rooms */
   const legs = grp({ to: group });
   for (let i = 0; i < 5; i++) [-1, 1].forEach(k => { const x = -W / 2 + 1.2 + i * (W - 2.4) / 4, z = k * (D / 2 - 1.1); cyl(.32, .4, 3.4, M.shell, { p: [x, -2.4, z], to: legs }, 16); cyl(.46, .46, .14, M.dark, { p: [x, -.76, z], to: legs }, 16); cyl(.5, .56, .22, M.dark, { p: [x, -4.0, z], to: legs }, 16); torus(.36, .03, M.orange, { p: [x, -1.6, z], r: [PI / 2, 0, 0], to: legs, cast: false }); });
@@ -100,6 +101,8 @@ export function build({ api }) {
   rbox(NC * DS + .5, NR * DS + .5, .26, .05, M.dark, { p: [0, .95 + (NR - 1) * DS / 2, -.02], to: dw });
   rbox(NC * DS + .3, NR * DS + .3, .1, .03, M.white, { p: [0, .95 + (NR - 1) * DS / 2, .1], to: dw });
   const ND = NC * NR, dr = rng(77), dials = [];
+  /* a spark where an arm nudges a dial */
+  const sparks = sparkPool(60, { color: 0xffb060, size: .1 }); dw.add(sparks.pts);
   for (let i = 0; i < ND; i++) dials.push({ a0: dr() * TAU, a1: (dr() - .5) * 4.2, ph: dr() * TAU, f: 2 + dr() * 5 });
   inst(new THREE.CylinderGeometry(.17, .185, .1, 20), M.dark, ND, (i, d) => { d.position.set(DX(i % NC), DY(Math.floor(i / NC)), .2); d.rotation.x = PI / 2; }, { to: dw });
   inst(new THREE.CylinderGeometry(.19, .19, .02, 20), M.steel, ND, (i, d) => { d.position.set(DX(i % NC), DY(Math.floor(i / NC)), .155); d.rotation.x = PI / 2; }, { to: dw, cast: false });
@@ -195,9 +198,9 @@ export function build({ api }) {
       /* dials: random and jittery at first, settling as training goes on */
       const k = eIO(clamp(p)), busy = running || demo ? 1 : .25;
       for (let i = 0; i < ND; i++) { const d = dials[i], a = lerp(d.a0, d.a1, k) + Math.sin(t * d.f + d.ph) * (1 - p) * .9 * busy; o3.position.set(DX(i % NC) + Math.sin(a) * -.07, DY(Math.floor(i / NC)) + Math.cos(a) * .07, .27); o3.rotation.set(0, 0, a); o3.updateMatrix(); ptrs.setMatrixAt(i, o3.matrix); }
-      ptrs.instanceMatrix.needsUpdate = true;
+      ptrs.instanceMatrix.needsUpdate = true; sparks.update(dt);
       /* the arms hop from dial to dial */
-      dArms.forEach((a, i) => { if (t > a.next) { a.next = t + (running || demo ? .7 + Math.random() * .6 : 2.5 + Math.random() * 2); const c = Math.floor(Math.random() * 5) + (i ? 6 : 0), rr = Math.floor(Math.random() * NR); tmp.set(dw.position.x + DX(c), DY(rr), dw.position.z + .42); a.goal.copy(tmp).sub(a.g.position); } a.cur.lerp(a.goal, Math.min(1, dt * 5)); a.reach(a.cur, false); a.tool.rotation.y = t * (running || demo ? 6 : 1); });
+      dArms.forEach((a, i) => { if (t > a.next) { a.next = t + (running || demo ? .7 + Math.random() * .6 : 2.5 + Math.random() * 2); const c = Math.floor(Math.random() * 5) + (i ? 6 : 0), rr = Math.floor(Math.random() * NR); if ((running || demo) && p < .98) sparks.emit([DX(c), DY(rr), .36], 7, 1.3, .6); tmp.set(dw.position.x + DX(c), DY(rr), dw.position.z + .42); a.goal.copy(tmp).sub(a.g.position); } a.cur.lerp(a.goal, Math.min(1, dt * 5)); a.reach(a.cur, false); a.tool.rotation.y = t * (running || demo ? 6 : 1); });
       /* error column */
       const e = errorAt(p); eFill.scale.y = Math.max(.02, e * 3.1); eFill.position.y = .22 + eFill.scale.y / 2; eFill.material.color.setHSL(lerp(.38, .03, clamp(e * 1.3)), .8, .5);
       const et = `ERROR ${Math.round(e * 100)}%`; if (eTag.text !== et) eTag.set(et);

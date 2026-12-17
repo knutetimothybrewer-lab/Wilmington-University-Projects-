@@ -1,5 +1,8 @@
 /* Lab building blocks: materials, text, screens, gears, robot arms, pipes, token blocks, room shells. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, plane, disc, grp, bar, tube, ctex, put, v3, clamp, lerp, PI, TAU, FONT_H, FONT_M, SANTA, SET, rng } from './kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, plane, disc, grp, bar, tube, ctex, put, v3, clamp, lerp, PI, TAU, FONT_H, FONT_M, SANTA, SET, rng, inst } from './kit.js';
+
+/* small always-on animations (status lamps, running lights): each fn(t) is called a few times a second */
+export const tickers = [];
 
 /* ---------- materials ---------- */
 export const M = {
@@ -256,45 +259,92 @@ export function lines(pairs, color = 0xbdb9b0, o = {}) {
 export const ROOM = { W: 13, D: 11, GAP: 2, FLOOR: -.9 };
 /* A raised white platform with a drafting-grid floor. Local origin is the centre of the floor, y = 0 on top. */
 export function platform(w, d, o = {}) {
-  const g = grp(o);
-  const tex = ctex(1024, Math.round(1024 * d / w), (c, W, H) => {
-    const u = W / w;
+  const g = grp(o), rail = o.rail ?? 4.15;
+  const tex = ctex(1536, Math.round(1536 * d / w), (c, W, H) => {
+    const u = W / w, rr = rng(Math.round(w * 31 + d * 7));
     if (SANTA) {
-      /* workshop floorboards: warm planks with staggered joints */
-      const rr = rng(Math.round(w * 31 + d * 7)), pw = u * .62;
+      /* workshop floorboards: warm planks with staggered joints, grain, knots and nail heads */
+      const pw = u * .62;
       for (let y = 0, row = 0; y < H; y += pw, row++) {
         let x = -rr() * u * 3;
-        while (x < W) { const len = u * (2.2 + rr() * 2.4), v = rr(); c.fillStyle = `rgb(${Math.round(104 + v * 30)},${Math.round(58 + v * 20)},${Math.round(30 + v * 12)})`; c.fillRect(x, y, len - 2, pw - 2); c.fillStyle = 'rgba(40,18,8,.55)'; c.fillRect(x + len - 2, y, 2, pw); x += len; }
+        while (x < W) {
+          const len = u * (2.2 + rr() * 2.4), v = rr();
+          c.fillStyle = `rgb(${Math.round(104 + v * 30)},${Math.round(58 + v * 20)},${Math.round(30 + v * 12)})`; c.fillRect(x, y, len - 2, pw - 2);
+          c.strokeStyle = 'rgba(60,28,10,.16)'; c.lineWidth = 1;
+          for (let k = 0; k < 4; k++) { const gy = y + pw * (.14 + .22 * k + rr() * .08); c.beginPath(); c.moveTo(x, gy); c.bezierCurveTo(x + len * .3, gy + (rr() - .5) * 5, x + len * .7, gy + (rr() - .5) * 5, x + len - 2, gy); c.stroke(); }
+          if (rr() > .72) { const kx = x + len * (.2 + rr() * .6), ky = y + pw * (.3 + rr() * .4); c.fillStyle = 'rgba(52,24,10,.5)'; c.beginPath(); c.ellipse(kx, ky, pw * .11, pw * .07, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(52,24,10,.25)'; c.beginPath(); c.ellipse(kx, ky, pw * .22, pw * .13, 0, 0, TAU); c.stroke(); }
+          c.fillStyle = 'rgba(255,214,150,.07)'; c.fillRect(x, y, len - 2, 2);
+          c.fillStyle = 'rgba(40,18,8,.55)'; c.fillRect(x + len - 2, y, 2, pw);
+          c.fillStyle = 'rgba(30,14,6,.7)'; [x + 7, x + len - 10].forEach(nx => [.28, .72].forEach(f => { c.beginPath(); c.arc(nx, y + pw * f, 1.7, 0, TAU); c.fill(); }));
+          x += len;
+        }
         c.fillStyle = 'rgba(40,18,8,.6)'; c.fillRect(0, y + pw - 2, W, 2);
       }
-    } else { c.fillStyle = '#182d5e'; c.fillRect(0, 0, W, H); }
+      /* a red runner with a gold edge and snowflakes, under the visitor rail */
+      const y0 = (d / 2 + rail - .68) * u, rh = 1.36 * u;
+      c.fillStyle = '#8f1420'; c.fillRect(.3 * u, y0, W - .6 * u, rh);
+      c.fillStyle = 'rgba(0,0,0,.12)'; for (let x = .3 * u; x < W - .3 * u; x += 5) c.fillRect(x, y0, 2, rh);
+      c.strokeStyle = '#d9a93a'; c.lineWidth = u * .05; c.strokeRect(.3 * u + u * .09, y0 + u * .09, W - .6 * u - u * .18, rh - u * .18);
+      c.strokeStyle = 'rgba(255,236,200,.5)'; c.lineWidth = 1.6;
+      for (let x = 8.4 * u; x < W - .8 * u; x += 1.5 * u) for (let k = 0; k < 3; k++) { const a = k * PI / 3, r = u * .2, cx = x, cy = y0 + rh / 2; c.beginPath(); c.moveTo(cx - Math.cos(a) * r, cy - Math.sin(a) * r); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.stroke(); }
+    } else {
+      /* a deck that is a little brighter in the middle, as if lit from above */
+      const gr = c.createRadialGradient(W / 2, H * .46, 0, W / 2, H * .46, W * .62); gr.addColorStop(0, '#1e387a'); gr.addColorStop(.6, '#182d5e'); gr.addColorStop(1, '#122249'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    }
     const FL = SANTA ? '255,226,170' : '160,196,255';
     if (!SANTA) {
-    c.strokeStyle = 'rgba(160,196,255,.09)'; c.lineWidth = 1;
-    for (let x = 0; x <= w * 2; x++) { c.beginPath(); c.moveTo(x * u / 2, 0); c.lineTo(x * u / 2, H); c.stroke(); }
-    for (let y = 0; y <= d * 2; y++) { c.beginPath(); c.moveTo(0, y * u / 2); c.lineTo(W, y * u / 2); c.stroke(); }
-    c.strokeStyle = 'rgba(160,196,255,.2)'; c.lineWidth = 1.5;
-    for (let x = .5; x <= w; x += 2) { c.beginPath(); c.moveTo(x * u, 0); c.lineTo(x * u, H); c.stroke(); }
-    for (let y = .5; y <= d; y += 2) { c.beginPath(); c.moveTo(0, y * u); c.lineTo(W, y * u); c.stroke(); }
+      c.strokeStyle = 'rgba(160,196,255,.09)'; c.lineWidth = 1;
+      for (let x = 0; x <= w * 2; x++) { c.beginPath(); c.moveTo(x * u / 2, 0); c.lineTo(x * u / 2, H); c.stroke(); }
+      for (let y = 0; y <= d * 2; y++) { c.beginPath(); c.moveTo(0, y * u / 2); c.lineTo(W, y * u / 2); c.stroke(); }
+      c.strokeStyle = 'rgba(160,196,255,.2)'; c.lineWidth = 1.5;
+      for (let x = .5; x <= w; x += 2) { c.beginPath(); c.moveTo(x * u, 0); c.lineTo(x * u, H); c.stroke(); }
+      for (let y = .5; y <= d; y += 2) { c.beginPath(); c.moveTo(0, y * u); c.lineTo(W, y * u); c.stroke(); }
+      /* deck plates: seams, a screw in each corner, and the scuffs of a floor that gets used */
+      c.strokeStyle = 'rgba(4,9,26,.5)'; c.lineWidth = 2.5;
+      for (let x = 2.5; x < w; x += 4) { c.beginPath(); c.moveTo(x * u, .22 * u); c.lineTo(x * u, H - .22 * u); c.stroke(); }
+      for (let y = 2.5; y < d; y += 4) { c.beginPath(); c.moveTo(.22 * u, y * u); c.lineTo(W - .22 * u, y * u); c.stroke(); }
+      c.fillStyle = 'rgba(170,200,255,.35)';
+      for (let x = 2.5; x < w; x += 4) for (let y = 2.5; y < d; y += 4) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { c.beginPath(); c.arc(x * u + a * u * .16, y * u + b * u * .16, u * .032, 0, TAU); c.fill(); });
+      c.lineCap = 'round';
+      for (let i = 0; i < 70; i++) { const x = rr() * W, y = rr() * H, a = rr() * TAU, l = u * (.3 + rr() * 1.1); c.strokeStyle = `rgba(200,220,255,${(.02 + rr() * .035).toFixed(3)})`; c.lineWidth = 1 + rr() * 2.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l * .5 + (rr() - .5) * 14, y + Math.sin(a) * l * .5 + (rr() - .5) * 14, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+      /* the glow strips round the deck spill a little light onto it */
+      const eg = c.createLinearGradient(0, H, 0, H - 1.5 * u); eg.addColorStop(0, 'rgba(255,110,50,.2)'); eg.addColorStop(1, 'rgba(255,110,50,0)'); c.fillStyle = eg; c.fillRect(0, H - 1.5 * u, W, 1.5 * u);
+      /* the visitor lane: where the Wildcat's pod runs */
+      c.setLineDash([u * .34, u * .22]); c.strokeStyle = 'rgba(160,196,255,.32)'; c.lineWidth = 2;
+      [-.62, .62].forEach(k => { const y = (d / 2 + rail + k) * u, x0 = k > 0 ? 8.2 * u : .5 * u; c.beginPath(); c.moveTo(x0, y); c.lineTo(W - .5 * u, y); c.stroke(); });
+      c.setLineDash([]);
     }
     c.strokeStyle = `rgba(${FL},.55)`; c.lineWidth = 2;
     for (let x = .5; x <= w; x += 2) for (let y = .5; y <= d; y += 2) { c.beginPath(); c.moveTo(x * u - 6, y * u); c.lineTo(x * u + 6, y * u); c.moveTo(x * u, y * u - 6); c.lineTo(x * u, y * u + 6); c.stroke(); }
     /* room number and name, printed on the floor like a drawing sheet */
     if (o.code) {
-      c.fillStyle = CSS.orange; c.fillRect(.5 * u, H - 1.62 * u, .12 * u, 1.1 * u);
+      c.fillStyle = SANTA ? '#e9b949' : CSS.orange; c.fillRect(.5 * u, H - 1.62 * u, .12 * u, 1.1 * u);
       c.fillStyle = 'rgba(234,241,255,.9)'; c.font = `700 ${u * .95}px ${FONT_H}`; c.textBaseline = 'alphabetic'; c.fillText(o.code, .78 * u, H - .62 * u);
       c.font = `700 ${u * .26}px ${FONT_M}`; c.fillStyle = 'rgba(234,241,255,.8)'; c.fillText((o.name || '').toUpperCase(), 2.15 * u, H - 1.2 * u);
-      c.font = `500 ${u * .2}px ${FONT_M}`; c.fillStyle = 'rgba(190,210,250,.6)'; c.fillText((o.sub || '').toUpperCase(), 2.15 * u, H - .8 * u);
+      c.font = `500 ${u * .2}px ${FONT_M}`; c.fillStyle = SANTA ? 'rgba(255,236,200,.7)' : 'rgba(190,210,250,.6)'; c.fillText((o.sub || '').toUpperCase(), 2.15 * u, H - .8 * u);
     }
-    c.strokeStyle = CSS.orange; c.lineWidth = 3; c.strokeRect(.22 * u, .22 * u, W - .44 * u, H - .44 * u);
+    c.strokeStyle = CSS.orange; c.lineWidth = 4; c.strokeRect(.22 * u, .22 * u, W - .44 * u, H - .44 * u);
+    /* the deck is darker toward its edges */
+    const vg = c.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, W * .72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.26)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
   });
   tex.anisotropy = 16;
   rbox(w, .5, d, .1, M.white, { p: [0, -.25, 0], to: g });
-  mesh(new THREE.PlaneGeometry(w - .2, d - .2), new THREE.MeshStandardMaterial({ map: tex, roughness: .55 }), { p: [0, .003, 0], r: [-PI / 2, 0, 0], to: g, cast: false });
+  /* a sealed floor: a thin clear coat picks up a soft sheen from the lights */
+  mesh(new THREE.PlaneGeometry(w - .2, d - .2), new THREE.MeshPhysicalMaterial({ map: tex, roughness: .5, clearcoat: SANTA ? .45 : .28, clearcoatRoughness: .3, envMapIntensity: SANTA ? .8 : .55 }), { p: [0, .003, 0], r: [-PI / 2, 0, 0], to: g, cast: false });
   box(w - .7, .42, d - .7, M.dark, { p: [0, -.7, 0], to: g });
   box(w - .5, .05, .04, M.glowOs, { p: [0, -.3, d / 2 + .012], to: g, cast: false });
   /* feet and corner bumpers */
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { rbox(.5, .14, .5, .04, M.orange, { p: [a * (w / 2 - .18), -.2, b * (d / 2 - .18)], to: g }); });
+  /* skirt: ribs and access hatches along the sides of the deck, so it reads as a built thing */
+  const ribs = []; for (let x = -w / 2 + .9; x <= w / 2 - .9; x += 1.2) ribs.push([x, d / 2 - .34, 0], [x, -d / 2 + .34, 0]); for (let z = -d / 2 + .9; z <= d / 2 - .9; z += 1.2) ribs.push([w / 2 - .34, z, 1], [-w / 2 + .34, z, 1]);
+  g.add(inst(new THREE.BoxGeometry(.1, .4, .06), M.grey, ribs.length, (i, dd) => { dd.position.set(ribs[i][0], -.7, ribs[i][1]); if (ribs[i][2]) dd.rotation.y = PI / 2; }, { cast: false }));
+  if (!SANTA) {
+    /* running lights along the front edge: a pulse that travels the way the prompt does, left to right */
+    const n = Math.floor((w - .8) / .4), col = new THREE.Color(), cA = new THREE.Color(C.orange), cB = new THREE.Color(0x24407f);
+    const studs = inst(new THREE.BoxGeometry(.14, .024, .05), new THREE.MeshBasicMaterial(), n, (i, dd) => { dd.position.set(-w / 2 + .4 + (i + .5) * (w - .8) / n, .012, d / 2 - .09); return 0x24407f; }, { cast: false, recv: false });
+    studs.userData.noAO = true; g.add(studs);
+    tickers.push(t => { const hd = (t * 9) % (n + 10); for (let i = 0; i < n; i++) { const k = clamp(1 - Math.abs(hd - i) / 3.2); studs.setColorAt(i, col.copy(cB).lerp(cA, k).multiplyScalar(1 + k * 1.3)); } studs.instanceColor.needsUpdate = true; });
+  }
   return g;
 }
 /* A back wall made of panels, with a dark service band and a name sign. Built along X, centred, bottom at y = 0. */
@@ -309,6 +359,18 @@ export function backWall(w, h, o = {}) {
   box(w, .05, .03, M.glowOs, { p: [0, .46, .16], to: g, cast: false });
   rbox(w + .1, .16, .34, .04, M.dark, { p: [0, h + .06, 0], to: g });
   for (let i = 0; i <= n; i++) box(.06, h, .3, M.grey, { p: [-w / 2 + pw * i, h / 2, 0], to: g });
+  /* bolts at the corners of every panel and service slots along the base */
+  const bolt = [], slot = [];
+  for (let i = 0; i < n; i++) { const x = -w / 2 + pw * (i + .5); [-1, 1].forEach(a => [.72, h - .2].forEach(y => bolt.push([x + a * (pw / 2 - .15), y]))); for (let k = 0; k < 4; k++) slot.push(x - .27 + k * .18); }
+  g.add(inst(new THREE.CylinderGeometry(.03, .03, .024, 8), M.steel, bolt.length, (i, d) => { d.position.set(bolt[i][0], bolt[i][1], .112); d.rotation.x = PI / 2; }, { cast: false }));
+  g.add(inst(new THREE.BoxGeometry(.1, .2, .02), M.black, slot.length, (i, d) => { d.position.set(slot[i], .2, .152); }, { cast: false }));
+  if (!SANTA) {
+    /* a row of status lamps on the cap: mostly quiet, a few blinking */
+    const nl = Math.floor((w - .5) / .3), col = new THREE.Color(), seed = Math.round(w * 13 + h * 7), LC = [0x2b4d96, 0x2b4d96, 0x25d8ff, 0x2b4d96, 0xff5a1f, 0x2b4d96, 0x1fe08a];
+    const lamps = inst(new THREE.BoxGeometry(.09, .035, .02), new THREE.MeshBasicMaterial(), nl, (i, d) => { d.position.set(-w / 2 + .25 + (i + .5) * (w - .5) / nl, h + .06, .176); return LC[0]; }, { cast: false, recv: false });
+    lamps.userData.noAO = true; g.add(lamps);
+    tickers.push(t => { for (let i = 0; i < nl; i++) { const c = LC[(i * 5 + seed) % LC.length], quiet = c === 0x2b4d96, on = quiet || Math.sin(t * (1.3 + ((i * 7 + seed) % 5) * .7) + i * 2.1) > -.2; lamps.setColorAt(i, col.set(on ? c : 0x16264f).multiplyScalar(on && !quiet ? 1.7 : 1)); } lamps.instanceColor.needsUpdate = true; });
+  }
   return g;
 }
 /* a wall sign: orange code tab plus the name */
