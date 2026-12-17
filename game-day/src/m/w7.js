@@ -2,16 +2,17 @@
    it into a crack in the summit rock (slow motion on the blow); roars with a fist up while his teammates and the coach come up the
    trail behind him; Week 1's sprint in the rain plays beside him in a split screen; the WEEK 7 stamp lands; he lets go, turns from
    the flag and points straight at you (they all do) as "Click here to see your journey" comes up; then the camera climbs back off the
-   summit until the whole trail he came up is below: the rope rig in the pines, the boxing club, the pool hall, the old gym, the track.
+   summit until the whole trail he came up is below: the pull-up rig in the pines, the boxing club, the pool hall, the old gym, the track.
    The pole's path is set first (carried on his shoulder, raised upright beside his head, thrust down, then standing in the rock)
    and the left paw is placed exactly on it at one fixed point of the pole the whole time, so the flag never jumps or slides. */
-import { THREE, PI, TAU, clamp, lerp, seg, ss, v3, mat, glow, mesh, sph, cyl, box, plane, grp, rng, key } from '../kit.js';
+import { THREE, PI, TAU, clamp, lerp, seg, ss, v3, mat, glow, mesh, sph, cyl, box, plane, grp, bar, rng, key } from '../kit.js';
 import { lockArm, lockBlend, torsoPoint, torsoDir, footW, monoRamp } from './rig.js';
 import { burst, hr } from '../fx.js';
 import { flagTex, textTex, GOLD } from './common.js';
 import { crewArrive, crewAt } from './crew.js';
 import { STATS } from './buddy.js';
 import { walk, STRIDE } from '../../../wildcat-3d/src/wildcat.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const S = .6, GP = 1.0;                 /* the paw holds the pole 1 m up from its foot */
 const SUN = [.25, .12, 1], WIND = new THREE.Vector3(-1, 0, .15).normalize();
@@ -21,19 +22,32 @@ const PLANT = 1.825, LET_GO = 4.75, POINT = 5.4;
 const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return lerp(lerp(h2(i, j), h2(i + 1, j), u), lerp(h2(i, j + 1), h2(i + 1, j + 1), u), v) * 2 - 1; };
 const fbm = (x, y, o = 5) => { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * vn(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 3.7; a *= .5; } return s; };
+/* crags: ridged noise (sharp crests and gullies a few metres across, finer cracks on them) for the rock below the summit */
+const rid = (x, y) => { const v = 1 - Math.abs(vn(x, y)); return v * v; };
+const crag = (x, z) => { let s = 0, a = 1, f = .16; for (let i = 0; i < 4; i++) { s += a * rid(x * f + i * 7.3, z * f - i * 3.1); a *= .48; f *= 2.13; } return s; };
+/* the same in 3D for the cliff walls, stretched up and down so it reads as fissures and buttresses */
+const vn3 = (x, y, z) => .5 * (vn(x + y * .73, z - y * .51) + vn(z * 1.13 + y * .37 + 5.1, x * .91 - y * .83 + 2.3));
+const crag3 = (x, y, z) => { let s = 0, a = 1, f = .2; for (let i = 0; i < 4; i++) { const v = 1 - Math.abs(vn3(x * f + i * 7.3, y * f * .45, z * f - i * 3.1)); s += a * v * v; a *= .5; f *= 2.1; } return s; };
 /* the mountain: a nearly flat summit cap, the ridge he climbs coming up from +Z, steep rock falling away everywhere else */
 const crest = z => -.2 * z - .012 * z * z;
 /* flat ground cut into the ridge below the summit for the training spots he passed on the way up: [x, z, radius] */
 const PADS = [[2.7, 7.2, 2.6], [-3.7, 14.2, 3.3], [4.8, 22, 4.4], [-4.9, 30, 4.6], [3.0, 42, 9.8]];
 function H(x, z) {
   const r = Math.hypot(x, z);
-  let h = -.03 * r * r - Math.pow(Math.max(0, r - 1.25), 1.55) * 1.15;
-  if (z > 0) { const al = z, sx = x - .12 * Math.sin(z * .7), w = 1.1 + al * .28; h = Math.max(h, crest(al) - Math.pow(Math.max(0, Math.abs(sx) - .3) / w, 2) * 3 * (1 + al * .06)); }
+  let h = -.03 * r * r - Math.pow(Math.max(0, r - 1.25), 1.55) * 1.15, side = 1;
+  if (z > 0) { const al = z, sx = x - .12 * Math.sin(z * .7), w = 1.1 + al * .28; h = Math.max(h, crest(al) - Math.pow(Math.max(0, Math.abs(sx) - .3) / w, 2) * 3 * (1 + al * .06)); side = ss(Math.abs(sx), .5 + w * .35, 1.2 + w * .9); }
   h += fbm(x * .55, z * .55, 4) * .35 * clamp((r - .9) / 2) + fbm(x * 2.6, z * 2.6, 3) * .03 + fbm(x * 9, z * 9, 2) * .006;
+  /* below the summit the slopes break up into crags and ledges (cliff bands); the meadow along the crest stays gentle */
+  const rough = ss(r, 5, 11) * (.1 + .9 * side);
+  if (rough > 0) {
+    h += (crag(x, z) - .75) * 2.6 * rough;
+    const b = 1.7, tt = h / b, tf = tt - Math.floor(tt);
+    h = lerp(h, (Math.floor(tt) + ss(tf, .3, .72)) * b, .55 * rough * side);
+  }
   for (const [px, pz, R] of PADS) { const d = Math.hypot(x - px, z - pz); if (d < R * 1.7) h = lerp(h, crest(pz) - .45 + fbm(x * 3, z * 3, 2) * .02, 1 - ss(d, R, R * 1.7)); }
   return Math.max(h, -70);
 }
-function terrain(size, n, tuck, mat0, cz = 0) {
+function terrain(size, n, tuck, mat0, cz = 0, walls = false) {
   const geo = new THREE.PlaneGeometry(size, size, n, n); geo.rotateX(-PI / 2); geo.translate(0, 0, cz);
   const P = geo.attributes.position, col = new Float32Array(P.count * 3), c = new THREE.Color();
   for (let i = 0; i < P.count; i++) {
@@ -44,10 +58,29 @@ function terrain(size, n, tuck, mat0, cz = 0) {
     const snow = ss(-y, 6, 9) * ss(fbm(x * .08, z * .08, 3), -.1, .3) * .9 * (1 - ridge);
     /* the ridge he came up is alpine meadow where it is flat enough, rock where it is steep */
     const sl = Math.abs(H(x + .4, z) - H(x - .4, z)) + Math.abs(H(x, z + .4) - H(x, z - .4)), grass = ridge * (1 - ss(sl, .75, 1.35)) * (.75 + .25 * k);
-    c.setRGB(lerp(.33, .45, k), lerp(.3, .4, k), lerp(.28, .36, k)).lerp(new THREE.Color(.93, .95, 1), snow).lerp(new THREE.Color(.27 + .08 * k, .36 + .06 * k, .17), grass);
+    const cr = Math.hypot(x, z) > 4 ? crag(x, z) : .75, gully = ss(cr, .55, .2), crestK = ss(cr, .95, 1.35), band = .5 + .5 * Math.sin(y * 3.7 + fbm(x * .2, z * .2, 2) * 3);
+    c.setRGB(lerp(.27, .45, k), lerp(.25, .39, k), lerp(.24, .35, k)).multiplyScalar(.82 + .16 * band + .16 * crestK - .3 * gully)
+      .lerp(new THREE.Color(.36, .33, .29), .25 * ss(fbm(x * .9, z * .9, 2), .1, .5))                                     /* lichen and stain */
+      .lerp(new THREE.Color(.93, .95, 1), snow).lerp(new THREE.Color(.27 + .08 * k, .36 + .06 * k, .17), grass);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  geo.computeVertexNormals();
+  /* a height field can't show relief on near-vertical faces, so the cliff walls are pushed in and out sideways: fissures,
+     buttresses and ledges in bands (strata), darker where they are pushed in */
+  if (walls) {
+    const N = geo.attributes.normal;
+    for (let i = 0; i < P.count; i++) {
+      const st = ss(.82 - N.getY(i), 0, .37); if (st <= 0) continue;
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i), hx = N.getX(i), hz = N.getZ(i), hl = Math.hypot(hx, hz) || 1;
+      const sb = y / 1.85 + .45 * vn(x * .12, z * .12), fr = sb - Math.floor(sb);
+      const d = st * ((crag3(x, y, z) - .72) * 1.7 + .38 * (ss(fr, .0, .85) - .5) - .25 * ss(fr, .85, 1));
+      P.setX(i, x + hx / hl * d); P.setZ(i, z + hz / hl * d);
+      const sh = .66 + .5 * ss(d, -1.1, .9), moss = (1 - st) * .45 * ss(vn(x * .4, z * .4 + y * .3), -.1, .5);     /* moss and lichen on the ledges */
+      col[i * 3] = lerp(col[i * 3] * sh, .22, moss); col[i * 3 + 1] = lerp(col[i * 3 + 1] * sh, .29, moss); col[i * 3 + 2] = lerp(col[i * 3 + 2] * sh, .16, moss);
+    }
+    geo.computeVertexNormals();
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return new THREE.Mesh(geo, mat0);
 }
 /* a far peak: a noisy cone with snow on its upper slopes */
@@ -88,11 +121,12 @@ export function week7(C, O, W) {
   /* ---- the mountain ---- */
   const rockM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
   const rockFine = mat(0xffffff, { r: .9, t: 'rock', ts: .8, tmk: .35, fresh: true }); rockFine.vertexColors = true;
-  const near = terrain(10, 220, 0, rockFine); near.receiveShadow = true; near.castShadow = true; g.add(near);
+  const near = terrain(10, 220, 0, rockFine, 0, true); near.receiveShadow = true; near.castShadow = true; g.add(near);
   /* the ridge below, fine enough for the trail and the training spots; the far mountain is tucked under both */
   const inBox = (x, z, x0, x1, z0, z1, m) => Math.min(ss(x - x0, 0, m), ss(x1 - x, 0, m), ss(z - z0, 0, m), ss(z1 - z, 0, m));
-  const mid = terrain(64, 256, (x, z) => .12 * inBox(x, z, -5, 5, -5, 5, .3), rockM, 26); mid.receiveShadow = true; g.add(mid);
-  const far = terrain(900, 260, (x, z) => 1.6 * inBox(x, z, -32, 32, -6, 58, 2.5), rockM); far.receiveShadow = true; g.add(far);
+  const rockMid = mat(0xffffff, { r: .92, t: 'rock', ts: 1.6, tmk: .45, fresh: true }); rockMid.vertexColors = true;
+  const mid = terrain(64, 320, (x, z) => .7 * inBox(x, z, -5, 5, -5, 5, .3), rockMid, 26, true); mid.receiveShadow = true; mid.castShadow = true; g.add(mid);
+  const far = terrain(900, 260, (x, z) => 5.5 * inBox(x, z, -32, 32, -6, 58, 2.5), rockM, 0, true);      /* deep enough that the crags of the finer mesh never dip under it */ far.receiveShadow = true; g.add(far);
   /* ---- the trail he came up, and the places he trained along it ---- */
   const TP = [[0, 1.2], [.4, 4.2], [1.4, 7.4], [.3, 10.8], [-2.0, 14.5], [-.5, 18], [2.8, 21.8], [.7, 26], [-2.8, 30.2], [-.9, 34.8], [1.2, 38.4], [2.6, 41.2]];
   { const cv = new THREE.CatmullRomCurve3(TP.map(([x, z]) => v3(x, 0, z))), N = 520, wd = .75, pos = [], uv = [], idx = [];
@@ -110,10 +144,13 @@ export function week7(C, O, W) {
   const sign = (txt, w, h, o) => new THREE.MeshStandardMaterial({ map: textTex([txt], 1024, Math.round(1024 * h / w), { edge: GOLD, wear: 5, ...o }), roughness: .8 });
   const pine = (to, x, z, h, y = 0) => { cyl(.08 + h * .01, .14 + h * .015, h * .5, mat(0x34261a, { r: 1 }), { p: [x, y + h * .25, z], to }, 6);
     for (let k = 0; k < 5; k++) mesh(new THREE.ConeGeometry(h * (.24 - k * .04), h * .3, 9), mat(k % 2 ? 0x17331f : 0x1f3d27, { r: 1 }), { p: [x, y + h * (.32 + k * .14), z], r: [0, k, 0], to }); };
-  /* Week 6: the timber rope rig in a ring of pines */
-  { const s = spot(0, .2);
-    [-1.3, 1.3].forEach(px => box(.24, 4.4, .24, woodM, { p: [px, 2.2, 0], to: s, cast: true })); box(3.1, .26, .26, woodM, { p: [0, 4.3, 0], to: s, cast: true });
-    [-.35, .35].forEach(px => cyl(.03, .03, 3.9, mat(0xc9a56c, { r: .95 }), { p: [px, 2.3, 0], to: s }, 6));
+  /* Week 6: the timber pull-up rig in a ring of pines */
+  { const s = spot(0, .2), steel = mat(0xb8bcc2, { m: .95, r: .3 }), iron = mat(0x2a2b2d, { r: .5, m: .7 });
+    [-1.3, 1.3].forEach(px => { box(.24, 3.6, .24, woodM, { p: [px, 1.8, 0], to: s, cast: true }); box(.28, .16, .28, iron, { p: [px, 2.36, 0], to: s }); s.add(bar([px, 1.3, -.9], [px, 2.9, -.05], .06, woodM, { cast: true })); });
+    box(3.1, .26, .26, woodM, { p: [0, 3.5, 0], to: s, cast: true });
+    s.add(bar([-1.2, 2.36, 0], [1.2, 2.36, 0], .022, steel, { cast: true, sg: 12 }));
+    [-.65, .65].forEach(px => s.add(bar([px, 2.36, 0], [px, 3.4, 0], .018, iron)));
+    plane(2.2, .3, sign('WILDCAT PROVING GROUND', 2.2, .3), { p: [0, 3.5, .135], to: s });
     for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .4, d = 2.6 + (i % 3) * .7; pine(s, Math.cos(a) * d, Math.sin(a) * d, 5 + (i % 4) * 1.1, -.2); } }
   /* Week 5: the boxing club */
   { const s = spot(1, -.45);
@@ -142,8 +179,39 @@ export function week7(C, O, W) {
     for (const r of [3.6, 4.0, 4.4]) mesh(ring(9, r - .03, r + .03), mat(0xf2efe8, { r: .6 }), { p: [0, .05, 0], to: s });
     [[-7.4, -5.6], [7.4, -5.6], [-7.4, 5.6], [7.4, 5.6]].forEach(([x, z]) => { cyl(.09, .12, 7, mat(0x6d7277, { m: .7, r: .4 }), { p: [x, 3.5, z], to: s }, 8); box(1.1, .5, .2, glow(0xeef4ff, 5), { p: [x, 7.1, z], r: [0, Math.atan2(-x, -z), 0], to: s }); });
     for (let j = 0; j < 4; j++) box(8, .35, .55, mat(j % 2 ? 0x0b6b3a : 0x0d7a44, { r: .7 }), { p: [0, .2 + j * .35, 6.1 + j * .5], to: s }); }
-  /* a few pines down the ridge */
-  for (let i = 0; i < 46; i++) { const z = 5 + R() * 48, x = (R() < .5 ? -1 : 1) * (4 + R() * 14); if (PADS.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r + 1.5)) continue; pine(g, x, z, 4 + R() * 4, H(x, z) - .2); }
+  /* pines all down the ridge and on the ledges (a trunk and drooping whorls of ragged branches, in a few shades, merged into a
+     handful of meshes), and boulders and scree on the slopes; none on the trail or the training spots */
+  { const trunkM = mat(0x34261a, { r: 1, t: 'bark' }), NM = [0x14301f, 0x1a3a25, 0x22452c, 0x2c4b2f].map(c => mat(c, { r: 1, t: 'leaf', ts: 1.5, side: THREE.DoubleSide }));
+    const parts = [[], [], [], []], trunks = [], rocks = [], TS = new THREE.CatmullRomCurve3(TP.map(([x, z]) => v3(x, 0, z))).getSpacedPoints(240);
+    const clear = (x, z, d) => !TS.some(p => Math.hypot(p.x - x, p.z - z) < d) && !PADS.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r + 1.2);
+    const slope = (x, z) => Math.hypot(H(x + .5, z) - H(x - .5, z), H(x, z + .5) - H(x, z - .5));
+    for (let i = 0, n = 0; i < 3200 && n < 460; i++) {
+      const x = (R() * 2 - 1) * 30, z = -4 + R() * 60, sl = slope(x, z);
+      if (Math.hypot(x, z) < 4.5 || !clear(x, z, 1.4) || sl > 1.5 || R() < sl * .55) continue;
+      const y = H(x, z); if (y < -45) continue;
+      const h = 2.6 + R() * 4.2, W = h * (.2 + R() * .06);
+      trunks.push(new THREE.CylinderGeometry(.06 + h * .008, .1 + h * .014, h * .9, 6).translate(x, y + h * .43, z));
+      for (let k = 0; k < 7; k++) {
+        const f = k / 7, r = W * Math.pow(1 - f, .85) * (.85 + R() * .3), ht = h * (.2 - f * .07), yy = y + h * (.18 + f * .78);
+        const c = new THREE.ConeGeometry(r, ht, 11, 2, true), P = c.attributes.position;
+        for (let j = 0; j < P.count; j++) { if (P.getY(j) > -ht / 2 + 1e-4) continue; const q = .7 + R() * .5; P.setXYZ(j, P.getX(j) * q, P.getY(j) - R() * ht * .28, P.getZ(j) * q); }
+        c.computeVertexNormals(); c.rotateY(R() * TAU); c.translate(x, yy, z);
+        parts[(n + k) % 4].push(c);
+      }
+      n++;
+    }
+    mesh(mergeGeometries(trunks), trunkM, { to: g, cast: true });
+    parts.forEach((p, j) => mesh(mergeGeometries(p), NM[j], { to: g, cast: true }));
+    for (let i = 0; i < 1200 && rocks.length < 230; i++) {
+      const x = (R() * 2 - 1) * 30, z = -5 + R() * 61; if (Math.hypot(x, z) < 3.2 || !clear(x, z, 1.0) || slope(x, z) > 1.4) continue;
+      const y = H(x, z); if (y < -48) continue;
+      const s0 = .22 + Math.pow(R(), 2.2) * 1.5, d = new THREE.DodecahedronGeometry(s0, 1), P = d.attributes.position, ph = R() * 9;
+      for (let j = 0; j < P.count; j++) { const vx = P.getX(j), vy = P.getY(j), vz = P.getZ(j), q = 1 + vn(vx * 2.2 / s0 + ph, vz * 2.2 / s0 + vy * 1.7) * .24; P.setXYZ(j, vx * q, vy * q * .7, vz * q); }
+      d.computeVertexNormals(); d.rotateY(R() * TAU); d.rotateX((R() - .5) * .5); d.translate(x, y + s0 * .22, z);
+      rocks.push(d);
+    }
+    mesh(mergeGeometries(rocks), mat(0x7a7168, { r: .9, t: 'rock', ts: .5, tmk: .4 }), { to: g, cast: true, recv: true });
+  }
   const pm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, flatShading: false });
   [[180, 150, -260, 520, 3], [240, 210, 210, 640, 4], [160, 120, 470, 430, 6], [150, 130, -520, 330, 7], [260, 240, -80, 900, 9], [200, 170, 700, 820, 8], [130, 110, -760, 620, 11]]
     .forEach(([r, h, x, z, s]) => { const m = peak(r, h, s, pm); m.position.set(x, h / 2 - 95, z); g.add(m); });

@@ -2,9 +2,9 @@
    montage, cut like a film trailer: the WU Wildcat (the shared 3D model) trains one discipline per course week, each week
    covered by two or three camera angles, with a speed ramp that freezes the peak of each effort, a gold stamp as each week
    is done, his teammates and coach cheering him on and a small AI coach drone showing his progress. Between the weeks he
-   studies late by lamplight; in Week 3 his reflection shows him in cap and gown. It ends on a mountain summit at sunrise: he
-   plants the WU flag, Week 1 plays beside Week 7 in a split screen, he turns and points at the viewer ("Click here to see
-   your journey") and the camera pulls back over the trail of training spots below.
+   studies late by lamplight. It ends on a mountain summit at sunrise: he plants the WU flag, Week 1 plays beside Week 7 in a
+   split screen, he turns and points at the viewer ("Click here to see your journey") and the camera pulls back over the
+   cliffs and the trail of training spots below (the banner page then dims the picture and brings the button to the middle).
    Each scene is its own module in src/m/ (its set, its action and its shots); only the scene on screen is drawn.
    ?t=SECONDS opens paused; window.__gd.seek(t) draws any moment and __gd.shot(t, n) blends n moments into one frame of motion blur. */
 import { THREE, PI, TAU, clamp, lerp, seg, ss, eOut, path, v3, fitText, FONT_V, FONT_D, softDot } from './kit.js';

@@ -11,13 +11,13 @@ film with sound, full screen where the browser allows it (Esc or "Close film" re
 | Week | Training | Caption |
 | --- | --- | --- |
 | 1 | Sprints on the track in the rain, with a training partner | How LLMs work: build the base |
-| 2 | Jiu-jitsu takedown drill, coach and teammates yelling | Strong prompts: technique beats force |
-| 3 | Heavy back squats; in the gym mirror he sees himself in cap and gown | Building materials: rep by rep |
+| 2 | Double-leg takedown on a wrestling dummy: level change, penetration step, drive, slam; he posts up and roars | Strong prompts: technique beats force |
+| 3 | Heavy back squats, the bar bending under the plates | Building materials: rep by rep |
 | (night) | Studying at his desk by lamplight, rain on the window | |
 | 4 | Freestyle laps, splash on every stroke, his crew on the deck | Every learner: adapt to the water |
 | 5 | Boxing pad work with the coach, teammates at the ropes | Feedback and grading: listen to the coach |
-| 6 | Rope climb in the pines, teachers in WU gear cheering; he rings the bell at the top | AI-smart assignments: the tools help, you climb |
-| 7 | The summit: the flag, the team arrives, Week 1 beside Week 7 in a split screen, everyone points at you, pull back over the trail | Capstone: ready |
+| 6 | Strict pull-ups in the pines, four teachers in WU gear yelling him up; the last rep grinds and holds | AI-smart assignments: the tools help, you pull your weight |
+| 7 | The summit: the flag, the team arrives, Week 1 beside Week 7 in a split screen, everyone points at you, pull back over the cliffs, pines and the trail; the button comes to the middle | Capstone: ready |
 
 Every week has a freeze at the peak of effort that snaps back to speed, a gold "WEEK n ✓" stamp as it ends (Week 7:
 "READY"), a tally on the training log board, and the AI coach drone showing a stat (Prompt power +20% and so on).
@@ -62,6 +62,7 @@ software graphics (about 12 seconds a frame per part with motion blur, four part
 runs 3D in a student's browser: it only plays a video. `montage.html?t=9.3` opens the montage paused on one moment;
 `window.__gd.gap()` measures clearances between props and a Wildcat.
 
-Timeline (seconds): 0 Week 1 · 3.1 Week 2 · 5.9 Week 3 · 9.8 the night before · 11.9 Week 4 · 14.6 Week 5 ·
-17.2 Week 6 · 19.9 Week 7 (23.0 to 24.4 split screen, 24.5 READY stamp) · 25.3 he points at you and the button grows
-(`CALL` in index.html, to 29.9) · 26.5 pull back over the trail · 30 loop.
+Timeline (seconds): 0 Week 1 · 3.1 Week 2 · 6.4 Week 3 · 8.9 the night before · 11.0 Week 4 · 13.7 Week 5 ·
+16.3 Week 6 · 19.9 Week 7 (23.0 to 24.4 split screen, 24.5 READY stamp) · 25.3 he points at you and the button grows
+(`CALL` in index.html, to 29.9) · 26.5 pull back over the trail · 28.5 the picture dims and the button moves to the
+middle (`FINALE`) · 29.3 the page holds the loop for 3.5 s (`HOLD_AT`, `HOLD`) · 30 loop.
