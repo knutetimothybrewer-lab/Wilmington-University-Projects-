@@ -223,6 +223,7 @@ export function week7(C, O, W) {
   /* the cloud sea */
   const CU = { cT: { value: 0 }, cSun: { value: v3(...SUN).normalize() }, cLit: { value: new THREE.Color(1.0, .86, .68) }, cShade: { value: new THREE.Color(.46, .5, .64) }, cHaze: { value: new THREE.Color(.98, .78, .6) }, cCam: { value: v3() } };
   const sea = mesh(new THREE.PlaneGeometry(2400, 2400, 1, 1), cloudMat(CU), { r: [-PI / 2, 0, 0], p: [0, -50, 0], to: g, recv: false }); sea.renderOrder = 1; sea.userData.noAO = true;
+  sea.onBeforeRender = (r, sc, cam) => { CU.cCam.value.copy(cam.position); };      /* the haze is measured from the camera drawing this frame */
 
   /* ---- the flag: an aluminium pole with a gold finial, and the WU flag on its top ---- */
   const flag = C.prop(new THREE.Group());
@@ -309,7 +310,7 @@ export function week7(C, O, W) {
     for (let i = 0; i < 46; i++) { const x = O.x + 60 - ((hr(i, 6) * 160 + t * 3.2) % 160), y = O.y - 6 - hr(i, 7) * 18, z = O.z - 40 + hr(i, 8) * 110;
       if (Math.abs(x - O.x) < 24 && z - O.z > -4 && z - O.z < 62) continue;          /* never over the trail */
       fx.mist.add(x, y, z, 7 + hr(i, 9) * 12, [1, .86, .74], .08 + hr(i, 10) * .08); }
-    CU.cT.value = t; CU.cCam.value.copy(C.camera.position);
+    CU.cT.value = t;
     /* his team comes up the trail behind him, then they all point at you with him */
     const top = [O.x, O.y + H(0, 0) + 1, O.z - 4], me = [O.x, O.y + H(0, 0) + 1.1, O.z], fin = a > POINT - .25;
     const TEAM = [[C.mates[0], [-.3, 6.4], [-1.05, .62], .6, 3.5, 'up', .1], [C.mates[1], [.9, 7.2], [.98, .66], .7, 3.65, 'pump', .4], [C.mates[2], [.1, 8.0], [.18, 1.32], .8, 3.85, 'up', .7], [C.coach, [1.3, 5.6], [1.42, -.02], .9, 3.95, 'clap', .25]];
