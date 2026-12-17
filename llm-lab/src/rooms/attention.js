@@ -1,5 +1,5 @@
 /* Room 03, the Attention Web: every word looks at the other words to work out what it means here. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, PI, TAU, FONT_M, FONT_H } from '../kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, PI, TAU, FONT_M, FONT_H, ACC } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, dial, consoleDesk, beacon, platform, backWall, wallSign, sideScreen, ring, lines, ROOM, gear, vent, pipe } from '../parts.js';
 import { stand } from '../cat.js';
 import { panel, big, meter, toggles, note, h, esc } from '../hud.js';
@@ -138,7 +138,7 @@ export function build({ api }) {
     guide: [
       'Welcome to the <b>Attention Web</b>. The prompt’s words now stand on the pedestals: "The puppy dropped the ball because <b>it</b> was tired."',
       'What does "it" mean here? You know right away. The model has to work it out, so every word <b>looks at every other word</b> and decides how much each one matters.',
-      'Thick orange threads mean strong attention. This is how a model keeps track of who did what, even across a long prompt. The tower next door repeats this step on <b>every one of its floors</b>. This room is one floor, up close.',
+      'Thick ' + ACC + ' threads mean strong attention. This is how a model keeps track of who did what, even across a long prompt. The tower next door repeats this step on <b>every one of its floors</b>. This room is one floor, up close.',
       'Your turn. Click the words, then change the ending and watch the web re-wire.',
     ],
     takeaway: 'Attention is why <b>context changes everything</b>: one different word and the whole web re-wires. It is also why clear, specific prompts get better answers. Next: the tower runs attention on every floor, then predicts.',

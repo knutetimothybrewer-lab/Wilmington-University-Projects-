@@ -1,5 +1,5 @@
 /* Room 04, the Prediction Tower: the prompt rises through the layers and comes out as odds for every possible next word. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, eOut, PI, TAU, inst, instDyn, rng, FONT_M, FONT_H, PROMPT } from '../kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, eOut, PI, TAU, inst, instDyn, rng, FONT_M, FONT_H, PROMPT, ACCU } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, dial, consoleDesk, beacon, platform, backWall, wallSign, sideScreen, ring, lines, ROOM, gear, vent, pipe, tokenBlock, piston } from '../parts.js';
 import { stand } from '../cat.js';
 import { panel, big, meter, toggles, slider, button, note, row, h, esc } from '../hud.js';
@@ -200,7 +200,7 @@ export function build({ api }) {
         tb.set(ans.length, lastWord || '—');
         ansEl.innerHTML = `<i>${tail}</i> ` + ans.map((i, k) => `<b class="${i >= 3 ? 'un' : ''}">${esc(STEPS[k].w[i])}${k === NS - 1 ? '.' : ''}</b>`).join(' ') + (done ? '' : ' <u>____</u>');
         const old = answers.slice(done ? 1 : 0, 3);
-        histEl.innerHTML = old.length ? '<small>SAME PROMPT, EARLIER ANSWERS</small>' + old.map(a => `<span>${esc(a)}</span>`).join('') : '<small>ORANGE = AN UNLIKELY PICK</small>';
+        histEl.innerHTML = old.length ? '<small>SAME PROMPT, EARLIER ANSWERS</small>' + old.map(a => `<span>${esc(a)}</span>`).join('') : '<small>' + ACCU.toUpperCase() + ' = AN UNLIKELY PICK</small>';
         layEl.innerHTML = SIX.map(i => `<i class="${phase === 'rise' && i + 1 === curLayer ? 'on' : phase === 'rise' && i + 1 < curLayer ? 'was' : ''}">${i + 1}</i>`).join('') + `<span>${phase === 'rise' && curLayer ? 'ATTENTION ON FLOOR ' + curLayer : phase === 'rise' ? 'GOING UP' : 'WAITING AT THE BOTTOM'}</span>`;
         tv.set(T.toFixed(1), tName(T));
         sb1.textContent = done && phase === 'idle' ? 'Start a new answer' : 'Sample next word';

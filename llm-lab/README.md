@@ -23,6 +23,20 @@ writes a five-word answer to it, one word per trip up the tower (for example "So
 prompt is `PROMPT` in `src/kit.js`; the answer words and their odds are `STEPS` in `src/rooms/tower.js`.
 The odds and attention weights are hand-made for teaching, not taken from a real model.
 
+## Looks
+
+The lab can wear different looks. The lesson, missions, progress and certificate are the same in every look.
+Students pick one on the start card or with the **Look** button (top right); the browser remembers it.
+
+| Look | Link | What changes |
+| --- | --- | --- |
+| Blue Lab (default) | `?look=lab` | The original dark blue lab |
+| Santa's Workshop | `?look=santa` | Pine and wood rooms, red and gold accents, falling snow, lights, presents, candy-cane pipes, elves at work, a reindeer team and sleigh behind the workshop, and a North Pole landscape with northern lights. The Wildcat wears a Santa hat |
+
+A look is a palette (`C`, `CSS`, `SET` in `src/kit.js`), a block of colour variables in `lab.css`
+(`html[data-look="..."]`) and, if it needs props, its own files (`src/santa.js`, `src/northpole.js`). To add
+one, add it to `LOOKS` in `src/kit.js` and follow the `SANTA` checks.
+
 **Zoom out** (top right, or the `0` / `Esc` key) shows the whole machine: layer toggles, an exploded
 view slider, a machine speed slider and a room picker. Drag to look around, scroll or pinch to zoom.
 

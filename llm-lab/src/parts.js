@@ -1,5 +1,5 @@
 /* Lab building blocks: materials, text, screens, gears, robot arms, pipes, token blocks, room shells. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, plane, disc, grp, bar, tube, ctex, put, v3, clamp, lerp, PI, TAU, FONT_H, FONT_M } from './kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, plane, disc, grp, bar, tube, ctex, put, v3, clamp, lerp, PI, TAU, FONT_H, FONT_M, SANTA, SET, rng } from './kit.js';
 
 /* ---------- materials ---------- */
 export const M = {
@@ -72,7 +72,7 @@ export function screen(w, h, draw, o = {}) {
   return api;
 }
 /* screen drawing helpers */
-export function scr(g, w, h, bg = '#0f1626') { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
+export function scr(g, w, h, bg = SET.scr) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
 export function scrText(g, t, x, y, size, o = {}) { g.font = `${o.weight || 700} ${size}px ${o.font || FONT_M}`; g.textAlign = o.align || 'left'; g.textBaseline = o.base || 'middle'; g.fillStyle = o.color || '#ffffff'; g.fillText(t, x, y); }
 
 /* ---------- mechanics ---------- */
@@ -172,6 +172,7 @@ export function dial(r = .3, o = {}) {
 /* pipes */
 export function pipe(points, r, m = M.steel, o = {}) {
   const g = grp(o);
+  if (SANTA && m === M.orange) m = caneMat(points, r);
   g.add(tube(points, r, m, { n: o.n || points.length * 10, rs: 12, tension: o.tension ?? .2 }));
   if (o.flanges !== false) [points[0], points[points.length - 1]].forEach((p, i) => { const q = points[i ? points.length - 2 : 1], f = cyl(r * 1.35, r * 1.35, r * .5, o.fl || M.dark, { to: g }, 16); f.position.set(...p); f.quaternion.setFromUnitVectors(v3(0, 1, 0), v3(q[0] - p[0], q[1] - p[1], q[2] - p[2]).normalize()); });
   return g;
@@ -188,15 +189,34 @@ export function glassTube(len, r, o = {}) {
 /* a token block: a rounded tile with its text on the front and on top */
 const TOK_COL = [C.orange, C.navy, C.cyan, C.amber, C.mint];
 export const tokColor = i => TOK_COL[((i % TOK_COL.length) + TOK_COL.length) % TOK_COL.length];
+/* Santa's Workshop: orange pipes become candy canes (a stripe texture that spirals along the tube) */
+let caneTex = null;
+export function caneMat(points, r, turns = .55) {
+  if (!caneTex) caneTex = ctex(128, 128, (c, W, H) => { c.fillStyle = '#d9dde8'; c.fillRect(0, 0, W, H); c.fillStyle = '#e8101f'; for (let i = -2; i < 4; i++) { c.beginPath(); c.moveTo(i * W / 2, 0); c.lineTo(i * W / 2 + W / 4, 0); c.lineTo(i * W / 2 + W / 4 + W, H); c.lineTo(i * W / 2 + W, H); c.fill(); } });
+  let len = 0; for (let i = 1; i < points.length; i++) len += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1], points[i][2] - points[i - 1][2]);
+  const t = caneTex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.max(1, Math.round(len / (r * 14) * turns * 2)), 1); t.needsUpdate = true;
+  return new THREE.MeshPhysicalMaterial({ map: t, roughness: .3, clearcoat: .7, clearcoatRoughness: .2 });
+}
+const ribbonM = () => mat(C.amber, { r: .3, m: .5 });
 export function tokenBlock(text, o = {}) {
   const hgt = o.h || .42, dep = o.d || .42, g = grp(o);
   const front = label(text, { h: hgt * .62, color: o.fg || CSS.dark, weight: 700, px: 96 });
-  const w = o.w || Math.max(hgt * .9, front.userData.w + hgt * .34);
+  const pad = SANTA ? .16 : 0;   /* room for the ribbon in the Santa's Workshop look */
+  const w = o.w || Math.max(hgt * .9, front.userData.w + hgt * .34 + pad);
   const body = rbox(1, hgt, dep, .06, mat(o.color ?? C.orange, { r: .4, phys: { clearcoat: .6, clearcoatRoughness: .3 } }), { to: g }); body.scale.x = w;
-  front.position.set(0, 0, dep / 2 + .004); g.add(front);
-  const top = label(text, { h: hgt * .5, color: o.fg || CSS.dark, weight: 700, px: 96 }); top.rotation.x = -PI / 2; top.position.set(0, hgt / 2 + .004, 0); g.add(top);
+  front.position.set(pad * .45, 0, dep / 2 + .004); g.add(front);
+  const top = label(text, { h: hgt * .5, color: o.fg || CSS.dark, weight: 700, px: 96 }); top.rotation.x = -PI / 2; top.position.set(pad * .45, hgt / 2 + .004, 0); g.add(top);
+  /* Santa's Workshop: every block is a wrapped present, with a ribbon round one end and a bow on top */
+  let rib = null;
+  if (SANTA) {
+    rib = grp({ to: g }); const rm = o.ribbon ? mat(o.ribbon, { r: .3, m: .4 }) : ribbonM();
+    rbox(.07, hgt + .014, dep + .014, .012, rm, { to: rib, cast: false });
+    [-1, 1].forEach(k => torus(.045, .018, rm, { p: [k * .04, hgt / 2 + .035, 0], r: [0, PI / 2 - k * .5, 0], to: rib, cast: false }, TAU, 14));
+    sph(.026, rm, { p: [0, hgt / 2 + .02, 0], to: rib, cast: false }, 10, 8);
+    rib.position.x = -w / 2 + .1;
+  }
   g.userData.w = w; g.front = front; g.top = top; g.body = body;
-  g.setText = t => { front.set(t); top.set(t); const nw = Math.max(hgt * .9, front.userData.w + hgt * .34); body.scale.x = nw; g.userData.w = nw; };
+  g.setText = t => { front.set(t); top.set(t); const nw = Math.max(hgt * .9, front.userData.w + hgt * .34 + pad); body.scale.x = nw; g.userData.w = nw; if (rib) rib.position.x = -nw / 2 + .1; };
   return g;
 }
 
@@ -238,24 +258,35 @@ export const ROOM = { W: 13, D: 11, GAP: 2, FLOOR: -.9 };
 export function platform(w, d, o = {}) {
   const g = grp(o);
   const tex = ctex(1024, Math.round(1024 * d / w), (c, W, H) => {
-    c.fillStyle = '#182d5e'; c.fillRect(0, 0, W, H);
     const u = W / w;
+    if (SANTA) {
+      /* workshop floorboards: warm planks with staggered joints */
+      const rr = rng(Math.round(w * 31 + d * 7)), pw = u * .62;
+      for (let y = 0, row = 0; y < H; y += pw, row++) {
+        let x = -rr() * u * 3;
+        while (x < W) { const len = u * (2.2 + rr() * 2.4), v = rr(); c.fillStyle = `rgb(${Math.round(104 + v * 30)},${Math.round(58 + v * 20)},${Math.round(30 + v * 12)})`; c.fillRect(x, y, len - 2, pw - 2); c.fillStyle = 'rgba(40,18,8,.55)'; c.fillRect(x + len - 2, y, 2, pw); x += len; }
+        c.fillStyle = 'rgba(40,18,8,.6)'; c.fillRect(0, y + pw - 2, W, 2);
+      }
+    } else { c.fillStyle = '#182d5e'; c.fillRect(0, 0, W, H); }
+    const FL = SANTA ? '255,226,170' : '160,196,255';
+    if (!SANTA) {
     c.strokeStyle = 'rgba(160,196,255,.09)'; c.lineWidth = 1;
     for (let x = 0; x <= w * 2; x++) { c.beginPath(); c.moveTo(x * u / 2, 0); c.lineTo(x * u / 2, H); c.stroke(); }
     for (let y = 0; y <= d * 2; y++) { c.beginPath(); c.moveTo(0, y * u / 2); c.lineTo(W, y * u / 2); c.stroke(); }
     c.strokeStyle = 'rgba(160,196,255,.2)'; c.lineWidth = 1.5;
     for (let x = .5; x <= w; x += 2) { c.beginPath(); c.moveTo(x * u, 0); c.lineTo(x * u, H); c.stroke(); }
     for (let y = .5; y <= d; y += 2) { c.beginPath(); c.moveTo(0, y * u); c.lineTo(W, y * u); c.stroke(); }
-    c.strokeStyle = 'rgba(170,205,255,.55)'; c.lineWidth = 2;
+    }
+    c.strokeStyle = `rgba(${FL},.55)`; c.lineWidth = 2;
     for (let x = .5; x <= w; x += 2) for (let y = .5; y <= d; y += 2) { c.beginPath(); c.moveTo(x * u - 6, y * u); c.lineTo(x * u + 6, y * u); c.moveTo(x * u, y * u - 6); c.lineTo(x * u, y * u + 6); c.stroke(); }
     /* room number and name, printed on the floor like a drawing sheet */
     if (o.code) {
-      c.fillStyle = 'rgba(255,90,31,1)'; c.fillRect(.5 * u, H - 1.62 * u, .12 * u, 1.1 * u);
+      c.fillStyle = CSS.orange; c.fillRect(.5 * u, H - 1.62 * u, .12 * u, 1.1 * u);
       c.fillStyle = 'rgba(234,241,255,.9)'; c.font = `700 ${u * .95}px ${FONT_H}`; c.textBaseline = 'alphabetic'; c.fillText(o.code, .78 * u, H - .62 * u);
       c.font = `700 ${u * .26}px ${FONT_M}`; c.fillStyle = 'rgba(234,241,255,.8)'; c.fillText((o.name || '').toUpperCase(), 2.15 * u, H - 1.2 * u);
       c.font = `500 ${u * .2}px ${FONT_M}`; c.fillStyle = 'rgba(190,210,250,.6)'; c.fillText((o.sub || '').toUpperCase(), 2.15 * u, H - .8 * u);
     }
-    c.strokeStyle = 'rgba(255,90,31,.95)'; c.lineWidth = 3; c.strokeRect(.22 * u, .22 * u, W - .44 * u, H - .44 * u);
+    c.strokeStyle = CSS.orange; c.lineWidth = 3; c.strokeRect(.22 * u, .22 * u, W - .44 * u, H - .44 * u);
   });
   tex.anisotropy = 16;
   rbox(w, .5, d, .1, M.white, { p: [0, -.25, 0], to: g });

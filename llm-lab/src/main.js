@@ -1,5 +1,5 @@
 /* Inside the Machine: a 3D lab on how a language model works. Engine: renderer, camera, picking, HUD shell, progress. */
-import { THREE, C, clamp, lerp, ss, eIO, v3, follow } from './kit.js';
+import { THREE, C, clamp, lerp, ss, eIO, v3, follow, LOOK, LOOKS, LOOK_KEY, SANTA, SET } from './kit.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -74,13 +74,13 @@ async function boot() {
   scene.background = new THREE.Color(C.bg);
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-  scene.environmentIntensity = .6;
-  const camera = new THREE.PerspectiveCamera(30, 16 / 9, .5, 600);
-  const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x0a1433, .8); scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xfff1e2, 2.45); key.castShadow = true;
+  scene.environmentIntensity = SET.env;
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, .5, SANTA ? 1300 : 600);   /* the Santa look has a sky and mountains far out */
+  const hemi = new THREE.HemisphereLight(...SET.hemi); scene.add(hemi);
+  const key = new THREE.DirectionalLight(...SET.key); key.castShadow = true;
   key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -.0005; key.shadow.normalBias = .04; key.shadow.radius = 4;
   scene.add(key, key.target);
-  const fill = new THREE.DirectionalLight(0x6fb0ff, .7); fill.position.set(40, 30, 30); scene.add(fill);
+  const fill = new THREE.DirectionalLight(...SET.fill); fill.position.set(40, 30, 30); scene.add(fill);
 
   /* ---------- progress ---------- */
   const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { return {}; } })();
@@ -94,7 +94,7 @@ async function boot() {
   let time = 0, frameDt = 1 / 60, speed = 1, mt = 0, view = 'overview', cheerT = -99;
   /* full coat with guard hairs, or the lighter undercoat-only coat when the page is asked to run light */
   const cat = new Wildcat({ quality: Q.has('q') && Number(Q.get('q')) >= 2 ? 'lite' : 'film' });
-  cat.coatGain([1.28, 1.52, 1.1]);   /* the lab is a dark set: lift the coat so the fur reads as the official gold */
+  cat.coatGain(SET.coat);   /* the lab is a dark set: lift the coat so the fur reads as the official gold */
   cat.m.nose.envMapIntensity = .3;     /* and keep the bright room from washing out the dark nose */
   const picks = [];
   let toastT = 0;
@@ -129,7 +129,7 @@ async function boot() {
   gtao._overrideVisibility = () => { scene.traverse(o => { if (o.visible && (o.isPoints || o.isLine || o.isSprite || o.userData.fur || o.userData.noAO || (o.isMesh && o.material && o.material.transparent && !o.material.depthWrite))) { o.visible = false; hid.push(o); } }); };
   gtao._restoreVisibility = () => { for (const o of hid) o.visible = true; hid.length = 0; };
   composer.addPass(gtao); composer.addPass(aoBlend);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(16, 9), .48, .55, 1.04); composer.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(16, 9), ...SET.bloom); composer.addPass(bloom);
   const dof = new ShaderPass(DofShader); composer.addPass(dof);
   composer.addPass(new OutputPass());
   const grade = new ShaderPass(GradeShader); composer.addPass(grade);
@@ -357,10 +357,18 @@ async function boot() {
     setTimeout(() => $('cName').focus(), 50);
   }
   $('cbBtn').onclick = openCert;
-  addEventListener('beforeunload', e => { if (!SHOT && !prog.cert && rooms.every(r => prog.done.has(r.id))) { e.preventDefault(); e.returnValue = ''; } });
+  let switching = false;
+  addEventListener('beforeunload', e => { if (!SHOT && !switching && !prog.cert && rooms.every(r => prog.done.has(r.id))) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---------- top bar and keys ---------- */
   $('bOver').onclick = () => go('overview');
+  /* ---------- looks: the same lab in a different outfit. Picking one reloads the page; progress is kept. ---------- */
+  const setLook = id => { if (id === LOOK) { $('looks').hidden = true; return; } try { localStorage.setItem(LOOK_KEY, id); } catch (e) { /* private mode: the link carries it */ } switching = true; const u = new URL(location.href); u.searchParams.set('look', id); location.replace(u.href); };
+  const lookBtns = to => LOOKS.forEach(l => { const b = h('button', 'lk' + (l.id === LOOK ? ' on' : ''), `<i></i><b>${esc(l.name)}</b><small>${esc(l.id === LOOK ? 'showing now' : l.sub)}</small>`); b.type = 'button'; b.dataset.look = l.id; b.setAttribute('aria-pressed', l.id === LOOK); b.onclick = () => setLook(l.id); to.append(b); });
+  lookBtns($('looks')); lookBtns($('lookRow').lastElementChild);
+  $('bLook').onclick = e => { e.stopPropagation(); $('looks').hidden = !$('looks').hidden; $('bLook').setAttribute('aria-expanded', !$('looks').hidden); };
+  addEventListener('pointerdown', e => { if (!$('looks').hidden && !e.target.closest('#looks, #bLook')) $('looks').hidden = true; });
+  if (SANTA) { $('ttlTop').textContent = '3D LAB · SANTA’S WORKSHOP LOOK'; $('inTop').textContent = 'WU‑LLM · SANTA’S WORKSHOP'; }
   $('bFs').onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else (stage.requestFullscreen || stage.webkitRequestFullscreen || (() => {})).call(stage); };
   if (!(stage.requestFullscreen || stage.webkitRequestFullscreen)) $('bFs').hidden = true;
   $('bPlay').onclick = () => { playing = !playing; $('bPlay').classList.toggle('paused', !playing); $('bPlay').setAttribute('aria-label', playing ? 'Pause the machines' : 'Run the machines'); };
