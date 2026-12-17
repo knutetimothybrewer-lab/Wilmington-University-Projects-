@@ -11,6 +11,7 @@
    --mood      -1 friendly .. 1 game face      --jaw 0 closed .. 1 full roar      --look x,y (eyes)
    --backdrop  none (see-through, the default) green light gold night
    --q         hero (default) film lite        --ss 2 (supersampling)       --t seconds into the pose
+   --build     athlete = the banner's and the film's Wildcat (V-shaped torso, sweater cut at the waist); leave out for the standard build
    --jpeg .9   save a JPEG instead of a PNG
 
    Needs Playwright with Chromium (already present in Claude's cloud sessions) and a built app.js (npm run build). */
@@ -41,7 +42,7 @@ function job(a) {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 1000, height: 800 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.error('page error:', e.message));
-  await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?shot&q=${args.q || 'hero'}`);
+  await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?shot&q=${args.q || 'hero'}${args.build ? '&build=' + args.build : ''}`);
   await page.waitForFunction(() => window.__cat, null, { timeout: 180000 });
   let jobs = args.set === 'library' ? LIBRARY.map(j => job({ ...args, ...j })) : [job(args)];
   if (args.part) { const [k, n] = String(args.part).split('/').map(Number); jobs = jobs.filter((_, i) => i % n === k - 1); }   /* --part 2/3: share the library between three runs */

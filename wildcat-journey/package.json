@@ -1,0 +1,12 @@
+{
+  "name": "wildcat-journey",
+  "private": true,
+  "description": "Build tooling for the Wildcat's Journey 3D film. Run: npm install && npm run build",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=app.js --legal-comments=none --alias:three=./node_modules/three"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "three": "0.187.0"
+  }
+}

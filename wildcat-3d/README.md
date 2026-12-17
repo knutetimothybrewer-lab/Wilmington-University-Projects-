@@ -20,6 +20,7 @@ the stance of the official picture: one paw on the hip, the other fist forward, 
 | `example.html` | The shortest possible page that puts the Wildcat in a scene (one script tag). |
 | `src/wildcat.js` | The model: `Wildcat` class, the pose function, outfits, and pose pieces (`stand`, `walk`, `stroll`, `jump`, `mix`, `ARM`). |
 | `src/poses.js` | Named poses: stand, wave, cheer, thumbsUp, hips, present, point, think, flex, roar, mascot, walk. |
+| `src/athlete.js` | The athlete build: a V-shaped torso, a sweater cut at the waist with its own ribbed band, and gold fur hips. |
 | `src/sculpt.js` | The sculpting tool: soft blends of simple solids, skinned with a smooth mesh (head, ears, jaw, nose, body, paws, feet). |
 | `src/fur.js` | The coat: an undercoat of thin shells plus real guard-hair strands grown in clumps, painted and combed per point. |
 | `src/studio.js` | Lights, soft shadows, camera views, and `still()` for very large cut-out pictures. |
@@ -80,7 +81,24 @@ cat.pose({ ...POSES.wave(t), t, pos: [0, 0, 0], face: 0 });
 `pose()` takes: `pos`, `face` (heading), `bob`, `lean`, `head`, `look` (eyes), `jaw` (0 closed smile to 1 full roar),
 `mood` (-1 friendly to 1 game face), `blink`, `legL/legR` or planted `footL/footR`, `armL/armR` (`to` target, `pole`,
 `thumb`, `curl` 0 open paw to 1 fist), and `still: true` for a picture (no automatic blink or darting eyes).
+An arm can also take `palm: true` (`to` is where the centre of the palm goes, not the wrist, for holding something
+between the paws) and `now: true` (be there on this very frame, with no smoothing, for a paw that rides on a moving thing).
 A second Wildcat can dress differently: `new Wildcat({ sweater: 0xffffff, chest: 'COACH', chestFg: '#0b5a2b' })`.
+`chestSize` sets the letter height of such a word (230 unless given), and `ribHem` gives the hem band its own
+colours, apart from the collar and cuffs (`rib`).
+
+**Two builds.** `new Wildcat({ build: 'athlete' })` is the Wildcat of the homepage banner, the course film and the film's
+start page: a broad chest and shoulders over a narrow waist, in a sweater that stops at the waist like a shirt and sits
+outside his legs, with gold fur hips below. Leave `build` out for the standard build. For pictures: `--build athlete`.
+
+**Loops and the tail.** `pose({ loop: 10 })` makes his breathing, sway, tail, blinks and glances repeat exactly every
+10 seconds, for a picture that loops without a jump. `tail: [side, lift]` (radians) swings the whole tail to one side and
+raises or lowers it, and `wag` scales its sway. From behind, hold the tail low and let it swish (`tail: [Math.sin(t * 3.4) * .6, -.5]`):
+a tail tip that points at the camera reads as a dark spot on him.
+
+**The backpack.** Each shoulder strap is one loop round the shoulder, like an armhole: over the shoulder beside the collar,
+straight down the front, behind the arm and round his side to the foot of the pack, with a small gold slider buckle on the
+front of the shoulder. Seen from the front a strap is a straight band; it must never turn a corner on his chest.
 
 | Quality | Guard hairs | Triangles | Use |
 | --- | --- | --- | --- |
@@ -98,6 +116,7 @@ still: too much lift makes the fur glow where a scene has bloom.
   official scowl); `jaw` from 0 (closed, fang tips showing) to 1 (full roar). The `mascot` pose uses the official face.
 - Every paw shows a real thumb in the right place, with fingers, knuckles and claws.
 - The head is big: put props beside it, never over it. A yellow hard hat vanishes on gold fur, so use white or red.
+- Check the backpack with one arm raised and from behind: the straps should read as loops round his shoulders.
 - No real brands or trademarks in scenes. The Wildcat and the WU letters are the university's own mascot, used for its own course.
 
 ## Checked and not checked

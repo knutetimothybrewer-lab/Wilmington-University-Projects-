@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Wildcat's Journey: AI Literacy for Educators</title>
+<meta name="description" content="A 3D animated film: the WU Wildcat arrives at school and works through all seven weeks of AI Literacy for Educators.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#04190d;overflow:hidden}
+body{display:grid;place-items:center;font-family:'Atkinson Hyperlegible',Arial,sans-serif;color:#fff8e6}
+#stage{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:#06331a url(poster.jpg) center/cover no-repeat}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}
+.ready #gl{opacity:1}
+.ov{position:absolute;pointer-events:none}
+.D{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.04em}
+
+/* course tag, top left */
+#tag{left:2.2cqw;top:2cqw;display:flex;align-items:center;gap:.8cqw;background:rgba(5,38,20,.72);border:.18cqw solid #f9c31d;border-radius:5cqw;padding:.45cqw 1.3cqw .45cqw .55cqw;font-size:1.25cqw;letter-spacing:.12em;color:#ffe07a;backdrop-filter:blur(4px)}
+#tag svg{width:2.1cqw;height:2.1cqw}
+
+/* lower third */
+#lower{left:2.2cqw;bottom:2.2cqw;max-width:94cqw;opacity:0;will-change:opacity,transform}
+#chip{display:inline-block;background:linear-gradient(180deg,#f9c31d,#eeb010);color:#07351a;font-size:2.05cqw;line-height:1;padding:.75cqw 1.5cqw .65cqw;border-radius:.6cqw .6cqw .6cqw 0;box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.4)}
+#chip b{font-weight:400;color:#07351a;opacity:.62;margin:0 .6cqw}
+#line{display:table;background:rgba(5,38,20,.86);border-left:.5cqw solid #f9c31d;font-weight:700;font-size:1.78cqw;line-height:1.25;padding:.7cqw 1.5cqw .75cqw 1.3cqw;border-radius:0 .6cqw .6cqw .6cqw;box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.4);text-wrap:balance}
+
+/* progress paws */
+#track{left:50%;top:1.55cqw;transform:translateX(-50%);display:flex;gap:1.5cqw;align-items:center;background:rgba(5,38,20,.72);border-radius:5cqw;padding:.55cqw 1.4cqw;opacity:0;backdrop-filter:blur(4px)}
+#track .n{position:relative;width:2.9cqw;height:2.9cqw;border-radius:50%;border:.22cqw solid #f9c31d;display:grid;place-items:center;font-family:Anton,Impact,sans-serif;font-size:1.35cqw;color:#ffe07a;background:#07421f;transition:background .4s,transform .4s,color .4s}
+#track .n+.n::before{content:"";position:absolute;right:100%;top:50%;width:1.5cqw;height:.22cqw;margin-right:.22cqw;background:#f9c31d;opacity:.45}
+#track .n.on{transform:scale(1.28);background:#0e6b34;box-shadow:0 0 0 .35cqw rgba(249,195,29,.3),0 0 1.6cqw rgba(249,195,29,.75)}
+#track .n.done{background:#f9c31d;color:#07421f}
+#track .n.done+.n::before,#track .n.done.done::before{opacity:1}
+#track .lab{font-size:1.05cqw;letter-spacing:.14em;color:#ffe07a;margin-right:.2cqw}
+
+/* wipe between worlds */
+#wipe{inset:0;display:none;will-change:transform;z-index:5}
+#wipe .band{position:absolute;left:-22%;top:-10%;width:144%;height:120%;transform:skewX(-12deg);background:linear-gradient(90deg,#f9c31d 0,#f9c31d 2.2%,#063d1e 2.2%,#0e6b34 50%,#063d1e 97.8%,#f9c31d 97.8%);box-shadow:0 0 4cqw rgba(0,0,0,.5)}
+#wipe .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#wipeTx{font-size:11cqw;line-height:1;color:#f9c31d;text-shadow:.35cqw .35cqw 0 #04220f}
+#wipeSub{font-size:3.5cqw;line-height:1.15;letter-spacing:.09em;color:#fff8e6;margin:1cqw auto 0;max-width:84cqw;text-wrap:balance}
+
+/* titles */
+#title{inset:0;display:grid;place-content:center;text-align:center;opacity:0;padding-bottom:16cqw}
+#title .k{font-size:1.7cqw;letter-spacing:.34em;color:#fff8e6;text-shadow:0 .2cqw .8cqw rgba(0,0,0,.6)}
+#title .h{font-size:8.2cqw;line-height:1.02;color:#f9c31d;-webkit-text-stroke:.14cqw #07351a;text-shadow:.3cqw .34cqw 0 #07351a,0 .8cqw 2.4cqw rgba(0,0,0,.45)}
+#title .s{display:inline-block;margin:1cqw auto 0;font-weight:700;font-size:1.9cqw;background:rgba(5,38,20,.84);padding:.55cqw 1.5cqw;border-radius:4cqw}
+#title::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 66% 27% at 50% 35%,rgba(4,30,16,.46),rgba(4,30,16,0) 72%)}
+#title>div{position:relative}
+#end{inset:0;display:grid;place-content:center;text-align:center;opacity:0;padding-bottom:20cqw}
+#end::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 24% at 50% 33%,rgba(4,30,16,.62),rgba(4,30,16,0) 72%)}
+#end>div{position:relative}
+#end .h{font-size:6.4cqw;line-height:1.05;color:#f9c31d;-webkit-text-stroke:.12cqw #07351a;text-shadow:.28cqw .3cqw 0 #07351a,0 .8cqw 2.4cqw rgba(0,0,0,.5)}
+#end .s{display:inline-block;margin:1cqw auto 0;font-weight:700;font-size:2cqw;background:rgba(5,38,20,.86);padding:.6cqw 1.6cqw;border-radius:4cqw}
+#big{left:50%;top:40%;font-size:17cqw;line-height:1;color:#fff8e6;-webkit-text-stroke:.2cqw #07351a;text-shadow:.5cqw .55cqw 0 #07351a,0 0 5cqw rgba(249,195,29,.9);opacity:0;white-space:nowrap;will-change:transform,opacity}
+#fade{inset:0;background:#04190d;opacity:0}
+
+/* controls: optional */
+#ctl{position:absolute;right:1.6cqw;top:1.6cqw;display:flex;gap:.6cqw;opacity:.38;transition:opacity .25s;z-index:6}
+#stage:hover #ctl,#ctl:focus-within,.paused #ctl{opacity:1}
+#ctl button,#bigPlay{font:inherit;cursor:pointer;border:.18cqw solid #f9c31d;background:rgba(5,38,20,.82);color:#ffe07a;border-radius:50%;width:max(3.6cqw,34px);height:max(3.6cqw,34px);display:grid;place-items:center;padding:0}
+#ctl button:hover,#ctl button:focus-visible{background:#f9c31d;color:#07351a;outline:none}
+#ctl button:focus-visible,#bigPlay:focus-visible{box-shadow:0 0 0 .3cqw #fff}
+#ctl svg{width:46%;height:46%;fill:currentColor}
+#bPlay[data-s=pause] .pl,#bPlay[data-s=play] .pa{display:none}
+#bSnd svg{width:56%;height:56%}
+#bSnd[data-s=off] .on,#bSnd[data-s=on] .off{display:none}
+#bSnd[data-s=on]{background:#f9c31d;color:#07351a}
+#sndTip{order:-1;align-self:center;margin-right:.3cqw;font-weight:700;font-size:max(1.15cqw,11px);line-height:1.2;background:rgba(5,38,20,.88);color:#fff8e6;border-radius:4cqw;padding:.5cqw 1.1cqw;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.tip #ctl{opacity:1}
+.tip #sndTip,#bSnd[data-s=off]:hover~#sndTip,#bSnd[data-s=off]:focus-visible~#sndTip{opacity:1}
+@container (max-width:560px){#sndTip{display:none}}
+#bigPlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:11cqw;height:11cqw;display:none;z-index:6;border-width:.4cqw}
+#bigPlay svg{width:42%;height:42%;fill:currentColor;margin-left:8%}
+.paused.ready #bigPlay{display:grid}
+.dev #bigPlay{display:none!important}
+
+/* loading and fallback */
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 55%,#12703a,#052614 75%);z-index:8;transition:opacity .6s}
+#load.gone{opacity:0;pointer-events:none}
+#load .p{width:9cqw;height:9cqw;margin:0 auto 1.4cqw;animation:pw 1s ease-in-out infinite alternate}
+#load .t{font-size:2.6cqw;color:#f9c31d}
+@keyframes pw{from{transform:scale(.88) rotate(-8deg)}to{transform:scale(1.06) rotate(8deg)}}
+#nogl{display:none;position:absolute;inset:auto 0 0 0;background:rgba(5,38,20,.9);padding:1.4cqw 2cqw;font-size:max(1.6cqw,14px);text-align:center;z-index:9}
+.nogl #nogl{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){#load .p{animation:none}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="The Wildcat's Journey, an animated film">
+  <canvas id="gl" role="img" aria-describedby="story"></canvas>
+
+  <div id="tag" class="ov D"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f9c31d"/><g fill="#07421f"><ellipse cx="20" cy="25" rx="8.5" ry="7"/><ellipse cx="9.5" cy="17" rx="3.4" ry="4.4"/><ellipse cx="16" cy="10.5" rx="3.4" ry="4.6"/><ellipse cx="24" cy="10.5" rx="3.4" ry="4.6"/><ellipse cx="30.5" cy="17" rx="3.4" ry="4.4"/></g></svg>AI LITERACY FOR EDUCATORS</div>
+
+  <div id="title" class="ov"><div><div class="k D">AI LITERACY FOR EDUCATORS</div><div class="h D">THE WILDCAT'S JOURNEY</div><div class="s">Seven weeks. One Wildcat. Watch a student work through the whole course.</div></div></div>
+  <div id="end" class="ov"><div><div class="h D">SEVEN WEEKS. ONE READY WILDCAT.</div><div class="s">Your journey starts now. Let's go, Wildcats!</div></div></div>
+  <div id="big" class="ov D"></div>
+
+  <div id="lower" class="ov"><div id="chip" class="D"></div><div id="line"></div></div>
+  <div id="track" class="ov"><span class="lab D">WEEK</span><span class="n">1</span><span class="n">2</span><span class="n">3</span><span class="n">4</span><span class="n">5</span><span class="n">6</span><span class="n">7</span></div>
+
+  <div id="wipe" class="ov"><div class="band"></div><div class="in"><div><div id="wipeTx" class="D"></div><div id="wipeSub" class="D"></div></div></div></div>
+  <div id="fade" class="ov"></div>
+
+  <div id="ctl">
+    <button id="bSnd" type="button" aria-label="Turn sound on" aria-pressed="false" data-s="off"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7.4h3.2L10 3.6v12.8l-4.3-3.8H2.5z"/><g class="on" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12.6 7.5a3.5 3.5 0 0 1 0 5"/><path d="M14.9 5.3a6.6 6.6 0 0 1 0 9.4"/></g><g class="off" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 7.6l4.6 4.8M17.6 7.6L13 12.4"/></g></svg></button>
+    <button id="bPlay" type="button" aria-label="Pause" data-s="pause"><svg class="pa" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="5" height="16" rx="1"/><rect x="12" y="2" width="5" height="16" rx="1"/></svg><svg class="pl" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2 L18 10 L5 18 Z"/></svg></button>
+    <button id="bRe" type="button" aria-label="Start again"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 1-6.6 4.7l2.3.8A4.6 4.6 0 1 0 10 5.4V8L5.5 4.2 10 .5V3z"/></svg></button>
+    <button id="bFs" type="button" aria-label="Full screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v2.4H4.4V8H2V2zm10 0h6v6h-2.4V4.4H12V2zM2 12h2.4v3.6H8V18H2v-6zm13.6 0H18v6h-6v-2.4h3.6V12z"/></svg></button>
+    <span id="sndTip" aria-hidden="true">Sound is off. Press the speaker for music.</span>
+  </div>
+  <button id="bigPlay" type="button" aria-label="Play the film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 1 L19 10 L4 19 Z"/></svg></button>
+
+  <div id="load"><div><svg class="p" viewBox="0 0 40 40" aria-hidden="true"><g fill="#f9c31d"><ellipse cx="20" cy="26" rx="10" ry="8.5"/><ellipse cx="7.5" cy="16" rx="4" ry="5.2"/><ellipse cx="15.5" cy="8.5" rx="4" ry="5.4"/><ellipse cx="24.5" cy="8.5" rx="4" ry="5.4"/><ellipse cx="32.5" cy="16" rx="4" ry="5.2"/></g></svg><div class="t D">THE WILDCAT IS ON THE WAY…</div></div></div>
+  <div id="nogl">This 3D film needs WebGL, which this browser or device has turned off. The picture above shows a scene from it.</div>
+
+  <div id="story" class="sr">
+    A 3D animated film. It plays silently until you press the Turn sound on button; the music and sound effects carry no words. The WU Wildcat, in a green WU sweater, arrives at school with a backpack, waves and walks in.
+    In the hallway it passes seven classroom doors, one for each week of AI Literacy for Educators.
+    Week 1, From Rules to Language: at a desk, the Wildcat watches word tokens travel to a data center and a predicted next word come back.
+    Week 2, The Game Plan: as a football coach, it draws a play, checks off the CRAFT prompt steps and kicks a field goal.
+    Week 3, The Build Yard: it stacks five giant bricks, one for each classroom material.
+    Week 4, The Custom Garage: it tunes a car with a wrench while screens show Accommodate and Modify.
+    Week 5, The Swole Academy: it fights through a very heavy back squat while a second Wildcat coaches it. An AI detector machine wrongly flashes "AI detected: 100%", then, when the Wildcat finishes the rep, changes to "100% authentic".
+    Week 6, The Skyline Job: in a hard hat, it guides a crane to place the last beam.
+    Week 7, Go for Launch: it presses the launch button and a shuttle lifts off.
+    At the end, the Wildcat graduates in a cap with a certificate as confetti falls.
+  </div>
+</main>
+<audio id="snd" src="soundtrack.mp3" preload="none" loop></audio>
+<script src="app.js"></script>
+</body>
+</html>
