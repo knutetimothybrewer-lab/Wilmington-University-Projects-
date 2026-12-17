@@ -154,7 +154,7 @@ export function week5(C, O, W) {
     /* normal speed into the big cross on the snare, then slow motion as the sweat flies, and a rush to the last jab */
     ramp: monoRamp([[0, 0], [1.6, 1.64], [1.9, 1.655], [2.0, 1.72], [2.6, 2.3]]),
     look: { top: 0x110f0d, mid: 0x141210, hor: 0x141210, fog: [0x231a14, .05], exp: 1.06, env: .4,
-      key: [0xffe0b6, 3.6, [.15, 1, .35]], rim: [0xffa868, 2.8, [1, .45, -.6]], fill: [0x6f8cc4, .5, [-.8, .35, .6]], hemi: [0xffd8b0, 0x120a08, .25], gain: 1.02,
+      key: [0xffe0b6, 3.6, [.15, 1, .35]], rim: [0xffa868, 2.8, [1, .45, -.6]], fill: [0x6f8cc4, .5, [-.8, .35, .6]], hemi: [0xffd8b0, 0x120a08, .25], gain: [1.02, 1.85, 1.02],
       pts: [[0xffd8a8, 6, [0, 4.0, .6], 9]], shadow: 3.2 },
     envAt: [0, 1.6, .6],
     lightAt: [6.4, 3.6, -1.5],

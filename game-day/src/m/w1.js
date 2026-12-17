@@ -187,7 +187,7 @@ export function week1(C, O, W) {
     leave() { rain.mesh.visible = false; },
     look: { top: 0x0e1520, mid: 0x1c2836, hor: 0x334356, sun: [-1, .1, 0], sunC: 0xcfe0ff, sunK: 0, clouds: 1, cloudC: 0x3a4758,
       fog: [0x26313f, .02], exp: 1.02, env: .6,
-      key: [0xe8efff, 2.5, [.55, .75, -.4]], rim: [0xd8e6ff, 3.4, [-.9, .45, -.3]], fill: [0x7d90b8, .55, [.3, .35, 1]], hemi: [0x52637d, 0x17120f, .5], gain: 1.0, shadow: 6 },
+      key: [0xe8efff, 2.5, [.55, .75, -.4]], rim: [0xd8e6ff, 3.4, [-.9, .45, -.3]], fill: [0x7d90b8, .55, [.3, .35, 1]], hemi: [0x52637d, 0x17120f, .5], gain: [1.0, 1.24, 1.0], shadow: 6 },
     envAt: [0, 1.4, 0],
     lightAt: [FL[0][0] + .5, FL[0][1] + .6, FL[0][2]],
     post: { bloom: .7, bloomT: .88, ao: .7, dof: .45, flare: .6, sunC: 0xdfe8ff, shaft: [.28, .95, 0, .7, .45], shaftTint: 0xcfe0ff, grain: .036, vig: .42, sat: .95, con: .18, warm: .25 },

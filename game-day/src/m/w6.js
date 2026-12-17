@@ -144,7 +144,7 @@ export function week6(C, O, W) {
     ramp: monoRamp([[0, 0], [1.98, 2.03], [2.28, 2.045], [2.38, 2.12], [2.7, 2.42]]),
     look: { top: 0x3f6aa6, mid: 0x9cb8d4, hor: 0xf2d6b0, sun: SUN, sunC: 0xffe2a8, sunK: 1.3, sunR: 1.2, clouds: .55, cloudC: 0xfff1de,
       fog: [0xc2c6c0, .013], exp: 1.0, env: .5,
-      key: [0xffe0b0, 3.2, [-.25, .55, -1]], rim: [0xfff0d0, 2.2, [.6, .5, -.8]], fill: [0x8aa6d6, .9, [.5, .5, 1]], hemi: [0xd6e6ff, 0x3a2e1e, .55], gain: 1.0, shadow: 4 },
+      key: [0xffe0b0, 3.2, [-.25, .55, -1]], rim: [0xfff0d0, 2.2, [.6, .5, -.8]], fill: [0x8aa6d6, .9, [.5, .5, 1]], hemi: [0xd6e6ff, 0x3a2e1e, .55], gain: [1.0, 1.15, 1.0], shadow: 4 },
     envAt: [0, 2, 1.5],
     sunAt: SUN.map(x => x * 800),
     post: { bloom: .55, bloomT: 1.0, ao: .85, dof: .4, flare: .9, sunC: 0xffe0a0, shaft: [.75, .9, 1, .8, .6], shaftTint: 0xfff0c8, grain: .03, vig: .36, sat: 1.06, con: .14 },

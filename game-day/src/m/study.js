@@ -141,7 +141,7 @@ export function study(C, O) {
   return {
     g, act,
     look: { top: 0x070a12, mid: 0x0b1220, hor: 0x111a2a, fog: [0x0a0e16, .02], exp: 1.05, env: .25,
-      key: [0xffc98e, .55, [-.6, .9, .7]], rim: [0x8fb4ff, 1.5, [1, .35, .25]], fill: [0x9ec0ff, .35, [.1, .2, 1]], hemi: [0x2a3a5a, 0x120c08, .18], gain: 1.0,
+      key: [0xffc98e, .55, [-.6, .9, .7]], rim: [0x8fb4ff, 1.5, [1, .35, .25]], fill: [0x9ec0ff, .35, [.1, .2, 1]], hemi: [0x2a3a5a, 0x120c08, .18], gain: [1.0, 1.62, 1.0],
       pts: [[0xffc27a, 1.5, [LH[0] + .05, LH[1] - .08, LH[2]], 3.0], [0xa8c8ff, .55, [.22, DESK + .2, DZ + .02], 1.2]], shadow: 2 },
     envAt: [0, 1.2, .9],
     lightAt: LH,

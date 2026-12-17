@@ -240,7 +240,7 @@ export function week4(C, O, W) {
     enter() { wet.r = cat.m.fur.roughness; wet.sh = cat.m.fur.sheen; cat.m.fur.roughness = .5; cat.m.fur.sheen = .2; cat.tailBase.visible = false; },
     leave() { cat.m.fur.roughness = wet.r; cat.m.fur.sheen = wet.sh; cat.tailBase.visible = true; },
     look: { top: 0x1b2730, mid: 0x1b2730, hor: 0x1b2730, fog: [0x3d6a80, .02], exp: 1.05, env: .9,
-      key: [0xf2f7ff, 3.2, [1, .75, .25]], rim: [0xbfe6ff, 2.0, [-.4, .5, -1]], fill: [0x7fc4e8, .8, [-.5, .6, .8]], hemi: [0xd8f0ff, 0x0d3a50, .6], gain: .94, shadow: 4 },
+      key: [0xf2f7ff, 3.2, [1, .75, .25]], rim: [0xbfe6ff, 2.0, [-.4, .5, -1]], fill: [0x7fc4e8, .8, [-.5, .6, .8]], hemi: [0xd8f0ff, 0x0d3a50, .6], gain: [0.94, 1.147, 0.94], shadow: 4 },
     envAt: [LANE, 1.2, 0],
     post: { bloom: .5, bloomT: 1.05, ao: .4, dof: .35, flare: 0, grain: .026, vig: .32, sat: 1.08, con: .13 },
     shots: [

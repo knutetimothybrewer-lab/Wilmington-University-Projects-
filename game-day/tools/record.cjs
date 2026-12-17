@@ -25,7 +25,7 @@ const args = {}; process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith
   const t0 = Date.now();
   for (let i = a; i < b; i++) {
     const f = path.join(out, `f${String(i).padStart(5, '0')}.jpg`);
-    const url = await page.evaluate(([t, n]) => { const g = window.__gd; return (g.shot ? g.shot(t, n) : (g.seek(t), g.renderer.domElement)).toDataURL('image/jpeg', .95); }, [i / fps, +(args.blur || 1)]);
+    const url = await page.evaluate(([t, n, sh]) => { const g = window.__gd; return (g.shot ? g.shot(t, n, sh) : (g.seek(t), g.renderer.domElement)).toDataURL('image/jpeg', .95); }, [i / fps, +(args.blur || 1), 1 / (2 * fps)]);
     fs.writeFileSync(f, Buffer.from(url.split(',')[1], 'base64'));
     if ((i - a) % 30 === 0) console.log(`part ${k}/${n}: frame ${i} (${i - a + 1}/${b - a}) ${((Date.now() - t0) / (i - a + 1) / 1000).toFixed(2)} s/frame`);
   }

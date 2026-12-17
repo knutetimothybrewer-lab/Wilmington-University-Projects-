@@ -144,7 +144,7 @@ export function week2(C, O, W) {
     /* the speed ramp: it freezes just after he lets go (the dummy hanging in the air), snaps into the slam, then slows through the dust */
     ramp: monoRamp([[0, 0], [1.3, 1.3], [1.7, 1.7], [1.76, 1.755], [2.0, 1.8], [2.1, 1.95], [2.45, 2.18], [2.8, 2.6]]),
     look: { top: 0x15130f, mid: 0x1c1915, hor: 0x1c1915, fog: [0x2c241c, .045], exp: 1.06, env: .45,
-      key: [0xf4f1ea, 3.0, [.2, .75, -1]], rim: [0xe8eef4, 2.3, [1, .55, -.2]], fill: [0x8ea2c0, .6, [-.8, .4, .7]], hemi: [0xe2e6ec, 0x24180f, .34], gain: 1.03,
+      key: [0xf4f1ea, 3.0, [.2, .75, -1]], rim: [0xe8eef4, 2.3, [1, .55, -.2]], fill: [0x8ea2c0, .6, [-.8, .4, .7]], hemi: [0xe2e6ec, 0x24180f, .34], gain: [1.03, 1.339, 1.03],
       pts: [[0xfff0e0, 3, [0, 4.2, .5], 8]], shadow: 3.5 },
     envAt: [0, 1.4, .3],
     lightAt: [0, 4.2, -5.5],

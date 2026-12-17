@@ -232,7 +232,7 @@ export function week3(C, O, W) {
     /* the speed ramp: it freezes at the bottom of the squat, snaps back, slow motion up out of the hole, then real time at the mirror */
     ramp: monoRamp([[0, 0], [1.0, 1.2], [1.28, 1.235], [1.4, 1.34], [1.95, 1.78], [2.15, 2.08], [2.4, 2.3], [3.9, 3.8]]),
     look: { top: 0x101113, mid: 0x141518, hor: 0x16171a, sun: [0, -1, 0], sunK: 0, fog: [0x17181a, .05], exp: 1.08, env: .55,
-      key: [0xfff0dc, 2.6, [-.25, 1, .25]], rim: [0xffd2a8, 2.4, [.35, .55, -.75]], fill: [0x7f9ac8, .35, [.6, .3, .7]], hemi: [0xffe2c0, 0x121212, .3], gain: 1.06,
+      key: [0xfff0dc, 2.6, [-.25, 1, .25]], rim: [0xffd2a8, 2.4, [.35, .55, -.75]], fill: [0x7f9ac8, .35, [.6, .3, .7]], hemi: [0xffe2c0, 0x121212, .3], gain: [1.06, 1.55, 1.06],
       pts: [[0xffd6a0, 5, LAMPS[0], 9], [0xffdcae, 6.5, LAMPS[1], 9], [0xffd6a0, 5, LAMPS[2], 9]], shadow: 3.5 },
     envAt: [0, 1.5, 1.2],
     post: { bloom: .5, bloomT: .9, ao: .9, dof: .35, grain: .03, vig: .4, sat: 1.05, con: .16, flare: 0 },
