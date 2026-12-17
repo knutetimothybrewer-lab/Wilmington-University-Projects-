@@ -1,7 +1,8 @@
 /* Room 01, the Token Factory: text rolls in, the cutter chops it into tokens, the press stamps each one with its ID. */
-import { THREE, C, CSS, mat, mesh, box, rbox, cyl, sph, torus, grp, ctex, v3, clamp, lerp, ss, seg, PI, TAU, inst, FONT_M, PROMPT } from '../kit.js';
+import { THREE, C, CSS, mat, mesh, box, rbox, cyl, sph, torus, grp, ctex, v3, clamp, lerp, ss, seg, PI, TAU, inst, FONT_M, PROMPT, SANTA, glow } from '../kit.js';
 import { M, label, screen, scr, scrText, gear, robotArm, piston, dial, tokenBlock, tokColor, consoleDesk, beacon, vent, platform, backWall, wallSign, sideScreen, ROOM, pipe } from '../parts.js';
 import { stand } from '../cat.js';
+import { sparkPool, lightCone } from '../detail.js';
 import { panel, big, kv, chips, button, note, row, h, esc } from '../hud.js';
 
 /* ---------- a small teaching tokenizer ----------
@@ -62,7 +63,7 @@ export function build({ api }) {
   vent(1.1, .5, { p: [-2.6, 1.45, .14], to: bw }); vent(1.1, .5, { p: [-1.35, 1.45, .14], to: bw });
   /* overhead light bar */
   const truss = grp({ p: [0, 4.3, LZ], to: shell }); box(ROOM.W - 1, .1, .1, M.dark, { to: truss });
-  [-4.5, -1.5, 1.5, 4.5].forEach(x => { cyl(.015, .015, .5, M.dark, { p: [x, -.25, 0], to: truss }, 6); rbox(1.6, .08, .3, .03, M.shell, { p: [x, -.5, 0], to: truss }); box(1.4, .02, .2, M.glowW, { p: [x, -.55, 0], to: truss, cast: false }); });
+  [-4.5, -1.5, 1.5, 4.5].forEach(x => { cyl(.015, .015, .5, M.dark, { p: [x, -.25, 0], to: truss }, 6); rbox(1.6, .08, .3, .03, M.shell, { p: [x, -.5, 0], to: truss }); box(1.4, .02, .2, M.glowW, { p: [x, -.55, 0], to: truss, cast: false }); truss.add(lightCone(.7, 1.9, 3.3, SANTA ? 0xffe2b0 : 0xbfdcff, .25, { p: [x, -.57, 0], s: [1, 1, .5] })); });
   [-1, 1].forEach(k => cyl(.06, .06, 4.3, M.dark, { p: [k * (ROOM.W / 2 - .5), -2.15, -3.9], to: truss }, 8));
   [-1, 1].forEach(k => box(.08, .08, 3.9, M.dark, { p: [k * (ROOM.W / 2 - .5), 0, -1.95], to: truss }));
 
@@ -106,6 +107,10 @@ export function build({ api }) {
   /* hazard marks on the floor along the line */
   const hz = ctex(256, 32, (g, w, hh) => { g.fillStyle = '#ffc21f'; g.fillRect(0, 0, w, hh); g.fillStyle = '#050a16'; for (let x = -32; x < w; x += 32) { g.beginPath(); g.moveTo(x, hh); g.lineTo(x + 16, hh); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.fill(); } }, { repeat: [14, 1] });
   mesh(new THREE.PlaneGeometry(ROOM.W - 1.2, .16), new THREE.MeshStandardMaterial({ map: hz, roughness: .7 }), { p: [0, .006, 1.05], r: [-PI / 2, 0, 0], to: line, cast: false });
+  /* sparks off the blade and the stamp, and a ring of light each time an ID is pressed in */
+  const sparks = sparkPool(110, { color: SANTA ? 0xffd98a : 0xffa24a, size: .11 }); line.add(sparks.pts);
+  const stampRing = torus(.4, .022, glow(SANTA ? 0xffd98a : 0x8fe0ff, 2, { o: 1 }), { p: [XS, BY + .56, 0], r: [PI / 2, 0, 0], to: line, cast: false }); stampRing.userData.noAO = true; stampRing.visible = false;
+  let cutWas = false, stWas = false, ringT = 9;
   /* operator console */
   const desk = consoleDesk(1.7, null, { p: [4.7, 0, 2.0], r: [0, -.55, 0], to: mach });
   /* spare parts: crate of raw text and a cart of finished tokens */
@@ -216,6 +221,9 @@ export function build({ api }) {
       bladeHead.position.y = -1.05 * bd - .05; pis.forEach(p => p.set(.15 + bd * .85));
       cutLamp.lamp.scale.setScalar(.8 + cutK * .9); laser.visible = Math.sin(t * 30) > -.6;
       const sd = stK * stK * (3 - 2 * stK); stampHead.position.y = -.37 * sd; ram.position.y = 2.9 - .0 * sd; ram.children[0].scale.y = 1; stampHead.position.y = -.34 * sd;
+      if (bd > .9 && !cutWas) sparks.emit([XC, BY + .04, (Math.random() - .5) * .5], 16, 2.3); cutWas = bd > .9;
+      if (sd > .9 && !stWas) { sparks.emit([XS, BY + .52, 0], 10, 1.6, .7); ringT = 0; } stWas = sd > .9;
+      sparks.update(dt); ringT += dt; stampRing.visible = ringT < .45; if (stampRing.visible) { stampRing.scale.setScalar(1 + ringT * 4.5); stampRing.material.opacity = 1 - ringT / .45; }
       pressDial.set(.25 + sd * .6 + Math.sin(t * 3) * .03);
       dials[0].set(.5 + Math.sin(t * .9) * .12); dials[1].set(.35 + cutK * .5); dials[2].set(.6 + Math.sin(t * 1.7 + 1) * .1);
       /* read-out and picker follow the next token to be stamped */

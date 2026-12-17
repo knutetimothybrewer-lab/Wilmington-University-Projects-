@@ -7,26 +7,26 @@ import { THREE, mat, glow, mesh, grp, ctex, inst, v3, clamp, PI, TAU } from './k
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { label } from './parts.js';
 
-const SPH = new THREE.SphereGeometry(1, 14, 10), BOX = new THREE.BoxGeometry(1, 1, 1), CONE = new THREE.ConeGeometry(1, 1, 12), TOR = new THREE.TorusGeometry(1, .25, 8, 18);
-const cylG = (rt, rb, h, s = 10) => new THREE.CylinderGeometry(rt, rb, h, s);
+export const SPH = new THREE.SphereGeometry(1, 14, 10), BOX = new THREE.BoxGeometry(1, 1, 1), CONE = new THREE.ConeGeometry(1, 1, 12), TOR = new THREE.TorusGeometry(1, .25, 8, 18);
+export const cylG = (rt, rb, h, s = 10) => new THREE.CylinderGeometry(rt, rb, h, s);
 const VC = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78 });
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _c = new THREE.Color();
 /* one painted piece: a geometry moved into place and given a flat colour */
-function P(geo, color, p = [0, 0, 0], r = [0, 0, 0], s = 1) {
+export function P(geo, color, p = [0, 0, 0], r = [0, 0, 0], s = 1) {
   const g = geo.clone(); _m.compose(v3(...p), _q.setFromEuler(_e.set(...r)), typeof s === 'number' ? v3(s, s, s) : v3(...s)); g.applyMatrix4(_m);
   _c.set(color); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
 }
-const fuse = (list, o = {}) => mesh(mergeGeometries(list), VC, o);
-const tubeG = (pts, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => v3(...p))), 10, r, 5, false);
+export const fuse = (list, o = {}) => mesh(mergeGeometries(list), VC, o);
+export const tubeG = (pts, r, n = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => v3(...p))), n, r, 5, false);
 
-const RED = 0xc8141f, GRN = 0x15934f, GOLD = 0xe0b040, FUR = 0xc4cbdc, DK = 0x2a1a12, WOOD = 0x7a4a26, CREAM = 0xb3a78e;
+export const RED = 0xc8141f, GRN = 0x15934f, GOLD = 0xe0b040, FUR = 0xc4cbdc, DK = 0x2a1a12, WOOD = 0x7a4a26, CREAM = 0xb3a78e;
 const SKIN = [0xf0c49a, 0xd29a6a, 0xa66d48, 0x7b4b2f, 0xe3b089];
 const GIFTS = [[RED, GOLD], [GRN, RED], [GOLD, GRN], [0x3d8fe0, FUR], [FUR, RED]];
-const giftG = (w, h, d, i, p = [0, 0, 0]) => { const c = GIFTS[i % GIFTS.length]; return [P(BOX, c[0], [p[0], p[1] + h / 2, p[2]], [0, 0, 0], [w, h, d]), P(BOX, c[1], [p[0], p[1] + h / 2, p[2]], [0, 0, 0], [w + .012, h + .012, d * .18]), P(BOX, c[1], [p[0], p[1] + h / 2, p[2]], [0, 0, 0], [w * .18, h + .012, d + .012]), P(SPH, c[1], [p[0], p[1] + h + .03, p[2]], [0, 0, 0], [w * .16, .035, d * .16])]; };
+export const giftG = (w, h, d, i, p = [0, 0, 0]) => { const c = GIFTS[i % GIFTS.length]; return [P(BOX, c[0], [p[0], p[1] + h / 2, p[2]], [0, 0, 0], [w, h, d]), P(BOX, c[1], [p[0], p[1] + h / 2, p[2]], [0, 0, 0], [w + .012, h + .012, d * .18]), P(BOX, c[1], [p[0], p[1] + h / 2, p[2]], [0, 0, 0], [w * .18, h + .012, d + .012]), P(SPH, c[1], [p[0], p[1] + h + .03, p[2]], [0, 0, 0], [w * .16, .035, d * .16])]; };
 
 /* ---------- an elf: about 1.45 tall with the hat, facing +z ---------- */
-function elf(i) {
+export function elf(i) {
   const tun = i % 2 ? RED : GRN, hat = i % 2 ? GRN : RED, skin = SKIN[i % SKIN.length], g = grp(), up = grp({ p: [0, .36, 0], to: g });
   fuse([
     P(cylG(.12, .21, .4, 12), tun, [0, .2, 0]), P(cylG(.2, .215, .05, 12), DK, [0, .1, 0]), P(BOX, GOLD, [0, .1, .205], [0, 0, 0], [.07, .06, .02]),
@@ -51,7 +51,7 @@ function bench(i) {
 }
 
 /* what each elf is doing; every job returns the function that moves it */
-const JOBS = {
+export const JOBS = {
   hammer(e, ph) {
     const b = bench(e.i); b.position.z = .47; e.g.add(b);
     fuse([P(cylG(.016, .016, .24, 6), WOOD, [0, -.38, 0]), P(cylG(.05, .05, .13, 10), 0x4a3020, [0, -.5, 0], [0, 0, PI / 2])], { to: e.armR });
@@ -65,6 +65,10 @@ const JOBS = {
     const wave = e.i % 2 === 0;
     return t => { e.legL.rotation.x = Math.sin(t * 3.6 + ph) * .4 - .15; e.legR.rotation.x = Math.sin(t * 3.6 + ph + PI) * .4 - .15; if (wave) { e.armR.rotation.z = -2.5 + Math.sin(t * 7 + ph) * .35; e.armL.rotation.z = .3; } else { e.armL.rotation.x = e.armR.rotation.x = -.9 + Math.sin(t * 3.6 + ph) * .25; } e.up.rotation.z = Math.sin(t * 1.8 + ph) * .06; };
   },
+  /* pats snow onto a snowman */
+  pat(e, ph) { return t => { const a = Math.sin(t * 5 + ph); e.armL.rotation.x = -1.35 + a * .35; e.armR.rotation.x = -1.35 - a * .35; e.up.rotation.x = .22 + Math.abs(a) * .05; e.up.rotation.y = Math.sin(t * .8 + ph) * .2; }; },
+  /* throws his arms up and cheers */
+  cheer(e, ph) { return t => { const a = Math.sin(t * 6 + ph); e.armL.rotation.z = 2.6 + a * .3; e.armR.rotation.z = -2.6 - a * .3; e.up.position.y = .36 + Math.max(0, a) * .09; e.legL.rotation.x = Math.max(0, a) * .3; e.legR.rotation.x = Math.max(0, -a) * .3; }; },
   /* walks back and forth between two points; carries a present or pulls a sled of them */
   walk(e, ph, o) {
     const [x0, z0, x1, z1] = o.path, len = Math.hypot(x1 - x0, z1 - z0), dur = len / 1.15, yaw = Math.atan2(x1 - x0, z1 - z0);
@@ -88,6 +92,7 @@ const CREW = {
   tower: { floor: [['hammer', -5.1, 2.7, .5], ['list', -1.0, 3.1, 0]], wall: [5.4] },
   training: { floor: [['hammer', -6.4, 2.3, .4], ['list', 5.8, 2.4, -.3]], wall: [-7.5, 7.3] },
 };
+export const WALKS = [[-27, 7.4, -16.5, 7.4, 1], [-13, 8.7, -1.5, 8.7, 0], [1.5, 7.4, 13, 7.4, 1], [15.5, 8.7, 27.5, 8.7, 0], [-33, -17.6, -24.5, -18.4, 0], [33, 9, 39, 2, 1]];
 export function crew({ rooms, group, G, WALL, R }) {
   const ups = []; let n = 0;
   const add = (job, host, p, ry, o) => { const e = elf(n++); e.g.position.set(...p); e.g.rotation.y = ry; host.add(e.g); ups.push(JOBS[job](e, R() * TAU, o)); return e; };
@@ -97,8 +102,10 @@ export function crew({ rooms, group, G, WALL, R }) {
     const wl = WALL[r.id]; if (wl) c.wall.forEach(x => add('sit', host, [x, wl[0] + .27 - .6, wl[1] + .34], 0));
   });
   /* out on the snow: sled pullers and present carriers along the front of the workshop, and two by the sleigh */
-  [[-27, 7.4, -16.5, 7.4, 1], [-13, 8.7, -1.5, 8.7, 0], [1.5, 7.4, 13, 7.4, 1], [15.5, 8.7, 27.5, 8.7, 0], [-33, -17.6, -24.5, -18.4, 0], [33, 9, 39, 2, 1]].forEach(([x0, z0, x1, z1, sled]) => add('walk', group, [x0, G, z0], 0, { path: [x0, z0, x1, z1], sled }));
+  WALKS.forEach(([x0, z0, x1, z1, sled]) => add('walk', group, [x0, G, z0], 0, { path: [x0, z0, x1, z1], sled }));
   add('list', group, [-30.6, G, -19.2], -2.2); add('hammer', group, [38.5, G, -9.5], -.9);
+  /* two building the snowman out front, and two cheering the toy train on */
+  add('pat', group, [-8.75, G, 21.9], 1.75); add('pat', group, [-6.6, G, 22.75], 2.9); add('cheer', group, [5.1, G, 24.2], -1.4); add('cheer', group, [-3.6, G, 29.6], 2.6);
   return t => ups.forEach(f => f(t));
 }
 
@@ -154,6 +161,7 @@ export function herd({ group, G, R }) {
   return t => ups.forEach(f => f(t));
 }
 
+export const CABINS = [[-56, -26, .5, 1], [50, -34, -.6, 1.15], [-22, -46, .15, 1], [30, -47, -.2, .9], [62, 2, -1.2, 1]];
 /* ---------- the North Pole around the workshop: sky with northern lights, mountains, forest, cabins ---------- */
 export function landscape({ group, G, R }) {
   const sky = ctex(2048, 1024, (c, W, H) => {
@@ -161,7 +169,7 @@ export function landscape({ group, G, R }) {
     for (let i = 0; i < 1500; i++) { const y = Math.pow(R(), 1.4) * H * .5, s = R(); c.fillStyle = `rgba(${220 + R() * 35 | 0},${230 + R() * 25 | 0},255,${.35 + s * .65})`; c.fillRect(R() * W, y, s > .93 ? 2.4 : 1.3, s > .93 ? 2.4 : 1.3); }
     /* northern lights: curtains of thin vertical strokes that follow slow waves */
     c.globalCompositeOperation = 'lighter';
-    [[.37, 170, 110, 255, .2], [.42, 90, 255, 200, .28], [.455, 60, 255, 170, .36]].forEach(([v, r, gg, b, al], k) => {
+    [[.37, 170, 110, 255, .1], [.42, 90, 255, 200, .14], [.455, 60, 255, 170, .18]].forEach(([v, r, gg, b, al], k) => {
       for (let x = 0; x < W; x += 3) { const u = x / W * TAU, y = H * (v + .022 * Math.sin(u * 2 + k) + .014 * Math.sin(u * 5 + k * 2.1)), hgt = H * (.07 + .035 * Math.sin(u * 3 + k * 1.3) + .02 * Math.sin(u * 9.1)), a = al * (.45 + .55 * Math.pow(.5 + .5 * Math.sin(u * 4 + k * .7), 2)) * (.7 + .3 * Math.sin(u * 37));
         const gr = c.createLinearGradient(0, y - hgt, 0, y + hgt * .5); gr.addColorStop(0, `rgba(${r},${gg},${b},0)`); gr.addColorStop(.72, `rgba(${r},${gg},${b},${a})`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`); c.fillStyle = gr; c.fillRect(x, y - hgt, 3, hgt * 1.5); }
     });
@@ -188,7 +196,7 @@ export function landscape({ group, G, R }) {
 
   /* cabins with lit windows */
   const lit = glow(0xffc46a, 1.7), logm = mat(0x5a3418, { r: .9 });
-  [[-56, -26, .5, 1], [50, -34, -.6, 1.15], [-22, -46, .15, 1], [30, -47, -.2, .9], [62, 2, -1.2, 1]].forEach(([x, z, ry, s]) => {
+  CABINS.forEach(([x, z, ry, s]) => {
     const c = grp({ p: [x, G, z], to: group }); c.rotation.y = ry; c.scale.setScalar(s * 1.5);
     fuse([P(BOX, 0x6a3e1e, [0, 1.1, 0], [0, 0, 0], [4.2, 2.2, 3]), P(cylG(2.05, 2.05, 4.5, 3), 0xb4bdd2, [0, 2.9, 0], [PI / 2, 0, PI / 2], [1, 1, .72]), P(BOX, 0x4a2a14, [1.2, 3.6, -.4], [0, 0, 0], [.5, 1.3, .5]), P(BOX, 0xb4bdd2, [1.2, 4.3, -.4], [0, 0, 0], [.62, .14, .62]), P(BOX, RED, [-.9, .85, 1.52], [0, 0, 0], [.8, 1.7, .06])], { to: c });
     [[.8, 1.25, 1.52], [2.12, 1.25, .3]].forEach((p, k) => { const w = mesh(BOX, lit, { p, s: k ? [.06, .8, .9] : [.9, .8, .06], to: c, cast: false }); w.userData.noAO = true; });

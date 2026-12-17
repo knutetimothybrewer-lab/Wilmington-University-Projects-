@@ -4,6 +4,7 @@
 import { THREE, C, mat, glow, mesh, rbox, cyl, sph, cone, torus, grp, tube, extrude, ctex, inst, v3, PI, TAU, rng } from './kit.js';
 
 import { crew, herd, landscape } from './northpole.js';
+import { yule } from './yule.js';
 
 const BULBS = [0xff2638, 0xffc93c, 0x3df08f, 0x4fb4ff, 0xff7ad1];
 const snowM = () => mat(0xb4bdd2, { r: .95 });   /* mid-tone on purpose: true white blooms and washes the view out */
@@ -78,6 +79,12 @@ export function dress({ group, rooms, cat, pod, G }) {
   const ftex = ctex(64, 64, (c, W) => { const gr = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.clearRect(0, 0, W, W); c.fillStyle = gr; c.fillRect(0, 0, W, W); });
   const flakes = new THREE.Points(fg, new THREE.PointsMaterial({ map: ftex, size: .24, sizeAttenuation: true, transparent: true, opacity: .9, depthWrite: false, color: 0xf2f6ff }));
   flakes.frustumCulled = false; flakes.userData.noAO = true; group.add(flakes);
+  /* a second layer: fewer, bigger, softer flakes that fall faster, so the snowfall has depth */
+  const NB2 = 420, bp = new Float32Array(NB2 * 3), bv = new Float32Array(NB2 * 2);
+  for (let i = 0; i < NB2; i++) { bp[i * 3] = (R() * 2 - 1) * BX; bp[i * 3 + 1] = G + R() * (Y1 - G); bp[i * 3 + 2] = Z0 + R() * (Z1 + 8 - Z0); bv[i * 2] = 1.1 + R() * .9; bv[i * 2 + 1] = R() * TAU; }
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  const big = new THREE.Points(bg, new THREE.PointsMaterial({ map: ftex, size: .46, sizeAttenuation: true, transparent: true, opacity: .5, depthWrite: false, color: 0xe6eeff }));
+  big.frustumCulled = false; big.userData.noAO = true; group.add(big);
 
   /* ---------- coloured lights round every room's deck and along the top of its back wall ---------- */
   const bulbGeo = new THREE.SphereGeometry(.062, 8, 6), WALL = { tokens: [3.4, -5.25, 12.7], attention: [4.9, -5.25, 12.7], tower: [6.6, -5.25, 12.7], training: [5.2, -4.5, 16.7] };
@@ -107,6 +114,7 @@ export function dress({ group, rooms, cat, pod, G }) {
   /* ---------- elves at work, the reindeer team and the North Pole around it all ---------- */
   const jobs = [crew({ rooms, group, G, WALL, R }), herd({ group, G, R })];
   landscape({ group, G, R });
+  jobs.push(yule({ group, rooms, G, WALL, R, sleigh: [-28.6, -21.2] }));
 
   /* ---------- the Wildcat's hat, and sleigh runners under its pod ---------- */
   const head = cat.acc && cat.acc.hardhat && cat.acc.hardhat.parent;
@@ -127,6 +135,8 @@ export function dress({ group, rooms, cat, pod, G }) {
       /* snow drifts down and sways; a flake that lands starts again at the top */
       for (let i = 0; i < NF; i++) { const j = i * 3; fp[j + 1] -= fv[i * 2] * dt; fp[j] += Math.sin(t * .6 + fv[i * 2 + 1]) * .18 * dt; if (fp[j + 1] < G) { fp[j + 1] = Y1; fp[j] = (Math.random() * 2 - 1) * BX; } }
       fg.attributes.position.needsUpdate = true;
+      for (let i = 0; i < NB2; i++) { const j = i * 3; bp[j + 1] -= bv[i * 2] * dt; bp[j] += Math.sin(t * .8 + bv[i * 2 + 1]) * .3 * dt; if (bp[j + 1] < G) { bp[j + 1] = Y1; bp[j] = (Math.random() * 2 - 1) * BX; } }
+      bg.attributes.position.needsUpdate = true;
       jobs.forEach(f => f(t));
       /* lights twinkle: each bulb keeps its colour and breathes brighter and dimmer */
       const k = Math.floor(t * 6); if (k === last) return; last = k;

@@ -2,7 +2,8 @@
    the visitor rail with the Wildcat's pod, the data line between rooms, and the drafting-table ground. */
 import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, torus, grp, tube, v3, clamp, lerp, ss, seg, eIO, PI, TAU, instDyn, FONT_M, FONT_H, PROMPT, SANTA, SET } from './kit.js';
 import { dress } from './santa.js';
-import { M, label, screen, scr, scrText, glassTube, ring, lines, pipe, beacon, ROOM } from './parts.js';
+import { labScape } from './detail.js';
+import { M, label, screen, scr, scrText, glassTube, ring, lines, pipe, beacon, ROOM, tickers } from './parts.js';
 import { stand, ARM, jump } from './cat.js';
 import * as tokens from './rooms/tokens.js';
 import * as galaxy from './rooms/galaxy.js';
@@ -142,8 +143,8 @@ export function buildWorld({ scene, cat, api }) {
   /* status posts at each room: grey locked, orange ready, green done */
   const posts = rooms.map((r, i) => { const g = grp({ p: [-r.size[0] / 2 + .7, 0, r.size[2] / 2 - .7], to: r.group }); cyl(.09, .11, 1.5, M.dark, { p: [0, .75, 0], to: g }, 10); const l = cyl(.16, .16, .34, new THREE.MeshBasicMaterial({ color: SET.post }), { p: [0, 1.62, 0], to: g, cast: false }, 14); cyl(.19, .19, .04, M.dark, { p: [0, 1.82, 0], to: g }, 14); return l; });
 
-  /* a look may add its own props on top of the machine */
-  const look = SANTA ? dress({ group, rooms, cat, pod, G }) : null;
+  /* each look adds its own surroundings and props on top of the machine */
+  const look = SANTA ? dress({ group, rooms, cat, pod, G }) : labScape({ group, G });
 
   const world = {
     group, rooms, layers: [true, true, true, true], explode: 0, explodeTo: 0,
@@ -193,7 +194,8 @@ export function buildWorld({ scene, cat, api }) {
         if (rm.mach) rm.mach.position.y = world.explode * 1.4;
         if (rm.explode) rm.explode(world.explode);
       });
-      if (look) look.update(t, dt);
+      if (look) look.update(t, dt, s);
+      if (Math.floor(t * 8) !== world._tk) { world._tk = Math.floor(t * 8); for (const f of tickers) f(t); }
       links.position.y = world.explode * 9.5; dataLine.position.y = world.explode * 1.4;
       /* data packets hop through the tubes between rooms */
       pk.upd((i, d) => { const k = i % 5, ph = (t * .5 + i * .37) % 1, len = k === 0 || k === 4 ? 3 : 2.3, cx = tubeXs[k] + (k === 0 ? .4 : k === 4 ? -.4 : 0); d.position.set(cx - len / 2 + ph * len, LINE.y - .1, LINE.z); const sc = Math.min(1, ph * 6, (1 - ph) * 6); d.scale.setScalar(Math.max(.001, sc)); });

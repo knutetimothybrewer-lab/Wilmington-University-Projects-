@@ -30,12 +30,14 @@ Students pick one on the start card or with the **Look** button (top right); the
 
 | Look | Link | What changes |
 | --- | --- | --- |
-| Blue Lab (default) | `?look=lab` | The original dark blue lab |
-| Santa's Workshop | `?look=santa` | Pine and wood rooms, red and gold accents, falling snow, lights, presents, candy-cane pipes, elves at work, a reindeer team and sleigh behind the workshop, and a North Pole landscape with northern lights. The Wildcat wears a Santa hat |
+| Blue Lab (default) | `?look=lab` | The original dark blue lab on a circuit-board plain: traces with running pulses, cooling units, text silos, a compute hall wired to every room, service drones and a far skyline |
+| Santa's Workshop | `?look=santa` | Pine and wood rooms, red and gold accents, falling snow, lights, presents, candy-cane pipes, elves at work, Santa in his sleigh with the reindeer team, a toy train round the tree, snowmen, lantern posts, wreaths and icicles, and a North Pole landscape with a moon and moving northern lights |
 
 A look is a palette (`C`, `CSS`, `SET` in `src/kit.js`), a block of colour variables in `lab.css`
-(`html[data-look="..."]`) and, if it needs props, its own files (`src/santa.js`, `src/northpole.js`). To add
-one, add it to `LOOKS` in `src/kit.js` and follow the `SANTA` checks.
+(`html[data-look="..."]`) and its own surroundings and props (`src/detail.js` for the Blue Lab; `src/santa.js`,
+`src/northpole.js` and `src/yule.js` for Santa's Workshop). To add one, add it to `LOOKS` in `src/kit.js` and
+follow the `SANTA` checks. Props with many still parts should be fused (`weld` in `src/detail.js`, `fuse` in
+`src/northpole.js`) so they cost a few draw calls, and nothing that is lit should be true white: it blooms.
 
 **Zoom out** (top right, or the `0` / `Esc` key) shows the whole machine: layer toggles, an exploded
 view slider, a machine speed slider and a room picker. Drag to look around, scroll or pinch to zoom.
@@ -85,6 +87,8 @@ src/hud.js      HUD building blocks (panels, meters, sliders, chips)
 src/cert.js     draws the certificate PNG
 src/cat.js      passes on the shared Wildcat from ../wildcat-3d (the model matched to the official mascot)
 src/kit.js      materials, shapes and small maths helpers
+src/detail.js   finishing detail: sparks, light beams, and the Blue Lab's surroundings
+src/santa.js, src/northpole.js, src/yule.js   the Santa's Workshop look
 ```
 
 Rebuild after changing anything in `src/`:
