@@ -70,8 +70,13 @@
   .film .close { position: absolute; top: 2.5%; right: 1.8%; z-index: 2; font: 700 clamp(11px, 1.3vw, 18px)/1 system-ui, sans-serif; color: #fff; background: rgba(0, 0, 0, .6);
     border: 2px solid rgba(255, 255, 255, .75); border-radius: 999px; padding: .55em 1em; cursor: pointer; }
   .film .close:hover, .film .close:focus-visible { background: var(--green); outline: none; }
-  .film .alt { position: absolute; left: 2%; top: 2.5%; z-index: 2; font: 600 clamp(9px, 1vw, 14px)/1.2 system-ui, sans-serif; color: rgba(255, 255, 255, .85); }
+  /* like the player's own controls, the Close button rests while the film plays and nothing moves; a move, tap or key brings it back, and Escape always closes */
+  .film .close { transition: opacity .4s ease; }
+  .film.idle .close:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  .film .alt { position: absolute; left: 2%; top: .6%; z-index: 2; font: 600 clamp(9px, 1vw, 14px)/1.2 system-ui, sans-serif; color: rgba(255, 255, 255, .85); transition: opacity .5s ease; }
   .film .alt a { color: var(--gold); }
+  /* once the film is plainly playing the help line steps aside (it would sit on the film's own badge); it stays while its link has keyboard focus */
+  .film.rolling .alt:not(:focus-within) { opacity: 0; pointer-events: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 560px) { .lockup, .hint b { display: none; } }
   @media (prefers-reduced-motion: reduce) { .bubble, .bubble .card, .bubble .play { animation: none; transition: none; } }
@@ -122,10 +127,18 @@
       requestAnimationFrame(tick);
     })();
   }
+  /* The Close button shows for a few seconds after any movement, tap or key, and whenever the film is paused. */
+  let idle;
+  function wake() {
+    film.classList.remove('idle'); clearTimeout(idle);
+    idle = setTimeout(() => { if (film.classList.contains('open') && !fv.paused) film.classList.add('idle'); }, 3000);
+  }
+  ['pointermove', 'pointerdown', 'keydown', 'focusin'].forEach(n => film.addEventListener(n, wake));
+  ['pause', 'play', 'waiting'].forEach(n => fv.addEventListener(n, wake));
   function openFilm() {
     if (film.classList.contains('open')) return;
     if (!fv.getAttribute('src')) fv.src = FILM;
-    film.classList.add('open'); loop.pause(); go.inert = true;          /* the bubble is behind the film now, so Tab skips it */
+    film.classList.add('open'); film.classList.remove('rolling'); wake(); loop.pause(); go.inert = true;          /* the bubble is behind the film now, so Tab skips it */
     fv.muted = false; try { fv.currentTime = 0; } catch (e) {}
     const start = fv.play(); if (start && start.catch) start.catch(() => {});
     const fs = film.requestFullscreen || film.webkitRequestFullscreen;
@@ -135,7 +148,7 @@
   const fullEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
   function closeFilm() {
     if (!film.classList.contains('open')) return;
-    fv.pause(); film.classList.remove('open'); go.inert = false; playLoop();
+    fv.pause(); film.classList.remove('open'); clearTimeout(idle); film.classList.remove('idle'); go.inert = false; playLoop();
     /* Focus goes back to the bubble. While the film is still full screen nothing outside it can take focus, so that waits until full screen has ended. */
     const back = () => { if (!film.classList.contains('open')) go.focus({ preventScroll: true }); };
     if (fullEl()) {
@@ -148,6 +161,9 @@
   document.getElementById('close').addEventListener('click', e => { e.stopPropagation(); closeFilm(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilm(); });
   fv.addEventListener('ended', () => { frame.classList.add('seen'); closeFilm(); });
+  /* "Film not playing?" steps aside once the film has plainly been playing for a few seconds, and comes back if it stops to load */
+  fv.addEventListener('timeupdate', () => { if (!fv.paused && fv.currentTime > 2.5) film.classList.add('rolling'); });
+  ['waiting', 'error', 'emptied'].forEach(n => fv.addEventListener(n, () => film.classList.remove('rolling')));
 </script>
 </body>
 </html>
