@@ -3,6 +3,8 @@
    a Santa hat for the Wildcat and sleigh runners for its pod. */
 import { THREE, C, mat, glow, mesh, rbox, cyl, sph, cone, torus, grp, tube, extrude, ctex, inst, v3, PI, TAU, rng } from './kit.js';
 
+import { crew, herd, landscape } from './northpole.js';
+
 const BULBS = [0xff2638, 0xffc93c, 0x3df08f, 0x4fb4ff, 0xff7ad1];
 const snowM = () => mat(0xb4bdd2, { r: .95 });   /* mid-tone on purpose: true white blooms and washes the view out */
 
@@ -70,15 +72,15 @@ export function dress({ group, rooms, cat, pod, G }) {
   inst(new THREE.SphereGeometry(1, 20, 12), snow, drifts.length, (i, d) => { const [x, z, sx, sy, sz] = drifts[i]; d.position.set(x, G - sy * .25, z); d.scale.set(sx, sy, sz); d.rotation.y = R() * PI; }, { to: group, cast: false });
 
   /* ---------- falling snow ---------- */
-  const NF = 1700, fp = new Float32Array(NF * 3), fv = new Float32Array(NF * 2), BX = 50, Y1 = 21, Z0 = -27, Z1 = 17;
+  const NF = 2400, fp = new Float32Array(NF * 3), fv = new Float32Array(NF * 2), BX = 50, Y1 = 21, Z0 = -27, Z1 = 17;
   for (let i = 0; i < NF; i++) { fp[i * 3] = (R() * 2 - 1) * BX; fp[i * 3 + 1] = G + R() * (Y1 - G); fp[i * 3 + 2] = Z0 + R() * (Z1 - Z0); fv[i * 2] = .55 + R() * .75; fv[i * 2 + 1] = R() * TAU; }
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
   const ftex = ctex(64, 64, (c, W) => { const gr = c.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.clearRect(0, 0, W, W); c.fillStyle = gr; c.fillRect(0, 0, W, W); });
-  const flakes = new THREE.Points(fg, new THREE.PointsMaterial({ map: ftex, size: .2, sizeAttenuation: true, transparent: true, opacity: .9, depthWrite: false, color: 0xf2f6ff }));
+  const flakes = new THREE.Points(fg, new THREE.PointsMaterial({ map: ftex, size: .24, sizeAttenuation: true, transparent: true, opacity: .9, depthWrite: false, color: 0xf2f6ff }));
   flakes.frustumCulled = false; flakes.userData.noAO = true; group.add(flakes);
 
   /* ---------- coloured lights round every room's deck and along the top of its back wall ---------- */
-  const bulbGeo = new THREE.SphereGeometry(.062, 10, 8), WALL = { tokens: [3.4, -5.25, 12.7], attention: [4.9, -5.25, 12.7], tower: [6.6, -5.25, 12.7], training: [5.2, -4.5, 16.7] };
+  const bulbGeo = new THREE.SphereGeometry(.062, 8, 6), WALL = { tokens: [3.4, -5.25, 12.7], attention: [4.9, -5.25, 12.7], tower: [6.6, -5.25, 12.7], training: [5.2, -4.5, 16.7] };
   rooms.forEach(r => {
     const w = r.size[0], d = r.size[2], pts = [], step = .5, host = r.shell || r.group;
     for (let x = -w / 2 + .25; x <= w / 2 - .2; x += step) pts.push([x, -.14, d / 2 + .05], [x, -.14, -d / 2 - .05]);
@@ -96,11 +98,15 @@ export function dress({ group, rooms, cat, pod, G }) {
 
   /* ---------- trees with presents under them ---------- */
   const GC = [[0xe0101f, 0xe8b020], [0x16904e, 0xe0101f], [0xe8b020, 0x16904e], [0x3d8fe0, 0xd9dde8], [0xd9dde8, 0xe0101f]];
-  [[-31, -17, 8.5], [31, -17, 8.5], [-20, -13.5, 4.4], [20, -13.5, 4.4], [-40, 4, 5.5], [41, -6, 6], [-37.5, -9, 4], [0, 25, 5]].forEach(([x, z, hgt], ti) => {
+  [[-36, -25.5, 8.5], [31, -17, 8.5], [-25, -12.2, 4.4], [20, -13.5, 4.4], [-40, 4, 5.5], [41, -6, 6], [-37.5, -9, 4], [0, 25, 5]].forEach(([x, z, hgt], ti) => {
     const t = tree(hgt, R, twinkle); t.position.set(x, G, z); t.rotation.y = R() * TAU; group.add(t);
     const ng = hgt > 6 ? 6 : 4;
     for (let i = 0; i < ng; i++) { const a = i / ng * TAU + R() * .6 + ti, rr = hgt * (.3 + R() * .08), s = .5 + R() * .5, c = GC[(i + ti) % GC.length]; const gf = gift(s * (1 + R() * .5), s * (.6 + R() * .5), s, c[0], c[1], { p: [x + Math.cos(a) * rr, G, z + Math.sin(a) * rr], to: group }); gf.rotation.y = R() * PI; }
   });
+
+  /* ---------- elves at work, the reindeer team and the North Pole around it all ---------- */
+  const jobs = [crew({ rooms, group, G, WALL, R }), herd({ group, G, R })];
+  landscape({ group, G, R });
 
   /* ---------- the Wildcat's hat, and sleigh runners under its pod ---------- */
   const head = cat.acc && cat.acc.hardhat && cat.acc.hardhat.parent;
@@ -121,6 +127,7 @@ export function dress({ group, rooms, cat, pod, G }) {
       /* snow drifts down and sways; a flake that lands starts again at the top */
       for (let i = 0; i < NF; i++) { const j = i * 3; fp[j + 1] -= fv[i * 2] * dt; fp[j] += Math.sin(t * .6 + fv[i * 2 + 1]) * .18 * dt; if (fp[j + 1] < G) { fp[j + 1] = Y1; fp[j] = (Math.random() * 2 - 1) * BX; } }
       fg.attributes.position.needsUpdate = true;
+      jobs.forEach(f => f(t));
       /* lights twinkle: each bulb keeps its colour and breathes brighter and dimmer */
       const k = Math.floor(t * 6); if (k === last) return; last = k;
       twinkle.forEach(tw => { for (let i = 0; i < tw.n; i++) { const b = 1.15 + 1.25 * (.5 + .5 * Math.sin(t * 2.4 + i * 1.7 + tw.ph)) ** 2; tw.im.setColorAt(i, col.set(BULBS[i % BULBS.length]).multiplyScalar(b)); } tw.im.instanceColor.needsUpdate = true; });

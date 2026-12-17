@@ -109,7 +109,7 @@ export const SET = {
 };
 if (SANTA) {
   Object.assign(C, {
-    bg: 0x0a1634, lab: 0x1d5a3e, panel: 0x143f2c, grey: 0xb08a4e, mid: 0xcda66c, steel: 0xe6c476, dark: 0x24130c, black: 0x140a06, paper: 0xdccfb2, cyan: 0x6fe6ff,
+    bg: 0x0a1634, lab: 0x1d5a3e, panel: 0x143f2c, grey: 0xb08a4e, mid: 0xcda66c, steel: 0xe6c476, dark: 0x24130c, black: 0x140a06, paper: 0xc9bda2, cyan: 0x6fe6ff,
     orange: 0xff2638, orangeHi: 0xff8a90, navy: 0x17a85c, navyDk: 0x0e7a40, blue: 0x3aa0ff, sky: 0xd8f1ff, mint: 0x58f2b0, amber: 0xffc93c,
   });
   Object.assign(CSS, { ink: '#fff6e6', dark: '#1a0b08', paper: '#fff4e0', sub: '#cfc4a6', line: '#7a5a2c', panel: '#10301f', bg: '#0a1634', orange: '#ff2638', navy: '#12894a', blue: '#3aa0ff', mint: '#58f2b0', amber: '#ffc93c', cyan: '#6fe6ff' });

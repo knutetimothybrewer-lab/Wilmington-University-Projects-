@@ -75,7 +75,7 @@ async function boot() {
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
   scene.environmentIntensity = SET.env;
-  const camera = new THREE.PerspectiveCamera(30, 16 / 9, .5, 600);
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, .5, SANTA ? 1300 : 600);   /* the Santa look has a sky and mountains far out */
   const hemi = new THREE.HemisphereLight(...SET.hemi); scene.add(hemi);
   const key = new THREE.DirectionalLight(...SET.key); key.castShadow = true;
   key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -.0005; key.shadow.normalBias = .04; key.shadow.radius = 4;
