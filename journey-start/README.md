@@ -37,7 +37,12 @@ and join the 300 frames into `welcome-loop.mp4` with no sound track. Save frame 
 - The bubble swells a little while the Wildcat is "saying" the line (`SAY` in the script holds those loop seconds).
 - The film is only fetched after the click (`preload="none"`), so the page itself stays light.
 - With "reduce motion" turned on, the loop and the bubble's bobbing stop and the poster shows instead.
-- Keyboard: Tab reaches the bubble, Enter or Space plays, Escape closes the film.
+- Keyboard: Tab reaches the bubble, Enter or Space plays, Escape closes the film. While the film is full screen the
+  browser keeps the first Escape for leaving full screen, and the film carries on in the frame; Escape again, or the
+  Close button, closes it. Focus then returns to the bubble.
+- Inside another page (the Canvas homepage) the picture sits at the top of its frame and the space it does not fill is
+  left clear, so a column narrower than the frame shows no black bars. Opened on its own, the surround is black.
+- If the frame is not allowed to go full screen, the film plays inside the frame.
 
 ## Putting it on the Canvas homepage
 

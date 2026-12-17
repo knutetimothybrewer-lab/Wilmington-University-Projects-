@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MED 7830 · AI Literacy for Educators · Start our journey</title>
 <meta name="description" content="Course homepage start page: the WU Wildcat waves from the steps of the school. Click him to play The Wildcat's Journey, the course film, with sound.">
+<script>
+  /* Inside another page (the Canvas homepage) the frame can be narrower than the space it is given. Mark that case so the spare space is left clear instead of black. */
+  try { if (window.self !== window.top) document.documentElement.classList.add('embedded'); } catch (e) { document.documentElement.classList.add('embedded'); }
+</script>
 <style>
   @font-face { font-family: Graduate; src: url(fonts/graduate-latin-400-normal.woff2) format('woff2'); font-display: swap; }
   :root { --green: #028752; --green-dk: #013a22; --gold: #ffc425; --gold-dk: #d3a51c; --cream: #fff8e6; --ink: #1c2a20; }
@@ -12,6 +16,9 @@
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   body { font-family: Graduate, 'Rockwell Extra Bold', Georgia, serif; color: #fff; }
   .stage { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
+  /* embedded: the picture sits at the top of its space and whatever is left over shows the page behind it */
+  html.embedded, html.embedded body, html.embedded .stage { background: transparent; }
+  html.embedded .stage { place-items: start center; }
   /* --u is one hundredth of the picture's width, so everything drawn over the picture keeps its place and size at any size */
   .frame { --u: 1vw; position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; overflow: hidden; container-type: inline-size;
     background: #2b1a12 center / cover no-repeat url(poster.jpg); cursor: pointer; }
@@ -118,23 +125,28 @@
   function openFilm() {
     if (film.classList.contains('open')) return;
     if (!fv.getAttribute('src')) fv.src = FILM;
-    film.classList.add('open'); loop.pause();
+    film.classList.add('open'); loop.pause(); go.inert = true;          /* the bubble is behind the film now, so Tab skips it */
     fv.muted = false; try { fv.currentTime = 0; } catch (e) {}
     const start = fv.play(); if (start && start.catch) start.catch(() => {});
     const fs = film.requestFullscreen || film.webkitRequestFullscreen;
     if (fs) try { const r = fs.call(film); if (r && r.catch) r.catch(() => {}); } catch (e) {}
     document.getElementById('close').focus();
   }
+  const fullEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
   function closeFilm() {
     if (!film.classList.contains('open')) return;
-    fv.pause(); film.classList.remove('open');
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    playLoop(); go.focus();
+    fv.pause(); film.classList.remove('open'); go.inert = false; playLoop();
+    /* Focus goes back to the bubble. While the film is still full screen nothing outside it can take focus, so that waits until full screen has ended. */
+    const back = () => { if (!film.classList.contains('open')) go.focus({ preventScroll: true }); };
+    if (fullEl()) {
+      const leave = document.exitFullscreen || document.webkitExitFullscreen; let r;
+      try { r = leave && leave.call(document); } catch (e) {}
+      if (r && r.then) r.then(back, back); else setTimeout(back, 400);
+    } else back();
   }
   frame.addEventListener('click', e => { if (!film.contains(e.target)) openFilm(); });
   document.getElementById('close').addEventListener('click', e => { e.stopPropagation(); closeFilm(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFilm(); });
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && film.classList.contains('open') && fv.ended) closeFilm(); });
   fv.addEventListener('ended', () => { frame.classList.add('seen'); closeFilm(); });
 </script>
 </body>
