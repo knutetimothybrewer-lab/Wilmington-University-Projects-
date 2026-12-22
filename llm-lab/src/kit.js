@@ -93,11 +93,11 @@ export const CSS = { ink: '#eaf1ff', dark: '#050a16', paper: '#f0f4ff', sub: '#9
 /* ---------- looks: the same lab and the same lesson in a different outfit ----------
    The look is picked on the start card or with the Look button, remembered in the browser, and can be
    set by a link (?look=santa). A look changes the palette, a few scene values and adds its own props. */
-export const LOOKS = [{ id: 'lab', name: 'Blue Lab', sub: 'the original' }, { id: 'santa', name: 'Santa’s Workshop', sub: 'snow, lights and presents' }];
+export const LOOKS = [{ id: 'lab', name: 'Blue Lab', sub: 'the original' }, { id: 'santa', name: 'Santa’s Workshop', sub: 'snow, lights and presents' }, { id: 'sketch', name: 'Simple Sketch', sub: 'calm and easy to read' }];
 export const LOOK_KEY = 'wu-llm-lab-look';
 const lookAsk = (() => { try { return new URLSearchParams(location.search).get('look') || localStorage.getItem(LOOK_KEY); } catch (e) { return null; } })();
 export const LOOK = LOOKS.some(l => l.id === lookAsk) ? lookAsk : 'lab';
-export const SANTA = LOOK === 'santa';
+export const SANTA = LOOK === 'santa', SKETCH = LOOK === 'sketch';
 try { document.documentElement.dataset.look = LOOK; } catch (e) { /* no page yet */ }
 /* the accent colour's name, for on-screen text that points at it */
 export const ACC = SANTA ? 'red' : 'orange', ACCU = SANTA ? 'Red' : 'Orange';
@@ -120,11 +120,30 @@ if (SANTA) {
   });
 }
 
+/* Simple Sketch: a pen drawing on warm paper. Everything is paper white or grey with an ink outline (drawn in
+   sketch.js), and orange is the only accent, so the eye goes to the part that matters. */
+if (SKETCH) {
+  Object.assign(C, {
+    bg: 0xe9e5de, lab: 0xf7f4ee, panel: 0xe9e4db, grey: 0xd8d2c7, mid: 0xc9c2b6, steel: 0xdfdad0, dark: 0xcdc6ba, black: 0x4a453f, paper: 0xffffff, cyan: 0xe3ddd2,
+    orange: 0xe8642c, orangeHi: 0xf0905f, navy: 0x3b3732, navyDk: 0x2b2824, blue: 0xc4bcaf, sky: 0xe9e4db, mint: 0xb9b1a4, amber: 0xf3b491,
+  });
+  Object.assign(CSS, { ink: '#26231f', dark: '#26231f', paper: '#ffffff', sub: '#6b645b', line: '#cfc8bc', panel: '#ffffff', bg: '#e9e5de', orange: '#dd5a22', navy: '#3b3732', blue: '#8a8278', mint: '#2f7d57', amber: '#f3b491', cyan: '#8a8278' });
+  Object.assign(SET, {
+    hemi: [0xffffff, 0xcfc8bd, 2.15], key: [0xfffaf2, 1.5], fill: [0xffffff, 0], env: 0, coat: [1.45, 1.62, 1.2],
+    draftInk: 'rgba(38,35,31,.5)', draftDim: 'rgba(38,35,31,.4)', post: 0xc9c2b6,
+  });
+}
+/* props that are only there for atmosphere: the Simple Sketch look leaves them out */
+export const extra = (...xs) => { if (SKETCH) xs.flat().forEach(x => { x.visible = false; x.userData.off = true; }); };
+/* an attention weight (0 to 1) as a colour for the attention maps */
+export const heatCSS = k => { const a = SKETCH ? [246, 243, 237] : [30, 52, 104], b = SKETCH ? [221, 90, 34] : [255, 90, 31]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`; };
+
 /* ---------- materials ---------- */
 const mcache = new Map();
 export function mat(color, o = {}) {
   const k = color + JSON.stringify(o);
   if (mcache.has(k)) return mcache.get(k);
+  if (SKETCH) o = { ...o, r: 1, m: 0, phys: undefined };   /* paper has no shine */
   const P = o.phys ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
   const m = new P({ color, roughness: o.r ?? .72, metalness: o.m ?? 0 });
   if (o.e !== undefined) { m.emissive = new THREE.Color(o.e); m.emissiveIntensity = o.ei ?? 1; }
@@ -138,7 +157,7 @@ export function mat(color, o = {}) {
 }
 /* unlit, HDR-bright material: glows through the bloom pass. */
 export function glow(color, k = 2.2, o = {}) {
-  const c = new THREE.Color(color); c.multiplyScalar(k);
+  const c = new THREE.Color(color); if (!SKETCH) c.multiplyScalar(k);
   const m = new THREE.MeshBasicMaterial({ color: c, toneMapped: true, fog: o.fog ?? false });
   if (o.o !== undefined) { m.transparent = true; m.opacity = o.o; m.depthWrite = false; }
   if (o.add) { m.blending = THREE.AdditiveBlending; m.transparent = true; m.depthWrite = false; }

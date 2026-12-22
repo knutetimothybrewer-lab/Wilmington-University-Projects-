@@ -32,6 +32,7 @@ Students pick one on the start card or with the **Look** button (top right); the
 | --- | --- | --- |
 | Blue Lab (default) | `?look=lab` | The original dark blue lab on a circuit-board plain: traces with running pulses, cooling units, text silos, a compute hall wired to every room, service drones and a far skyline |
 | Santa's Workshop | `?look=santa` | Pine and wood rooms, red and gold accents, falling snow, lights, presents, candy-cane pipes, elves at work, Santa in his sleigh with the reindeer team, a toy train round the tree, snowmen, lantern posts, wreaths and icicles, and a North Pole landscape with a moon and moving northern lights |
+| Simple Sketch | `?look=sketch` | A pen drawing on warm paper for people who are new to AI: ink outlines, one orange accent, one room on screen at a time, larger plain text, and only the panels a first visit needs (the rest are under **More details**) |
 
 A look is a palette (`C`, `CSS`, `SET` in `src/kit.js`), a block of colour variables in `lab.css`
 (`html[data-look="..."]`) and its own surroundings and props (`src/detail.js` for the Blue Lab; `src/santa.js`,
@@ -88,6 +89,7 @@ src/cert.js     draws the certificate PNG
 src/cat.js      passes on the shared Wildcat from ../wildcat-3d (the model matched to the official mascot)
 src/kit.js      materials, shapes and small maths helpers
 src/detail.js   finishing detail: sparks, light beams, and the Blue Lab's surroundings
+src/sketch.js   the Simple Sketch look: ink outlines and the paper ground
 src/santa.js, src/northpole.js, src/yule.js   the Santa's Workshop look
 ```
 

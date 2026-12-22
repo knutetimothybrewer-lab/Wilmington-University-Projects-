@@ -1,5 +1,5 @@
 /* Room 05, the Training Vault: where the machine's dials were set, long before your prompt. Data in, practice tests, dials turned. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, PI, TAU, rng, inst, FONT_M, FONT_H } from '../kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, PI, TAU, rng, inst, FONT_M, FONT_H, SKETCH, extra } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, robotArm, dial, consoleDesk, beacon, platform, backWall, wallSign, ring, lines, gear, vent, pipe } from '../parts.js';
 import { stand } from '../cat.js';
 import { sparkPool } from '../detail.js';
@@ -112,6 +112,8 @@ export function build({ api }) {
   dArms.forEach(a => { mach.add(a.g); cyl(.12, .12, .2, M.orange, { p: [0, .3, 0], to: a.tool }, 6); a.goal = v3(0, 2.5, 1.2); a.cur = v3(0, 2.5, 1.2); a.next = 0; });
   const desk = consoleDesk(1.8, null, { p: [-1.0, 0, 2.4], r: [0, .3, 0], to: mach });
 
+  extra(desk, sparks.pts);
+
   /* ---------- state ---------- */
   let p = 0, running = false, steps = 0, ti = 0, tt = 0, showGaps = true, dirty = true, lastStage = -1, sawGap = false, sawLop = false, sawDoor = false, doorT = -9, msg = null;
   const FOUND = {
@@ -133,7 +135,7 @@ export function build({ api }) {
       scrText(g, phase < 2 ? '' : ok ? 'RIGHT. LEAVE THE DIALS ALONE.' : 'WRONG. NUDGE THE DIALS A LITTLE.', w * .03, hh * .88, hh * .065, { color: ok ? '#3fd98b' : '#ff8a4a' });
     });
   }
-  function paintDials() { dscr.redraw((g, w, hh) => { scr(g, w, hh, '#0f1626'); scrText(g, `DIALS (PARAMETERS): ${ND} SHOWN · BILLIONS IN A REAL MODEL`, w * .02, hh * .52, hh * .34, { color: '#fff' }); scrText(g, running ? 'TUNING' : p >= .98 ? 'SET' : 'PAUSED', w * .98, hh * .52, hh * .34, { color: '#ff8a4a', align: 'right' }); }); }
+  function paintDials() { dscr.redraw((g, w, hh) => { scr(g, w, hh, '#0f1626'); scrText(g, `DIALS (PARAMETERS): ${ND} SHOWN · BILLIONS IN A REAL MODEL`, w * .02, hh * .52, hh * (SKETCH ? .28 : .34), { color: '#fff' }); scrText(g, running ? 'TUNING' : p >= .98 ? 'SET' : 'PAUSED', w * .98, hh * .52, hh * .34, { color: '#ff8a4a', align: 'right' }); }); }
   paintTest(); paintDials();
 
   const o3 = new THREE.Object3D(), tmp = v3();

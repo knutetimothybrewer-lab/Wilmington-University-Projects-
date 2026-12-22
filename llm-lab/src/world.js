@@ -1,8 +1,9 @@
 /* The whole machine: four rooms in a row along the prompt's path, the training vault raised behind them,
    the visitor rail with the Wildcat's pod, the data line between rooms, and the drafting-table ground. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, torus, grp, tube, v3, clamp, lerp, ss, seg, eIO, PI, TAU, instDyn, FONT_M, FONT_H, PROMPT, SANTA, SET } from './kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, torus, grp, tube, v3, clamp, lerp, ss, seg, eIO, PI, TAU, instDyn, FONT_M, FONT_H, PROMPT, SANTA, SKETCH, SET } from './kit.js';
 import { dress } from './santa.js';
 import { labScape } from './detail.js';
+import { paperGround } from './sketch.js';
 import { M, label, screen, scr, scrText, glassTube, ring, lines, pipe, beacon, ROOM, tickers } from './parts.js';
 import { stand, ARM, jump } from './cat.js';
 import * as tokens from './rooms/tokens.js';
@@ -34,6 +35,7 @@ export function buildWorld({ scene, cat, api }) {
   /* ---------- ground: a drafting table ---------- */
   const G = ROOM.FLOOR;
   const ground = mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: .5 }), { p: [0, G, 0], r: [-PI / 2, 0, 0], to: group, cast: false }); ground.userData.noAO = false;
+  if (SKETCH) { ground.material.opacity = .16; ground.material.depthWrite = false; }
   const draft = grp({ p: [0, G + .02, -5], to: group });
   const DF = SET.draft;
   draft.add(ring(41, DF[0]), ring(44.5, C.orange, { dash: .9, gap: .9, o: .95 }), ring(47, DF[1], { dash: .25, gap: 1.1 }), ring(30, DF[2], { a0: -.5, a1: .9 }), ring(30, DF[2], { a0: PI - .5, a1: PI + .9 }));
@@ -47,6 +49,8 @@ export function buildWorld({ scene, cat, api }) {
   gl('W', -44.5, 5, 1.2); gl('E', 44.5, 5, 1.2); gl('TRAINING HAPPENED HERE, LONG BEFORE YOUR PROMPT', 0, -19.4, .7, SET.draftDim);
   /* the dot that circles the table: one lap for every answer */
   const orbit = sph(.55, M.glowO, { to: draft, cast: false }); orbit.userData.noAO = true;
+
+  if (SKETCH) draft.visible = false;
 
   /* ---------- the data line between rooms ---------- */
   const dataLine = grp({ to: group });
@@ -115,7 +119,7 @@ export function buildWorld({ scene, cat, api }) {
   rp.push([31.5, 0, 3.2], [33.6, 0, .6], [34.2, 0, -3], [34.2, .9, -6.5], [33.6, 2.5, -9.6], [31.5, VY, -11.2], [28, VY, VZ], [22, VY, VZ], [14, VY, VZ], [6, VY, VZ], [0, VY, VZ], [-5, VY, VZ]);
   const curve = new THREE.CatmullRomCurve3(rp.map(p => v3(p[0], p[1] + .08, p[2])), false, 'centripetal');
   railG.add(mesh(new THREE.TubeGeometry(curve, 600, .075, 8, false), M.dark, {}));
-  const strip = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp.map(p => v3(p[0], p[1] + .16, p[2])), false, 'centripetal'), 600, .022, 6, false), M.glowOs, { to: railG, cast: false }); strip.userData.noAO = true;
+  const strip = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp.map(p => v3(p[0], p[1] + .16, p[2])), false, 'centripetal'), 600, .022, 6, false), M.glowOs, { to: railG, cast: false }); strip.userData.noAO = true; strip.visible = !SKETCH;
   const onDeck = p => (Math.abs(p.z) < ROOM.D / 2 && RX.some(x => Math.abs(p.x - x) < ROOM.W / 2)) || (Math.abs(p.x - VAULT.x) < VAULT.w / 2 && Math.abs(p.z - VAULT.z) < VAULT.d / 2) || (Math.abs(Math.abs(p.x) - 31.6) < 2.3 && p.z < 2.8);
   for (let i = 0; i <= 60; i++) { const p = curve.getPointAt(i / 60); if (!onDeck(p)) { const hgt = p.y - G; cyl(.07, .1, hgt, M.dark, { p: [p.x, G + hgt / 2, p.z], to: railG }, 8); cyl(.16, .16, .05, M.orange, { p: [p.x, p.y - .1, p.z], to: railG }, 10); } }
   const uOf = (x, y, z) => { let best = 0, bd = 1e9; for (let i = 0; i <= 2000; i++) { const p = curve.getPointAt(i / 2000), d = (p.x - x) ** 2 + (p.y - y) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; best = i / 2000; } } return best; };
@@ -144,7 +148,7 @@ export function buildWorld({ scene, cat, api }) {
   const posts = rooms.map((r, i) => { const g = grp({ p: [-r.size[0] / 2 + .7, 0, r.size[2] / 2 - .7], to: r.group }); cyl(.09, .11, 1.5, M.dark, { p: [0, .75, 0], to: g }, 10); const l = cyl(.16, .16, .34, new THREE.MeshBasicMaterial({ color: SET.post }), { p: [0, 1.62, 0], to: g, cast: false }, 14); cyl(.19, .19, .04, M.dark, { p: [0, 1.82, 0], to: g }, 14); return l; });
 
   /* each look adds its own surroundings and props on top of the machine */
-  const look = SANTA ? dress({ group, rooms, cat, pod, G }) : labScape({ group, G });
+  const look = SANTA ? dress({ group, rooms, cat, pod, G }) : SKETCH ? paperGround({ group, G }) : labScape({ group, G });
 
   const world = {
     group, rooms, layers: [true, true, true, true], explode: 0, explodeTo: 0,
@@ -194,6 +198,13 @@ export function buildWorld({ scene, cat, api }) {
         if (rm.mach) rm.mach.position.y = world.explode * 1.4;
         if (rm.explode) rm.explode(world.explode);
       });
+      /* Simple Sketch: one island at a time. The other rooms fold away once the Wildcat has arrived, and unfold for the next ride. */
+      if (SKETCH) {
+        const all = s.view === 'overview' || s.moving, step = (v, to) => clamp(v + Math.sign(to - v) * s.dt * 3.2);
+        rooms.forEach(rm => { rm.fold = step(rm.fold ?? 1, all || s.view === rm.id ? 1 : 0); rm.group.scale.setScalar(Math.max(.001, eIO(rm.fold))); rm.group.visible = rm.fold > 0; });
+        world.fold = step(world.fold ?? 1, all ? 1 : 0); const on = world.fold > .5;
+        posts.forEach(l => { l.parent.visible = on; }); railG.visible = kin.g.visible = kout.g.visible = on; pod.visible = on || podS.hop > .02; dataLine.visible = on && world.layers[1]; links.visible = on && world.layers[2];
+      }
       if (look) look.update(t, dt, s);
       if (Math.floor(t * 8) !== world._tk) { world._tk = Math.floor(t * 8); for (const f of tickers) f(t); }
       links.position.y = world.explode * 9.5; dataLine.position.y = world.explode * 1.4;

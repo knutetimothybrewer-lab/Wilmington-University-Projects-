@@ -198,7 +198,8 @@ input[type=range].heat::-moz-range-track { background: linear-gradient(90deg, va
 #ldStep { color: var(--sub); text-transform: uppercase; }
 #load em { font-style: normal; font-size: .8cqw; color: var(--sub); letter-spacing: .06em; max-width: 30cqw; text-align: center; }
 #load em[hidden] { display: none; }
-#load .lt-santa, html[data-look="santa"] #load .lt-lab { display: none; }
+#load .lt-santa, #load .lt-sketch, html[data-look="santa"] #load .lt-lab, html[data-look="sketch"] #load .lt-lab { display: none; }
+html[data-look="sketch"] #load .lt-sketch { display: inline; }
 html[data-look="santa"] #load .lt-santa { display: inline; }
 html[data-look="santa"] #load { background: radial-gradient(ellipse at 50% 35%, #183a6a, var(--bg) 70%); }
 #load.cover { background: color-mix(in srgb, var(--bg) 88%, transparent); }
@@ -266,3 +267,42 @@ html[data-look="santa"] { --ink: #fff6e6; --dk: #1a0b08; --sub: #cfc6a4; --line:
 .lookrow { margin: 1.1cqw 0 1cqw; } .lookrow > small { display: block; font-family: var(--M); font-size: .68cqw; letter-spacing: .1em; color: var(--sub); font-weight: 700; }
 .lookrow > div { display: flex; gap: .6cqw; } .lookrow .lk { flex: 1; }
 .acts .tb { padding: 0 .75cqw; gap: .4cqw; } .meta { gap: 1.25cqw; } #mPrompt { max-width: 17cqw; }
+
+/* ---------- Simple Sketch: ink on warm paper, one accent, larger sentence-case text, and fewer panels ---------- */
+.lk[data-look="sketch"] i { background: linear-gradient(135deg, #f7f4ee 62%, #e8642c 62%); border-color: #26231f; }
+html[data-look="sketch"] { --ink: #26231f; --dk: #ffffff; --sub: #6b645b; --line: #d8d2c7; --panel: #ffffff; --up: #f4f1eb; --bg: #e9e5de; --or: #cb4a14; --navy: #2f7d57; --blue: #3b3732; --cyan: #26231f; --mint: #2f7d57; --amber: #e8a25c;
+  --trk: #e6e1d8; --trk2: #cfc8bc; --dim: #6b645b; --dim2: #756d63; --soft: #3f3a34; --pop: #ffffff; --deep: #ffffff; --off: #e6e1d8; --bg93: rgba(233, 229, 222, .9); --bg0: rgba(233, 229, 222, 0); --page: #e9e5de; --orHi: #b23f0f; --orGlow: rgba(221, 90, 34, .12); --card: #ffffff; --line2: #d8d2c7; --veil: rgba(233, 229, 222, .82); --orGlow2: rgba(221, 90, 34, .4);
+  --M: var(--H); }
+html[data-look="sketch"] :is(small, .tb, .pn > h4, .btn, .tg, .chip, .cr b, .pri, .gh, .stp, #state h2, .lk small, .fld, #cbBtn, #guide .who, #looks > small, .lookrow > small, #ldStep) { text-transform: none; letter-spacing: 0; }
+/* quieter frame: no read-outs, page numbers, footer or duplicate titles until "More details" is pressed */
+html[data-look="sketch"] body:not(.more) :is(.pn.xtra, .meta, #foot, .lh, #state, .ttl small) { display: none; }
+html[data-look="sketch"] :is(.pn > h4 em, .pn > h4::before, .lh b::before) { display: none; }
+html[data-look="sketch"] .acts { margin-left: auto; } html[data-look="sketch"] .meta + .acts { margin-left: 0; } html[data-look="sketch"] body:not(.more) .meta + .acts { margin-left: auto; }
+html[data-look="sketch"] .brand { border-radius: .6cqw; } html[data-look="sketch"] .ttl h1 { font-size: 2.3cqw; }
+html[data-look="sketch"] .tb { font-size: .95cqw; border-radius: .6cqw; }
+html[data-look="sketch"] .pn { border-radius: .8cqw; padding: 1.05cqw 1.15cqw 1.15cqw; box-shadow: 0 .2cqw .9cqw rgba(60, 50, 40, .08); }
+html[data-look="sketch"] .pn > h4 { font-size: 1.12cqw; margin-bottom: .7cqw; }
+html[data-look="sketch"] :is(.note, .mis .ck, .mis p) { font-size: 1.04cqw; }
+html[data-look="sketch"] :is(small, .big span, .cap small) { font-size: .84cqw; }
+html[data-look="sketch"] :is(.btn, .tg) { font-size: .95cqw; border-radius: .5cqw; } html[data-look="sketch"] .btn.w:hover, html[data-look="sketch"] .btn:hover { background: var(--trk); } html[data-look="sketch"] .btn.o:hover { background: var(--orHi); }
+html[data-look="sketch"] :is(.tg.dk.on, .chip.n) { background: var(--ink); border-color: var(--ink); color: #fff; } html[data-look="sketch"] :is(.chip.g, .mis .ck.ok i) { color: #fff; }
+html[data-look="sketch"] :is(.txt, .fld input) { border-color: var(--ink); }
+html[data-look="sketch"] .mis { border: .14cqw solid var(--ink); } html[data-look="sketch"] .mis.done { border-color: var(--mint); }
+html[data-look="sketch"] .tk { color: var(--ink); filter: none; border: .08cqw solid var(--ink); }
+html[data-look="sketch"] .tk:not(.cut):not(.id) { background: var(--up) !important; color: var(--sub); border-color: var(--trk2); } html[data-look="sketch"] .tk small { font-size: .74cqw; color: var(--ink); }
+html[data-look="sketch"] #guide { color: var(--ink); border: .14cqw solid var(--ink); border-radius: .8cqw; padding: 1cqw 1.2cqw; box-shadow: 0 .3cqw 1.2cqw rgba(60, 50, 40, .12); }
+html[data-look="sketch"] #guide p { font-size: 1.24cqw; line-height: 1.42; } html[data-look="sketch"] #guide p b { color: var(--or); } html[data-look="sketch"] #guide .who { font-size: .92cqw; } html[data-look="sketch"] #guide .who small { color: var(--sub); }
+html[data-look="sketch"] .gh { color: var(--ink); border-color: var(--trk2); } html[data-look="sketch"] .gh:hover { color: var(--ink); border-color: var(--ink); }
+html[data-look="sketch"] :is(.pri, .gh) { font-size: 1cqw; border-radius: .5cqw; } html[data-look="sketch"] .pri[disabled] { color: var(--sub); }
+html[data-look="sketch"] body:not(.more) #dock { left: 1.2cqw; width: 38cqw; } html[data-look="sketch"] body:not(.more) #line { left: 1.2cqw; } 
+html[data-look="sketch"] #line { border-radius: .8cqw; } html[data-look="sketch"] body:not(.more) .lr { margin-top: 0; }
+html[data-look="sketch"] .stp { font-size: .92cqw; } html[data-look="sketch"] .stp i { color: #fff; } html[data-look="sketch"] #stops { padding-top: .1cqw; } html[data-look="sketch"] .stp.on i { background: var(--or); } html[data-look="sketch"] .stp.on.done i { background: var(--mint); }
+html[data-look="sketch"] #certBar { border-radius: .8cqw; } html[data-look="sketch"] :is(#certBar small, #certBar .cl span) { font-size: .82cqw; } html[data-look="sketch"] #cbBtn { font-size: .86cqw; }
+html[data-look="sketch"] .co { border-color: var(--ink); border-radius: .6cqw; font-size: 1.06cqw; padding: .4cqw .85cqw; } html[data-look="sketch"] .co.k { background: var(--ink); color: #fff; } html[data-look="sketch"] .co small { font-size: .78cqw; opacity: 1; color: var(--sub); }
+html[data-look="sketch"] #toast { font-size: 1.15cqw; } html[data-look="sketch"] #tip { font-size: .92cqw; }
+html[data-look="sketch"] .note.ans { font-size: 1.15cqw; } html[data-look="sketch"] .note.ans b { color: var(--ink); } html[data-look="sketch"] .note.ans b.un { color: var(--or); } html[data-look="sketch"] :is(.note.hist, .note.hist small) { font-size: .9cqw; }
+html[data-look="sketch"] .mt { font-size: .95cqw; } html[data-look="sketch"] .mt i u { background: var(--dim); } html[data-look="sketch"] .mt.hot i u { background: var(--or); }
+html[data-look="sketch"] .lay i.was { background: var(--trk); } html[data-look="sketch"] .lay i.on { color: #fff; }
+html[data-look="sketch"] :is(.card, .card li) { border-radius: .9cqw; } html[data-look="sketch"] :is(.lk small, #looks > small, .lookrow > small) { font-size: .82cqw; }
+html[data-look="sketch"] #hud::before { height: 7cqw; }
+html[data-look="sketch"] body.more #dock { bottom: 9.6cqw; } html[data-look="sketch"] body.more .stp { font-size: .8cqw; }

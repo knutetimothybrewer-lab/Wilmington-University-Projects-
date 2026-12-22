@@ -1,5 +1,5 @@
 /* Room 03, the Attention Web: every word looks at the other words to work out what it means here. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, PI, TAU, FONT_M, FONT_H, ACC } from '../kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, PI, TAU, FONT_M, FONT_H, ACC, SKETCH, extra, heatCSS } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, dial, consoleDesk, beacon, platform, backWall, wallSign, sideScreen, ring, lines, ROOM, gear, vent, pipe } from '../parts.js';
 import { stand } from '../cat.js';
 import { panel, big, meter, toggles, note, h, esc } from '../hud.js';
@@ -57,6 +57,8 @@ export function build({ api }) {
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, g = grp({ p: [Math.cos(a) * 3, -.12, Math.sin(a) * 3], to: halo }); const y = grp({ to: g }); rbox(.3, .26, .42, .06, M.dark, { p: [0, -.16, 0], to: y }); cyl(.1, .13, .1, M.orange, { p: [0, -.16, .25], r: [PI / 2, 0, 0], to: y }, 14); const l = cyl(.085, .085, .02, M.glowW, { p: [0, -.16, .31], r: [PI / 2, 0, 0], to: y, cast: false }, 14); heads.push({ g, y, l, a }); }
   const rl = tag('ATTENTION HEADS', { h: .16, font: FONT_M, weight: 700, color: CSS.ink, px: 64 }); rl.position.set(0, .45, 0); rig.add(rl);
 
+  extra(wd, heat.g, hl, rig, bw.children.slice(-2));
+
   /* ---------- floor: rings and the trunk that feeds each word ---------- */
   const CZ = -1.8, R = 4.0, ctr = grp({ p: [0, 0, CZ], to: mach });
   [1.3, 2.6, 3.4, 4.3].forEach((r, i) => ctr.add(ring(r, i === 2 ? 0xff5a1f : 0x5b7cc4, { p: [0, .012, 0], o: i === 2 ? .8 : .55 })));
@@ -84,7 +86,7 @@ export function build({ api }) {
         const fl = grp({ p: [0, y, 0], to: g });
         rbox(widths[i] + .1, .88, .16, .08, M.dark, { p: [0, 0, -.04], to: fl });
         const body = rbox(widths[i], .78, .2, .07, tileMat, { to: fl });
-        const tx = label(w, { h: TH, color: CSS.dark, px: 112 }), txW = label(w, { h: TH, color: '#fff', px: 112 }); tx.position.z = txW.position.z = .104; fl.add(tx, txW); txW.visible = false;
+        const tx = label(w, { h: TH, color: CSS.dark, px: 112 }), txW = label(w, { h: TH, color: '#fffffe', px: 112 }); tx.position.z = txW.position.z = .104; fl.add(tx, txW); txW.visible = false;
         const pct = tag('', { h: .24, font: FONT_M, weight: 700, color: '#fff', bg: CSS.navy, radius: .3, px: 72 }); pct.position.set(0, .64, .05); fl.add(pct); pct.visible = false;
         const t = { g, fl, body, tx, txW, pct, i, w, top: v3(x, y + .42, z), y };
         api.pick(g, { view: 'attention', tip: () => `Click to see what "${w}" looks at`, on: () => setFocus(i) });
@@ -123,7 +125,7 @@ export function build({ api }) {
       for (let i = 0; i < n; i++) {
         g.textAlign = 'right'; g.fillStyle = i === focus ? CSS.orange : '#eaf1ff'; g.fillText(ws[i], x0 - 10, y0 + ch * (i + .5));
         g.save(); g.translate(x0 + cw * (i + .5), y0 - 8); g.rotate(-.5); g.textAlign = 'left'; g.fillStyle = '#9fb2d9'; g.fillText(ws[i], 0, 0); g.restore();
-        for (let j = 0; j < n; j++) { const v = W[i][j], k = Math.pow(v, .6); g.fillStyle = `rgb(${Math.round(lerp(30, 255, k))},${Math.round(lerp(52, 90, k))},${Math.round(lerp(104, 31, k))})`; g.fillRect(x0 + cw * j + 2, y0 + ch * i + 2, cw - 4, ch - 4); }
+        for (let j = 0; j < n; j++) { const v = W[i][j], k = Math.pow(v, .6); g.fillStyle = heatCSS(k); g.fillRect(x0 + cw * j + 2, y0 + ch * i + 2, cw - 4, ch - 4); }
         if (i === focus) { g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.strokeRect(x0, y0 + ch * i, cw * n, ch); }
       }
     });
@@ -173,7 +175,7 @@ export function build({ api }) {
         const ws = words(), row = W[focus]; fw.children[0].textContent = ws[focus];
         const top = row.map((v, j) => ({ v, j })).filter(x => x.j !== focus).sort((a, b) => b.v - a.v).slice(0, 5);
         ms.forEach((m, i) => { m.name(ws[top[i].j]); m.set(top[i].v / top[0].v, Math.round(top[i].v * 100) + '%', i === 0); });
-        cells.forEach((c, k) => { const i = Math.floor(k / 9), j = k % 9, v = Math.pow(W[i][j], .6); c.style.background = `rgb(${Math.round(lerp(30, 255, v))},${Math.round(lerp(52, 90, v))},${Math.round(lerp(104, 31, v))})`; c.style.outline = i === focus ? '.08cqw solid #fff' : ''; });
+        cells.forEach((c, k) => { const i = Math.floor(k / 9), j = k % 9, v = Math.pow(W[i][j], .6); c.style.background = heatCSS(v); c.style.outline = i === focus ? '.08cqw solid var(--ink)' : ''; });
         tiles.forEach(t => { if (t.pct.text) t.pct.visible = showPct && t.i !== focus && W[focus][t.i] >= .045; });
         api.state('ROOM 03 · ATTENTION', `"${ws[focus]}" looks at "${ws[top[0].j]}"`, `${ws.length} WORDS · ${ws.length * ws.length} CONNECTIONS · ENDING: ${ending.toUpperCase()}`);
         api.status('WEB LIVE');

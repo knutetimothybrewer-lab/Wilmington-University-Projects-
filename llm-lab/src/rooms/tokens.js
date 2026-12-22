@@ -1,5 +1,5 @@
 /* Room 01, the Token Factory: text rolls in, the cutter chops it into tokens, the press stamps each one with its ID. */
-import { THREE, C, CSS, mat, mesh, box, rbox, cyl, sph, torus, grp, ctex, v3, clamp, lerp, ss, seg, PI, TAU, inst, FONT_M, PROMPT, SANTA, glow } from '../kit.js';
+import { THREE, C, CSS, mat, mesh, box, rbox, cyl, sph, torus, grp, ctex, v3, clamp, lerp, ss, seg, PI, TAU, inst, FONT_M, PROMPT, SANTA, SKETCH, glow, extra } from '../kit.js';
 import { M, label, screen, scr, scrText, gear, robotArm, piston, dial, tokenBlock, tokColor, consoleDesk, beacon, vent, platform, backWall, wallSign, sideScreen, ROOM, pipe } from '../parts.js';
 import { stand } from '../cat.js';
 import { sparkPool, lightCone } from '../detail.js';
@@ -67,6 +67,8 @@ export function build({ api }) {
   [-1, 1].forEach(k => cyl(.06, .06, 4.3, M.dark, { p: [k * (ROOM.W / 2 - .5), -2.15, -3.9], to: truss }, 8));
   [-1, 1].forEach(k => box(.08, .08, 3.9, M.dark, { p: [k * (ROOM.W / 2 - .5), 0, -1.95], to: truss }));
 
+  extra(truss, dials, voc.children.filter(x => x === vl), bw.children.slice(-2));
+
   /* ---------- the line ---------- */
   const line = grp({ p: [0, 0, LZ], to: mach });
   const beltTex = ctex(256, 64, (g, w, hh) => { g.fillStyle = '#26282d'; g.fillRect(0, 0, w, hh); g.strokeStyle = '#3a3d44'; g.lineWidth = 5; for (let x = -32; x < w + 32; x += 32) { g.beginPath(); g.moveTo(x, hh); g.lineTo(x + 20, hh / 2); g.lineTo(x, 0); g.stroke(); } }, { repeat: [26, 1] });
@@ -109,10 +111,12 @@ export function build({ api }) {
   mesh(new THREE.PlaneGeometry(ROOM.W - 1.2, .16), new THREE.MeshStandardMaterial({ map: hz, roughness: .7 }), { p: [0, .006, 1.05], r: [-PI / 2, 0, 0], to: line, cast: false });
   /* sparks off the blade and the stamp, and a ring of light each time an ID is pressed in */
   const sparks = sparkPool(110, { color: SANTA ? 0xffd98a : 0xffa24a, size: .11 }); line.add(sparks.pts);
+  const hazard = line.children[line.children.length - 2]; extra(hazard);
   const stampRing = torus(.4, .022, glow(SANTA ? 0xffd98a : 0x8fe0ff, 2, { o: 1 }), { p: [XS, BY + .56, 0], r: [PI / 2, 0, 0], to: line, cast: false }); stampRing.userData.noAO = true; stampRing.visible = false;
   let cutWas = false, stWas = false, ringT = 9;
   /* operator console */
   const desk = consoleDesk(1.7, null, { p: [4.7, 0, 2.0], r: [0, -.55, 0], to: mach });
+  extra(desk, drive, arms.map(a => a.g), pressDial, sparks.pts);
   /* spare parts: crate of raw text and a cart of finished tokens */
   const crate = grp({ p: [-4.6, 0, 2.3], r: [0, .3, 0], to: mach }); rbox(1.3, .7, .9, .05, M.panel, { p: [0, .35, 0], to: crate }); box(1.32, .08, .92, M.orange, { p: [0, .55, 0], to: crate });
   ['Aa', 'the', '?'].forEach((t, i) => crate.add(tokenBlock(t, { p: [-.36 + i * .38, .9 + (i % 2) * .02, 0], r: [0, (i - 1) * .2, 0], color: C.paper, fg: CSS.dark, h: .36, d: .36 })));
@@ -207,7 +211,8 @@ export function build({ api }) {
       blocks.forEach(b => {
         const x = tau < b.tc ? b.x0 + V1 * tau : b.xc + V2 * (tau - b.tc);
         const done = tau > b.ts;
-        b.raw.visible = !done && x < 8.3; b.col.visible = done && x < 8.3;
+        const seen = SKETCH ? Math.abs(x) < 6.7 : x < 8.3;   /* the sketch shows one room at a time, so blocks stay on the belt */
+        b.raw.visible = !done && seen; b.col.visible = done && seen;
         const hop = done ? Math.max(0, 1 - (tau - b.ts) / .25) * .0 : 0;
         b.raw.position.x = b.col.position.x = x; b.col.position.y = b.raw.position.y = BY + .25 + hop;
         const sq = tau > b.ts - .07 && tau < b.ts + .12 ? .86 : 1; b.raw.scale.y = b.col.scale.y = sq;
