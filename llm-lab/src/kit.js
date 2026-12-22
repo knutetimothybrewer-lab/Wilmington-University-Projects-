@@ -93,10 +93,10 @@ export const CSS = { ink: '#eaf1ff', dark: '#050a16', paper: '#f0f4ff', sub: '#9
 /* ---------- looks: the same lab and the same lesson in a different outfit ----------
    The look is picked on the start card or with the Look button, remembered in the browser, and can be
    set by a link (?look=santa). A look changes the palette, a few scene values and adds its own props. */
-export const LOOKS = [{ id: 'lab', name: 'Blue Lab', sub: 'the original' }, { id: 'santa', name: 'Santa’s Workshop', sub: 'snow, lights and presents' }, { id: 'sketch', name: 'Simple Sketch', sub: 'calm and easy to read' }];
+export const LOOKS = [{ id: 'sketch', name: 'Simple Sketch', sub: 'calm and easy to read' }, { id: 'lab', name: 'Blue Lab', sub: 'the original' }, { id: 'santa', name: 'Santa’s Workshop', sub: 'snow, lights and presents' }];
 export const LOOK_KEY = 'wu-llm-lab-look';
 const lookAsk = (() => { try { return new URLSearchParams(location.search).get('look') || localStorage.getItem(LOOK_KEY); } catch (e) { return null; } })();
-export const LOOK = LOOKS.some(l => l.id === lookAsk) ? lookAsk : 'lab';
+export const LOOK = LOOKS.some(l => l.id === lookAsk) ? lookAsk : 'sketch';   /* the calm look comes first for people new to AI */
 export const SANTA = LOOK === 'santa', SKETCH = LOOK === 'sketch';
 try { document.documentElement.dataset.look = LOOK; } catch (e) { /* no page yet */ }
 /* the accent colour's name, for on-screen text that points at it */

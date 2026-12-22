@@ -9,7 +9,7 @@
 <link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="lab.css">
 <script>/* pick the look before anything paints, so the loading screen already wears it */
-try { var lk = new URLSearchParams(location.search).get('look') || localStorage.getItem('wu-llm-lab-look'); document.documentElement.dataset.look = lk === 'santa' || lk === 'sketch' ? lk : 'lab'; } catch (e) { document.documentElement.dataset.look = 'lab'; }</script>
+try { var lk = new URLSearchParams(location.search).get('look') || localStorage.getItem('wu-llm-lab-look'); document.documentElement.dataset.look = lk === 'santa' || lk === 'lab' ? lk : 'sketch'; } catch (e) { document.documentElement.dataset.look = 'sketch'; }</script>
 </head>
 <body>
 <div id="stage">
