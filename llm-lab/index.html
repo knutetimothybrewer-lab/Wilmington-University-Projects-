@@ -9,7 +9,7 @@
 <link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="lab.css">
 <script>/* pick the look before anything paints, so the loading screen already wears it */
-try { var lk = new URLSearchParams(location.search).get('look') || localStorage.getItem('wu-llm-lab-look'); document.documentElement.dataset.look = lk === 'santa' ? 'santa' : 'lab'; } catch (e) { document.documentElement.dataset.look = 'lab'; }</script>
+try { var lk = new URLSearchParams(location.search).get('look') || localStorage.getItem('wu-llm-lab-look'); document.documentElement.dataset.look = lk === 'santa' || lk === 'lab' ? lk : 'sketch'; } catch (e) { document.documentElement.dataset.look = 'sketch'; }</script>
 </head>
 <body>
 <div id="stage">
@@ -94,7 +94,7 @@ try { var lk = new URLSearchParams(location.search).get('look') || localStorage.
     </div>
   </div>
 
-  <div id="load" role="status" aria-live="polite"><div><b>WU&#8209;LLM</b><strong><span class="lt-lab">Loading the machine…</span><span class="lt-santa">Warming up the workshop…</span></strong><span id="ldStep">Building the rooms</span><i></i><em id="ldSlow" hidden>Still working. A 3D lab takes a few seconds on some computers.</em></div></div>
+  <div id="load" role="status" aria-live="polite"><div><b>WU&#8209;LLM</b><strong><span class="lt-lab">Loading the machine…</span><span class="lt-santa">Warming up the workshop…</span><span class="lt-sketch">Sharpening the pencils…</span></strong><span id="ldStep">Building the rooms</span><i></i><em id="ldSlow" hidden>Still working. A 3D lab takes a few seconds on some computers.</em></div></div>
   <div id="nogl" hidden><div><h2>This lab needs 3D graphics</h2><p>Your browser could not start WebGL. Try a current version of Chrome, Edge, Firefox or Safari on a laptop or desktop, and make sure hardware acceleration is turned on.</p></div></div>
 </div>
 <script src="app.js"></script>

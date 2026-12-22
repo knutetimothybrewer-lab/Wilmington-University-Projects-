@@ -1,5 +1,5 @@
 /* Room 02, the Meaning Galaxy: every token gets a place in space, and words with similar meanings sit close together. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eOut, PI, TAU, rng, FONT_M, FONT_H, ACC, ACCU } from '../kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eOut, PI, TAU, rng, FONT_M, FONT_H, ACC, ACCU, SKETCH, extra } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, robotArm, dial, consoleDesk, beacon, platform, wallSign, sideScreen, ring, lines, ROOM, gear } from '../parts.js';
 import { stand } from '../cat.js';
 import { sparkPool } from '../detail.js';
@@ -12,6 +12,7 @@ const CL = [
   { name: 'Food', col: 0x5fe0a0, css: '#1f9a5e', c: [0, 1.75, -3.3], words: ['pizza', 'apple', 'lunch', 'snack'] },
   { name: 'Feelings', col: 0xe2a6ff, css: '#8a5cf6', c: [-1.0, 3.85, -1.9], words: ['happy', 'tired', 'joyful', 'curious', 'proud'] },
 ];
+if (SKETCH) CL.forEach(c => { c.col = 0x3b3732; c.css = '#3b3732'; });   /* one ink colour: the groups are told apart by place and name */
 const NEW = [['hamster', 0], ['quiz', 1], ['frisbee', 2], ['taco', 3], ['excited', 4]];
 const DC = [0, 0, -.1], DR = 5.35;
 /* the three content words of the journey prompt already live on the map */
@@ -24,14 +25,14 @@ export function build({ api }) {
 
   /* ---------- the dome: a cut-away planetarium ---------- */
   const sky = ctex(2048, 1024, (g, w, hh) => {
-    const gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, '#0a1230'); gr.addColorStop(.6, '#12224a'); gr.addColorStop(1, '#1b3368'); g.fillStyle = gr; g.fillRect(0, 0, w, hh);
+    const gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, '#0a1230'); gr.addColorStop(.6, '#12224a'); gr.addColorStop(1, '#1b3368'); g.fillStyle = gr; if (SKETCH) g.fillStyle = '#f7f4ee'; g.fillRect(0, 0, w, hh); if (SKETCH) return;
     g.strokeStyle = 'rgba(140,175,255,.2)'; g.lineWidth = 2;
     for (let i = 0; i <= 24; i++) { g.beginPath(); g.moveTo(i / 24 * w, 0); g.lineTo(i / 24 * w, hh); g.stroke(); }
     for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(0, i / 6 * hh); g.lineTo(w, i / 6 * hh); g.stroke(); }
     const r = rng(7); for (let i = 0; i < 900; i++) { const x = r() * w, y = r() * hh, s = r(); g.fillStyle = `rgba(255,255,255,${.25 + s * .6})`; g.beginPath(); g.arc(x, y, .8 + s * s * 2.2, 0, TAU); g.fill(); }
   });
   const dome = grp({ p: DC, to: shell });
-  mesh(new THREE.SphereGeometry(DR, 64, 32, PI, PI, 0, PI / 2), new THREE.MeshStandardMaterial({ map: sky, side: THREE.BackSide, roughness: .95, emissive: 0x1a2f66, emissiveIntensity: .55, emissiveMap: sky }), { to: dome, cast: false });
+  mesh(new THREE.SphereGeometry(DR, 64, 32, PI, PI, 0, PI / 2), new THREE.MeshStandardMaterial({ map: sky, side: THREE.BackSide, roughness: .95, emissive: SKETCH ? 0xffffff : 0x1a2f66, emissiveIntensity: SKETCH ? .12 : .55, emissiveMap: sky }), { to: dome, cast: false });
   mesh(new THREE.SphereGeometry(DR + .14, 64, 32, PI, PI, 0, PI / 2), M.shell, { to: dome });
   torus(DR + .07, .13, M.orange, { to: dome, cast: false }, PI, 64);                                   /* the cut edge: an arch */
   torus(DR + .07, .16, M.dark, { r: [-PI / 2, 0, 0], to: dome }, PI, 64);              /* base ring round the back */
@@ -71,14 +72,16 @@ export function build({ api }) {
   const outb = grp({ p: [5.2, 0, -1.2], to: mach }); rbox(1.3, 1.0, 1.1, .08, M.shell, { p: [0, .5, 0], to: outb }); rbox(1.0, .46, .9, .06, M.dark, { p: [0, 1.22, 0], to: outb }); const ol = label('TO ATTENTION', { h: .12, font: FONT_M, weight: 700, color: CSS.ink, px: 64 }); ol.position.set(0, .5, .556); outb.add(ol);
   const desk = consoleDesk(1.7, null, { p: [4.6, 0, 2.6], r: [0, -.6, 0], to: mach });
 
+  extra(desk, eg);
+
   /* ---------- the stars ---------- */
   const spin = grp({ p: DC, to: mach });
   const stars = [], rnd = rng(11);
   const halos = [];
-  const linkMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 });
+  const linkMat = new THREE.LineBasicMaterial({ color: SKETCH ? C.orange : 0xffffff, transparent: true, opacity: .55 });
   CL.forEach((c, ci) => {
     c.mat = glow(c.col, 1.5);
-    const halo = sph(1.5, new THREE.MeshBasicMaterial({ color: c.col, transparent: true, opacity: .09, depthWrite: false, blending: THREE.NormalBlending }), { p: c.c, to: spin, cast: false, recv: false }, 24, 16); halo.userData.noAO = true; halos.push(halo);
+    const halo = sph(1.5, new THREE.MeshBasicMaterial({ color: c.col, transparent: true, opacity: SKETCH ? .05 : .09, depthWrite: false, blending: THREE.NormalBlending }), { p: c.c, to: spin, cast: false, recv: false }, 24, 16); halo.userData.noAO = true; halos.push(halo);
     const ht = tag(c.name.toUpperCase(), { h: .2, font: FONT_M, weight: 700, color: '#fff', bg: c.css, radius: .25, px: 72 }); ht.position.set(c.c[0], c.c[1] + 1.22, c.c[2]); spin.add(ht); c.tag = ht;
     c.words.forEach((w, wi) => addStar(w, ci, null));
   });
@@ -120,7 +123,7 @@ export function build({ api }) {
 
   const tmp = v3(), tmp2 = v3(), up = v3(0, 1, 0);
   /* a burst of star dust where a launched word lands */
-  const dust = sparkPool(80, { color: 0xfff0b8, size: .13, gravity: 1.1 }); spin.add(dust.pts);
+  const dust = sparkPool(80, { color: 0xfff0b8, size: .13, gravity: 1.1 }); spin.add(dust.pts); extra(dust.pts);
   const room = {
     id: 'galaxy', code: '02', name: 'Meaning Galaxy', sub: 'numbers → meaning', group, shell, mach, size: [ROOM.W, 6.4, ROOM.D], stop: -1.5, lift: 6.5,
     view: { t: [0, 1.75, -.4], az: -.14, el: .27, dist: 24, fov: 30 },
@@ -139,7 +142,7 @@ export function build({ api }) {
     },
     callouts() {
       return [
-        { local: spin, p: [CL[2].c[0] + .9, CL[2].c[1] - .9, CL[2].c[2]], text: 'Near in space = near in meaning', dy: 5, dx: 3.5, when: () => !A },
+        { local: spin, p: [CL[2].c[0] + .9, CL[2].c[1] - .9, CL[2].c[2]], text: 'Near in space = near in meaning', dy: 5, dx: SKETCH ? -10 : 3.5, when: () => !A },
         { local: mach, p: [-4.4, 2.45, -1.2], text: 'Token IDs go in', dy: -3.4, dx: -1.5, kind: 'w' },
         { local: spin, p: () => (A ? [A.g.position.x, A.g.position.y, A.g.position.z] : [0, 0, 0]), text: '', live: () => (A ? (B && measure ? `${A.word} ↔ ${B.word}: ${Math.round(measure.c * 100)}% close` : `${A.word}: pick another star to measure`) : ''), dy: 5, dx: 7, kind: 'k', when: () => !!A && !flight },
       ];

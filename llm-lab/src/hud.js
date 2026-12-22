@@ -3,11 +3,14 @@ export const $ = id => document.getElementById(id);
 export function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+/* the Simple Sketch look opens with only the panels a first-time visitor needs; the rest wait behind "More details" */
+const EXTRA = new Set(['Layers', 'Display', 'Go to room', 'Stations', 'Token count', 'Selected word', 'Clusters', 'Nearest neighbors', 'Attention map', 'Next-word odds', 'Inside every layer', 'Training run']);
+
 let pn = 0;
 export function resetPanels() { pn = 0; }
 export function panel(col, title, cls = '') {
   pn++;
-  const el = h('section', 'pn ' + cls), hd = h('h4', '', `${esc(title)}<em>${String(pn).padStart(2, '0')}</em>`);
+  const el = h('section', 'pn ' + cls + (EXTRA.has(title) ? ' xtra' : '')), hd = h('h4', '', `${esc(title)}<em>${String(pn).padStart(2, '0')}</em>`);
   el.append(hd); col.append(el);
   return el;
 }

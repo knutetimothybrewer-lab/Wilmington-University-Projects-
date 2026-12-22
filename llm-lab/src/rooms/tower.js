@@ -1,5 +1,5 @@
 /* Room 04, the Prediction Tower: the prompt rises through the layers and comes out as odds for every possible next word. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, eOut, PI, TAU, inst, instDyn, rng, FONT_M, FONT_H, PROMPT, ACCU } from '../kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, grp, ctex, v3, clamp, lerp, ss, seg, eIO, eOut, PI, TAU, inst, instDyn, rng, FONT_M, FONT_H, PROMPT, ACCU, SKETCH, extra } from '../kit.js';
 import { M, label, tag, screen, scr, scrText, dial, consoleDesk, beacon, platform, backWall, wallSign, sideScreen, ring, lines, ROOM, gear, vent, pipe, tokenBlock, piston } from '../parts.js';
 import { stand } from '../cat.js';
 import { sparkPool } from '../detail.js';
@@ -43,7 +43,7 @@ export function build({ api }) {
   const shaft = mesh(new THREE.CylinderGeometry(.5, .5, 6.3, 32, 1, true), M.glass, { p: [0, 4.1, 0], to: tw, cast: false, recv: false }); shaft.userData.noAO = true;
   /* layers: glass floors, each with a grid of units that light up as the prompt passes */
   const layers = [], nodeGeo = new THREE.SphereGeometry(.075, 10, 8);
-  const circuit = ctex(512, 512, (g, w) => { g.fillStyle = '#13295a'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(120,200,255,.55)'; g.lineWidth = 3; for (let i = 0; i < 7; i++) { const p = 36 + i * 73; g.beginPath(); g.moveTo(p, 30); g.lineTo(p, w - 30); g.moveTo(30, p); g.lineTo(w - 30, p); g.stroke(); } g.strokeStyle = 'rgba(255,90,31,.8)'; g.lineWidth = 4; g.beginPath(); g.moveTo(36, 36); g.lineTo(476, 476); g.moveTo(476, 36); g.lineTo(36, 476); g.stroke(); });
+  const circuit = ctex(512, 512, (g, w) => { g.fillStyle = SKETCH ? '#ffffff' : '#13295a'; g.fillRect(0, 0, w, w); if (SKETCH) return; g.strokeStyle = 'rgba(120,200,255,.55)'; g.lineWidth = 3; for (let i = 0; i < 7; i++) { const p = 36 + i * 73; g.beginPath(); g.moveTo(p, 30); g.lineTo(p, w - 30); g.moveTo(30, p); g.lineTo(w - 30, p); g.stroke(); } g.strokeStyle = 'rgba(255,90,31,.8)'; g.lineWidth = 4; g.beginPath(); g.moveTo(36, 36); g.lineTo(476, 476); g.moveTo(476, 36); g.lineTo(36, 476); g.stroke(); });
   for (let i = 0; i < NL; i++) {
     const g = grp({ p: [0, L0 + i * LS, 0], to: tw });
     const fr = new THREE.Shape(); fr.moveTo(-1.55, -1.55); fr.lineTo(1.55, -1.55); fr.lineTo(1.55, 1.55); fr.lineTo(-1.55, 1.55); fr.closePath(); const hole = new THREE.Path(); hole.absarc(0, 0, .56, 0, TAU, true); fr.holes.push(hole);
@@ -53,11 +53,11 @@ export function build({ api }) {
     torus(.56, .04, M.orange, { r: [PI / 2, 0, 0], to: g });
     const nm = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const nodes = new THREE.InstancedMesh(nodeGeo, nm, 32); nodes.castShadow = false; const d = new THREE.Object3D(); let n = 0;
-    for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { if ((a === 2 || a === 3) && (b === 2 || b === 3)) continue; d.position.set(-1.1 + a * .44, .1, -1.1 + b * .44); d.updateMatrix(); nodes.setMatrixAt(n, d.matrix); nodes.setColorAt(n, new THREE.Color(0x2a66c8)); n++; }
+    for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { if ((a === 2 || a === 3) && (b === 2 || b === 3)) continue; d.position.set(-1.1 + a * .44, .1, -1.1 + b * .44); d.updateMatrix(); nodes.setMatrixAt(n, d.matrix); nodes.setColorAt(n, new THREE.Color(SKETCH ? 0xb9b1a4 : 0x2a66c8)); n++; }
     nodes.userData.noAO = true; g.add(nodes);
     const lt = label(`LAYER ${i + 1} · ATTENTION`, { h: .15, font: FONT_M, weight: 700, color: '#fff', bg: CSS.dark, radius: .2, px: 64 }); lt.position.set(1.52 - lt.userData.w / 2, .0, 1.63); g.add(lt);
     /* every layer runs attention again: arcs between its units light up as the prompt passes */
-    const arcs = grp({ to: g }), am = new THREE.MeshBasicMaterial({ color: new THREE.Color(C.orange).multiplyScalar(2.6), transparent: true, opacity: 0, depthWrite: false });
+    const arcs = grp({ to: g }), am = new THREE.MeshBasicMaterial({ color: new THREE.Color(C.orange).multiplyScalar(SKETCH ? 1 : 2.6), transparent: true, opacity: 0, depthWrite: false });
     const rr = rng(11 + i * 7), np = () => { let a, b; do { a = Math.floor(rr() * 6); b = Math.floor(rr() * 6); } while ((a === 2 || a === 3) && (b === 2 || b === 3)); return v3(-1.1 + a * .44, .12, -1.1 + b * .44); };
     for (let k = 0; k < 9; k++) { const p0 = np(), p1 = np(); if (p0.distanceTo(p1) < .6) { k--; continue; } const md = p0.clone().add(p1).multiplyScalar(.5); md.y += .22 + p0.distanceTo(p1) * .16; const tb = mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p0, md, p1), 12, .017, 5), am, { to: arcs, cast: false, recv: false }); tb.userData.noAO = true; }
     arcs.visible = false;
@@ -73,7 +73,8 @@ export function build({ api }) {
   const capsule = mesh(new THREE.CapsuleGeometry(.26, .34, 8, 20), M.glowO, { to: capG, cast: false }); capsule.userData.noAO = true;
   const capRing = torus(.36, .03, M.glowW, { r: [PI / 2, 0, 0], to: capG, cast: false }); capRing.userData.noAO = true;
   /* spiral cable and a service ladder */
-  { const pts = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU * 3; pts.push(v3(Math.cos(a) * 1.75, .9 + i / 60 * 6.1, Math.sin(a) * 1.75)); } tw.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, .035, 6), M.orange, {})); }
+  let cable3;
+  { const pts = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU * 3; pts.push(v3(Math.cos(a) * 1.75, .9 + i / 60 * 6.1, Math.sin(a) * 1.75)); } cable3 = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, .035, 6), M.orange, { to: tw }); }
   [-.2, .2].forEach(x => cyl(.025, .025, 6.6, M.steel, { p: [x - 1.0, 4.2, -1.66], to: tw }, 6)); for (let i = 0; i < 20; i++) cyl(.018, .018, .4, M.steel, { p: [-1.0, 1.1 + i * .32, -1.66], r: [0, 0, PI / 2], to: tw, cast: false }, 6);
   /* the pipe that carries the scores from the head across to the scoreboard */
   mach.add(pipe([[TX + 1.7, L0 + NL * LS + .6, LZ - .4], [TX + 3.0, L0 + NL * LS + .7, LZ - 1.0], [.8, 5.6, -2.9], [1.2, 4.2, -3.3], [1.2, 1.2, -3.3]], .11, M.orange, { n: 70 }));
@@ -89,7 +90,7 @@ export function build({ api }) {
     const b = rbox(.62, 1, .62, .04, barMat[i], { p: [0, .5, 0], to: g });
     const pc = tag('0%', { h: .26, font: FONT_M, weight: 700, color: CSS.ink, px: 80 }); g.add(pc);
     const ghost = mesh(new THREE.BoxGeometry(.66, BH, .66), new THREE.MeshBasicMaterial({ color: 0x15264a, transparent: true, opacity: .05, depthWrite: false }), { p: [0, BH / 2, 0], to: g, cast: false, recv: false }); ghost.userData.noAO = true;
-    return { g, b, pc, v: .01 };
+    return { g, b, pc, ghost, v: .01 };
   });
   const pscr = screen(5.7, 1.0, (g, w, hh) => scr(g, w, hh), { p: [0, 4.62, -.5], px: 1140, to: sb }); [-2.6, 2.6].forEach(x => cyl(.06, .06, 3.5, M.dark, { p: [x, 2.4, -.56], to: sb }, 8));
   /* candidate word blocks on a shelf in front of the bars */
@@ -148,8 +149,8 @@ export function build({ api }) {
   paintPrompt();
 
   /* a burst of sparks on the word that gets picked */
-  const sparks = sparkPool(70, { color: 0xffc27a, size: .11 }); sb.add(sparks.pts);
-  const tmp = v3(), col = new THREE.Color(), cN = new THREE.Color(0x2a66c8), cB = new THREE.Color(C.blue), cO = new THREE.Color(0xff5a1f), cW = new THREE.Color(0xffffff);
+  const sparks = sparkPool(70, { color: 0xffc27a, size: .11 }); sb.add(sparks.pts); extra(sparks.pts, desk, bigDial, fans.map(f => f.parent), cable3, bw.children.filter(x => x.isGroup).slice(1), bars.map(b => b.ghost));
+  const tmp = v3(), col = new THREE.Color(), cN = new THREE.Color(SKETCH ? 0xb9b1a4 : 0x2a66c8), cB = new THREE.Color(C.blue), cO = new THREE.Color(0xff5a1f), cW = new THREE.Color(0xffffff);
   const RISE = 2.0, SPIN = 1.3;
   const room = {
     id: 'tower', code: '04', name: 'Prediction Tower', sub: 'scores → next word', group, shell, mach, size: [ROOM.W, 8.2, ROOM.D], stop: -1.2, lift: 3.4, cdy: -3,
@@ -171,7 +172,7 @@ export function build({ api }) {
     },
     callouts() {
       return [
-        { local: tw, p: [0, L0 + NL * LS + 1.2, 0], text: 'Top of the tower: odds for every word', dy: .9, dx: 19 },
+        { local: tw, p: [0, L0 + NL * LS + 1.2, 0], text: 'Top of the tower: odds for every word', dy: SKETCH ? -3.2 : .9, dx: SKETCH ? 14 : 19 },
         { local: sb, p: () => [BX(5), .9 + bars[5].v * BH, .2], text: '', live: () => `"${Wd()[5]}": ${P[5] < .005 ? 'under 1' : Math.round(P[5] * 100)}%. Unlikely, not impossible`, dy: 4.8, dx: -8, kind: 'w' },
       ];
     },

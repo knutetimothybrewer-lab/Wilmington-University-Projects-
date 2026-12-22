@@ -1,5 +1,5 @@
 /* Lab building blocks: materials, text, screens, gears, robot arms, pipes, token blocks, room shells. */
-import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, plane, disc, grp, bar, tube, ctex, put, v3, clamp, lerp, PI, TAU, FONT_H, FONT_M, SANTA, SET, rng, inst } from './kit.js';
+import { THREE, C, CSS, mat, glow, mesh, box, rbox, cyl, sph, cone, torus, plane, disc, grp, bar, tube, ctex, hex, put, v3, clamp, lerp, PI, TAU, FONT_H, FONT_M, SANTA, SKETCH, SET, rng, inst } from './kit.js';
 
 /* small always-on animations (status lamps, running lights): each fn(t) is called a few times a second */
 export const tickers = [];
@@ -30,13 +30,16 @@ export const M = {
 M.glass = new THREE.MeshPhysicalMaterial({ color: 0x8fd4ff, transparent: true, opacity: .16, roughness: .06, metalness: 0, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
 M.glassDk = new THREE.MeshPhysicalMaterial({ color: 0x7ea6e6, transparent: true, opacity: .3, roughness: .08, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
 M.glassO = new THREE.MeshPhysicalMaterial({ color: 0xff9a6a, transparent: true, opacity: .28, roughness: .08, envMapIntensity: 1.4, depthWrite: false, side: THREE.DoubleSide });
+if (SKETCH) { M.glowB = M.glowG = M.glowW = mat(0xffffff); [M.glass, M.glassDk, M.glassO].forEach(m => { m.color.set(0xffffff); m.opacity = .35; m.roughness = 1; }); }
 
 /* ---------- text ---------- */
 /* A text label on a clear background. o: h (world height), font, weight, color, glow, px, bg, fg, padX. Call .set(text) to change it. */
 export function label(text, o = {}) {
+  if (SKETCH && !o.bg && (o.color === '#fff' || o.color === '#ffffff')) o = { ...o, color: CSS.ink };   /* white lettering turns to ink on paper */
   const px = o.px || 112, font = o.font || FONT_H, weight = o.weight || 700, h = o.h || .3;
   const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: true, side: o.double ? THREE.DoubleSide : THREE.FrontSide });
   if (o.k) m.color.setScalar(o.k);
+  if (SKETCH && o.bg) { m.depthWrite = true; m.alphaTest = .5; }   /* a tag covers the pen lines behind it */
   const x = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
   x.castShadow = false; x.receiveShadow = false; x.userData.noAO = true;
   x.set = t => {
@@ -61,6 +64,14 @@ export function label(text, o = {}) {
 export const billboards = [];
 export function tag(text, o = {}) { const l = label(text, o); billboards.push(l); return l; }
 
+/* Simple Sketch: every display is drawn light-on-dark, so flip it to ink on paper as it is shown. Warm and green
+   accents keep their colour; blues become ink. */
+function paperScreen(m) {
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    { vec3 c = pow(diffuseColor.rgb, vec3(1.0 / 2.2)); float hi = max(c.r, max(c.g, c.b)), ch = hi - min(c.r, min(c.g, c.b)), l = dot(c, vec3(.3, .59, .11));
+      vec3 p = mix(vec3(1.0, .99, .97), vec3(.15, .137, .12), smoothstep(.14, .8, l)); float keep = smoothstep(.3, .5, ch) * step(c.b, hi - .1);
+      diffuseColor.rgb = pow(mix(p, c.r > c.g ? vec3(.87, .353, .133) : vec3(.184, .49, .341), keep), vec3(2.2)); }`); };
+}
 /* A lit display: bezel plus a canvas you can redraw. draw(g, w, h). */
 export function screen(w, h, draw, o = {}) {
   const g = grp(o), pxw = o.px || 768, pxh = Math.round(pxw * h / w);
@@ -68,6 +79,7 @@ export function screen(w, h, draw, o = {}) {
   const ctx = c.getContext('2d');
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
   const m = new THREE.MeshBasicMaterial({ map: tx, toneMapped: true }); m.color.setScalar(o.k ?? 1.0);
+  if (SKETCH) paperScreen(m);
   if (o.bezel !== false) rbox(w + .16, h + .16, .1, .04, o.bezelMat || M.black, { p: [0, 0, -.052], to: g });
   const face = mesh(new THREE.PlaneGeometry(w, h), m, { to: g, cast: false, recv: false });
   const api = { g, ctx, face, w: pxw, h: pxh, redraw(fn = draw) { ctx.save(); fn(ctx, pxw, pxh); ctx.restore(); tx.needsUpdate = true; } };
@@ -159,8 +171,8 @@ export function dial(r = .3, o = {}) {
   const g = grp(o);
   cyl(r, r, .06, M.dark, { r: [PI / 2, 0, 0], to: g }, 28);
   const face = ctex(128, 128, (c, w) => {
-    c.fillStyle = o.face || '#0c1a3a'; c.beginPath(); c.arc(w / 2, w / 2, w / 2, 0, TAU); c.fill();
-    c.strokeStyle = '#dfe8ff'; c.lineWidth = 3;
+    c.fillStyle = SKETCH ? '#ffffff' : o.face || '#0c1a3a'; c.beginPath(); c.arc(w / 2, w / 2, w / 2, 0, TAU); c.fill();
+    c.strokeStyle = SKETCH ? CSS.ink : '#dfe8ff'; c.lineWidth = 3;
     for (let i = 0; i <= 10; i++) { const a = PI * .75 + i / 10 * PI * 1.5, r0 = i % 5 ? .78 : .66; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * w * .5 * r0, w / 2 + Math.sin(a) * w * .5 * r0); c.lineTo(w / 2 + Math.cos(a) * w * .46, w / 2 + Math.sin(a) * w * .46); c.stroke(); }
     c.strokeStyle = CSS.orange; c.lineWidth = 6; c.beginPath(); c.arc(w / 2, w / 2, w * .42, PI * 1.95, PI * 2.25); c.stroke();
   });
@@ -190,7 +202,7 @@ export function glassTube(len, r, o = {}) {
 }
 
 /* a token block: a rounded tile with its text on the front and on top */
-const TOK_COL = [C.orange, C.navy, C.cyan, C.amber, C.mint];
+const TOK_COL = SKETCH ? [C.orange, C.amber] : [C.orange, C.navy, C.cyan, C.amber, C.mint];
 export const tokColor = i => TOK_COL[((i % TOK_COL.length) + TOK_COL.length) % TOK_COL.length];
 /* Santa's Workshop: orange pipes become candy canes (a stripe texture that spirals along the tube) */
 let caneTex = null;
@@ -245,21 +257,33 @@ export function bolts(to, pts, r = .025) { pts.forEach(p => cyl(r, r, .02, M.ste
 export function ring(r, color = 0xbdb9b0, o = {}) {
   const n = o.n || 128, pts = []; const a0 = o.a0 || 0, a1 = o.a1 ?? TAU;
   for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)); }
-  const m = o.dash ? new THREE.LineDashedMaterial({ color, dashSize: o.dash, gapSize: o.gap || o.dash, transparent: true, opacity: o.o ?? 1 }) : new THREE.LineBasicMaterial({ color, transparent: true, opacity: o.o ?? 1 });
+  const m = o.dash ? new THREE.LineDashedMaterial({ color, dashSize: o.dash, gapSize: o.gap || o.dash, transparent: true, opacity: o.o ?? 1 }) : new THREE.LineBasicMaterial({ color, transparent: true, opacity: o.o ?? 1 }); m.depthWrite = !SKETCH;
   const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), m); if (o.dash) l.computeLineDistances();
   l.userData.noAO = true; return put(l, o);
 }
 export function lines(pairs, color = 0xbdb9b0, o = {}) {
   const pts = []; pairs.forEach(p => pts.push(new THREE.Vector3(...p[0]), new THREE.Vector3(...p[1])));
-  const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: o.o ?? 1 }));
+  const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: o.o ?? 1, depthWrite: !SKETCH }));
   l.userData.noAO = true; return put(l, o);
 }
 
 /* ---------- room shell ---------- */
 export const ROOM = { W: 13, D: 11, GAP: 2, FLOOR: -.9 };
+/* the Simple Sketch deck: a plain paper slab with the room's number on it */
+function paperDeck(g, w, d, o) {
+  const tex = ctex(1536, Math.round(1536 * d / w), (c, W, H) => {
+    const u = W / w; c.fillStyle = hex(C.lab); c.fillRect(0, 0, W, H); if (!o.code) return;
+    c.textBaseline = 'alphabetic'; c.fillStyle = CSS.orange; c.font = `700 ${u * 1.1}px ${FONT_H}`; c.fillText(String(Number(o.code)), W - 1.2 * u, H - .5 * u);
+  });
+  tex.anisotropy = 16;
+  box(w, .5, d, M.white, { p: [0, -.25, 0], to: g }); box(w - .5, .42, d - .5, M.dark, { p: [0, -.7, 0], to: g });
+  mesh(new THREE.PlaneGeometry(w - .06, d - .06), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }), { p: [0, .004, 0], r: [-PI / 2, 0, 0], to: g, cast: false });
+  return g;
+}
 /* A raised white platform with a drafting-grid floor. Local origin is the centre of the floor, y = 0 on top. */
 export function platform(w, d, o = {}) {
   const g = grp(o), rail = o.rail ?? 4.15;
+  if (SKETCH) return paperDeck(g, w, d, o);
   const tex = ctex(1536, Math.round(1536 * d / w), (c, W, H) => {
     const u = W / w, rr = rng(Math.round(w * 31 + d * 7));
     if (SANTA) {
@@ -350,6 +374,7 @@ export function platform(w, d, o = {}) {
 /* A back wall made of panels, with a dark service band and a name sign. Built along X, centred, bottom at y = 0. */
 export function backWall(w, h, o = {}) {
   const g = grp(o), n = o.n || Math.round(w / 1.6), pw = w / n;
+  if (SKETCH) { box(w, h, .24, M.white, { p: [0, h / 2, 0], to: g }); box(w + .16, .2, .42, M.white, { p: [0, h + .1, 0], to: g }); return g; }
   for (let i = 0; i < n; i++) {
     const x = -w / 2 + pw * (i + .5);
     rbox(pw - .05, h - .5, .22, .04, M.white, { p: [x, .5 + (h - .5) / 2, 0], to: g });
@@ -377,9 +402,10 @@ export function backWall(w, h, o = {}) {
 export function wallSign(code, name, sub, o = {}) {
   const w = o.w || 4.2, h = o.h || .9;
   const t = ctex(1024, Math.round(1024 * h / w), (c, W, H) => {
-    c.fillStyle = '#050a16'; c.fillRect(0, 0, W, H);
+    c.fillStyle = SKETCH ? '#ffffff' : '#050a16'; c.fillRect(0, 0, W, H);
     c.fillStyle = CSS.orange; c.fillRect(0, 0, H * 1.05, H);
     c.fillStyle = '#fff'; c.font = `700 ${H * .56}px ${FONT_H}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(code, H * .525, H * .54);
+    if (SKETCH) { c.fillStyle = CSS.ink; c.textAlign = 'left'; let s = H * .5; do { c.font = `700 ${s}px ${FONT_H}`; s -= 2; } while (c.measureText(name).width > W - H * 1.6); c.fillText(name, H * 1.3, H * .54); return; }
     c.textAlign = 'left'; c.font = `700 ${H * .4}px ${FONT_H}`; c.fillText(name.toUpperCase(), H * 1.3, H * .4);
     c.font = `500 ${H * .17}px ${FONT_M}`; c.fillStyle = 'rgba(255,255,255,.65)'; c.fillText(sub.toUpperCase(), H * 1.32, H * .76);
   });
@@ -390,7 +416,7 @@ export function wallSign(code, name, sub, o = {}) {
 }
 /* a half-height glass side screen with a round port for the data line */
 export function sideScreen(d, h, o = {}) {
-  const g = grp(o);
+  const g = grp(o); if (SKETCH) return g;
   const gl = box(.06, h, d, M.glass, { p: [0, h / 2, 0], to: g, cast: false, recv: false }); gl.userData.noAO = true;
   box(.12, .12, d, M.dark, { p: [0, .06, 0], to: g });
   box(.1, .06, d, M.steel, { p: [0, h, 0], to: g });
